@@ -61,6 +61,13 @@ fragment SyncNotificationInfo on SyncNotification {
 }
 
 fragment IMSProjectSyncStatusInfo on IMSProjectSyncStatus {
+    ...IMSProjectSyncStatusBaseInfo
+    lastSuccessAt
+    consecutiveFailures
+    failing
+}
+
+fragment IMSProjectSyncStatusBaseInfo on IMSProjectSyncStatus {
     lastCycleAt
     lastError
     lastErrorAt

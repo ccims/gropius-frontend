@@ -55,6 +55,37 @@ export function linkStateInfo(state: string): DisplayInfo {
     return linkStates[state] ?? unknownInfo(state);
 }
 
+const syncHealths: Record<string, DisplayInfo> = {
+    unknown: {
+        label: "Not synced yet",
+        color: "default",
+        icon: "mdi-help-circle-outline",
+        description: "The sync service has not reported a cycle for this IMS project yet."
+    },
+    ok: {
+        label: "OK",
+        color: "success",
+        icon: "mdi-check-circle",
+        description: "The last sync cycle succeeded and no failure was reported."
+    },
+    recovered: {
+        label: "Recovered",
+        color: "warning",
+        icon: "mdi-backup-restore",
+        description: "The last sync cycle succeeded, but an earlier cycle failed (see the last error)."
+    },
+    failing: {
+        label: "Failing",
+        color: "error",
+        icon: "mdi-alert-circle",
+        description: "The last sync cycle failed. Changes are not synced until the error is resolved."
+    }
+};
+
+export function syncHealthInfo(health: string): DisplayInfo {
+    return syncHealths[health] ?? unknownInfo(health);
+}
+
 export function isUntrusted(trust: string | null | undefined): boolean {
     return trust === "UNTRUSTED";
 }

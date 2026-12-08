@@ -4,20 +4,49 @@
             <div v-if="status == undefined" class="text-medium-emphasis">Loading...</div>
             <div v-else-if="!status.available" class="text-medium-emphasis">{{ status.reason }}</div>
             <div v-else class="status-grid">
+                <div class="text-medium-emphasis">State</div>
+                <div class="d-flex align-center flex-wrap ga-2">
+                    <v-chip size="small" :color="healthInfo!.color" :prepend-icon="healthInfo!.icon">
+                        {{ healthInfo!.label }}
+                        <v-tooltip activator="parent" location="bottom" max-width="300">
+                            {{ healthInfo!.description }}
+                        </v-tooltip>
+                    </v-chip>
+                    <span v-if="status.value.health == 'failing'" class="text-caption text-medium-emphasis">
+                        <template v-if="status.value.consecutiveFailures != undefined">
+                            {{ status.value.consecutiveFailures }} failed
+                            {{ status.value.consecutiveFailures == 1 ? "cycle" : "cycles" }} in a row
+                        </template>
+                        <template v-if="status.value.lastSuccessAt">
+                            , last success <RelativeTimeWrapper :time="status.value.lastSuccessAt" />
+                        </template>
+                    </span>
+                    <span v-else-if="status.value.health == 'recovered'" class="text-caption text-medium-emphasis">
+                        last error
+                        <RelativeTimeWrapper v-if="status.value.lastErrorAt" :time="status.value.lastErrorAt" />
+                    </span>
+                </div>
                 <div class="text-medium-emphasis">Last cycle</div>
                 <div>
                     <RelativeTimeWrapper v-if="status.value.lastCycleAt" :time="status.value.lastCycleAt" />
                     <span v-else class="text-medium-emphasis">No cycle reported yet</span>
                 </div>
+                <template v-if="status.value.lastSuccessAt">
+                    <div class="text-medium-emphasis">Last success</div>
+                    <div><RelativeTimeWrapper :time="status.value.lastSuccessAt" /></div>
+                </template>
                 <div class="text-medium-emphasis">Last error</div>
                 <div>
                     <v-alert
                         v-if="status.value.lastError"
-                        type="error"
+                        :type="status.value.health == 'failing' ? 'error' : 'warning'"
                         variant="tonal"
                         density="compact"
                         class="error-message"
                     >
+                        <div v-if="status.value.health == 'recovered'" class="text-caption font-weight-bold">
+                            Recovered since then
+                        </div>
                         {{ status.value.lastError }}
                         <div v-if="status.value.lastErrorAt" class="text-caption">
                             <RelativeTimeWrapper :time="status.value.lastErrorAt" />
@@ -105,7 +134,7 @@ import {
     fetchProjectSyncStatus,
     type SyncNotificationView
 } from "@/util/sync/syncApi";
-import { linkStateInfo } from "@/util/sync/syncDisplay";
+import { linkStateInfo, syncHealthInfo } from "@/util/sync/syncDisplay";
 import { pushErrorMessage, useBlockingWithErrorMessage, withErrorMessage } from "@/util/withErrorMessage";
 import { computedAsync } from "@vueuse/core";
 import { computed, ref } from "vue";
@@ -159,6 +188,8 @@ const status = computedAsync(
     undefined,
     { shallow: false }
 );
+
+const healthInfo = computed(() => (status.value?.available ? syncHealthInfo(status.value.value.health) : undefined));
 
 const notificationsResult = computedAsync(
     async () => {

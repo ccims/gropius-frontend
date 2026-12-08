@@ -8,11 +8,13 @@
  * (older api-public):
  * - sync links fall back to `Issue.imsIssues` (IMS project, url and number; no state, trust or ownership),
  * - notifications fall back to the templated field `last-notification` (only the newest one, not dismissable),
- * - the status is reported as unavailable.
+ * - the status is reported as unavailable; a backend without `lastSuccessAt` / `consecutiveFailures` / `failing`
+ *   (before 2026-12) gets the base status, where a non-null `lastError` means "the last cycle failed".
  */
 import { graphql } from "@/gql";
 import { requestThrow } from "@/gql/client";
 import type {
+    ImsProjectSyncStatusBaseInfoFragment,
     ImsProjectSyncStatusInfoFragment,
     IssueSyncLinkInfoFragment,
     SyncNotificationInfoFragment
@@ -62,10 +64,25 @@ export interface SyncNotificationView {
     canAcknowledge: boolean;
 }
 
+/**
+ * Health of the sync of an IMSProject:
+ * - `unknown`: no cycle reported yet,
+ * - `ok`: the last cycle succeeded and no error was ever reported,
+ * - `recovered`: the last cycle succeeded, but an earlier one failed (`lastError` / `lastErrorAt`),
+ * - `failing`: the last cycle failed.
+ */
+export type SyncHealth = "unknown" | "ok" | "recovered" | "failing";
+
 export interface SyncStatusView {
     lastCycleAt: string | null;
+    /** Last error, kept after recovery (see `health`) */
     lastError: string | null;
     lastErrorAt: string | null;
+    /** Last successful cycle, null if unknown (older backend) or none so far */
+    lastSuccessAt: string | null;
+    /** Failed cycles since the last success, null if unknown (older backend) */
+    consecutiveFailures: number | null;
+    health: SyncHealth;
     /** Issue links per state */
     issueLinks: { state: string; count: number }[];
     commentLinks: number | null;
@@ -128,6 +145,19 @@ const getIMSProjectSyncStatusQuery = graphql(`
             ... on IMSProject {
                 syncStatus {
                     ...IMSProjectSyncStatusInfo
+                }
+            }
+        }
+    }
+`);
+
+const getIMSProjectSyncStatusBaseQuery = graphql(`
+    query getIMSProjectSyncStatusBase($id: ID!) {
+        node(id: $id) {
+            id
+            ... on IMSProject {
+                syncStatus {
+                    ...IMSProjectSyncStatusBaseInfo
                 }
             }
         }
@@ -212,7 +242,22 @@ function mapNotification(notification: SyncNotificationInfoFragment): SyncNotifi
     };
 }
 
-function mapStatus(status: ImsProjectSyncStatusInfoFragment): SyncStatusView {
+/** Health from the status fields; see [SyncHealth] */
+export function syncHealth(status: {
+    lastCycleAt: string | null;
+    lastError: string | null;
+    failing: boolean;
+}): SyncHealth {
+    if (status.failing) {
+        return "failing";
+    }
+    if (status.lastCycleAt == null) {
+        return "unknown";
+    }
+    return status.lastError != null ? "recovered" : "ok";
+}
+
+function mapBaseStatus(status: ImsProjectSyncStatusBaseInfoFragment) {
     return {
         lastCycleAt: status.lastCycleAt ?? null,
         lastError: status.lastError ?? null,
@@ -221,6 +266,27 @@ function mapStatus(status: ImsProjectSyncStatusInfoFragment): SyncStatusView {
         commentLinks: status.commentLinks,
         openNotifications: status.openNotifications,
         lastNotificationAt: status.lastNotificationAt ?? null
+    };
+}
+
+function mapStatus(status: ImsProjectSyncStatusInfoFragment): SyncStatusView {
+    const base = mapBaseStatus(status);
+    return {
+        ...base,
+        lastSuccessAt: status.lastSuccessAt ?? null,
+        consecutiveFailures: status.consecutiveFailures,
+        health: syncHealth({ ...base, failing: status.failing })
+    };
+}
+
+/** Older backend: the sync service cleared `lastError` after a successful cycle, so it means "failing" */
+function mapLegacyStatus(status: ImsProjectSyncStatusBaseInfoFragment): SyncStatusView {
+    const base = mapBaseStatus(status);
+    return {
+        ...base,
+        lastSuccessAt: null,
+        consecutiveFailures: null,
+        health: syncHealth({ ...base, failing: base.lastError != null })
     };
 }
 
@@ -371,6 +437,17 @@ export async function fetchProjectSyncStatus(imsProjectId: string): Promise<Sync
             return { available: false, reason: "IMS project not found." };
         }
         return { available: true, source: "api", value: mapStatus(res.node.syncStatus) };
+    } catch (error) {
+        if (!isSchemaMismatch(error)) {
+            throw error;
+        }
+    }
+    try {
+        const res = await requestThrow(getIMSProjectSyncStatusBaseQuery, { id: imsProjectId });
+        if (res.node == undefined || !("syncStatus" in res.node)) {
+            return { available: false, reason: "IMS project not found." };
+        }
+        return { available: true, source: "fallback", value: mapLegacyStatus(res.node.syncStatus) };
     } catch (error) {
         if (!isSchemaMismatch(error)) {
             throw error;
