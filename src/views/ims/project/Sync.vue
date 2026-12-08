@@ -39,12 +39,12 @@
                 <div>
                     <v-alert
                         v-if="status.value.lastError"
-                        :type="status.value.health == 'failing' ? 'error' : 'warning'"
+                        :type="lastErrorType"
                         variant="tonal"
                         density="compact"
                         class="error-message"
                     >
-                        <div v-if="status.value.health == 'recovered'" class="text-caption font-weight-bold">
+                        <div v-if="status.value.health != 'failing'" class="text-caption font-weight-bold">
                             Recovered since then
                         </div>
                         {{ status.value.lastError }}
@@ -189,6 +189,10 @@ const status = computedAsync(
     { shallow: false }
 );
 
+const lastErrorType = computed(() => {
+    const health = status.value?.available ? status.value.value.health : undefined;
+    return health == "failing" ? "error" : health == "recovered" ? "warning" : "info";
+});
 const healthInfo = computed(() => (status.value?.available ? syncHealthInfo(status.value.value.health) : undefined));
 
 const notificationsResult = computedAsync(

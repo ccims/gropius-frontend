@@ -67,8 +67,9 @@ export interface SyncNotificationView {
 /**
  * Health of the sync of an IMSProject:
  * - `unknown`: no cycle reported yet,
- * - `ok`: the last cycle succeeded and no error was ever reported,
- * - `recovered`: the last cycle succeeded, but an earlier one failed (`lastError` / `lastErrorAt`),
+ * - `ok`: the last cycle succeeded and no cycle failed within [RECOVERED_WINDOW_MS],
+ * - `recovered`: the last cycle succeeded, but a cycle failed within [RECOVERED_WINDOW_MS] (`lastError` /
+ *   `lastErrorAt`); older errors stay visible as last error, but the health is `ok` again,
  * - `failing`: the last cycle failed.
  */
 export type SyncHealth = "unknown" | "ok" | "recovered" | "failing";
@@ -256,19 +257,38 @@ function mapNotification(notification: SyncNotificationInfoFragment): SyncNotifi
     };
 }
 
+/**
+ * How long after the last failed cycle a successful project is shown as `recovered` instead of `ok`.
+ * The sync service keeps `lastError` after recovery, so without a window one failed cycle would mark the project
+ * forever.
+ */
+export const RECOVERED_WINDOW_MS = 24 * 60 * 60 * 1000;
+
 /** Health from the status fields; see [SyncHealth] */
-export function syncHealth(status: {
-    lastCycleAt: string | null;
-    lastError: string | null;
-    failing: boolean;
-}): SyncHealth {
+export function syncHealth(
+    status: {
+        lastCycleAt: string | null;
+        lastError: string | null;
+        lastErrorAt: string | null;
+        failing: boolean;
+    },
+    now: number = Date.now()
+): SyncHealth {
     if (status.failing) {
         return "failing";
     }
     if (status.lastCycleAt == null) {
         return "unknown";
     }
-    return status.lastError != null ? "recovered" : "ok";
+    if (status.lastError == null) {
+        return "ok";
+    }
+    const errorAt = status.lastErrorAt == null ? NaN : Date.parse(status.lastErrorAt);
+    if (Number.isNaN(errorAt)) {
+        // time of the error unknown: keep pointing at it
+        return "recovered";
+    }
+    return now - errorAt < RECOVERED_WINDOW_MS ? "recovered" : "ok";
 }
 
 function mapBaseStatus(status: ImsProjectSyncStatusBaseInfoFragment) {

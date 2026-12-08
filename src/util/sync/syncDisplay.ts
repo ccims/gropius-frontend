@@ -66,13 +66,13 @@ const syncHealths: Record<string, DisplayInfo> = {
         label: "OK",
         color: "success",
         icon: "mdi-check-circle",
-        description: "The last sync cycle succeeded and no failure was reported."
+        description: "The last sync cycle succeeded and no cycle failed in the last 24 hours."
     },
     recovered: {
         label: "Recovered",
         color: "warning",
         icon: "mdi-backup-restore",
-        description: "The last sync cycle succeeded, but an earlier cycle failed (see the last error)."
+        description: "The last sync cycle succeeded, but a cycle failed in the last 24 hours (see the last error)."
     },
     failing: {
         label: "Failing",
