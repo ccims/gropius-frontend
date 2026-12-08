@@ -1,0 +1,109 @@
+/**
+ * Labels, colors and explanations of sync values, shared by the sync components.
+ * Terminology follows the website docs (docs/sync/identity.md, policies.md).
+ */
+
+export interface DisplayInfo {
+    label: string;
+    color: string;
+    icon: string;
+    description: string;
+}
+
+const unknownInfo = (value: string): DisplayInfo => ({
+    label: value,
+    color: "default",
+    icon: "mdi-help-circle-outline",
+    description: value
+});
+
+const linkStates: Record<string, DisplayInfo> = {
+    ACTIVE: {
+        label: "Active",
+        color: "success",
+        icon: "mdi-sync",
+        description: "Synced in both directions as the policy allows."
+    },
+    HELD: {
+        label: "Held",
+        color: "warning",
+        icon: "mdi-pause-circle-outline",
+        description:
+            "Held back by a circuit breaker or the hold-down of suspected copies: recognised, but not exported."
+    },
+    DUPLICATE: {
+        label: "Duplicate",
+        color: "secondary",
+        icon: "mdi-content-duplicate",
+        description: "A surplus copy of this issue in the project. Kept for recognition, not synced."
+    },
+    TOMBSTONE: {
+        label: "Deleted",
+        color: "error",
+        icon: "mdi-grave-stone",
+        description: "The native item or this issue was deleted. Kept so that it is never re-imported or re-created."
+    },
+    PENDING: {
+        label: "Pending",
+        color: "info",
+        icon: "mdi-progress-clock",
+        description: "The sync is creating the native copy."
+    }
+};
+
+export function linkStateInfo(state: string): DisplayInfo {
+    return linkStates[state] ?? unknownInfo(state);
+}
+
+export function isUntrusted(trust: string | null | undefined): boolean {
+    return trust === "UNTRUSTED";
+}
+
+export const untrustedDescription =
+    "Untrusted: this copy carries a sync marker, but was not written by a trusted sync account. " +
+    "It is imported, but its changes are never pushed to other projects.";
+
+const severities: Record<string, DisplayInfo> = {
+    ERROR: { label: "Error", color: "error", icon: "mdi-alert-circle", description: "Error" },
+    WARNING: { label: "Warning", color: "warning", icon: "mdi-alert", description: "Warning" },
+    INFO: { label: "Info", color: "info", icon: "mdi-information", description: "Info" }
+};
+
+export function severityInfo(severity: string): DisplayInfo {
+    return severities[severity] ?? unknownInfo(severity);
+}
+
+/** Explanations of the notification codes the sync engine emits (sync-core engine) */
+const notificationCodes: Record<string, string> = {
+    UNTRUSTED_MARKER: "An item carries a sync marker but was not written by a trusted sync account.",
+    UNTRUSTED_EDIT: "An untrusted copy was edited. The edit is imported, but not pushed to other projects.",
+    CLAIMED_ORIGIN: "An item claims to be a copy of an issue of this instance, but was not written by this instance.",
+    BREAKER_TRIPPED: "The circuit breaker for this issue tripped: too many copies, exporting it here is stopped.",
+    PROJECT_BREAKER: "Too many issues were created in one cycle: outgoing sync for the project is paused.",
+    HOP_LIMIT: "A copy would exceed the hop limit and was not created.",
+    ECHO_AMBIGUOUS: "An unmarked item matched several issues, so it was not linked to any of them.",
+    AUTH_FAILED: "The sync could not authenticate against the IMS.",
+    WRITE_REJECTED: "The IMS rejected a write of the sync.",
+    CONFIG_INVALID: "The configuration of the IMS project is invalid."
+};
+
+export function notificationCodeDescription(code: string): string | undefined {
+    return notificationCodes[code];
+}
+
+const severityRank: Record<string, number> = { ERROR: 0, WARNING: 1, INFO: 2 };
+
+export function compareSeverity(a: string, b: string): number {
+    return (severityRank[a] ?? 3) - (severityRank[b] ?? 3);
+}
+
+/** Explains the hop count of an imported item (0 = original) */
+export function hopsDescription(hops: number): string {
+    if (hops <= 0) {
+        return "Original (0 hops): created by a person in the source IMS";
+    } else if (hops == 1) {
+        return "Copy (1 hop): the source item was itself written by a sync";
+    } else {
+        return `Copy (${hops} hops): the source item was written by a chain of syncs`;
+    }
+}

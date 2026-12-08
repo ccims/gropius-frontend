@@ -38,6 +38,20 @@
                                 <User v-if="item.createdBy != undefined" :user="item.createdBy" :show-avatar="false" />
                                 commented
                                 <RelativeTimeWrapper :time="item.createdAt" />
+                                <template v-if="!newComment">
+                                    <SyncViaMarker
+                                        :provenance="item.provenance"
+                                        :imported-from="item.importedFrom"
+                                        class="ml-2"
+                                    />
+                                    <SyncViaMarker
+                                        v-if="showBodyEditMarker"
+                                        :provenance="item.bodyProvenance"
+                                        :imported-from="bodyEditImportedFrom"
+                                        edit
+                                        class="ml-2"
+                                    />
+                                </template>
                             </div>
                             <v-spacer />
                             <v-fade-transition>
@@ -202,6 +216,7 @@ import { markdownToText } from "@/util/markdownToText";
 import { useRouter } from "vue-router";
 import { issueKey } from "@/util/keys";
 import type { CommentTimelineInfoFragment } from "@/gql/graphql";
+import SyncViaMarker from "@/components/sync/SyncViaMarker.vue";
 
 const updateBodyMutation = graphql(`
     mutation updateBodyForTimeline($id: ID!, $body: String!) {
@@ -212,6 +227,9 @@ const updateBodyMutation = graphql(`
                 bodyLastEditedAt
                 bodyLastEditedBy {
                     ...DefaultUserInfo
+                }
+                bodyProvenance {
+                    ...SyncProvenanceInfo
                 }
             }
         }
@@ -227,6 +245,9 @@ const updateIssueCommentMutation = graphql(`
                 bodyLastEditedAt
                 bodyLastEditedBy {
                     ...DefaultUserInfo
+                }
+                bodyProvenance {
+                    ...SyncProvenanceInfo
                 }
             }
         }
@@ -326,6 +347,29 @@ const canCurrentlyModify = computed(() => {
     return props.isModerator && !isDeleted.value;
 });
 
+// the body was last changed by an imported edit which is not part of the imported item itself
+const showBodyEditMarker = computed(() => {
+    const bodyProvenance = props.item.bodyProvenance;
+    const provenance = props.item.provenance;
+    if (bodyProvenance?.kind !== "IMPORTED" || props.item.bodyLastEditedAt == props.item.createdAt) {
+        return false;
+    }
+    return (
+        provenance?.kind !== "IMPORTED" ||
+        provenance.projectId !== bodyProvenance.projectId ||
+        provenance.nativeId !== bodyProvenance.nativeId
+    );
+});
+
+// importedFrom is the project of the item, it only names the project of the edit if both are the same
+const bodyEditImportedFrom = computed(() => {
+    const importedFrom = props.item.importedFrom;
+    if (importedFrom != undefined && importedFrom.id === props.item.bodyProvenance?.projectId) {
+        return importedFrom;
+    }
+    return null;
+});
+
 function isItemDeleted(item: Comment) {
     return item.__typename === "IssueComment" && item.isDeleted;
 }
@@ -357,6 +401,7 @@ async function saveComment(newContent: string) {
     props.item.bodyLastEditedAt = newItem.bodyLastEditedAt;
     props.item.bodyLastEditedBy = newItem.bodyLastEditedBy;
     props.item.body = newItem.body;
+    props.item.bodyProvenance = newItem.bodyProvenance;
     editMode.value = false;
     hasChanged.value = false;
 }

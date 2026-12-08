@@ -160,6 +160,12 @@ const leftSidebarItems = computed(() => {
                     name: "General",
                     color: "secondary",
                     to: imsPath("ims-project-general")
+                },
+                {
+                    icon: "mdi-sync",
+                    name: "Sync",
+                    color: "secondary",
+                    to: imsPath("ims-project-sync")
                 }
             ],
             [

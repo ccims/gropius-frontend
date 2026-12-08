@@ -828,6 +828,15 @@ export const ProjectPermissionOrderField = {
 
 export type ProjectPermissionOrderField =
     (typeof ProjectPermissionOrderField)[keyof typeof ProjectPermissionOrderField];
+/** Where an Issue, TimelineItem or Comment body originates from. */
+export const ProvenanceKind = {
+    /** Written by a sync service, imported from an IMSProject. */
+    Imported: "IMPORTED",
+    /** Made by a user (or API client other than a sync) in this Gropius instance. */
+    Local: "LOCAL"
+} as const;
+
+export type ProvenanceKind = (typeof ProvenanceKind)[keyof typeof ProvenanceKind];
 /** Fields a list of RelationCondition can be sorted by */
 export const RelationConditionOrderField = {
     /** Order by id */
@@ -900,6 +909,59 @@ export const ShapeType = {
 } as const;
 
 export type ShapeType = (typeof ShapeType)[keyof typeof ShapeType];
+/** How the identity of an incoming item was determined */
+export const SyncIdentityDecision = {
+    CreatedByExport: "CREATED_BY_EXPORT",
+    EchoMatch: "ECHO_MATCH",
+    KnownLink: "KNOWN_LINK",
+    MarkerOwnPath: "MARKER_OWN_PATH",
+    MarkerTrusted: "MARKER_TRUSTED",
+    MarkerUntrusted: "MARKER_UNTRUSTED",
+    NewOriginal: "NEW_ORIGINAL",
+    NewSuspectedCopy: "NEW_SUSPECTED_COPY",
+    OwnWriteEcho: "OWN_WRITE_ECHO"
+} as const;
+
+export type SyncIdentityDecision = (typeof SyncIdentityDecision)[keyof typeof SyncIdentityDecision];
+/** Kind of a SyncLink */
+export const SyncLinkKind = {
+    Comment: "COMMENT",
+    Issue: "ISSUE"
+} as const;
+
+export type SyncLinkKind = (typeof SyncLinkKind)[keyof typeof SyncLinkKind];
+/** State of a SyncLink */
+export const SyncLinkState = {
+    /** Synced */
+    Active: "ACTIVE",
+    /** Non-canonical copy of a family in this IMSProject (race resolution), not synced */
+    Duplicate: "DUPLICATE",
+    /** Circuit breaker / hold-down: recognised but not exported until released */
+    Held: "HELD",
+    /** Outbound create intent: the native item is being created */
+    Pending: "PENDING",
+    /** The native item or the Gropius node was deleted; kept so it is never re-imported / re-created */
+    Tombstone: "TOMBSTONE"
+} as const;
+
+export type SyncLinkState = (typeof SyncLinkState)[keyof typeof SyncLinkState];
+/** Trust of a SyncLink */
+export const SyncLinkTrust = {
+    /** Normal */
+    Trusted: "TRUSTED",
+    /** Joined a family via a marker on a human-authored item: imported, but never pushed outward */
+    Untrusted: "UNTRUSTED"
+} as const;
+
+export type SyncLinkTrust = (typeof SyncLinkTrust)[keyof typeof SyncLinkTrust];
+/** Severity of a sync notification */
+export const SyncNotificationSeverity = {
+    Error: "ERROR",
+    Info: "INFO",
+    Warning: "WARNING"
+} as const;
+
+export type SyncNotificationSeverity = (typeof SyncNotificationSeverity)[keyof typeof SyncNotificationSeverity];
 /** Fields a list of SyncPermissionTarget can be sorted by */
 export const SyncPermissionTargetOrderField = {
     /** Order by id */

@@ -9,7 +9,13 @@
             v-slot="{ modelValue }"
             @save="save({ templatedFields: [{ name: templatedField.name, value: $event }] })"
         >
+            <SyncPolicyInput
+                v-if="isSyncPolicySchema(templatedField.name, templatedField.schema)"
+                v-model="modelValue.value"
+                :readonly="readonly"
+            />
             <MetaForm
+                v-else
                 :schema="templatedField.schema"
                 :name="templatedField.name"
                 :root-schema="templatedField.schema"
@@ -24,6 +30,8 @@ import { computed, type PropType } from "vue";
 import DetailCompartment from "./DetailCompartment.vue";
 import InputWrapper from "./input/InputWrapper.vue";
 import MetaForm from "./input/schema/MetaForm.vue";
+import SyncPolicyInput from "./input/SyncPolicyInput.vue";
+import { isSyncPolicySchema } from "@/util/sync/syncPolicy";
 
 const props = defineProps({
     templatedNode: {

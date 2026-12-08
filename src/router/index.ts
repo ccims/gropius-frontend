@@ -468,6 +468,11 @@ const routes: RouteRecordRaw[] = [
                                 component: () => import("../views/ims/project/General.vue")
                             },
                             {
+                                path: "sync",
+                                name: "ims-project-sync",
+                                component: () => import("../views/ims/project/Sync.vue")
+                            },
+                            {
                                 path: "danger",
                                 name: "ims-project-danger",
                                 component: () => import("../views/ims/project/Danger.vue")

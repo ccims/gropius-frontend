@@ -43,6 +43,7 @@
         </div>
         <div class="overflow-auto position-relative d-flex flex-fill">
             <div class="timeline">
+                <IssueSyncNotifications :issue="issue.id" :reload-dependency="issueReloadDependency" />
                 <TimelineItem
                     v-for="item in filteredTimeline"
                     :key="item.id"
@@ -415,6 +416,12 @@
                         />
                     </template>
                 </EditableCompartment>
+                <v-divider class="mx-2" />
+                <IssueSyncCompartment
+                    :issue="issue"
+                    :can-publish="!!issue.manageIssues"
+                    :reload-dependency="issueReloadDependency"
+                />
                 <template v-for="field in templatedFields" :key="field.name">
                     <v-divider class="mx-2" />
                     <TemplatedFieldEditableCompartment
@@ -481,6 +488,8 @@ import CreateLabelDialog from "@/components/dialog/CreateLabelDialog.vue";
 import { graphql } from "@/gql";
 import { request, queryNodeThrow, requestThrow } from "@/gql/client";
 import { useBlockingWithErrorMessage, withErrorMessage } from "@/util/withErrorMessage";
+import IssueSyncCompartment from "@/components/sync/IssueSyncCompartment.vue";
+import IssueSyncNotifications from "@/components/sync/IssueSyncNotifications.vue";
 
 const getIssueQuery = graphql(`
     query getIssue($id: ID!) {
@@ -554,6 +563,7 @@ const getIssueQuery = graphql(`
                 template {
                     ...DefaultIssueTemplateInfo
                 }
+                ...IssueSyncInfo
                 manageIssues: hasPermission(permission: MANAGE_ISSUES)
                 comment: hasPermission(permission: COMMENT)
                 moderator: hasPermission(permission: MODERATOR)

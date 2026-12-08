@@ -1,20 +1,28 @@
 <template>
     <div>
-        <MetaForm
-            v-for="(field, idx) in mergedFields"
-            :key="idx"
-            :name="field.name"
-            v-model="field.value.value"
-            @update:model-value="field.value.value = $event"
-            :schema="field.schema.value"
-            :root-schema="field.schema.value"
-        />
+        <template v-for="(field, idx) in mergedFields" :key="idx">
+            <SyncPolicyInput
+                v-if="isSyncPolicySchema(field.name, field.schema.value)"
+                v-model="field.value.value"
+                class="mb-4"
+            />
+            <MetaForm
+                v-else
+                :name="field.name"
+                v-model="field.value.value"
+                @update:model-value="field.value.value = $event"
+                :schema="field.schema.value"
+                :root-schema="field.schema.value"
+            />
+        </template>
         <div v-if="mergedFields.length == 0">No templated fields available</div>
     </div>
 </template>
 <script setup lang="ts">
 import { type PropType, computed } from "vue";
 import MetaForm from "@/components/input/schema/MetaForm.vue";
+import SyncPolicyInput from "@/components/input/SyncPolicyInput.vue";
+import { isSyncPolicySchema } from "@/util/sync/syncPolicy";
 
 export interface Field {
     name: string;

@@ -14,6 +14,8 @@ export type AbstractTypeChangedEventFilterInput = {
     createdBy?: UserFilterInput | null | undefined;
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
     /** Filter for nodes of type AssignmentTypeChangedEvent */
     isAssignmentTypeChangedEventAnd?: AssignmentTypeChangedEventFilterInput | null | undefined;
     /** Filter for nodes of type IncomingRelationTypeChangedEvent */
@@ -65,6 +67,8 @@ export type AddedAffectedEntityEventFilterInput = {
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
     issue?: IssueFilterInput | null | undefined;
     /** Filter by lastModifiedAt */
     lastModifiedAt?: DateTimeFilterInput | null | undefined;
@@ -92,6 +96,8 @@ export type AddedArtefactEventFilterInput = {
     createdBy?: UserFilterInput | null | undefined;
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
     issue?: IssueFilterInput | null | undefined;
     /** Filter by lastModifiedAt */
@@ -121,6 +127,8 @@ export type AddedLabelEventFilterInput = {
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
     issue?: IssueFilterInput | null | undefined;
     /** Filter by lastModifiedAt */
     lastModifiedAt?: DateTimeFilterInput | null | undefined;
@@ -146,6 +154,8 @@ export type AddedToPinnedIssuesEventFilterInput = {
     createdBy?: UserFilterInput | null | undefined;
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
     issue?: IssueFilterInput | null | undefined;
     /** Filter by lastModifiedAt */
@@ -176,6 +186,8 @@ export type AddedToTrackableEventFilterInput = {
     createdBy?: UserFilterInput | null | undefined;
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
     issue?: IssueFilterInput | null | undefined;
     /** Filter by lastModifiedAt */
@@ -498,6 +510,8 @@ export type AssignmentFilterInput = {
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
     initialType?: AssignmentTypeFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
     issue?: IssueFilterInput | null | undefined;
@@ -541,6 +555,8 @@ export type AssignmentTypeChangedEventFilterInput = {
     createdBy?: UserFilterInput | null | undefined;
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
     issue?: IssueFilterInput | null | undefined;
     /** Filter by lastModifiedAt */
@@ -766,6 +782,8 @@ export type BodyFilterInput = {
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
     issue?: IssueFilterInput | null | undefined;
     /** Filter by lastModifiedAt */
     lastModifiedAt?: DateTimeFilterInput | null | undefined;
@@ -815,6 +833,8 @@ export type CommentFilterInput = {
     createdBy?: UserFilterInput | null | undefined;
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
     /** Filter for nodes of type Body */
     isBodyAnd?: BodyFilterInput | null | undefined;
     /** Filter for nodes of type IssueComment */
@@ -2064,6 +2084,8 @@ export type IncomingRelationTypeChangedEventFilterInput = {
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
     issue?: IssueFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
     issueRelation?: IssueRelationFilterInput | null | undefined;
@@ -2753,6 +2775,8 @@ export type IssueCommentFilterInput = {
     createdBy?: UserFilterInput | null | undefined;
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
     /** Filter by isDeleted */
     isDeleted?: BooleanFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
@@ -2765,6 +2789,8 @@ export type IssueCommentFilterInput = {
     not?: IssueCommentFilterInput | null | undefined;
     /** Connects all subformulas via or */
     or?: Array<IssueCommentFilterInput> | null | undefined;
+    /** Filter by origin */
+    origin?: NullableStringFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
     parentItem?: ParentTimelineItemFilterInput | null | undefined;
     /** Filter by referencedArtefacts */
@@ -2803,6 +2829,8 @@ export type IssueFilterInput = {
     createdBy?: UserFilterInput | null | undefined;
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
     /** Filter by imsIssues */
     imsIssues?: ImsIssueListFilterInput | null | undefined;
     /** Filter by incomingRelations */
@@ -2821,6 +2849,8 @@ export type IssueFilterInput = {
     not?: IssueFilterInput | null | undefined;
     /** Connects all subformulas via or */
     or?: Array<IssueFilterInput> | null | undefined;
+    /** Filter by origin */
+    origin?: NullableStringFilterInput | null | undefined;
     /** Filter by outgoingRelations */
     outgoingRelations?: IssueRelationListFilterInput | null | undefined;
     /** Filter by participants */
@@ -2829,6 +2859,8 @@ export type IssueFilterInput = {
     pinnedOn?: TrackableListFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
     priority?: IssuePriorityFilterInput | null | undefined;
+    /** Filter by publishedTo */
+    publishedTo?: ImsProjectListFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
     state?: IssueStateFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
@@ -2952,6 +2984,8 @@ export type IssueRelationFilterInput = {
     createdBy?: UserFilterInput | null | undefined;
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
     initialType?: IssueRelationTypeFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
@@ -3423,6 +3457,8 @@ export type OutgoingRelationTypeChangedEventFilterInput = {
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
     issue?: IssueFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
     issueRelation?: IssueRelationFilterInput | null | undefined;
@@ -3456,6 +3492,8 @@ export type ParentTimelineItemFilterInput = {
     createdBy?: UserFilterInput | null | undefined;
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
     /** Filter for nodes of type RemovedFromTrackableEvent */
     isRemovedFromTrackableEventAnd?: RemovedFromTrackableEventFilterInput | null | undefined;
     /** Filter for nodes of type TemplateChangedEvent */
@@ -3505,6 +3543,8 @@ export type PriorityChangedEventFilterInput = {
     createdBy?: UserFilterInput | null | undefined;
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
     issue?: IssueFilterInput | null | undefined;
     /** Filter by lastModifiedAt */
@@ -3716,6 +3756,13 @@ export type ProjectPermissionOrderField =
     /** Order by name */
     | "NAME";
 
+/** Where an Issue, TimelineItem or Comment body originates from. */
+export type ProvenanceKind =
+    /** Written by a sync service, imported from an IMSProject. */
+    | "IMPORTED"
+    /** Made by a user (or API client other than a sync) in this Gropius instance. */
+    | "LOCAL";
+
 /** Filter used to filter PublicTimelineItem */
 export type PublicTimelineItemFilterInput = {
     /** Connects all subformulas via and */
@@ -3726,6 +3773,8 @@ export type PublicTimelineItemFilterInput = {
     createdBy?: UserFilterInput | null | undefined;
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
     /** Filter for nodes of type AbstractTypeChangedEvent */
     isAbstractTypeChangedEventAnd?: AbstractTypeChangedEventFilterInput | null | undefined;
     /** Filter for nodes of type AddedAffectedEntityEvent */
@@ -3804,6 +3853,8 @@ export type RelatedByIssueEventFilterInput = {
     createdBy?: UserFilterInput | null | undefined;
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
     issue?: IssueFilterInput | null | undefined;
     /** Filter by lastModifiedAt */
@@ -4096,6 +4147,8 @@ export type RelationTypeChangedEventFilterInput = {
     createdBy?: UserFilterInput | null | undefined;
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
     /** Filter for nodes of type IncomingRelationTypeChangedEvent */
     isIncomingRelationTypeChangedEventAnd?: IncomingRelationTypeChangedEventFilterInput | null | undefined;
     /** Filter for nodes of type OutgoingRelationTypeChangedEvent */
@@ -4145,6 +4198,8 @@ export type RemovedAffectedEntityEventFilterInput = {
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
     issue?: IssueFilterInput | null | undefined;
     /** Filter by lastModifiedAt */
     lastModifiedAt?: DateTimeFilterInput | null | undefined;
@@ -4172,6 +4227,8 @@ export type RemovedArtefactEventFilterInput = {
     createdBy?: UserFilterInput | null | undefined;
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
     issue?: IssueFilterInput | null | undefined;
     /** Filter by lastModifiedAt */
@@ -4201,6 +4258,8 @@ export type RemovedAssignmentEventFilterInput = {
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
     issue?: IssueFilterInput | null | undefined;
     /** Filter by lastModifiedAt */
     lastModifiedAt?: DateTimeFilterInput | null | undefined;
@@ -4228,6 +4287,8 @@ export type RemovedFromPinnedIssuesEventFilterInput = {
     createdBy?: UserFilterInput | null | undefined;
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
     issue?: IssueFilterInput | null | undefined;
     /** Filter by lastModifiedAt */
@@ -4259,6 +4320,8 @@ export type RemovedFromTrackableEventFilterInput = {
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
     issue?: IssueFilterInput | null | undefined;
     /** Filter by lastModifiedAt */
     lastModifiedAt?: DateTimeFilterInput | null | undefined;
@@ -4286,6 +4349,8 @@ export type RemovedIncomingRelationEventFilterInput = {
     createdBy?: UserFilterInput | null | undefined;
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
     issue?: IssueFilterInput | null | undefined;
     /** Filter by lastModifiedAt */
@@ -4315,6 +4380,8 @@ export type RemovedLabelEventFilterInput = {
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
     issue?: IssueFilterInput | null | undefined;
     /** Filter by lastModifiedAt */
     lastModifiedAt?: DateTimeFilterInput | null | undefined;
@@ -4343,6 +4410,8 @@ export type RemovedOutgoingRelationEventFilterInput = {
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
     issue?: IssueFilterInput | null | undefined;
     /** Filter by lastModifiedAt */
     lastModifiedAt?: DateTimeFilterInput | null | undefined;
@@ -4370,6 +4439,8 @@ export type RemovedRelationEventFilterInput = {
     createdBy?: UserFilterInput | null | undefined;
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
     /** Filter for nodes of type RemovedIncomingRelationEvent */
     isRemovedIncomingRelationEventAnd?: RemovedIncomingRelationEventFilterInput | null | undefined;
     /** Filter for nodes of type RemovedOutgoingRelationEvent */
@@ -4404,6 +4475,8 @@ export type RemovedTemplatedFieldEventFilterInput = {
     fieldName?: StringFilterInput | null | undefined;
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
     issue?: IssueFilterInput | null | undefined;
     /** Filter by lastModifiedAt */
@@ -4443,6 +4516,8 @@ export type StateChangedEventFilterInput = {
     createdBy?: UserFilterInput | null | undefined;
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
     issue?: IssueFilterInput | null | undefined;
     /** Filter by lastModifiedAt */
@@ -4509,6 +4584,44 @@ export type SubTemplateInput = {
     templateFieldSpecifications?: Array<JsonFieldInput> | null | undefined;
 };
 
+/** How the identity of an incoming item was determined */
+export type SyncIdentityDecision =
+    | "CREATED_BY_EXPORT"
+    | "ECHO_MATCH"
+    | "KNOWN_LINK"
+    | "MARKER_OWN_PATH"
+    | "MARKER_TRUSTED"
+    | "MARKER_UNTRUSTED"
+    | "NEW_ORIGINAL"
+    | "NEW_SUSPECTED_COPY"
+    | "OWN_WRITE_ECHO";
+
+/** Kind of a SyncLink */
+export type SyncLinkKind = "COMMENT" | "ISSUE";
+
+/** State of a SyncLink */
+export type SyncLinkState =
+    /** Synced */
+    | "ACTIVE"
+    /** Non-canonical copy of a family in this IMSProject (race resolution), not synced */
+    | "DUPLICATE"
+    /** Circuit breaker / hold-down: recognised but not exported until released */
+    | "HELD"
+    /** Outbound create intent: the native item is being created */
+    | "PENDING"
+    /** The native item or the Gropius node was deleted; kept so it is never re-imported / re-created */
+    | "TOMBSTONE";
+
+/** Trust of a SyncLink */
+export type SyncLinkTrust =
+    /** Normal */
+    | "TRUSTED"
+    /** Joined a family via a marker on a human-authored item: imported, but never pushed outward */
+    | "UNTRUSTED";
+
+/** Severity of a sync notification */
+export type SyncNotificationSeverity = "ERROR" | "INFO" | "WARNING";
+
 /** Filter used to filter SyncPermissionTarget */
 export type SyncPermissionTargetFilterInput = {
     /** Connects all subformulas via and */
@@ -4556,6 +4669,8 @@ export type TemplateChangedEventFilterInput = {
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
     issue?: IssueFilterInput | null | undefined;
     /** Filter by lastModifiedAt */
     lastModifiedAt?: DateTimeFilterInput | null | undefined;
@@ -4588,6 +4703,8 @@ export type TemplatedFieldChangedEventFilterInput = {
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
     issue?: IssueFilterInput | null | undefined;
     /** Filter by lastModifiedAt */
     lastModifiedAt?: DateTimeFilterInput | null | undefined;
@@ -4613,6 +4730,8 @@ export type TimelineItemFilterInput = {
     createdBy?: UserFilterInput | null | undefined;
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
     /** Filter for nodes of type AbstractTypeChangedEvent */
     isAbstractTypeChangedEventAnd?: AbstractTypeChangedEventFilterInput | null | undefined;
     /** Filter for nodes of type AddedAffectedEntityEvent */
@@ -4791,6 +4910,8 @@ export type TitleChangedEventFilterInput = {
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
     issue?: IssueFilterInput | null | undefined;
     /** Filter by lastModifiedAt */
     lastModifiedAt?: DateTimeFilterInput | null | undefined;
@@ -4892,6 +5013,8 @@ export type TypeChangedEventFilterInput = {
     createdBy?: UserFilterInput | null | undefined;
     /** Filter by id */
     id?: IdFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
+    importedFrom?: ImsProjectFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
     issue?: IssueFilterInput | null | undefined;
     /** Filter by lastModifiedAt */
@@ -7906,6 +8029,187 @@ export type GetFilteredPermissionUserListQuery = {
         displayName: string;
         avatar: any;
     }>;
+};
+
+export type GetIssuePublishTargetsQueryVariables = Exact<{
+    id: string;
+    policyField: string;
+}>;
+
+export type GetIssuePublishTargetsQuery = {
+    __typename: "Query";
+    node:
+        | { __typename: "AddedAffectedEntityEvent"; id: string }
+        | { __typename: "AddedArtefactEvent"; id: string }
+        | { __typename: "AddedLabelEvent"; id: string }
+        | { __typename: "AddedToPinnedIssuesEvent"; id: string }
+        | { __typename: "AddedToTrackableEvent"; id: string }
+        | { __typename: "AggregatedIssue"; id: string }
+        | { __typename: "AggregatedIssueRelation"; id: string }
+        | { __typename: "Artefact"; id: string }
+        | { __typename: "ArtefactTemplate"; id: string }
+        | { __typename: "Assignment"; id: string }
+        | { __typename: "AssignmentType"; id: string }
+        | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Body"; id: string }
+        | { __typename: "Component"; id: string }
+        | { __typename: "ComponentPermission"; id: string }
+        | { __typename: "ComponentTemplate"; id: string }
+        | { __typename: "ComponentVersion"; id: string }
+        | { __typename: "ComponentVersionTemplate"; id: string }
+        | { __typename: "FillStyle"; id: string }
+        | { __typename: "GlobalPermission"; id: string }
+        | { __typename: "GropiusUser"; id: string }
+        | { __typename: "IMS"; id: string }
+        | { __typename: "IMSIssue"; id: string }
+        | { __typename: "IMSIssueTemplate"; id: string }
+        | { __typename: "IMSPermission"; id: string }
+        | { __typename: "IMSProject"; id: string }
+        | { __typename: "IMSProjectTemplate"; id: string }
+        | { __typename: "IMSTemplate"; id: string }
+        | { __typename: "IMSUser"; id: string }
+        | { __typename: "IMSUserTemplate"; id: string }
+        | { __typename: "IncomingRelationTypeChangedEvent"; id: string }
+        | { __typename: "Interface"; id: string }
+        | { __typename: "InterfaceDefinition"; id: string }
+        | { __typename: "InterfacePart"; id: string }
+        | { __typename: "InterfacePartTemplate"; id: string }
+        | { __typename: "InterfaceSpecification"; id: string }
+        | { __typename: "InterfaceSpecificationDerivationCondition"; id: string }
+        | { __typename: "InterfaceSpecificationTemplate"; id: string }
+        | { __typename: "InterfaceSpecificationVersion"; id: string }
+        | { __typename: "InterfaceSpecificationVersionTemplate"; id: string }
+        | { __typename: "IntraComponentDependencyParticipant"; id: string }
+        | { __typename: "IntraComponentDependencySpecification"; id: string }
+        | { __typename: "IntraComponentDependencySpecificationType"; id: string }
+        | {
+              __typename: "Issue";
+              id: string;
+              trackables: {
+                  __typename: "TrackableConnection";
+                  nodes: Array<
+                      | {
+                            __typename: "Component";
+                            id: string;
+                            name: string;
+                            syncsTo: {
+                                __typename: "IMSProjectConnection";
+                                nodes: Array<{
+                                    __typename: "IMSProject";
+                                    id: string;
+                                    name: string;
+                                    syncPolicy: any;
+                                    ims: { __typename: "IMS"; id: string; name: string } | null;
+                                }>;
+                            };
+                        }
+                      | {
+                            __typename: "Project";
+                            id: string;
+                            name: string;
+                            syncsTo: {
+                                __typename: "IMSProjectConnection";
+                                nodes: Array<{
+                                    __typename: "IMSProject";
+                                    id: string;
+                                    name: string;
+                                    syncPolicy: any;
+                                    ims: { __typename: "IMS"; id: string; name: string } | null;
+                                }>;
+                            };
+                        }
+                  >;
+              };
+          }
+        | { __typename: "IssueBoard"; id: string }
+        | { __typename: "IssueBoardColumn"; id: string }
+        | { __typename: "IssueBoardItem"; id: string }
+        | { __typename: "IssueComment"; id: string }
+        | { __typename: "IssuePriority"; id: string }
+        | { __typename: "IssueRelation"; id: string }
+        | { __typename: "IssueRelationType"; id: string }
+        | { __typename: "IssueState"; id: string }
+        | { __typename: "IssueTemplate"; id: string }
+        | { __typename: "IssueType"; id: string }
+        | { __typename: "Label"; id: string }
+        | { __typename: "LegalInformation"; id: string }
+        | { __typename: "OutgoingRelationTypeChangedEvent"; id: string }
+        | { __typename: "PriorityChangedEvent"; id: string }
+        | { __typename: "Project"; id: string }
+        | { __typename: "ProjectPermission"; id: string }
+        | { __typename: "RelatedByIssueEvent"; id: string }
+        | { __typename: "Relation"; id: string }
+        | { __typename: "RelationCondition"; id: string }
+        | { __typename: "RelationLayout"; id: string }
+        | { __typename: "RelationPartnerLayout"; id: string }
+        | { __typename: "RelationTemplate"; id: string }
+        | { __typename: "RemovedAffectedEntityEvent"; id: string }
+        | { __typename: "RemovedArtefactEvent"; id: string }
+        | { __typename: "RemovedAssignmentEvent"; id: string }
+        | { __typename: "RemovedFromPinnedIssuesEvent"; id: string }
+        | { __typename: "RemovedFromTrackableEvent"; id: string }
+        | { __typename: "RemovedIncomingRelationEvent"; id: string }
+        | { __typename: "RemovedLabelEvent"; id: string }
+        | { __typename: "RemovedOutgoingRelationEvent"; id: string }
+        | { __typename: "RemovedTemplatedFieldEvent"; id: string }
+        | { __typename: "StateChangedEvent"; id: string }
+        | { __typename: "StrokeStyle"; id: string }
+        | { __typename: "TemplateChangedEvent"; id: string }
+        | { __typename: "TemplatedFieldChangedEvent"; id: string }
+        | { __typename: "TitleChangedEvent"; id: string }
+        | { __typename: "TypeChangedEvent"; id: string }
+        | { __typename: "View"; id: string }
+        | null;
+};
+
+export type PublishIssueToImsProjectMutationVariables = Exact<{
+    issue: string;
+    imsProject: string;
+}>;
+
+export type PublishIssueToImsProjectMutation = {
+    __typename: "Mutation";
+    publishIssueToIMSProject: {
+        __typename: "PublishIssueToIMSProjectPayload";
+        issue: {
+            __typename: "Issue";
+            id: string;
+            publishedTo: {
+                __typename: "IMSProjectConnection";
+                nodes: Array<{
+                    __typename: "IMSProject";
+                    id: string;
+                    name: string;
+                    ims: { __typename: "IMS"; id: string; name: string } | null;
+                }>;
+            };
+        };
+    };
+};
+
+export type UnpublishIssueFromImsProjectMutationVariables = Exact<{
+    issue: string;
+    imsProject: string;
+}>;
+
+export type UnpublishIssueFromImsProjectMutation = {
+    __typename: "Mutation";
+    unpublishIssueFromIMSProject: {
+        __typename: "UnpublishIssueFromIMSProjectPayload";
+        issue: {
+            __typename: "Issue";
+            id: string;
+            publishedTo: {
+                __typename: "IMSProjectConnection";
+                nodes: Array<{
+                    __typename: "IMSProject";
+                    id: string;
+                    name: string;
+                    ims: { __typename: "IMS"; id: string; name: string } | null;
+                }>;
+            };
+        };
+    };
 };
 
 export type UpdateIssueBoardColumnMutationVariables = Exact<{
@@ -12106,6 +12410,123 @@ export type FirstViewsQuery = {
         | null;
 };
 
+export type UnpublishIssueFromImsProjectForChipMutationVariables = Exact<{
+    issue: string;
+    imsProject: string;
+}>;
+
+export type UnpublishIssueFromImsProjectForChipMutation = {
+    __typename: "Mutation";
+    unpublishIssueFromIMSProject: {
+        __typename: "UnpublishIssueFromIMSProjectPayload";
+        issue: {
+            __typename: "Issue";
+            id: string;
+            publishedTo: {
+                __typename: "IMSProjectConnection";
+                nodes: Array<{
+                    __typename: "IMSProject";
+                    id: string;
+                    name: string;
+                    ims: { __typename: "IMS"; id: string; name: string } | null;
+                }>;
+            };
+        };
+    };
+};
+
+export type GetSyncNotificationProjectQueryVariables = Exact<{
+    id: string;
+}>;
+
+export type GetSyncNotificationProjectQuery = {
+    __typename: "Query";
+    node:
+        | { __typename: "AddedAffectedEntityEvent"; id: string }
+        | { __typename: "AddedArtefactEvent"; id: string }
+        | { __typename: "AddedLabelEvent"; id: string }
+        | { __typename: "AddedToPinnedIssuesEvent"; id: string }
+        | { __typename: "AddedToTrackableEvent"; id: string }
+        | { __typename: "AggregatedIssue"; id: string }
+        | { __typename: "AggregatedIssueRelation"; id: string }
+        | { __typename: "Artefact"; id: string }
+        | { __typename: "ArtefactTemplate"; id: string }
+        | { __typename: "Assignment"; id: string }
+        | { __typename: "AssignmentType"; id: string }
+        | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Body"; id: string }
+        | { __typename: "Component"; id: string }
+        | { __typename: "ComponentPermission"; id: string }
+        | { __typename: "ComponentTemplate"; id: string }
+        | { __typename: "ComponentVersion"; id: string }
+        | { __typename: "ComponentVersionTemplate"; id: string }
+        | { __typename: "FillStyle"; id: string }
+        | { __typename: "GlobalPermission"; id: string }
+        | { __typename: "GropiusUser"; id: string }
+        | { __typename: "IMS"; id: string }
+        | { __typename: "IMSIssue"; id: string }
+        | { __typename: "IMSIssueTemplate"; id: string }
+        | { __typename: "IMSPermission"; id: string }
+        | { __typename: "IMSProject"; name: string; id: string; ims: { __typename: "IMS"; id: string } | null }
+        | { __typename: "IMSProjectTemplate"; id: string }
+        | { __typename: "IMSTemplate"; id: string }
+        | { __typename: "IMSUser"; id: string }
+        | { __typename: "IMSUserTemplate"; id: string }
+        | { __typename: "IncomingRelationTypeChangedEvent"; id: string }
+        | { __typename: "Interface"; id: string }
+        | { __typename: "InterfaceDefinition"; id: string }
+        | { __typename: "InterfacePart"; id: string }
+        | { __typename: "InterfacePartTemplate"; id: string }
+        | { __typename: "InterfaceSpecification"; id: string }
+        | { __typename: "InterfaceSpecificationDerivationCondition"; id: string }
+        | { __typename: "InterfaceSpecificationTemplate"; id: string }
+        | { __typename: "InterfaceSpecificationVersion"; id: string }
+        | { __typename: "InterfaceSpecificationVersionTemplate"; id: string }
+        | { __typename: "IntraComponentDependencyParticipant"; id: string }
+        | { __typename: "IntraComponentDependencySpecification"; id: string }
+        | { __typename: "IntraComponentDependencySpecificationType"; id: string }
+        | { __typename: "Issue"; id: string }
+        | { __typename: "IssueBoard"; id: string }
+        | { __typename: "IssueBoardColumn"; id: string }
+        | { __typename: "IssueBoardItem"; id: string }
+        | { __typename: "IssueComment"; id: string }
+        | { __typename: "IssuePriority"; id: string }
+        | { __typename: "IssueRelation"; id: string }
+        | { __typename: "IssueRelationType"; id: string }
+        | { __typename: "IssueState"; id: string }
+        | { __typename: "IssueTemplate"; id: string }
+        | { __typename: "IssueType"; id: string }
+        | { __typename: "Label"; id: string }
+        | { __typename: "LegalInformation"; id: string }
+        | { __typename: "OutgoingRelationTypeChangedEvent"; id: string }
+        | { __typename: "PriorityChangedEvent"; id: string }
+        | { __typename: "Project"; id: string }
+        | { __typename: "ProjectPermission"; id: string }
+        | { __typename: "RelatedByIssueEvent"; id: string }
+        | { __typename: "Relation"; id: string }
+        | { __typename: "RelationCondition"; id: string }
+        | { __typename: "RelationLayout"; id: string }
+        | { __typename: "RelationPartnerLayout"; id: string }
+        | { __typename: "RelationTemplate"; id: string }
+        | { __typename: "RemovedAffectedEntityEvent"; id: string }
+        | { __typename: "RemovedArtefactEvent"; id: string }
+        | { __typename: "RemovedAssignmentEvent"; id: string }
+        | { __typename: "RemovedFromPinnedIssuesEvent"; id: string }
+        | { __typename: "RemovedFromTrackableEvent"; id: string }
+        | { __typename: "RemovedIncomingRelationEvent"; id: string }
+        | { __typename: "RemovedLabelEvent"; id: string }
+        | { __typename: "RemovedOutgoingRelationEvent"; id: string }
+        | { __typename: "RemovedTemplatedFieldEvent"; id: string }
+        | { __typename: "StateChangedEvent"; id: string }
+        | { __typename: "StrokeStyle"; id: string }
+        | { __typename: "TemplateChangedEvent"; id: string }
+        | { __typename: "TemplatedFieldChangedEvent"; id: string }
+        | { __typename: "TitleChangedEvent"; id: string }
+        | { __typename: "TypeChangedEvent"; id: string }
+        | { __typename: "View"; id: string }
+        | null;
+};
+
 export type UpdateBodyForTimelineMutationVariables = Exact<{
     id: string;
     body: string;
@@ -12123,6 +12544,13 @@ export type UpdateBodyForTimelineMutation = {
             bodyLastEditedBy:
                 | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
                 | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+            bodyProvenance: {
+                __typename: "SyncProvenance";
+                kind: ProvenanceKind;
+                projectId: string | null;
+                nativeId: string | null;
+                hops: number;
+            };
         };
     };
 };
@@ -12144,6 +12572,13 @@ export type UpdateIssueCommentForTimelineMutation = {
             bodyLastEditedBy:
                 | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
                 | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+            bodyProvenance: {
+                __typename: "SyncProvenance";
+                kind: ProvenanceKind;
+                projectId: string | null;
+                nativeId: string | null;
+                hops: number;
+            };
         };
     };
 };
@@ -12169,9 +12604,29 @@ export type CreateIssueCommentForTimelineMutation = {
             createdBy:
                 | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
                 | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+            provenance: {
+                __typename: "SyncProvenance";
+                kind: ProvenanceKind;
+                projectId: string | null;
+                nativeId: string | null;
+                hops: number;
+            };
+            importedFrom: {
+                __typename: "IMSProject";
+                id: string;
+                name: string;
+                ims: { __typename: "IMS"; id: string; name: string } | null;
+            } | null;
             bodyLastEditedBy:
                 | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
                 | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+            bodyProvenance: {
+                __typename: "SyncProvenance";
+                kind: ProvenanceKind;
+                projectId: string | null;
+                nativeId: string | null;
+                hops: number;
+            };
         };
     };
 };
@@ -12195,9 +12650,29 @@ export type DeleteIssueCommentForTimelineMutation = {
             createdBy:
                 | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
                 | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+            provenance: {
+                __typename: "SyncProvenance";
+                kind: ProvenanceKind;
+                projectId: string | null;
+                nativeId: string | null;
+                hops: number;
+            };
+            importedFrom: {
+                __typename: "IMSProject";
+                id: string;
+                name: string;
+                ims: { __typename: "IMS"; id: string; name: string } | null;
+            } | null;
             bodyLastEditedBy:
                 | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
                 | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+            bodyProvenance: {
+                __typename: "SyncProvenance";
+                kind: ProvenanceKind;
+                projectId: string | null;
+                nativeId: string | null;
+                hops: number;
+            };
         };
     };
 };
@@ -13413,6 +13888,95 @@ export type DefaultRelationTemplateInfoFragment = {
     description: string;
 };
 
+export type SyncProvenanceInfoFragment = {
+    __typename: "SyncProvenance";
+    kind: ProvenanceKind;
+    projectId: string | null;
+    nativeId: string | null;
+    hops: number;
+};
+
+export type SyncImsProjectInfoFragment = {
+    __typename: "IMSProject";
+    id: string;
+    name: string;
+    ims: { __typename: "IMS"; id: string; name: string } | null;
+};
+
+export type IssueSyncInfoFragment = {
+    __typename: "Issue";
+    origin: string | null;
+    originAliases: Array<string>;
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
+    publishedTo: {
+        __typename: "IMSProjectConnection";
+        nodes: Array<{
+            __typename: "IMSProject";
+            id: string;
+            name: string;
+            ims: { __typename: "IMS"; id: string; name: string } | null;
+        }>;
+    };
+};
+
+export type IssueSyncLinkInfoFragment = {
+    __typename: "IssueSyncLink";
+    id: string;
+    kind: SyncLinkKind;
+    nodeId: string;
+    nativeId: string | null;
+    nativeNumber: string | null;
+    nativeUrl: string | null;
+    origin: string;
+    state: SyncLinkState;
+    trust: SyncLinkTrust;
+    owned: boolean;
+    decision: SyncIdentityDecision;
+    hops: number;
+    lastSyncedAt: any;
+    imsProject: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    };
+};
+
+export type SyncNotificationInfoFragment = {
+    __typename: "SyncNotification";
+    id: string;
+    severity: SyncNotificationSeverity;
+    code: string;
+    message: string;
+    createdAt: any;
+    imsProjectId: string;
+    issueId: string | null;
+    acknowledgedAt: any;
+};
+
+export type ImsProjectSyncStatusInfoFragment = {
+    __typename: "IMSProjectSyncStatus";
+    lastCycleAt: any;
+    lastError: string | null;
+    lastErrorAt: any;
+    commentLinks: number;
+    openNotifications: number;
+    lastNotificationAt: any;
+    issueLinks: Array<{ __typename: "SyncLinkStateCount"; state: SyncLinkState; count: number }>;
+};
+
 type DefaultSyncPermissionTargetInfo_Ims_Fragment = {
     __typename: "IMS";
     id: string;
@@ -13637,6 +14201,19 @@ type DefaultTimelineItemInfo_AddedAffectedEntityEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type DefaultTimelineItemInfo_AddedArtefactEvent_Fragment = {
@@ -13647,6 +14224,19 @@ type DefaultTimelineItemInfo_AddedArtefactEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type DefaultTimelineItemInfo_AddedLabelEvent_Fragment = {
@@ -13657,6 +14247,19 @@ type DefaultTimelineItemInfo_AddedLabelEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type DefaultTimelineItemInfo_AddedToPinnedIssuesEvent_Fragment = {
@@ -13670,6 +14273,19 @@ type DefaultTimelineItemInfo_AddedToPinnedIssuesEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type DefaultTimelineItemInfo_AddedToTrackableEvent_Fragment = {
@@ -13683,6 +14299,19 @@ type DefaultTimelineItemInfo_AddedToTrackableEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type DefaultTimelineItemInfo_Assignment_Fragment = {
@@ -13693,6 +14322,19 @@ type DefaultTimelineItemInfo_Assignment_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
     user:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
@@ -13711,6 +14353,19 @@ type DefaultTimelineItemInfo_AssignmentTypeChangedEvent_Fragment = {
         createdBy:
             | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
             | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+        provenance: {
+            __typename: "SyncProvenance";
+            kind: ProvenanceKind;
+            projectId: string | null;
+            nativeId: string | null;
+            hops: number;
+        };
+        importedFrom: {
+            __typename: "IMSProject";
+            id: string;
+            name: string;
+            ims: { __typename: "IMS"; id: string; name: string } | null;
+        } | null;
         user:
             | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
             | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
@@ -13721,6 +14376,19 @@ type DefaultTimelineItemInfo_AssignmentTypeChangedEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type DefaultTimelineItemInfo_Body_Fragment = {
@@ -13732,9 +14400,29 @@ type DefaultTimelineItemInfo_Body_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
     bodyLastEditedBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    bodyProvenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
 };
 
 type DefaultTimelineItemInfo_IncomingRelationTypeChangedEvent_Fragment = {
@@ -13792,6 +14480,19 @@ type DefaultTimelineItemInfo_IncomingRelationTypeChangedEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type DefaultTimelineItemInfo_IssueComment_Fragment = {
@@ -13805,9 +14506,29 @@ type DefaultTimelineItemInfo_IssueComment_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
     bodyLastEditedBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    bodyProvenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
 };
 
 type DefaultTimelineItemInfo_IssueRelation_Fragment = {
@@ -13817,6 +14538,19 @@ type DefaultTimelineItemInfo_IssueRelation_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
     relatedIssue: {
         __typename: "Issue";
         id: string;
@@ -13904,6 +14638,19 @@ type DefaultTimelineItemInfo_OutgoingRelationTypeChangedEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type DefaultTimelineItemInfo_PriorityChangedEvent_Fragment = {
@@ -13929,6 +14676,19 @@ type DefaultTimelineItemInfo_PriorityChangedEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type DefaultTimelineItemInfo_RelatedByIssueEvent_Fragment = {
@@ -13972,6 +14732,19 @@ type DefaultTimelineItemInfo_RelatedByIssueEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type DefaultTimelineItemInfo_RemovedAffectedEntityEvent_Fragment = {
@@ -14015,6 +14788,19 @@ type DefaultTimelineItemInfo_RemovedAffectedEntityEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type DefaultTimelineItemInfo_RemovedArtefactEvent_Fragment = {
@@ -14025,6 +14811,19 @@ type DefaultTimelineItemInfo_RemovedArtefactEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type DefaultTimelineItemInfo_RemovedAssignmentEvent_Fragment = {
@@ -14039,6 +14838,19 @@ type DefaultTimelineItemInfo_RemovedAssignmentEvent_Fragment = {
         createdBy:
             | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
             | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+        provenance: {
+            __typename: "SyncProvenance";
+            kind: ProvenanceKind;
+            projectId: string | null;
+            nativeId: string | null;
+            hops: number;
+        };
+        importedFrom: {
+            __typename: "IMSProject";
+            id: string;
+            name: string;
+            ims: { __typename: "IMS"; id: string; name: string } | null;
+        } | null;
         user:
             | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
             | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
@@ -14047,6 +14859,19 @@ type DefaultTimelineItemInfo_RemovedAssignmentEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type DefaultTimelineItemInfo_RemovedFromPinnedIssuesEvent_Fragment = {
@@ -14060,6 +14885,19 @@ type DefaultTimelineItemInfo_RemovedFromPinnedIssuesEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type DefaultTimelineItemInfo_RemovedFromTrackableEvent_Fragment = {
@@ -14073,6 +14911,19 @@ type DefaultTimelineItemInfo_RemovedFromTrackableEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type DefaultTimelineItemInfo_RemovedIncomingRelationEvent_Fragment = {
@@ -14116,6 +14967,19 @@ type DefaultTimelineItemInfo_RemovedIncomingRelationEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type DefaultTimelineItemInfo_RemovedLabelEvent_Fragment = {
@@ -14126,6 +14990,19 @@ type DefaultTimelineItemInfo_RemovedLabelEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type DefaultTimelineItemInfo_RemovedOutgoingRelationEvent_Fragment = {
@@ -14169,6 +15046,19 @@ type DefaultTimelineItemInfo_RemovedOutgoingRelationEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type DefaultTimelineItemInfo_RemovedTemplatedFieldEvent_Fragment = {
@@ -14179,6 +15069,19 @@ type DefaultTimelineItemInfo_RemovedTemplatedFieldEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type DefaultTimelineItemInfo_StateChangedEvent_Fragment = {
@@ -14190,6 +15093,19 @@ type DefaultTimelineItemInfo_StateChangedEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type DefaultTimelineItemInfo_TemplateChangedEvent_Fragment = {
@@ -14201,6 +15117,19 @@ type DefaultTimelineItemInfo_TemplateChangedEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type DefaultTimelineItemInfo_TemplatedFieldChangedEvent_Fragment = {
@@ -14213,6 +15142,19 @@ type DefaultTimelineItemInfo_TemplatedFieldChangedEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type DefaultTimelineItemInfo_TitleChangedEvent_Fragment = {
@@ -14224,6 +15166,19 @@ type DefaultTimelineItemInfo_TitleChangedEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type DefaultTimelineItemInfo_TypeChangedEvent_Fragment = {
@@ -14235,6 +15190,19 @@ type DefaultTimelineItemInfo_TypeChangedEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 export type DefaultTimelineItemInfoFragment =
@@ -14274,6 +15242,19 @@ type TimelineItemInfo_AddedAffectedEntityEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type TimelineItemInfo_AddedArtefactEvent_Fragment = {
@@ -14283,6 +15264,19 @@ type TimelineItemInfo_AddedArtefactEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type TimelineItemInfo_AddedLabelEvent_Fragment = {
@@ -14292,6 +15286,19 @@ type TimelineItemInfo_AddedLabelEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type TimelineItemInfo_AddedToPinnedIssuesEvent_Fragment = {
@@ -14301,6 +15308,19 @@ type TimelineItemInfo_AddedToPinnedIssuesEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type TimelineItemInfo_AddedToTrackableEvent_Fragment = {
@@ -14310,6 +15330,19 @@ type TimelineItemInfo_AddedToTrackableEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type TimelineItemInfo_Assignment_Fragment = {
@@ -14319,6 +15352,19 @@ type TimelineItemInfo_Assignment_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type TimelineItemInfo_AssignmentTypeChangedEvent_Fragment = {
@@ -14328,6 +15374,19 @@ type TimelineItemInfo_AssignmentTypeChangedEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type TimelineItemInfo_Body_Fragment = {
@@ -14337,6 +15396,19 @@ type TimelineItemInfo_Body_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type TimelineItemInfo_IncomingRelationTypeChangedEvent_Fragment = {
@@ -14346,6 +15418,19 @@ type TimelineItemInfo_IncomingRelationTypeChangedEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type TimelineItemInfo_IssueComment_Fragment = {
@@ -14355,6 +15440,19 @@ type TimelineItemInfo_IssueComment_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type TimelineItemInfo_IssueRelation_Fragment = {
@@ -14364,6 +15462,19 @@ type TimelineItemInfo_IssueRelation_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type TimelineItemInfo_OutgoingRelationTypeChangedEvent_Fragment = {
@@ -14373,6 +15484,19 @@ type TimelineItemInfo_OutgoingRelationTypeChangedEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type TimelineItemInfo_PriorityChangedEvent_Fragment = {
@@ -14382,6 +15506,19 @@ type TimelineItemInfo_PriorityChangedEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type TimelineItemInfo_RelatedByIssueEvent_Fragment = {
@@ -14391,6 +15528,19 @@ type TimelineItemInfo_RelatedByIssueEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type TimelineItemInfo_RemovedAffectedEntityEvent_Fragment = {
@@ -14400,6 +15550,19 @@ type TimelineItemInfo_RemovedAffectedEntityEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type TimelineItemInfo_RemovedArtefactEvent_Fragment = {
@@ -14409,6 +15572,19 @@ type TimelineItemInfo_RemovedArtefactEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type TimelineItemInfo_RemovedAssignmentEvent_Fragment = {
@@ -14418,6 +15594,19 @@ type TimelineItemInfo_RemovedAssignmentEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type TimelineItemInfo_RemovedFromPinnedIssuesEvent_Fragment = {
@@ -14427,6 +15616,19 @@ type TimelineItemInfo_RemovedFromPinnedIssuesEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type TimelineItemInfo_RemovedFromTrackableEvent_Fragment = {
@@ -14436,6 +15638,19 @@ type TimelineItemInfo_RemovedFromTrackableEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type TimelineItemInfo_RemovedIncomingRelationEvent_Fragment = {
@@ -14445,6 +15660,19 @@ type TimelineItemInfo_RemovedIncomingRelationEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type TimelineItemInfo_RemovedLabelEvent_Fragment = {
@@ -14454,6 +15682,19 @@ type TimelineItemInfo_RemovedLabelEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type TimelineItemInfo_RemovedOutgoingRelationEvent_Fragment = {
@@ -14463,6 +15704,19 @@ type TimelineItemInfo_RemovedOutgoingRelationEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type TimelineItemInfo_RemovedTemplatedFieldEvent_Fragment = {
@@ -14472,6 +15726,19 @@ type TimelineItemInfo_RemovedTemplatedFieldEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type TimelineItemInfo_StateChangedEvent_Fragment = {
@@ -14481,6 +15748,19 @@ type TimelineItemInfo_StateChangedEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type TimelineItemInfo_TemplateChangedEvent_Fragment = {
@@ -14490,6 +15770,19 @@ type TimelineItemInfo_TemplateChangedEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type TimelineItemInfo_TemplatedFieldChangedEvent_Fragment = {
@@ -14499,6 +15792,19 @@ type TimelineItemInfo_TemplatedFieldChangedEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type TimelineItemInfo_TitleChangedEvent_Fragment = {
@@ -14508,6 +15814,19 @@ type TimelineItemInfo_TitleChangedEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type TimelineItemInfo_TypeChangedEvent_Fragment = {
@@ -14517,6 +15836,19 @@ type TimelineItemInfo_TypeChangedEvent_Fragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 export type TimelineItemInfoFragment =
@@ -14590,6 +15922,19 @@ export type AddedAffectedEntityEventTimelineInfoFragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 export type AddedArtefactEventTimelineInfoFragment = {
@@ -14600,6 +15945,19 @@ export type AddedArtefactEventTimelineInfoFragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 export type AddedLabelEventTimelineInfoFragment = {
@@ -14610,6 +15968,19 @@ export type AddedLabelEventTimelineInfoFragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 export type AddedToPinnedIssuesEventTimelineInfoFragment = {
@@ -14623,6 +15994,19 @@ export type AddedToPinnedIssuesEventTimelineInfoFragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 export type AddedToTrackableEventTimelineInfoFragment = {
@@ -14636,6 +16020,19 @@ export type AddedToTrackableEventTimelineInfoFragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 export type AssignmentTimelineInfoFragment = {
@@ -14646,6 +16043,19 @@ export type AssignmentTimelineInfoFragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
     user:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
@@ -14664,6 +16074,19 @@ export type AssignmentTypeChangedEventTimelineInfoFragment = {
         createdBy:
             | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
             | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+        provenance: {
+            __typename: "SyncProvenance";
+            kind: ProvenanceKind;
+            projectId: string | null;
+            nativeId: string | null;
+            hops: number;
+        };
+        importedFrom: {
+            __typename: "IMSProject";
+            id: string;
+            name: string;
+            ims: { __typename: "IMS"; id: string; name: string } | null;
+        } | null;
         user:
             | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
             | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
@@ -14674,6 +16097,19 @@ export type AssignmentTypeChangedEventTimelineInfoFragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 export type BodyTimelineInfoFragment = {
@@ -14685,9 +16121,29 @@ export type BodyTimelineInfoFragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
     bodyLastEditedBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    bodyProvenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
 };
 
 export type IncomingRelationTypeChangedEventTimelineInfoFragment = {
@@ -14745,6 +16201,19 @@ export type IncomingRelationTypeChangedEventTimelineInfoFragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 export type IssueCommentTimelineInfoFragment = {
@@ -14758,9 +16227,29 @@ export type IssueCommentTimelineInfoFragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
     bodyLastEditedBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    bodyProvenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
 };
 
 export type IssueRelationTimelineInfoFragment = {
@@ -14770,6 +16259,19 @@ export type IssueRelationTimelineInfoFragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
     relatedIssue: {
         __typename: "Issue";
         id: string;
@@ -14857,6 +16359,19 @@ export type OutgoingRelationTypeChangedEventTimelineInfoFragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 export type PriorityChangedEventTimelineInfoFragment = {
@@ -14882,6 +16397,19 @@ export type PriorityChangedEventTimelineInfoFragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 export type RelatedByIssueEventTimelineInfoFragment = {
@@ -14925,6 +16453,19 @@ export type RelatedByIssueEventTimelineInfoFragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type RelationTypeChangedEventTimelineInfo_IncomingRelationTypeChangedEvent_Fragment = {
@@ -14948,6 +16489,19 @@ type RelationTypeChangedEventTimelineInfo_IncomingRelationTypeChangedEvent_Fragm
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 type RelationTypeChangedEventTimelineInfo_OutgoingRelationTypeChangedEvent_Fragment = {
@@ -14971,6 +16525,19 @@ type RelationTypeChangedEventTimelineInfo_OutgoingRelationTypeChangedEvent_Fragm
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 export type RelationTypeChangedEventTimelineInfoFragment =
@@ -15018,6 +16585,19 @@ export type RemovedAffectedEntityEventTimelineInfoFragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 export type RemovedArtefactEventTimelineInfoFragment = {
@@ -15028,6 +16608,19 @@ export type RemovedArtefactEventTimelineInfoFragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 export type RemovedAssignmentEventTimelineInfoFragment = {
@@ -15042,6 +16635,19 @@ export type RemovedAssignmentEventTimelineInfoFragment = {
         createdBy:
             | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
             | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+        provenance: {
+            __typename: "SyncProvenance";
+            kind: ProvenanceKind;
+            projectId: string | null;
+            nativeId: string | null;
+            hops: number;
+        };
+        importedFrom: {
+            __typename: "IMSProject";
+            id: string;
+            name: string;
+            ims: { __typename: "IMS"; id: string; name: string } | null;
+        } | null;
         user:
             | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
             | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
@@ -15050,6 +16656,19 @@ export type RemovedAssignmentEventTimelineInfoFragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 export type RemovedFromPinnedIssuesEventTimelineInfoFragment = {
@@ -15063,6 +16682,19 @@ export type RemovedFromPinnedIssuesEventTimelineInfoFragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 export type RemovedFromTrackableEventTimelineInfoFragment = {
@@ -15076,6 +16708,19 @@ export type RemovedFromTrackableEventTimelineInfoFragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 export type RemovedIncomingRelationEventTimelineInfoFragment = {
@@ -15119,6 +16764,19 @@ export type RemovedIncomingRelationEventTimelineInfoFragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 export type RemovedLabelEventTimelineInfoFragment = {
@@ -15129,6 +16787,19 @@ export type RemovedLabelEventTimelineInfoFragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 export type RemovedOutgoingRelationEventTimelineInfoFragment = {
@@ -15172,6 +16843,19 @@ export type RemovedOutgoingRelationEventTimelineInfoFragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 export type RemovedTemplatedFieldEventTimelineInfoFragment = {
@@ -15182,6 +16866,19 @@ export type RemovedTemplatedFieldEventTimelineInfoFragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 export type StateChangedEventTimelineInfoFragment = {
@@ -15193,6 +16890,19 @@ export type StateChangedEventTimelineInfoFragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 export type TemplateChangedEventTimelineInfoFragment = {
@@ -15204,6 +16914,19 @@ export type TemplateChangedEventTimelineInfoFragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 export type TemplatedFieldChangedEventTimelineInfoFragment = {
@@ -15216,6 +16939,19 @@ export type TemplatedFieldChangedEventTimelineInfoFragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 export type TitleChangedEventTimelineInfoFragment = {
@@ -15227,6 +16963,19 @@ export type TitleChangedEventTimelineInfoFragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 export type TypeChangedEventTimelineInfoFragment = {
@@ -15238,6 +16987,19 @@ export type TypeChangedEventTimelineInfoFragment = {
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    provenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
+    importedFrom: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    } | null;
 };
 
 export type IssueTypeTimelineInfoFragment = {
@@ -15366,6 +17128,13 @@ type CommentTimelineInfo_Body_Fragment = {
     bodyLastEditedBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    bodyProvenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
 };
 
 type CommentTimelineInfo_IssueComment_Fragment = {
@@ -15375,6 +17144,13 @@ type CommentTimelineInfo_IssueComment_Fragment = {
     bodyLastEditedBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+    bodyProvenance: {
+        __typename: "SyncProvenance";
+        kind: ProvenanceKind;
+        projectId: string | null;
+        nativeId: string | null;
+        hops: number;
+    };
 };
 
 export type CommentTimelineInfoFragment = CommentTimelineInfo_Body_Fragment | CommentTimelineInfo_IssueComment_Fragment;
@@ -15660,6 +17436,667 @@ export type RemoveIssueStateFromBoardColumnMutationVariables = Exact<{
 export type RemoveIssueStateFromBoardColumnMutation = {
     __typename: "Mutation";
     removeIssueStateFromBoardColumn: { __typename: "IssueBoardColumn"; id: string };
+};
+
+export type GetIssueSyncLinksQueryVariables = Exact<{
+    id: string;
+}>;
+
+export type GetIssueSyncLinksQuery = {
+    __typename: "Query";
+    node:
+        | { __typename: "AddedAffectedEntityEvent"; id: string }
+        | { __typename: "AddedArtefactEvent"; id: string }
+        | { __typename: "AddedLabelEvent"; id: string }
+        | { __typename: "AddedToPinnedIssuesEvent"; id: string }
+        | { __typename: "AddedToTrackableEvent"; id: string }
+        | { __typename: "AggregatedIssue"; id: string }
+        | { __typename: "AggregatedIssueRelation"; id: string }
+        | { __typename: "Artefact"; id: string }
+        | { __typename: "ArtefactTemplate"; id: string }
+        | { __typename: "Assignment"; id: string }
+        | { __typename: "AssignmentType"; id: string }
+        | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Body"; id: string }
+        | { __typename: "Component"; id: string }
+        | { __typename: "ComponentPermission"; id: string }
+        | { __typename: "ComponentTemplate"; id: string }
+        | { __typename: "ComponentVersion"; id: string }
+        | { __typename: "ComponentVersionTemplate"; id: string }
+        | { __typename: "FillStyle"; id: string }
+        | { __typename: "GlobalPermission"; id: string }
+        | { __typename: "GropiusUser"; id: string }
+        | { __typename: "IMS"; id: string }
+        | { __typename: "IMSIssue"; id: string }
+        | { __typename: "IMSIssueTemplate"; id: string }
+        | { __typename: "IMSPermission"; id: string }
+        | { __typename: "IMSProject"; id: string }
+        | { __typename: "IMSProjectTemplate"; id: string }
+        | { __typename: "IMSTemplate"; id: string }
+        | { __typename: "IMSUser"; id: string }
+        | { __typename: "IMSUserTemplate"; id: string }
+        | { __typename: "IncomingRelationTypeChangedEvent"; id: string }
+        | { __typename: "Interface"; id: string }
+        | { __typename: "InterfaceDefinition"; id: string }
+        | { __typename: "InterfacePart"; id: string }
+        | { __typename: "InterfacePartTemplate"; id: string }
+        | { __typename: "InterfaceSpecification"; id: string }
+        | { __typename: "InterfaceSpecificationDerivationCondition"; id: string }
+        | { __typename: "InterfaceSpecificationTemplate"; id: string }
+        | { __typename: "InterfaceSpecificationVersion"; id: string }
+        | { __typename: "InterfaceSpecificationVersionTemplate"; id: string }
+        | { __typename: "IntraComponentDependencyParticipant"; id: string }
+        | { __typename: "IntraComponentDependencySpecification"; id: string }
+        | { __typename: "IntraComponentDependencySpecificationType"; id: string }
+        | {
+              __typename: "Issue";
+              id: string;
+              syncLinks: Array<{
+                  __typename: "IssueSyncLink";
+                  id: string;
+                  kind: SyncLinkKind;
+                  nodeId: string;
+                  nativeId: string | null;
+                  nativeNumber: string | null;
+                  nativeUrl: string | null;
+                  origin: string;
+                  state: SyncLinkState;
+                  trust: SyncLinkTrust;
+                  owned: boolean;
+                  decision: SyncIdentityDecision;
+                  hops: number;
+                  lastSyncedAt: any;
+                  imsProject: {
+                      __typename: "IMSProject";
+                      id: string;
+                      name: string;
+                      ims: { __typename: "IMS"; id: string; name: string } | null;
+                  };
+              }>;
+          }
+        | { __typename: "IssueBoard"; id: string }
+        | { __typename: "IssueBoardColumn"; id: string }
+        | { __typename: "IssueBoardItem"; id: string }
+        | { __typename: "IssueComment"; id: string }
+        | { __typename: "IssuePriority"; id: string }
+        | { __typename: "IssueRelation"; id: string }
+        | { __typename: "IssueRelationType"; id: string }
+        | { __typename: "IssueState"; id: string }
+        | { __typename: "IssueTemplate"; id: string }
+        | { __typename: "IssueType"; id: string }
+        | { __typename: "Label"; id: string }
+        | { __typename: "LegalInformation"; id: string }
+        | { __typename: "OutgoingRelationTypeChangedEvent"; id: string }
+        | { __typename: "PriorityChangedEvent"; id: string }
+        | { __typename: "Project"; id: string }
+        | { __typename: "ProjectPermission"; id: string }
+        | { __typename: "RelatedByIssueEvent"; id: string }
+        | { __typename: "Relation"; id: string }
+        | { __typename: "RelationCondition"; id: string }
+        | { __typename: "RelationLayout"; id: string }
+        | { __typename: "RelationPartnerLayout"; id: string }
+        | { __typename: "RelationTemplate"; id: string }
+        | { __typename: "RemovedAffectedEntityEvent"; id: string }
+        | { __typename: "RemovedArtefactEvent"; id: string }
+        | { __typename: "RemovedAssignmentEvent"; id: string }
+        | { __typename: "RemovedFromPinnedIssuesEvent"; id: string }
+        | { __typename: "RemovedFromTrackableEvent"; id: string }
+        | { __typename: "RemovedIncomingRelationEvent"; id: string }
+        | { __typename: "RemovedLabelEvent"; id: string }
+        | { __typename: "RemovedOutgoingRelationEvent"; id: string }
+        | { __typename: "RemovedTemplatedFieldEvent"; id: string }
+        | { __typename: "StateChangedEvent"; id: string }
+        | { __typename: "StrokeStyle"; id: string }
+        | { __typename: "TemplateChangedEvent"; id: string }
+        | { __typename: "TemplatedFieldChangedEvent"; id: string }
+        | { __typename: "TitleChangedEvent"; id: string }
+        | { __typename: "TypeChangedEvent"; id: string }
+        | { __typename: "View"; id: string }
+        | null;
+};
+
+export type GetIssueSyncNotificationsQueryVariables = Exact<{
+    id: string;
+    includeAcknowledged?: boolean | null | undefined;
+    first?: number | null | undefined;
+}>;
+
+export type GetIssueSyncNotificationsQuery = {
+    __typename: "Query";
+    node:
+        | { __typename: "AddedAffectedEntityEvent"; id: string }
+        | { __typename: "AddedArtefactEvent"; id: string }
+        | { __typename: "AddedLabelEvent"; id: string }
+        | { __typename: "AddedToPinnedIssuesEvent"; id: string }
+        | { __typename: "AddedToTrackableEvent"; id: string }
+        | { __typename: "AggregatedIssue"; id: string }
+        | { __typename: "AggregatedIssueRelation"; id: string }
+        | { __typename: "Artefact"; id: string }
+        | { __typename: "ArtefactTemplate"; id: string }
+        | { __typename: "Assignment"; id: string }
+        | { __typename: "AssignmentType"; id: string }
+        | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Body"; id: string }
+        | { __typename: "Component"; id: string }
+        | { __typename: "ComponentPermission"; id: string }
+        | { __typename: "ComponentTemplate"; id: string }
+        | { __typename: "ComponentVersion"; id: string }
+        | { __typename: "ComponentVersionTemplate"; id: string }
+        | { __typename: "FillStyle"; id: string }
+        | { __typename: "GlobalPermission"; id: string }
+        | { __typename: "GropiusUser"; id: string }
+        | { __typename: "IMS"; id: string }
+        | { __typename: "IMSIssue"; id: string }
+        | { __typename: "IMSIssueTemplate"; id: string }
+        | { __typename: "IMSPermission"; id: string }
+        | { __typename: "IMSProject"; id: string }
+        | { __typename: "IMSProjectTemplate"; id: string }
+        | { __typename: "IMSTemplate"; id: string }
+        | { __typename: "IMSUser"; id: string }
+        | { __typename: "IMSUserTemplate"; id: string }
+        | { __typename: "IncomingRelationTypeChangedEvent"; id: string }
+        | { __typename: "Interface"; id: string }
+        | { __typename: "InterfaceDefinition"; id: string }
+        | { __typename: "InterfacePart"; id: string }
+        | { __typename: "InterfacePartTemplate"; id: string }
+        | { __typename: "InterfaceSpecification"; id: string }
+        | { __typename: "InterfaceSpecificationDerivationCondition"; id: string }
+        | { __typename: "InterfaceSpecificationTemplate"; id: string }
+        | { __typename: "InterfaceSpecificationVersion"; id: string }
+        | { __typename: "InterfaceSpecificationVersionTemplate"; id: string }
+        | { __typename: "IntraComponentDependencyParticipant"; id: string }
+        | { __typename: "IntraComponentDependencySpecification"; id: string }
+        | { __typename: "IntraComponentDependencySpecificationType"; id: string }
+        | {
+              __typename: "Issue";
+              id: string;
+              syncNotifications: Array<{
+                  __typename: "SyncNotification";
+                  id: string;
+                  severity: SyncNotificationSeverity;
+                  code: string;
+                  message: string;
+                  createdAt: any;
+                  imsProjectId: string;
+                  issueId: string | null;
+                  acknowledgedAt: any;
+              }>;
+          }
+        | { __typename: "IssueBoard"; id: string }
+        | { __typename: "IssueBoardColumn"; id: string }
+        | { __typename: "IssueBoardItem"; id: string }
+        | { __typename: "IssueComment"; id: string }
+        | { __typename: "IssuePriority"; id: string }
+        | { __typename: "IssueRelation"; id: string }
+        | { __typename: "IssueRelationType"; id: string }
+        | { __typename: "IssueState"; id: string }
+        | { __typename: "IssueTemplate"; id: string }
+        | { __typename: "IssueType"; id: string }
+        | { __typename: "Label"; id: string }
+        | { __typename: "LegalInformation"; id: string }
+        | { __typename: "OutgoingRelationTypeChangedEvent"; id: string }
+        | { __typename: "PriorityChangedEvent"; id: string }
+        | { __typename: "Project"; id: string }
+        | { __typename: "ProjectPermission"; id: string }
+        | { __typename: "RelatedByIssueEvent"; id: string }
+        | { __typename: "Relation"; id: string }
+        | { __typename: "RelationCondition"; id: string }
+        | { __typename: "RelationLayout"; id: string }
+        | { __typename: "RelationPartnerLayout"; id: string }
+        | { __typename: "RelationTemplate"; id: string }
+        | { __typename: "RemovedAffectedEntityEvent"; id: string }
+        | { __typename: "RemovedArtefactEvent"; id: string }
+        | { __typename: "RemovedAssignmentEvent"; id: string }
+        | { __typename: "RemovedFromPinnedIssuesEvent"; id: string }
+        | { __typename: "RemovedFromTrackableEvent"; id: string }
+        | { __typename: "RemovedIncomingRelationEvent"; id: string }
+        | { __typename: "RemovedLabelEvent"; id: string }
+        | { __typename: "RemovedOutgoingRelationEvent"; id: string }
+        | { __typename: "RemovedTemplatedFieldEvent"; id: string }
+        | { __typename: "StateChangedEvent"; id: string }
+        | { __typename: "StrokeStyle"; id: string }
+        | { __typename: "TemplateChangedEvent"; id: string }
+        | { __typename: "TemplatedFieldChangedEvent"; id: string }
+        | { __typename: "TitleChangedEvent"; id: string }
+        | { __typename: "TypeChangedEvent"; id: string }
+        | { __typename: "View"; id: string }
+        | null;
+};
+
+export type GetImsProjectSyncNotificationsQueryVariables = Exact<{
+    id: string;
+    includeAcknowledged?: boolean | null | undefined;
+    first?: number | null | undefined;
+}>;
+
+export type GetImsProjectSyncNotificationsQuery = {
+    __typename: "Query";
+    node:
+        | { __typename: "AddedAffectedEntityEvent"; id: string }
+        | { __typename: "AddedArtefactEvent"; id: string }
+        | { __typename: "AddedLabelEvent"; id: string }
+        | { __typename: "AddedToPinnedIssuesEvent"; id: string }
+        | { __typename: "AddedToTrackableEvent"; id: string }
+        | { __typename: "AggregatedIssue"; id: string }
+        | { __typename: "AggregatedIssueRelation"; id: string }
+        | { __typename: "Artefact"; id: string }
+        | { __typename: "ArtefactTemplate"; id: string }
+        | { __typename: "Assignment"; id: string }
+        | { __typename: "AssignmentType"; id: string }
+        | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Body"; id: string }
+        | { __typename: "Component"; id: string }
+        | { __typename: "ComponentPermission"; id: string }
+        | { __typename: "ComponentTemplate"; id: string }
+        | { __typename: "ComponentVersion"; id: string }
+        | { __typename: "ComponentVersionTemplate"; id: string }
+        | { __typename: "FillStyle"; id: string }
+        | { __typename: "GlobalPermission"; id: string }
+        | { __typename: "GropiusUser"; id: string }
+        | { __typename: "IMS"; id: string }
+        | { __typename: "IMSIssue"; id: string }
+        | { __typename: "IMSIssueTemplate"; id: string }
+        | { __typename: "IMSPermission"; id: string }
+        | {
+              __typename: "IMSProject";
+              id: string;
+              syncNotifications: Array<{
+                  __typename: "SyncNotification";
+                  id: string;
+                  severity: SyncNotificationSeverity;
+                  code: string;
+                  message: string;
+                  createdAt: any;
+                  imsProjectId: string;
+                  issueId: string | null;
+                  acknowledgedAt: any;
+              }>;
+          }
+        | { __typename: "IMSProjectTemplate"; id: string }
+        | { __typename: "IMSTemplate"; id: string }
+        | { __typename: "IMSUser"; id: string }
+        | { __typename: "IMSUserTemplate"; id: string }
+        | { __typename: "IncomingRelationTypeChangedEvent"; id: string }
+        | { __typename: "Interface"; id: string }
+        | { __typename: "InterfaceDefinition"; id: string }
+        | { __typename: "InterfacePart"; id: string }
+        | { __typename: "InterfacePartTemplate"; id: string }
+        | { __typename: "InterfaceSpecification"; id: string }
+        | { __typename: "InterfaceSpecificationDerivationCondition"; id: string }
+        | { __typename: "InterfaceSpecificationTemplate"; id: string }
+        | { __typename: "InterfaceSpecificationVersion"; id: string }
+        | { __typename: "InterfaceSpecificationVersionTemplate"; id: string }
+        | { __typename: "IntraComponentDependencyParticipant"; id: string }
+        | { __typename: "IntraComponentDependencySpecification"; id: string }
+        | { __typename: "IntraComponentDependencySpecificationType"; id: string }
+        | { __typename: "Issue"; id: string }
+        | { __typename: "IssueBoard"; id: string }
+        | { __typename: "IssueBoardColumn"; id: string }
+        | { __typename: "IssueBoardItem"; id: string }
+        | { __typename: "IssueComment"; id: string }
+        | { __typename: "IssuePriority"; id: string }
+        | { __typename: "IssueRelation"; id: string }
+        | { __typename: "IssueRelationType"; id: string }
+        | { __typename: "IssueState"; id: string }
+        | { __typename: "IssueTemplate"; id: string }
+        | { __typename: "IssueType"; id: string }
+        | { __typename: "Label"; id: string }
+        | { __typename: "LegalInformation"; id: string }
+        | { __typename: "OutgoingRelationTypeChangedEvent"; id: string }
+        | { __typename: "PriorityChangedEvent"; id: string }
+        | { __typename: "Project"; id: string }
+        | { __typename: "ProjectPermission"; id: string }
+        | { __typename: "RelatedByIssueEvent"; id: string }
+        | { __typename: "Relation"; id: string }
+        | { __typename: "RelationCondition"; id: string }
+        | { __typename: "RelationLayout"; id: string }
+        | { __typename: "RelationPartnerLayout"; id: string }
+        | { __typename: "RelationTemplate"; id: string }
+        | { __typename: "RemovedAffectedEntityEvent"; id: string }
+        | { __typename: "RemovedArtefactEvent"; id: string }
+        | { __typename: "RemovedAssignmentEvent"; id: string }
+        | { __typename: "RemovedFromPinnedIssuesEvent"; id: string }
+        | { __typename: "RemovedFromTrackableEvent"; id: string }
+        | { __typename: "RemovedIncomingRelationEvent"; id: string }
+        | { __typename: "RemovedLabelEvent"; id: string }
+        | { __typename: "RemovedOutgoingRelationEvent"; id: string }
+        | { __typename: "RemovedTemplatedFieldEvent"; id: string }
+        | { __typename: "StateChangedEvent"; id: string }
+        | { __typename: "StrokeStyle"; id: string }
+        | { __typename: "TemplateChangedEvent"; id: string }
+        | { __typename: "TemplatedFieldChangedEvent"; id: string }
+        | { __typename: "TitleChangedEvent"; id: string }
+        | { __typename: "TypeChangedEvent"; id: string }
+        | { __typename: "View"; id: string }
+        | null;
+};
+
+export type GetImsProjectSyncStatusQueryVariables = Exact<{
+    id: string;
+}>;
+
+export type GetImsProjectSyncStatusQuery = {
+    __typename: "Query";
+    node:
+        | { __typename: "AddedAffectedEntityEvent"; id: string }
+        | { __typename: "AddedArtefactEvent"; id: string }
+        | { __typename: "AddedLabelEvent"; id: string }
+        | { __typename: "AddedToPinnedIssuesEvent"; id: string }
+        | { __typename: "AddedToTrackableEvent"; id: string }
+        | { __typename: "AggregatedIssue"; id: string }
+        | { __typename: "AggregatedIssueRelation"; id: string }
+        | { __typename: "Artefact"; id: string }
+        | { __typename: "ArtefactTemplate"; id: string }
+        | { __typename: "Assignment"; id: string }
+        | { __typename: "AssignmentType"; id: string }
+        | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Body"; id: string }
+        | { __typename: "Component"; id: string }
+        | { __typename: "ComponentPermission"; id: string }
+        | { __typename: "ComponentTemplate"; id: string }
+        | { __typename: "ComponentVersion"; id: string }
+        | { __typename: "ComponentVersionTemplate"; id: string }
+        | { __typename: "FillStyle"; id: string }
+        | { __typename: "GlobalPermission"; id: string }
+        | { __typename: "GropiusUser"; id: string }
+        | { __typename: "IMS"; id: string }
+        | { __typename: "IMSIssue"; id: string }
+        | { __typename: "IMSIssueTemplate"; id: string }
+        | { __typename: "IMSPermission"; id: string }
+        | {
+              __typename: "IMSProject";
+              id: string;
+              syncStatus: {
+                  __typename: "IMSProjectSyncStatus";
+                  lastCycleAt: any;
+                  lastError: string | null;
+                  lastErrorAt: any;
+                  commentLinks: number;
+                  openNotifications: number;
+                  lastNotificationAt: any;
+                  issueLinks: Array<{ __typename: "SyncLinkStateCount"; state: SyncLinkState; count: number }>;
+              };
+          }
+        | { __typename: "IMSProjectTemplate"; id: string }
+        | { __typename: "IMSTemplate"; id: string }
+        | { __typename: "IMSUser"; id: string }
+        | { __typename: "IMSUserTemplate"; id: string }
+        | { __typename: "IncomingRelationTypeChangedEvent"; id: string }
+        | { __typename: "Interface"; id: string }
+        | { __typename: "InterfaceDefinition"; id: string }
+        | { __typename: "InterfacePart"; id: string }
+        | { __typename: "InterfacePartTemplate"; id: string }
+        | { __typename: "InterfaceSpecification"; id: string }
+        | { __typename: "InterfaceSpecificationDerivationCondition"; id: string }
+        | { __typename: "InterfaceSpecificationTemplate"; id: string }
+        | { __typename: "InterfaceSpecificationVersion"; id: string }
+        | { __typename: "InterfaceSpecificationVersionTemplate"; id: string }
+        | { __typename: "IntraComponentDependencyParticipant"; id: string }
+        | { __typename: "IntraComponentDependencySpecification"; id: string }
+        | { __typename: "IntraComponentDependencySpecificationType"; id: string }
+        | { __typename: "Issue"; id: string }
+        | { __typename: "IssueBoard"; id: string }
+        | { __typename: "IssueBoardColumn"; id: string }
+        | { __typename: "IssueBoardItem"; id: string }
+        | { __typename: "IssueComment"; id: string }
+        | { __typename: "IssuePriority"; id: string }
+        | { __typename: "IssueRelation"; id: string }
+        | { __typename: "IssueRelationType"; id: string }
+        | { __typename: "IssueState"; id: string }
+        | { __typename: "IssueTemplate"; id: string }
+        | { __typename: "IssueType"; id: string }
+        | { __typename: "Label"; id: string }
+        | { __typename: "LegalInformation"; id: string }
+        | { __typename: "OutgoingRelationTypeChangedEvent"; id: string }
+        | { __typename: "PriorityChangedEvent"; id: string }
+        | { __typename: "Project"; id: string }
+        | { __typename: "ProjectPermission"; id: string }
+        | { __typename: "RelatedByIssueEvent"; id: string }
+        | { __typename: "Relation"; id: string }
+        | { __typename: "RelationCondition"; id: string }
+        | { __typename: "RelationLayout"; id: string }
+        | { __typename: "RelationPartnerLayout"; id: string }
+        | { __typename: "RelationTemplate"; id: string }
+        | { __typename: "RemovedAffectedEntityEvent"; id: string }
+        | { __typename: "RemovedArtefactEvent"; id: string }
+        | { __typename: "RemovedAssignmentEvent"; id: string }
+        | { __typename: "RemovedFromPinnedIssuesEvent"; id: string }
+        | { __typename: "RemovedFromTrackableEvent"; id: string }
+        | { __typename: "RemovedIncomingRelationEvent"; id: string }
+        | { __typename: "RemovedLabelEvent"; id: string }
+        | { __typename: "RemovedOutgoingRelationEvent"; id: string }
+        | { __typename: "RemovedTemplatedFieldEvent"; id: string }
+        | { __typename: "StateChangedEvent"; id: string }
+        | { __typename: "StrokeStyle"; id: string }
+        | { __typename: "TemplateChangedEvent"; id: string }
+        | { __typename: "TemplatedFieldChangedEvent"; id: string }
+        | { __typename: "TitleChangedEvent"; id: string }
+        | { __typename: "TypeChangedEvent"; id: string }
+        | { __typename: "View"; id: string }
+        | null;
+};
+
+export type AcknowledgeSyncNotificationMutationVariables = Exact<{
+    id: string;
+}>;
+
+export type AcknowledgeSyncNotificationMutation = {
+    __typename: "Mutation";
+    acknowledgeSyncNotification: {
+        __typename: "AcknowledgeSyncNotificationPayload";
+        syncNotification: {
+            __typename: "SyncNotification";
+            id: string;
+            severity: SyncNotificationSeverity;
+            code: string;
+            message: string;
+            createdAt: any;
+            imsProjectId: string;
+            issueId: string | null;
+            acknowledgedAt: any;
+        };
+    };
+};
+
+export type GetIssueImsIssuesForSyncQueryVariables = Exact<{
+    id: string;
+}>;
+
+export type GetIssueImsIssuesForSyncQuery = {
+    __typename: "Query";
+    node:
+        | { __typename: "AddedAffectedEntityEvent"; id: string }
+        | { __typename: "AddedArtefactEvent"; id: string }
+        | { __typename: "AddedLabelEvent"; id: string }
+        | { __typename: "AddedToPinnedIssuesEvent"; id: string }
+        | { __typename: "AddedToTrackableEvent"; id: string }
+        | { __typename: "AggregatedIssue"; id: string }
+        | { __typename: "AggregatedIssueRelation"; id: string }
+        | { __typename: "Artefact"; id: string }
+        | { __typename: "ArtefactTemplate"; id: string }
+        | { __typename: "Assignment"; id: string }
+        | { __typename: "AssignmentType"; id: string }
+        | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Body"; id: string }
+        | { __typename: "Component"; id: string }
+        | { __typename: "ComponentPermission"; id: string }
+        | { __typename: "ComponentTemplate"; id: string }
+        | { __typename: "ComponentVersion"; id: string }
+        | { __typename: "ComponentVersionTemplate"; id: string }
+        | { __typename: "FillStyle"; id: string }
+        | { __typename: "GlobalPermission"; id: string }
+        | { __typename: "GropiusUser"; id: string }
+        | { __typename: "IMS"; id: string }
+        | { __typename: "IMSIssue"; id: string }
+        | { __typename: "IMSIssueTemplate"; id: string }
+        | { __typename: "IMSPermission"; id: string }
+        | { __typename: "IMSProject"; id: string }
+        | { __typename: "IMSProjectTemplate"; id: string }
+        | { __typename: "IMSTemplate"; id: string }
+        | { __typename: "IMSUser"; id: string }
+        | { __typename: "IMSUserTemplate"; id: string }
+        | { __typename: "IncomingRelationTypeChangedEvent"; id: string }
+        | { __typename: "Interface"; id: string }
+        | { __typename: "InterfaceDefinition"; id: string }
+        | { __typename: "InterfacePart"; id: string }
+        | { __typename: "InterfacePartTemplate"; id: string }
+        | { __typename: "InterfaceSpecification"; id: string }
+        | { __typename: "InterfaceSpecificationDerivationCondition"; id: string }
+        | { __typename: "InterfaceSpecificationTemplate"; id: string }
+        | { __typename: "InterfaceSpecificationVersion"; id: string }
+        | { __typename: "InterfaceSpecificationVersionTemplate"; id: string }
+        | { __typename: "IntraComponentDependencyParticipant"; id: string }
+        | { __typename: "IntraComponentDependencySpecification"; id: string }
+        | { __typename: "IntraComponentDependencySpecificationType"; id: string }
+        | {
+              __typename: "Issue";
+              id: string;
+              imsIssues: {
+                  __typename: "IMSIssueConnection";
+                  nodes: Array<{
+                      __typename: "IMSIssue";
+                      id: string;
+                      imsProject: {
+                          __typename: "IMSProject";
+                          id: string;
+                          name: string;
+                          ims: { __typename: "IMS"; id: string; name: string } | null;
+                      };
+                      templatedFields: Array<{ __typename: "JSONField"; name: string; value: any }>;
+                  }>;
+              };
+          }
+        | { __typename: "IssueBoard"; id: string }
+        | { __typename: "IssueBoardColumn"; id: string }
+        | { __typename: "IssueBoardItem"; id: string }
+        | { __typename: "IssueComment"; id: string }
+        | { __typename: "IssuePriority"; id: string }
+        | { __typename: "IssueRelation"; id: string }
+        | { __typename: "IssueRelationType"; id: string }
+        | { __typename: "IssueState"; id: string }
+        | { __typename: "IssueTemplate"; id: string }
+        | { __typename: "IssueType"; id: string }
+        | { __typename: "Label"; id: string }
+        | { __typename: "LegalInformation"; id: string }
+        | { __typename: "OutgoingRelationTypeChangedEvent"; id: string }
+        | { __typename: "PriorityChangedEvent"; id: string }
+        | { __typename: "Project"; id: string }
+        | { __typename: "ProjectPermission"; id: string }
+        | { __typename: "RelatedByIssueEvent"; id: string }
+        | { __typename: "Relation"; id: string }
+        | { __typename: "RelationCondition"; id: string }
+        | { __typename: "RelationLayout"; id: string }
+        | { __typename: "RelationPartnerLayout"; id: string }
+        | { __typename: "RelationTemplate"; id: string }
+        | { __typename: "RemovedAffectedEntityEvent"; id: string }
+        | { __typename: "RemovedArtefactEvent"; id: string }
+        | { __typename: "RemovedAssignmentEvent"; id: string }
+        | { __typename: "RemovedFromPinnedIssuesEvent"; id: string }
+        | { __typename: "RemovedFromTrackableEvent"; id: string }
+        | { __typename: "RemovedIncomingRelationEvent"; id: string }
+        | { __typename: "RemovedLabelEvent"; id: string }
+        | { __typename: "RemovedOutgoingRelationEvent"; id: string }
+        | { __typename: "RemovedTemplatedFieldEvent"; id: string }
+        | { __typename: "StateChangedEvent"; id: string }
+        | { __typename: "StrokeStyle"; id: string }
+        | { __typename: "TemplateChangedEvent"; id: string }
+        | { __typename: "TemplatedFieldChangedEvent"; id: string }
+        | { __typename: "TitleChangedEvent"; id: string }
+        | { __typename: "TypeChangedEvent"; id: string }
+        | { __typename: "View"; id: string }
+        | null;
+};
+
+export type GetImsProjectLastNotificationQueryVariables = Exact<{
+    id: string;
+}>;
+
+export type GetImsProjectLastNotificationQuery = {
+    __typename: "Query";
+    node:
+        | { __typename: "AddedAffectedEntityEvent"; id: string }
+        | { __typename: "AddedArtefactEvent"; id: string }
+        | { __typename: "AddedLabelEvent"; id: string }
+        | { __typename: "AddedToPinnedIssuesEvent"; id: string }
+        | { __typename: "AddedToTrackableEvent"; id: string }
+        | { __typename: "AggregatedIssue"; id: string }
+        | { __typename: "AggregatedIssueRelation"; id: string }
+        | { __typename: "Artefact"; id: string }
+        | { __typename: "ArtefactTemplate"; id: string }
+        | { __typename: "Assignment"; id: string }
+        | { __typename: "AssignmentType"; id: string }
+        | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Body"; id: string }
+        | { __typename: "Component"; id: string }
+        | { __typename: "ComponentPermission"; id: string }
+        | { __typename: "ComponentTemplate"; id: string }
+        | { __typename: "ComponentVersion"; id: string }
+        | { __typename: "ComponentVersionTemplate"; id: string }
+        | { __typename: "FillStyle"; id: string }
+        | { __typename: "GlobalPermission"; id: string }
+        | { __typename: "GropiusUser"; id: string }
+        | { __typename: "IMS"; id: string }
+        | { __typename: "IMSIssue"; id: string }
+        | { __typename: "IMSIssueTemplate"; id: string }
+        | { __typename: "IMSPermission"; id: string }
+        | { __typename: "IMSProject"; id: string; lastNotification: any }
+        | { __typename: "IMSProjectTemplate"; id: string }
+        | { __typename: "IMSTemplate"; id: string }
+        | { __typename: "IMSUser"; id: string }
+        | { __typename: "IMSUserTemplate"; id: string }
+        | { __typename: "IncomingRelationTypeChangedEvent"; id: string }
+        | { __typename: "Interface"; id: string }
+        | { __typename: "InterfaceDefinition"; id: string }
+        | { __typename: "InterfacePart"; id: string }
+        | { __typename: "InterfacePartTemplate"; id: string }
+        | { __typename: "InterfaceSpecification"; id: string }
+        | { __typename: "InterfaceSpecificationDerivationCondition"; id: string }
+        | { __typename: "InterfaceSpecificationTemplate"; id: string }
+        | { __typename: "InterfaceSpecificationVersion"; id: string }
+        | { __typename: "InterfaceSpecificationVersionTemplate"; id: string }
+        | { __typename: "IntraComponentDependencyParticipant"; id: string }
+        | { __typename: "IntraComponentDependencySpecification"; id: string }
+        | { __typename: "IntraComponentDependencySpecificationType"; id: string }
+        | { __typename: "Issue"; id: string }
+        | { __typename: "IssueBoard"; id: string }
+        | { __typename: "IssueBoardColumn"; id: string }
+        | { __typename: "IssueBoardItem"; id: string }
+        | { __typename: "IssueComment"; id: string }
+        | { __typename: "IssuePriority"; id: string }
+        | { __typename: "IssueRelation"; id: string }
+        | { __typename: "IssueRelationType"; id: string }
+        | { __typename: "IssueState"; id: string }
+        | { __typename: "IssueTemplate"; id: string }
+        | { __typename: "IssueType"; id: string }
+        | { __typename: "Label"; id: string }
+        | { __typename: "LegalInformation"; id: string }
+        | { __typename: "OutgoingRelationTypeChangedEvent"; id: string }
+        | { __typename: "PriorityChangedEvent"; id: string }
+        | { __typename: "Project"; id: string }
+        | { __typename: "ProjectPermission"; id: string }
+        | { __typename: "RelatedByIssueEvent"; id: string }
+        | { __typename: "Relation"; id: string }
+        | { __typename: "RelationCondition"; id: string }
+        | { __typename: "RelationLayout"; id: string }
+        | { __typename: "RelationPartnerLayout"; id: string }
+        | { __typename: "RelationTemplate"; id: string }
+        | { __typename: "RemovedAffectedEntityEvent"; id: string }
+        | { __typename: "RemovedArtefactEvent"; id: string }
+        | { __typename: "RemovedAssignmentEvent"; id: string }
+        | { __typename: "RemovedFromPinnedIssuesEvent"; id: string }
+        | { __typename: "RemovedFromTrackableEvent"; id: string }
+        | { __typename: "RemovedIncomingRelationEvent"; id: string }
+        | { __typename: "RemovedLabelEvent"; id: string }
+        | { __typename: "RemovedOutgoingRelationEvent"; id: string }
+        | { __typename: "RemovedTemplatedFieldEvent"; id: string }
+        | { __typename: "StateChangedEvent"; id: string }
+        | { __typename: "StrokeStyle"; id: string }
+        | { __typename: "TemplateChangedEvent"; id: string }
+        | { __typename: "TemplatedFieldChangedEvent"; id: string }
+        | { __typename: "TitleChangedEvent"; id: string }
+        | { __typename: "TypeChangedEvent"; id: string }
+        | { __typename: "View"; id: string }
+        | null;
 };
 
 export type GetIssueTemplateListQueryVariables = Exact<{
@@ -20683,6 +23120,104 @@ export type GetFilteredImsProjectListQuery = {
     }>;
 };
 
+export type GetImsProjectSyncPermissionsQueryVariables = Exact<{
+    id: string;
+}>;
+
+export type GetImsProjectSyncPermissionsQuery = {
+    __typename: "Query";
+    node:
+        | { __typename: "AddedAffectedEntityEvent"; id: string }
+        | { __typename: "AddedArtefactEvent"; id: string }
+        | { __typename: "AddedLabelEvent"; id: string }
+        | { __typename: "AddedToPinnedIssuesEvent"; id: string }
+        | { __typename: "AddedToTrackableEvent"; id: string }
+        | { __typename: "AggregatedIssue"; id: string }
+        | { __typename: "AggregatedIssueRelation"; id: string }
+        | { __typename: "Artefact"; id: string }
+        | { __typename: "ArtefactTemplate"; id: string }
+        | { __typename: "Assignment"; id: string }
+        | { __typename: "AssignmentType"; id: string }
+        | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Body"; id: string }
+        | { __typename: "Component"; id: string }
+        | { __typename: "ComponentPermission"; id: string }
+        | { __typename: "ComponentTemplate"; id: string }
+        | { __typename: "ComponentVersion"; id: string }
+        | { __typename: "ComponentVersionTemplate"; id: string }
+        | { __typename: "FillStyle"; id: string }
+        | { __typename: "GlobalPermission"; id: string }
+        | { __typename: "GropiusUser"; id: string }
+        | { __typename: "IMS"; id: string }
+        | { __typename: "IMSIssue"; id: string }
+        | { __typename: "IMSIssueTemplate"; id: string }
+        | { __typename: "IMSPermission"; id: string }
+        | {
+              __typename: "IMSProject";
+              id: string;
+              trackable:
+                  | { __typename: "Component"; id: string; manageIMS: boolean }
+                  | { __typename: "Project"; id: string; manageIMS: boolean };
+          }
+        | { __typename: "IMSProjectTemplate"; id: string }
+        | { __typename: "IMSTemplate"; id: string }
+        | { __typename: "IMSUser"; id: string }
+        | { __typename: "IMSUserTemplate"; id: string }
+        | { __typename: "IncomingRelationTypeChangedEvent"; id: string }
+        | { __typename: "Interface"; id: string }
+        | { __typename: "InterfaceDefinition"; id: string }
+        | { __typename: "InterfacePart"; id: string }
+        | { __typename: "InterfacePartTemplate"; id: string }
+        | { __typename: "InterfaceSpecification"; id: string }
+        | { __typename: "InterfaceSpecificationDerivationCondition"; id: string }
+        | { __typename: "InterfaceSpecificationTemplate"; id: string }
+        | { __typename: "InterfaceSpecificationVersion"; id: string }
+        | { __typename: "InterfaceSpecificationVersionTemplate"; id: string }
+        | { __typename: "IntraComponentDependencyParticipant"; id: string }
+        | { __typename: "IntraComponentDependencySpecification"; id: string }
+        | { __typename: "IntraComponentDependencySpecificationType"; id: string }
+        | { __typename: "Issue"; id: string }
+        | { __typename: "IssueBoard"; id: string }
+        | { __typename: "IssueBoardColumn"; id: string }
+        | { __typename: "IssueBoardItem"; id: string }
+        | { __typename: "IssueComment"; id: string }
+        | { __typename: "IssuePriority"; id: string }
+        | { __typename: "IssueRelation"; id: string }
+        | { __typename: "IssueRelationType"; id: string }
+        | { __typename: "IssueState"; id: string }
+        | { __typename: "IssueTemplate"; id: string }
+        | { __typename: "IssueType"; id: string }
+        | { __typename: "Label"; id: string }
+        | { __typename: "LegalInformation"; id: string }
+        | { __typename: "OutgoingRelationTypeChangedEvent"; id: string }
+        | { __typename: "PriorityChangedEvent"; id: string }
+        | { __typename: "Project"; id: string }
+        | { __typename: "ProjectPermission"; id: string }
+        | { __typename: "RelatedByIssueEvent"; id: string }
+        | { __typename: "Relation"; id: string }
+        | { __typename: "RelationCondition"; id: string }
+        | { __typename: "RelationLayout"; id: string }
+        | { __typename: "RelationPartnerLayout"; id: string }
+        | { __typename: "RelationTemplate"; id: string }
+        | { __typename: "RemovedAffectedEntityEvent"; id: string }
+        | { __typename: "RemovedArtefactEvent"; id: string }
+        | { __typename: "RemovedAssignmentEvent"; id: string }
+        | { __typename: "RemovedFromPinnedIssuesEvent"; id: string }
+        | { __typename: "RemovedFromTrackableEvent"; id: string }
+        | { __typename: "RemovedIncomingRelationEvent"; id: string }
+        | { __typename: "RemovedLabelEvent"; id: string }
+        | { __typename: "RemovedOutgoingRelationEvent"; id: string }
+        | { __typename: "RemovedTemplatedFieldEvent"; id: string }
+        | { __typename: "StateChangedEvent"; id: string }
+        | { __typename: "StrokeStyle"; id: string }
+        | { __typename: "TemplateChangedEvent"; id: string }
+        | { __typename: "TemplatedFieldChangedEvent"; id: string }
+        | { __typename: "TitleChangedEvent"; id: string }
+        | { __typename: "TypeChangedEvent"; id: string }
+        | { __typename: "View"; id: string }
+        | null;
+};
+
 export type GetIssueQueryVariables = Exact<{
     id: string;
 }>;
@@ -20739,6 +23274,8 @@ export type GetIssueQuery = {
               title: string;
               createdAt: any;
               lastUpdatedAt: any;
+              origin: string | null;
+              originAliases: Array<string>;
               manageIssues: boolean;
               comment: boolean;
               moderator: boolean;
@@ -20811,6 +23348,19 @@ export type GetIssueQuery = {
                                       displayName: string;
                                       avatar: any;
                                   };
+                            provenance: {
+                                __typename: "SyncProvenance";
+                                kind: ProvenanceKind;
+                                projectId: string | null;
+                                nativeId: string | null;
+                                hops: number;
+                            };
+                            importedFrom: {
+                                __typename: "IMSProject";
+                                id: string;
+                                name: string;
+                                ims: { __typename: "IMS"; id: string; name: string } | null;
+                            } | null;
                         }
                       | {
                             __typename: "AddedArtefactEvent";
@@ -20832,6 +23382,19 @@ export type GetIssueQuery = {
                                       displayName: string;
                                       avatar: any;
                                   };
+                            provenance: {
+                                __typename: "SyncProvenance";
+                                kind: ProvenanceKind;
+                                projectId: string | null;
+                                nativeId: string | null;
+                                hops: number;
+                            };
+                            importedFrom: {
+                                __typename: "IMSProject";
+                                id: string;
+                                name: string;
+                                ims: { __typename: "IMS"; id: string; name: string } | null;
+                            } | null;
                         }
                       | {
                             __typename: "AddedLabelEvent";
@@ -20859,6 +23422,19 @@ export type GetIssueQuery = {
                                       displayName: string;
                                       avatar: any;
                                   };
+                            provenance: {
+                                __typename: "SyncProvenance";
+                                kind: ProvenanceKind;
+                                projectId: string | null;
+                                nativeId: string | null;
+                                hops: number;
+                            };
+                            importedFrom: {
+                                __typename: "IMSProject";
+                                id: string;
+                                name: string;
+                                ims: { __typename: "IMS"; id: string; name: string } | null;
+                            } | null;
                         }
                       | {
                             __typename: "AddedToPinnedIssuesEvent";
@@ -20883,6 +23459,19 @@ export type GetIssueQuery = {
                                       displayName: string;
                                       avatar: any;
                                   };
+                            provenance: {
+                                __typename: "SyncProvenance";
+                                kind: ProvenanceKind;
+                                projectId: string | null;
+                                nativeId: string | null;
+                                hops: number;
+                            };
+                            importedFrom: {
+                                __typename: "IMSProject";
+                                id: string;
+                                name: string;
+                                ims: { __typename: "IMS"; id: string; name: string } | null;
+                            } | null;
                         }
                       | {
                             __typename: "AddedToTrackableEvent";
@@ -20907,6 +23496,19 @@ export type GetIssueQuery = {
                                       displayName: string;
                                       avatar: any;
                                   };
+                            provenance: {
+                                __typename: "SyncProvenance";
+                                kind: ProvenanceKind;
+                                projectId: string | null;
+                                nativeId: string | null;
+                                hops: number;
+                            };
+                            importedFrom: {
+                                __typename: "IMSProject";
+                                id: string;
+                                name: string;
+                                ims: { __typename: "IMS"; id: string; name: string } | null;
+                            } | null;
                         }
                       | {
                             __typename: "Assignment";
@@ -20933,6 +23535,19 @@ export type GetIssueQuery = {
                                       displayName: string;
                                       avatar: any;
                                   };
+                            provenance: {
+                                __typename: "SyncProvenance";
+                                kind: ProvenanceKind;
+                                projectId: string | null;
+                                nativeId: string | null;
+                                hops: number;
+                            };
+                            importedFrom: {
+                                __typename: "IMSProject";
+                                id: string;
+                                name: string;
+                                ims: { __typename: "IMS"; id: string; name: string } | null;
+                            } | null;
                             user:
                                 | {
                                       __typename: "GropiusUser";
@@ -20984,6 +23599,19 @@ export type GetIssueQuery = {
                                           displayName: string;
                                           avatar: any;
                                       };
+                                provenance: {
+                                    __typename: "SyncProvenance";
+                                    kind: ProvenanceKind;
+                                    projectId: string | null;
+                                    nativeId: string | null;
+                                    hops: number;
+                                };
+                                importedFrom: {
+                                    __typename: "IMSProject";
+                                    id: string;
+                                    name: string;
+                                    ims: { __typename: "IMS"; id: string; name: string } | null;
+                                } | null;
                                 user:
                                     | {
                                           __typename: "GropiusUser";
@@ -21033,6 +23661,19 @@ export type GetIssueQuery = {
                                       displayName: string;
                                       avatar: any;
                                   };
+                            provenance: {
+                                __typename: "SyncProvenance";
+                                kind: ProvenanceKind;
+                                projectId: string | null;
+                                nativeId: string | null;
+                                hops: number;
+                            };
+                            importedFrom: {
+                                __typename: "IMSProject";
+                                id: string;
+                                name: string;
+                                ims: { __typename: "IMS"; id: string; name: string } | null;
+                            } | null;
                         }
                       | {
                             __typename: "Body";
@@ -21055,6 +23696,19 @@ export type GetIssueQuery = {
                                       displayName: string;
                                       avatar: any;
                                   };
+                            provenance: {
+                                __typename: "SyncProvenance";
+                                kind: ProvenanceKind;
+                                projectId: string | null;
+                                nativeId: string | null;
+                                hops: number;
+                            };
+                            importedFrom: {
+                                __typename: "IMSProject";
+                                id: string;
+                                name: string;
+                                ims: { __typename: "IMS"; id: string; name: string } | null;
+                            } | null;
                             bodyLastEditedBy:
                                 | {
                                       __typename: "GropiusUser";
@@ -21070,6 +23724,13 @@ export type GetIssueQuery = {
                                       displayName: string;
                                       avatar: any;
                                   };
+                            bodyProvenance: {
+                                __typename: "SyncProvenance";
+                                kind: ProvenanceKind;
+                                projectId: string | null;
+                                nativeId: string | null;
+                                hops: number;
+                            };
                         }
                       | {
                             __typename: "IncomingRelationTypeChangedEvent";
@@ -21138,6 +23799,19 @@ export type GetIssueQuery = {
                                       displayName: string;
                                       avatar: any;
                                   };
+                            provenance: {
+                                __typename: "SyncProvenance";
+                                kind: ProvenanceKind;
+                                projectId: string | null;
+                                nativeId: string | null;
+                                hops: number;
+                            };
+                            importedFrom: {
+                                __typename: "IMSProject";
+                                id: string;
+                                name: string;
+                                ims: { __typename: "IMS"; id: string; name: string } | null;
+                            } | null;
                         }
                       | {
                             __typename: "IssueComment";
@@ -21163,6 +23837,19 @@ export type GetIssueQuery = {
                                       displayName: string;
                                       avatar: any;
                                   };
+                            provenance: {
+                                __typename: "SyncProvenance";
+                                kind: ProvenanceKind;
+                                projectId: string | null;
+                                nativeId: string | null;
+                                hops: number;
+                            };
+                            importedFrom: {
+                                __typename: "IMSProject";
+                                id: string;
+                                name: string;
+                                ims: { __typename: "IMS"; id: string; name: string } | null;
+                            } | null;
                             bodyLastEditedBy:
                                 | {
                                       __typename: "GropiusUser";
@@ -21178,6 +23865,13 @@ export type GetIssueQuery = {
                                       displayName: string;
                                       avatar: any;
                                   };
+                            bodyProvenance: {
+                                __typename: "SyncProvenance";
+                                kind: ProvenanceKind;
+                                projectId: string | null;
+                                nativeId: string | null;
+                                hops: number;
+                            };
                         }
                       | {
                             __typename: "IssueRelation";
@@ -21198,6 +23892,19 @@ export type GetIssueQuery = {
                                       displayName: string;
                                       avatar: any;
                                   };
+                            provenance: {
+                                __typename: "SyncProvenance";
+                                kind: ProvenanceKind;
+                                projectId: string | null;
+                                nativeId: string | null;
+                                hops: number;
+                            };
+                            importedFrom: {
+                                __typename: "IMSProject";
+                                id: string;
+                                name: string;
+                                ims: { __typename: "IMS"; id: string; name: string } | null;
+                            } | null;
                             relatedIssue: {
                                 __typename: "Issue";
                                 id: string;
@@ -21296,6 +24003,19 @@ export type GetIssueQuery = {
                                       displayName: string;
                                       avatar: any;
                                   };
+                            provenance: {
+                                __typename: "SyncProvenance";
+                                kind: ProvenanceKind;
+                                projectId: string | null;
+                                nativeId: string | null;
+                                hops: number;
+                            };
+                            importedFrom: {
+                                __typename: "IMSProject";
+                                id: string;
+                                name: string;
+                                ims: { __typename: "IMS"; id: string; name: string } | null;
+                            } | null;
                         }
                       | {
                             __typename: "PriorityChangedEvent";
@@ -21332,6 +24052,19 @@ export type GetIssueQuery = {
                                       displayName: string;
                                       avatar: any;
                                   };
+                            provenance: {
+                                __typename: "SyncProvenance";
+                                kind: ProvenanceKind;
+                                projectId: string | null;
+                                nativeId: string | null;
+                                hops: number;
+                            };
+                            importedFrom: {
+                                __typename: "IMSProject";
+                                id: string;
+                                name: string;
+                                ims: { __typename: "IMS"; id: string; name: string } | null;
+                            } | null;
                         }
                       | {
                             __typename: "RelatedByIssueEvent";
@@ -21386,6 +24119,19 @@ export type GetIssueQuery = {
                                       displayName: string;
                                       avatar: any;
                                   };
+                            provenance: {
+                                __typename: "SyncProvenance";
+                                kind: ProvenanceKind;
+                                projectId: string | null;
+                                nativeId: string | null;
+                                hops: number;
+                            };
+                            importedFrom: {
+                                __typename: "IMSProject";
+                                id: string;
+                                name: string;
+                                ims: { __typename: "IMS"; id: string; name: string } | null;
+                            } | null;
                         }
                       | {
                             __typename: "RemovedAffectedEntityEvent";
@@ -21449,6 +24195,19 @@ export type GetIssueQuery = {
                                       displayName: string;
                                       avatar: any;
                                   };
+                            provenance: {
+                                __typename: "SyncProvenance";
+                                kind: ProvenanceKind;
+                                projectId: string | null;
+                                nativeId: string | null;
+                                hops: number;
+                            };
+                            importedFrom: {
+                                __typename: "IMSProject";
+                                id: string;
+                                name: string;
+                                ims: { __typename: "IMS"; id: string; name: string } | null;
+                            } | null;
                         }
                       | {
                             __typename: "RemovedArtefactEvent";
@@ -21470,6 +24229,19 @@ export type GetIssueQuery = {
                                       displayName: string;
                                       avatar: any;
                                   };
+                            provenance: {
+                                __typename: "SyncProvenance";
+                                kind: ProvenanceKind;
+                                projectId: string | null;
+                                nativeId: string | null;
+                                hops: number;
+                            };
+                            importedFrom: {
+                                __typename: "IMSProject";
+                                id: string;
+                                name: string;
+                                ims: { __typename: "IMS"; id: string; name: string } | null;
+                            } | null;
                         }
                       | {
                             __typename: "RemovedAssignmentEvent";
@@ -21500,6 +24272,19 @@ export type GetIssueQuery = {
                                           displayName: string;
                                           avatar: any;
                                       };
+                                provenance: {
+                                    __typename: "SyncProvenance";
+                                    kind: ProvenanceKind;
+                                    projectId: string | null;
+                                    nativeId: string | null;
+                                    hops: number;
+                                };
+                                importedFrom: {
+                                    __typename: "IMSProject";
+                                    id: string;
+                                    name: string;
+                                    ims: { __typename: "IMS"; id: string; name: string } | null;
+                                } | null;
                                 user:
                                     | {
                                           __typename: "GropiusUser";
@@ -21537,6 +24322,19 @@ export type GetIssueQuery = {
                                       displayName: string;
                                       avatar: any;
                                   };
+                            provenance: {
+                                __typename: "SyncProvenance";
+                                kind: ProvenanceKind;
+                                projectId: string | null;
+                                nativeId: string | null;
+                                hops: number;
+                            };
+                            importedFrom: {
+                                __typename: "IMSProject";
+                                id: string;
+                                name: string;
+                                ims: { __typename: "IMS"; id: string; name: string } | null;
+                            } | null;
                         }
                       | {
                             __typename: "RemovedFromPinnedIssuesEvent";
@@ -21561,6 +24359,19 @@ export type GetIssueQuery = {
                                       displayName: string;
                                       avatar: any;
                                   };
+                            provenance: {
+                                __typename: "SyncProvenance";
+                                kind: ProvenanceKind;
+                                projectId: string | null;
+                                nativeId: string | null;
+                                hops: number;
+                            };
+                            importedFrom: {
+                                __typename: "IMSProject";
+                                id: string;
+                                name: string;
+                                ims: { __typename: "IMS"; id: string; name: string } | null;
+                            } | null;
                         }
                       | {
                             __typename: "RemovedFromTrackableEvent";
@@ -21585,6 +24396,19 @@ export type GetIssueQuery = {
                                       displayName: string;
                                       avatar: any;
                                   };
+                            provenance: {
+                                __typename: "SyncProvenance";
+                                kind: ProvenanceKind;
+                                projectId: string | null;
+                                nativeId: string | null;
+                                hops: number;
+                            };
+                            importedFrom: {
+                                __typename: "IMSProject";
+                                id: string;
+                                name: string;
+                                ims: { __typename: "IMS"; id: string; name: string } | null;
+                            } | null;
                         }
                       | {
                             __typename: "RemovedIncomingRelationEvent";
@@ -21639,6 +24463,19 @@ export type GetIssueQuery = {
                                       displayName: string;
                                       avatar: any;
                                   };
+                            provenance: {
+                                __typename: "SyncProvenance";
+                                kind: ProvenanceKind;
+                                projectId: string | null;
+                                nativeId: string | null;
+                                hops: number;
+                            };
+                            importedFrom: {
+                                __typename: "IMSProject";
+                                id: string;
+                                name: string;
+                                ims: { __typename: "IMS"; id: string; name: string } | null;
+                            } | null;
                         }
                       | {
                             __typename: "RemovedLabelEvent";
@@ -21666,6 +24503,19 @@ export type GetIssueQuery = {
                                       displayName: string;
                                       avatar: any;
                                   };
+                            provenance: {
+                                __typename: "SyncProvenance";
+                                kind: ProvenanceKind;
+                                projectId: string | null;
+                                nativeId: string | null;
+                                hops: number;
+                            };
+                            importedFrom: {
+                                __typename: "IMSProject";
+                                id: string;
+                                name: string;
+                                ims: { __typename: "IMS"; id: string; name: string } | null;
+                            } | null;
                         }
                       | {
                             __typename: "RemovedOutgoingRelationEvent";
@@ -21720,6 +24570,19 @@ export type GetIssueQuery = {
                                       displayName: string;
                                       avatar: any;
                                   };
+                            provenance: {
+                                __typename: "SyncProvenance";
+                                kind: ProvenanceKind;
+                                projectId: string | null;
+                                nativeId: string | null;
+                                hops: number;
+                            };
+                            importedFrom: {
+                                __typename: "IMSProject";
+                                id: string;
+                                name: string;
+                                ims: { __typename: "IMS"; id: string; name: string } | null;
+                            } | null;
                         }
                       | {
                             __typename: "RemovedTemplatedFieldEvent";
@@ -21741,6 +24604,19 @@ export type GetIssueQuery = {
                                       displayName: string;
                                       avatar: any;
                                   };
+                            provenance: {
+                                __typename: "SyncProvenance";
+                                kind: ProvenanceKind;
+                                projectId: string | null;
+                                nativeId: string | null;
+                                hops: number;
+                            };
+                            importedFrom: {
+                                __typename: "IMSProject";
+                                id: string;
+                                name: string;
+                                ims: { __typename: "IMS"; id: string; name: string } | null;
+                            } | null;
                         }
                       | {
                             __typename: "StateChangedEvent";
@@ -21775,6 +24651,19 @@ export type GetIssueQuery = {
                                       displayName: string;
                                       avatar: any;
                                   };
+                            provenance: {
+                                __typename: "SyncProvenance";
+                                kind: ProvenanceKind;
+                                projectId: string | null;
+                                nativeId: string | null;
+                                hops: number;
+                            };
+                            importedFrom: {
+                                __typename: "IMSProject";
+                                id: string;
+                                name: string;
+                                ims: { __typename: "IMS"; id: string; name: string } | null;
+                            } | null;
                         }
                       | {
                             __typename: "TemplateChangedEvent";
@@ -21797,6 +24686,19 @@ export type GetIssueQuery = {
                                       displayName: string;
                                       avatar: any;
                                   };
+                            provenance: {
+                                __typename: "SyncProvenance";
+                                kind: ProvenanceKind;
+                                projectId: string | null;
+                                nativeId: string | null;
+                                hops: number;
+                            };
+                            importedFrom: {
+                                __typename: "IMSProject";
+                                id: string;
+                                name: string;
+                                ims: { __typename: "IMS"; id: string; name: string } | null;
+                            } | null;
                         }
                       | {
                             __typename: "TemplatedFieldChangedEvent";
@@ -21820,6 +24722,19 @@ export type GetIssueQuery = {
                                       displayName: string;
                                       avatar: any;
                                   };
+                            provenance: {
+                                __typename: "SyncProvenance";
+                                kind: ProvenanceKind;
+                                projectId: string | null;
+                                nativeId: string | null;
+                                hops: number;
+                            };
+                            importedFrom: {
+                                __typename: "IMSProject";
+                                id: string;
+                                name: string;
+                                ims: { __typename: "IMS"; id: string; name: string } | null;
+                            } | null;
                         }
                       | {
                             __typename: "TitleChangedEvent";
@@ -21842,6 +24757,19 @@ export type GetIssueQuery = {
                                       displayName: string;
                                       avatar: any;
                                   };
+                            provenance: {
+                                __typename: "SyncProvenance";
+                                kind: ProvenanceKind;
+                                projectId: string | null;
+                                nativeId: string | null;
+                                hops: number;
+                            };
+                            importedFrom: {
+                                __typename: "IMSProject";
+                                id: string;
+                                name: string;
+                                ims: { __typename: "IMS"; id: string; name: string } | null;
+                            } | null;
                         }
                       | {
                             __typename: "TypeChangedEvent";
@@ -21876,6 +24804,19 @@ export type GetIssueQuery = {
                                       displayName: string;
                                       avatar: any;
                                   };
+                            provenance: {
+                                __typename: "SyncProvenance";
+                                kind: ProvenanceKind;
+                                projectId: string | null;
+                                nativeId: string | null;
+                                hops: number;
+                            };
+                            importedFrom: {
+                                __typename: "IMSProject";
+                                id: string;
+                                name: string;
+                                ims: { __typename: "IMS"; id: string; name: string } | null;
+                            } | null;
                         }
                   >;
               };
@@ -22031,6 +24972,19 @@ export type GetIssueQuery = {
                                 displayName: string;
                                 avatar: any;
                             };
+                      provenance: {
+                          __typename: "SyncProvenance";
+                          kind: ProvenanceKind;
+                          projectId: string | null;
+                          nativeId: string | null;
+                          hops: number;
+                      };
+                      importedFrom: {
+                          __typename: "IMSProject";
+                          id: string;
+                          name: string;
+                          ims: { __typename: "IMS"; id: string; name: string } | null;
+                      } | null;
                       user:
                           | {
                                 __typename: "GropiusUser";
@@ -22073,6 +25027,28 @@ export type GetIssueQuery = {
                   name: string;
                   description: string;
                   templateFieldSpecifications: Array<{ __typename: "JSONField"; name: string; value: any }>;
+              };
+              provenance: {
+                  __typename: "SyncProvenance";
+                  kind: ProvenanceKind;
+                  projectId: string | null;
+                  nativeId: string | null;
+                  hops: number;
+              };
+              importedFrom: {
+                  __typename: "IMSProject";
+                  id: string;
+                  name: string;
+                  ims: { __typename: "IMS"; id: string; name: string } | null;
+              } | null;
+              publishedTo: {
+                  __typename: "IMSProjectConnection";
+                  nodes: Array<{
+                      __typename: "IMSProject";
+                      id: string;
+                      name: string;
+                      ims: { __typename: "IMS"; id: string; name: string } | null;
+                  }>;
               };
           }
         | { __typename: "IssueBoard" }
@@ -22134,6 +25110,19 @@ export type ChangeIssueTypeMutation = {
             createdBy:
                 | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
                 | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+            provenance: {
+                __typename: "SyncProvenance";
+                kind: ProvenanceKind;
+                projectId: string | null;
+                nativeId: string | null;
+                hops: number;
+            };
+            importedFrom: {
+                __typename: "IMSProject";
+                id: string;
+                name: string;
+                ims: { __typename: "IMS"; id: string; name: string } | null;
+            } | null;
         } | null;
     };
 };
@@ -22156,6 +25145,19 @@ export type ChangeIssueStateMutation = {
             createdBy:
                 | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
                 | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+            provenance: {
+                __typename: "SyncProvenance";
+                kind: ProvenanceKind;
+                projectId: string | null;
+                nativeId: string | null;
+                hops: number;
+            };
+            importedFrom: {
+                __typename: "IMSProject";
+                id: string;
+                name: string;
+                ims: { __typename: "IMS"; id: string; name: string } | null;
+            } | null;
         } | null;
     };
 };
@@ -22192,6 +25194,19 @@ export type ChangeIssuePriorityMutation = {
             createdBy:
                 | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
                 | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+            provenance: {
+                __typename: "SyncProvenance";
+                kind: ProvenanceKind;
+                projectId: string | null;
+                nativeId: string | null;
+                hops: number;
+            };
+            importedFrom: {
+                __typename: "IMSProject";
+                id: string;
+                name: string;
+                ims: { __typename: "IMS"; id: string; name: string } | null;
+            } | null;
         } | null;
     };
 };
@@ -22213,6 +25228,19 @@ export type AddLabelToIssueMutation = {
             createdBy:
                 | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
                 | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+            provenance: {
+                __typename: "SyncProvenance";
+                kind: ProvenanceKind;
+                projectId: string | null;
+                nativeId: string | null;
+                hops: number;
+            };
+            importedFrom: {
+                __typename: "IMSProject";
+                id: string;
+                name: string;
+                ims: { __typename: "IMS"; id: string; name: string } | null;
+            } | null;
         } | null;
     };
 };
@@ -22234,6 +25262,19 @@ export type RemoveLabelFromIssueMutation = {
             createdBy:
                 | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
                 | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+            provenance: {
+                __typename: "SyncProvenance";
+                kind: ProvenanceKind;
+                projectId: string | null;
+                nativeId: string | null;
+                hops: number;
+            };
+            importedFrom: {
+                __typename: "IMSProject";
+                id: string;
+                name: string;
+                ims: { __typename: "IMS"; id: string; name: string } | null;
+            } | null;
         } | null;
     };
 };
@@ -22258,6 +25299,19 @@ export type RemoveAssignmentMutation = {
                 createdBy:
                     | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
                     | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+                provenance: {
+                    __typename: "SyncProvenance";
+                    kind: ProvenanceKind;
+                    projectId: string | null;
+                    nativeId: string | null;
+                    hops: number;
+                };
+                importedFrom: {
+                    __typename: "IMSProject";
+                    id: string;
+                    name: string;
+                    ims: { __typename: "IMS"; id: string; name: string } | null;
+                } | null;
                 user:
                     | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
                     | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
@@ -22266,6 +25320,19 @@ export type RemoveAssignmentMutation = {
             createdBy:
                 | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
                 | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+            provenance: {
+                __typename: "SyncProvenance";
+                kind: ProvenanceKind;
+                projectId: string | null;
+                nativeId: string | null;
+                hops: number;
+            };
+            importedFrom: {
+                __typename: "IMSProject";
+                id: string;
+                name: string;
+                ims: { __typename: "IMS"; id: string; name: string } | null;
+            } | null;
         } | null;
     };
 };
@@ -22291,6 +25358,19 @@ export type ChangeAssignmentTypeMutation = {
                 createdBy:
                     | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
                     | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+                provenance: {
+                    __typename: "SyncProvenance";
+                    kind: ProvenanceKind;
+                    projectId: string | null;
+                    nativeId: string | null;
+                    hops: number;
+                };
+                importedFrom: {
+                    __typename: "IMSProject";
+                    id: string;
+                    name: string;
+                    ims: { __typename: "IMS"; id: string; name: string } | null;
+                } | null;
                 user:
                     | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
                     | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
@@ -22301,6 +25381,19 @@ export type ChangeAssignmentTypeMutation = {
             createdBy:
                 | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
                 | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+            provenance: {
+                __typename: "SyncProvenance";
+                kind: ProvenanceKind;
+                projectId: string | null;
+                nativeId: string | null;
+                hops: number;
+            };
+            importedFrom: {
+                __typename: "IMSProject";
+                id: string;
+                name: string;
+                ims: { __typename: "IMS"; id: string; name: string } | null;
+            } | null;
         } | null;
     };
 };
@@ -22322,6 +25415,19 @@ export type CreateAssignmentMutation = {
             createdBy:
                 | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
                 | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+            provenance: {
+                __typename: "SyncProvenance";
+                kind: ProvenanceKind;
+                projectId: string | null;
+                nativeId: string | null;
+                hops: number;
+            };
+            importedFrom: {
+                __typename: "IMSProject";
+                id: string;
+                name: string;
+                ims: { __typename: "IMS"; id: string; name: string } | null;
+            } | null;
             user:
                 | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
                 | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
@@ -22379,6 +25485,19 @@ export type RemoveIssueRelationMutation = {
             createdBy:
                 | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
                 | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+            provenance: {
+                __typename: "SyncProvenance";
+                kind: ProvenanceKind;
+                projectId: string | null;
+                nativeId: string | null;
+                hops: number;
+            };
+            importedFrom: {
+                __typename: "IMSProject";
+                id: string;
+                name: string;
+                ims: { __typename: "IMS"; id: string; name: string } | null;
+            } | null;
         } | null;
     };
 };
@@ -22447,6 +25566,19 @@ export type ChangeIssueRelationTypeMutation = {
             createdBy:
                 | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
                 | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+            provenance: {
+                __typename: "SyncProvenance";
+                kind: ProvenanceKind;
+                projectId: string | null;
+                nativeId: string | null;
+                hops: number;
+            };
+            importedFrom: {
+                __typename: "IMSProject";
+                id: string;
+                name: string;
+                ims: { __typename: "IMS"; id: string; name: string } | null;
+            } | null;
         } | null;
     };
 };
@@ -22467,6 +25599,19 @@ export type CreateIssueRelationMutation = {
             createdBy:
                 | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
                 | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+            provenance: {
+                __typename: "SyncProvenance";
+                kind: ProvenanceKind;
+                projectId: string | null;
+                nativeId: string | null;
+                hops: number;
+            };
+            importedFrom: {
+                __typename: "IMSProject";
+                id: string;
+                name: string;
+                ims: { __typename: "IMS"; id: string; name: string } | null;
+            } | null;
             relatedIssue: {
                 __typename: "Issue";
                 id: string;
@@ -22519,6 +25664,19 @@ export type ChangeIssueTitleMutation = {
             createdBy:
                 | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
                 | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+            provenance: {
+                __typename: "SyncProvenance";
+                kind: ProvenanceKind;
+                projectId: string | null;
+                nativeId: string | null;
+                hops: number;
+            };
+            importedFrom: {
+                __typename: "IMSProject";
+                id: string;
+                name: string;
+                ims: { __typename: "IMS"; id: string; name: string } | null;
+            } | null;
         } | null;
     };
 };
@@ -22577,6 +25735,19 @@ export type AddAffectedEntityToIssueMutation = {
             createdBy:
                 | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
                 | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+            provenance: {
+                __typename: "SyncProvenance";
+                kind: ProvenanceKind;
+                projectId: string | null;
+                nativeId: string | null;
+                hops: number;
+            };
+            importedFrom: {
+                __typename: "IMSProject";
+                id: string;
+                name: string;
+                ims: { __typename: "IMS"; id: string; name: string } | null;
+            } | null;
         } | null;
     };
 };
@@ -22635,6 +25806,19 @@ export type RemoveAffectedEntityFromIssueMutation = {
             createdBy:
                 | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
                 | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+            provenance: {
+                __typename: "SyncProvenance";
+                kind: ProvenanceKind;
+                projectId: string | null;
+                nativeId: string | null;
+                hops: number;
+            };
+            importedFrom: {
+                __typename: "IMSProject";
+                id: string;
+                name: string;
+                ims: { __typename: "IMS"; id: string; name: string } | null;
+            } | null;
         } | null;
     };
 };
@@ -22657,6 +25841,19 @@ export type ChangeIssueTemplatedFieldMutation = {
             createdBy:
                 | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
                 | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+            provenance: {
+                __typename: "SyncProvenance";
+                kind: ProvenanceKind;
+                projectId: string | null;
+                nativeId: string | null;
+                hops: number;
+            };
+            importedFrom: {
+                __typename: "IMSProject";
+                id: string;
+                name: string;
+                ims: { __typename: "IMS"; id: string; name: string } | null;
+            } | null;
         } | null;
     };
 };
@@ -22681,6 +25878,19 @@ export type AddIssueToTrackableMutation = {
             createdBy:
                 | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
                 | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+            provenance: {
+                __typename: "SyncProvenance";
+                kind: ProvenanceKind;
+                projectId: string | null;
+                nativeId: string | null;
+                hops: number;
+            };
+            importedFrom: {
+                __typename: "IMSProject";
+                id: string;
+                name: string;
+                ims: { __typename: "IMS"; id: string; name: string } | null;
+            } | null;
         } | null;
     };
 };
@@ -22705,6 +25915,19 @@ export type RemoveIssueFromTrackableMutation = {
             createdBy:
                 | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
                 | { __typename: "IMSUser"; id: string; username: string | null; displayName: string; avatar: any };
+            provenance: {
+                __typename: "SyncProvenance";
+                kind: ProvenanceKind;
+                projectId: string | null;
+                nativeId: string | null;
+                hops: number;
+            };
+            importedFrom: {
+                __typename: "IMSProject";
+                id: string;
+                name: string;
+                ims: { __typename: "IMS"; id: string; name: string } | null;
+            } | null;
         } | null;
     };
 };
@@ -30256,6 +33479,283 @@ export const DefaultRelationTemplateInfoFragmentDoc = {
         }
     ]
 } as unknown as DocumentNode<DefaultRelationTemplateInfoFragment, unknown>;
+export const SyncProvenanceInfoFragmentDoc = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<SyncProvenanceInfoFragment, unknown>;
+export const SyncImsProjectInfoFragmentDoc = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<SyncImsProjectInfoFragment, unknown>;
+export const IssueSyncInfoFragmentDoc = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "IssueSyncInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Issue" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "origin" } },
+                    { kind: "Field", name: { kind: "Name", value: "originAliases" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "publishedTo" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "nodes" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            {
+                                                kind: "FragmentSpread",
+                                                name: { kind: "Name", value: "SyncIMSProjectInfo" }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<IssueSyncInfoFragment, unknown>;
+export const IssueSyncLinkInfoFragmentDoc = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "IssueSyncLinkInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IssueSyncLink" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "nodeId" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "imsProject" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
+                            ]
+                        }
+                    },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeNumber" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeUrl" } },
+                    { kind: "Field", name: { kind: "Name", value: "origin" } },
+                    { kind: "Field", name: { kind: "Name", value: "state" } },
+                    { kind: "Field", name: { kind: "Name", value: "trust" } },
+                    { kind: "Field", name: { kind: "Name", value: "owned" } },
+                    { kind: "Field", name: { kind: "Name", value: "decision" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } },
+                    { kind: "Field", name: { kind: "Name", value: "lastSyncedAt" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<IssueSyncLinkInfoFragment, unknown>;
+export const SyncNotificationInfoFragmentDoc = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncNotificationInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncNotification" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "severity" } },
+                    { kind: "Field", name: { kind: "Name", value: "code" } },
+                    { kind: "Field", name: { kind: "Name", value: "message" } },
+                    { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+                    { kind: "Field", name: { kind: "Name", value: "imsProjectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "issueId" } },
+                    { kind: "Field", name: { kind: "Name", value: "acknowledgedAt" } }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<SyncNotificationInfoFragment, unknown>;
+export const ImsProjectSyncStatusInfoFragmentDoc = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "IMSProjectSyncStatusInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProjectSyncStatus" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "lastCycleAt" } },
+                    { kind: "Field", name: { kind: "Name", value: "lastError" } },
+                    { kind: "Field", name: { kind: "Name", value: "lastErrorAt" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "issueLinks" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "state" } },
+                                { kind: "Field", name: { kind: "Name", value: "count" } }
+                            ]
+                        }
+                    },
+                    { kind: "Field", name: { kind: "Name", value: "commentLinks" } },
+                    { kind: "Field", name: { kind: "Name", value: "openNotifications" } },
+                    { kind: "Field", name: { kind: "Name", value: "lastNotificationAt" } }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<ImsProjectSyncStatusInfoFragment, unknown>;
 export const AutocompleteTemplateInfoFragmentDoc = {
     kind: "Document",
     definitions: [
@@ -30391,6 +33891,28 @@ export const TimelineItemInfoFragmentDoc = {
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
                             ]
                         }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
+                            ]
+                        }
                     }
                 ]
             }
@@ -30419,6 +33941,46 @@ export const TimelineItemInfoFragmentDoc = {
                 selections: [
                     { kind: "Field", name: { kind: "Name", value: "__typename" } },
                     { kind: "FragmentSpread", name: { kind: "Name", value: "DefaultUserInfo" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
                 ]
             }
         }
@@ -30621,6 +34183,46 @@ export const AddedAffectedEntityEventTimelineInfoFragmentDoc = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "DefaultAffectedByIssueInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "AffectedByIssue" } },
             selectionSet: {
@@ -30764,6 +34366,28 @@ export const AddedAffectedEntityEventTimelineInfoFragmentDoc = {
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
                             ]
                         }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
+                            ]
+                        }
                     }
                 ]
             }
@@ -30855,6 +34479,46 @@ export const AddedArtefactEventTimelineInfoFragmentDoc = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -30871,6 +34535,28 @@ export const AddedArtefactEventTimelineInfoFragmentDoc = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -30979,6 +34665,46 @@ export const AddedLabelEventTimelineInfoFragmentDoc = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "DefaultLabelInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Label" } },
             selectionSet: {
@@ -31010,6 +34736,28 @@ export const AddedLabelEventTimelineInfoFragmentDoc = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -31135,6 +34883,46 @@ export const AddedToPinnedIssuesEventTimelineInfoFragmentDoc = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "DefaultTrackableInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Trackable" } },
             selectionSet: {
@@ -31165,6 +34953,28 @@ export const AddedToPinnedIssuesEventTimelineInfoFragmentDoc = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -31240,6 +35050,46 @@ export const AddedToTrackableEventTimelineInfoFragmentDoc = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "DefaultTrackableInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Trackable" } },
             selectionSet: {
@@ -31270,6 +35120,28 @@ export const AddedToTrackableEventTimelineInfoFragmentDoc = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -31476,6 +35348,46 @@ export const AssignmentTimelineInfoFragmentDoc = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "DefaultAssignmentTypeInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "AssignmentType" } },
             selectionSet: {
@@ -31506,6 +35418,28 @@ export const AssignmentTimelineInfoFragmentDoc = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -31639,6 +35573,46 @@ export const AssignmentTypeChangedEventTimelineInfoFragmentDoc = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -31655,6 +35629,28 @@ export const AssignmentTypeChangedEventTimelineInfoFragmentDoc = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -31770,6 +35766,17 @@ export const CommentTimelineInfoFragmentDoc = {
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
                             ]
                         }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "bodyProvenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
                     }
                 ]
             }
@@ -31798,6 +35805,21 @@ export const CommentTimelineInfoFragmentDoc = {
                 selections: [
                     { kind: "Field", name: { kind: "Name", value: "__typename" } },
                     { kind: "FragmentSpread", name: { kind: "Name", value: "DefaultUserInfo" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
                 ]
             }
         }
@@ -31848,6 +35870,46 @@ export const BodyTimelineInfoFragmentDoc = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -31864,6 +35926,28 @@ export const BodyTimelineInfoFragmentDoc = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -31888,6 +35972,17 @@ export const BodyTimelineInfoFragmentDoc = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "bodyProvenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
                             ]
                         }
                     }
@@ -31990,6 +36085,46 @@ export const RelationTypeChangedEventTimelineInfoFragmentDoc = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -32006,6 +36141,28 @@ export const RelationTypeChangedEventTimelineInfoFragmentDoc = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -32584,6 +36741,46 @@ export const IncomingRelationTypeChangedEventTimelineInfoFragmentDoc = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -32600,6 +36797,28 @@ export const IncomingRelationTypeChangedEventTimelineInfoFragmentDoc = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -32904,6 +37123,46 @@ export const IssueCommentTimelineInfoFragmentDoc = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -32920,6 +37179,28 @@ export const IssueCommentTimelineInfoFragmentDoc = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -32944,6 +37225,17 @@ export const IssueCommentTimelineInfoFragmentDoc = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "bodyProvenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
                             ]
                         }
                     }
@@ -33199,6 +37491,46 @@ export const IssueRelationTimelineInfoFragmentDoc = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "IssueRelationTypeTimelineInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IssueRelationType" } },
             selectionSet: {
@@ -33390,6 +37722,28 @@ export const IssueRelationTimelineInfoFragmentDoc = {
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
                             ]
                         }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
+                            ]
+                        }
                     }
                 ]
             }
@@ -33478,6 +37832,46 @@ export const OutgoingRelationTypeChangedEventTimelineInfoFragmentDoc = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -33494,6 +37888,28 @@ export const OutgoingRelationTypeChangedEventTimelineInfoFragmentDoc = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -33840,6 +38256,46 @@ export const PriorityChangedEventTimelineInfoFragmentDoc = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "DefaultIssuePriorityInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IssuePriority" } },
             selectionSet: {
@@ -33872,6 +38328,28 @@ export const PriorityChangedEventTimelineInfoFragmentDoc = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -33945,6 +38423,46 @@ export const RelatedByIssueEventTimelineInfoFragmentDoc = {
                 selections: [
                     { kind: "Field", name: { kind: "Name", value: "__typename" } },
                     { kind: "FragmentSpread", name: { kind: "Name", value: "DefaultUserInfo" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
                 ]
             }
         },
@@ -34141,6 +38659,28 @@ export const RelatedByIssueEventTimelineInfoFragmentDoc = {
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
                             ]
                         }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
+                            ]
+                        }
                     }
                 ]
             }
@@ -34221,6 +38761,46 @@ export const RemovedAffectedEntityEventTimelineInfoFragmentDoc = {
                 selections: [
                     { kind: "Field", name: { kind: "Name", value: "__typename" } },
                     { kind: "FragmentSpread", name: { kind: "Name", value: "DefaultUserInfo" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
                 ]
             }
         },
@@ -34369,6 +38949,28 @@ export const RemovedAffectedEntityEventTimelineInfoFragmentDoc = {
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
                             ]
                         }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
+                            ]
+                        }
                     }
                 ]
             }
@@ -34442,6 +39044,46 @@ export const RemovedArtefactEventTimelineInfoFragmentDoc = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -34458,6 +39100,28 @@ export const RemovedArtefactEventTimelineInfoFragmentDoc = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -34534,6 +39198,46 @@ export const RemovedAssignmentEventTimelineInfoFragmentDoc = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -34550,6 +39254,28 @@ export const RemovedAssignmentEventTimelineInfoFragmentDoc = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -34697,6 +39423,46 @@ export const RemovedFromPinnedIssuesEventTimelineInfoFragmentDoc = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "DefaultTrackableInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Trackable" } },
             selectionSet: {
@@ -34727,6 +39493,28 @@ export const RemovedFromPinnedIssuesEventTimelineInfoFragmentDoc = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -34802,6 +39590,46 @@ export const RemovedFromTrackableEventTimelineInfoFragmentDoc = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "DefaultTrackableInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Trackable" } },
             selectionSet: {
@@ -34832,6 +39660,28 @@ export const RemovedFromTrackableEventTimelineInfoFragmentDoc = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -34905,6 +39755,46 @@ export const RemovedIncomingRelationEventTimelineInfoFragmentDoc = {
                 selections: [
                     { kind: "Field", name: { kind: "Name", value: "__typename" } },
                     { kind: "FragmentSpread", name: { kind: "Name", value: "DefaultUserInfo" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
                 ]
             }
         },
@@ -35099,6 +39989,28 @@ export const RemovedIncomingRelationEventTimelineInfoFragmentDoc = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -35186,6 +40098,46 @@ export const RemovedLabelEventTimelineInfoFragmentDoc = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "DefaultLabelInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Label" } },
             selectionSet: {
@@ -35217,6 +40169,28 @@ export const RemovedLabelEventTimelineInfoFragmentDoc = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -35290,6 +40264,46 @@ export const RemovedOutgoingRelationEventTimelineInfoFragmentDoc = {
                 selections: [
                     { kind: "Field", name: { kind: "Name", value: "__typename" } },
                     { kind: "FragmentSpread", name: { kind: "Name", value: "DefaultUserInfo" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
                 ]
             }
         },
@@ -35486,6 +40500,28 @@ export const RemovedOutgoingRelationEventTimelineInfoFragmentDoc = {
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
                             ]
                         }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
+                            ]
+                        }
                     }
                 ]
             }
@@ -35561,6 +40597,46 @@ export const RemovedTemplatedFieldEventTimelineInfoFragmentDoc = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -35577,6 +40653,28 @@ export const RemovedTemplatedFieldEventTimelineInfoFragmentDoc = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -35683,6 +40781,46 @@ export const StateChangedEventTimelineInfoFragmentDoc = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "DefaultIssueStateInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IssueState" } },
             selectionSet: {
@@ -35714,6 +40852,28 @@ export const StateChangedEventTimelineInfoFragmentDoc = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -35818,6 +40978,46 @@ export const TemplateChangedEventTimelineInfoFragmentDoc = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -35834,6 +41034,28 @@ export const TemplateChangedEventTimelineInfoFragmentDoc = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -35902,6 +41124,46 @@ export const TemplatedFieldChangedEventTimelineInfoFragmentDoc = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -35918,6 +41180,28 @@ export const TemplatedFieldChangedEventTimelineInfoFragmentDoc = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -35972,6 +41256,46 @@ export const TitleChangedEventTimelineInfoFragmentDoc = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -35988,6 +41312,28 @@ export const TitleChangedEventTimelineInfoFragmentDoc = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -36116,6 +41462,46 @@ export const TypeChangedEventTimelineInfoFragmentDoc = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "DefaultIssueTypeInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IssueType" } },
             selectionSet: {
@@ -36147,6 +41533,28 @@ export const TypeChangedEventTimelineInfoFragmentDoc = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -36617,6 +42025,46 @@ export const DefaultTimelineItemInfoFragmentDoc = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -36633,6 +42081,28 @@ export const DefaultTimelineItemInfoFragmentDoc = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -36944,6 +42414,17 @@ export const DefaultTimelineItemInfoFragmentDoc = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "bodyProvenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
                             ]
                         }
                     }
@@ -43188,6 +48669,437 @@ export const GetFilteredPermissionUserListDocument = {
         }
     ]
 } as unknown as DocumentNode<GetFilteredPermissionUserListQuery, GetFilteredPermissionUserListQueryVariables>;
+export const GetIssuePublishTargetsDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "query",
+            name: { kind: "Name", value: "getIssuePublishTargets" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                },
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "policyField" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "String" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "node" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "id" },
+                                value: { kind: "Variable", name: { kind: "Name", value: "id" } }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                {
+                                    kind: "InlineFragment",
+                                    typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Issue" } },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            {
+                                                kind: "Field",
+                                                name: { kind: "Name", value: "trackables" },
+                                                selectionSet: {
+                                                    kind: "SelectionSet",
+                                                    selections: [
+                                                        { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                                        {
+                                                            kind: "Field",
+                                                            name: { kind: "Name", value: "nodes" },
+                                                            selectionSet: {
+                                                                kind: "SelectionSet",
+                                                                selections: [
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: { kind: "Name", value: "__typename" }
+                                                                    },
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: { kind: "Name", value: "id" }
+                                                                    },
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: { kind: "Name", value: "name" }
+                                                                    },
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: { kind: "Name", value: "syncsTo" },
+                                                                        selectionSet: {
+                                                                            kind: "SelectionSet",
+                                                                            selections: [
+                                                                                {
+                                                                                    kind: "Field",
+                                                                                    name: {
+                                                                                        kind: "Name",
+                                                                                        value: "__typename"
+                                                                                    }
+                                                                                },
+                                                                                {
+                                                                                    kind: "Field",
+                                                                                    name: {
+                                                                                        kind: "Name",
+                                                                                        value: "nodes"
+                                                                                    },
+                                                                                    selectionSet: {
+                                                                                        kind: "SelectionSet",
+                                                                                        selections: [
+                                                                                            {
+                                                                                                kind: "Field",
+                                                                                                name: {
+                                                                                                    kind: "Name",
+                                                                                                    value: "__typename"
+                                                                                                }
+                                                                                            },
+                                                                                            {
+                                                                                                kind: "FragmentSpread",
+                                                                                                name: {
+                                                                                                    kind: "Name",
+                                                                                                    value: "SyncIMSProjectInfo"
+                                                                                                }
+                                                                                            },
+                                                                                            {
+                                                                                                kind: "Field",
+                                                                                                alias: {
+                                                                                                    kind: "Name",
+                                                                                                    value: "syncPolicy"
+                                                                                                },
+                                                                                                name: {
+                                                                                                    kind: "Name",
+                                                                                                    value: "templatedField"
+                                                                                                },
+                                                                                                arguments: [
+                                                                                                    {
+                                                                                                        kind: "Argument",
+                                                                                                        name: {
+                                                                                                            kind: "Name",
+                                                                                                            value: "name"
+                                                                                                        },
+                                                                                                        value: {
+                                                                                                            kind: "Variable",
+                                                                                                            name: {
+                                                                                                                kind: "Name",
+                                                                                                                value: "policyField"
+                                                                                                            }
+                                                                                                        }
+                                                                                                    }
+                                                                                                ]
+                                                                                            }
+                                                                                        ]
+                                                                                    }
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    }
+                                                                ]
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<GetIssuePublishTargetsQuery, GetIssuePublishTargetsQueryVariables>;
+export const PublishIssueToImsProjectDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "mutation",
+            name: { kind: "Name", value: "publishIssueToIMSProject" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "issue" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                },
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "imsProject" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "publishIssueToIMSProject" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "input" },
+                                value: {
+                                    kind: "ObjectValue",
+                                    fields: [
+                                        {
+                                            kind: "ObjectField",
+                                            name: { kind: "Name", value: "issue" },
+                                            value: { kind: "Variable", name: { kind: "Name", value: "issue" } }
+                                        },
+                                        {
+                                            kind: "ObjectField",
+                                            name: { kind: "Name", value: "imsProject" },
+                                            value: { kind: "Variable", name: { kind: "Name", value: "imsProject" } }
+                                        }
+                                    ]
+                                }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "issue" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "id" } },
+                                            {
+                                                kind: "Field",
+                                                name: { kind: "Name", value: "publishedTo" },
+                                                selectionSet: {
+                                                    kind: "SelectionSet",
+                                                    selections: [
+                                                        { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                                        {
+                                                            kind: "Field",
+                                                            name: { kind: "Name", value: "nodes" },
+                                                            selectionSet: {
+                                                                kind: "SelectionSet",
+                                                                selections: [
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: { kind: "Name", value: "__typename" }
+                                                                    },
+                                                                    {
+                                                                        kind: "FragmentSpread",
+                                                                        name: {
+                                                                            kind: "Name",
+                                                                            value: "SyncIMSProjectInfo"
+                                                                        }
+                                                                    }
+                                                                ]
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<PublishIssueToImsProjectMutation, PublishIssueToImsProjectMutationVariables>;
+export const UnpublishIssueFromImsProjectDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "mutation",
+            name: { kind: "Name", value: "unpublishIssueFromIMSProject" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "issue" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                },
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "imsProject" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "unpublishIssueFromIMSProject" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "input" },
+                                value: {
+                                    kind: "ObjectValue",
+                                    fields: [
+                                        {
+                                            kind: "ObjectField",
+                                            name: { kind: "Name", value: "issue" },
+                                            value: { kind: "Variable", name: { kind: "Name", value: "issue" } }
+                                        },
+                                        {
+                                            kind: "ObjectField",
+                                            name: { kind: "Name", value: "imsProject" },
+                                            value: { kind: "Variable", name: { kind: "Name", value: "imsProject" } }
+                                        }
+                                    ]
+                                }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "issue" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "id" } },
+                                            {
+                                                kind: "Field",
+                                                name: { kind: "Name", value: "publishedTo" },
+                                                selectionSet: {
+                                                    kind: "SelectionSet",
+                                                    selections: [
+                                                        { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                                        {
+                                                            kind: "Field",
+                                                            name: { kind: "Name", value: "nodes" },
+                                                            selectionSet: {
+                                                                kind: "SelectionSet",
+                                                                selections: [
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: { kind: "Name", value: "__typename" }
+                                                                    },
+                                                                    {
+                                                                        kind: "FragmentSpread",
+                                                                        name: {
+                                                                            kind: "Name",
+                                                                            value: "SyncIMSProjectInfo"
+                                                                        }
+                                                                    }
+                                                                ]
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<UnpublishIssueFromImsProjectMutation, UnpublishIssueFromImsProjectMutationVariables>;
 export const UpdateIssueBoardColumnDocument = {
     kind: "Document",
     definitions: [
@@ -54280,6 +60192,197 @@ export const FirstViewsDocument = {
         }
     ]
 } as unknown as DocumentNode<FirstViewsQuery, FirstViewsQueryVariables>;
+export const UnpublishIssueFromImsProjectForChipDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "mutation",
+            name: { kind: "Name", value: "unpublishIssueFromIMSProjectForChip" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "issue" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                },
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "imsProject" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "unpublishIssueFromIMSProject" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "input" },
+                                value: {
+                                    kind: "ObjectValue",
+                                    fields: [
+                                        {
+                                            kind: "ObjectField",
+                                            name: { kind: "Name", value: "issue" },
+                                            value: { kind: "Variable", name: { kind: "Name", value: "issue" } }
+                                        },
+                                        {
+                                            kind: "ObjectField",
+                                            name: { kind: "Name", value: "imsProject" },
+                                            value: { kind: "Variable", name: { kind: "Name", value: "imsProject" } }
+                                        }
+                                    ]
+                                }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "issue" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "id" } },
+                                            {
+                                                kind: "Field",
+                                                name: { kind: "Name", value: "publishedTo" },
+                                                selectionSet: {
+                                                    kind: "SelectionSet",
+                                                    selections: [
+                                                        { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                                        {
+                                                            kind: "Field",
+                                                            name: { kind: "Name", value: "nodes" },
+                                                            selectionSet: {
+                                                                kind: "SelectionSet",
+                                                                selections: [
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: { kind: "Name", value: "__typename" }
+                                                                    },
+                                                                    {
+                                                                        kind: "FragmentSpread",
+                                                                        name: {
+                                                                            kind: "Name",
+                                                                            value: "SyncIMSProjectInfo"
+                                                                        }
+                                                                    }
+                                                                ]
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<
+    UnpublishIssueFromImsProjectForChipMutation,
+    UnpublishIssueFromImsProjectForChipMutationVariables
+>;
+export const GetSyncNotificationProjectDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "query",
+            name: { kind: "Name", value: "getSyncNotificationProject" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "node" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "id" },
+                                value: { kind: "Variable", name: { kind: "Name", value: "id" } }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                {
+                                    kind: "InlineFragment",
+                                    typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "name" } },
+                                            {
+                                                kind: "Field",
+                                                name: { kind: "Name", value: "ims" },
+                                                selectionSet: {
+                                                    kind: "SelectionSet",
+                                                    selections: [
+                                                        { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                                        { kind: "Field", name: { kind: "Name", value: "id" } }
+                                                    ]
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<GetSyncNotificationProjectQuery, GetSyncNotificationProjectQueryVariables>;
 export const UpdateBodyForTimelineDocument = {
     kind: "Document",
     definitions: [
@@ -54354,6 +60457,20 @@ export const UpdateBodyForTimelineDocument = {
                                                         }
                                                     ]
                                                 }
+                                            },
+                                            {
+                                                kind: "Field",
+                                                name: { kind: "Name", value: "bodyProvenance" },
+                                                selectionSet: {
+                                                    kind: "SelectionSet",
+                                                    selections: [
+                                                        { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                                        {
+                                                            kind: "FragmentSpread",
+                                                            name: { kind: "Name", value: "SyncProvenanceInfo" }
+                                                        }
+                                                    ]
+                                                }
                                             }
                                         ]
                                     }
@@ -54376,6 +60493,21 @@ export const UpdateBodyForTimelineDocument = {
                     { kind: "Field", name: { kind: "Name", value: "username" } },
                     { kind: "Field", name: { kind: "Name", value: "displayName" } },
                     { kind: "Field", name: { kind: "Name", value: "avatar" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
                 ]
             }
         }
@@ -54455,6 +60587,20 @@ export const UpdateIssueCommentForTimelineDocument = {
                                                         }
                                                     ]
                                                 }
+                                            },
+                                            {
+                                                kind: "Field",
+                                                name: { kind: "Name", value: "bodyProvenance" },
+                                                selectionSet: {
+                                                    kind: "SelectionSet",
+                                                    selections: [
+                                                        { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                                        {
+                                                            kind: "FragmentSpread",
+                                                            name: { kind: "Name", value: "SyncProvenanceInfo" }
+                                                        }
+                                                    ]
+                                                }
                                             }
                                         ]
                                     }
@@ -54477,6 +60623,21 @@ export const UpdateIssueCommentForTimelineDocument = {
                     { kind: "Field", name: { kind: "Name", value: "username" } },
                     { kind: "Field", name: { kind: "Name", value: "displayName" } },
                     { kind: "Field", name: { kind: "Name", value: "avatar" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
                 ]
             }
         }
@@ -54592,6 +60753,46 @@ export const CreateIssueCommentForTimelineDocument = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -54608,6 +60809,28 @@ export const CreateIssueCommentForTimelineDocument = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -54632,6 +60855,17 @@ export const CreateIssueCommentForTimelineDocument = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "bodyProvenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
                             ]
                         }
                     }
@@ -54755,6 +60989,46 @@ export const DeleteIssueCommentForTimelineDocument = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -54771,6 +61045,28 @@ export const DeleteIssueCommentForTimelineDocument = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -54795,6 +61091,17 @@ export const DeleteIssueCommentForTimelineDocument = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "bodyProvenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
                             ]
                         }
                     }
@@ -55142,6 +61449,788 @@ export const RemoveIssueStateFromBoardColumnDocument = {
         }
     ]
 } as unknown as DocumentNode<RemoveIssueStateFromBoardColumnMutation, RemoveIssueStateFromBoardColumnMutationVariables>;
+export const GetIssueSyncLinksDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "query",
+            name: { kind: "Name", value: "getIssueSyncLinks" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "node" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "id" },
+                                value: { kind: "Variable", name: { kind: "Name", value: "id" } }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                {
+                                    kind: "InlineFragment",
+                                    typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Issue" } },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            {
+                                                kind: "Field",
+                                                name: { kind: "Name", value: "syncLinks" },
+                                                selectionSet: {
+                                                    kind: "SelectionSet",
+                                                    selections: [
+                                                        { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                                        {
+                                                            kind: "FragmentSpread",
+                                                            name: { kind: "Name", value: "IssueSyncLinkInfo" }
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "IssueSyncLinkInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IssueSyncLink" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "nodeId" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "imsProject" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
+                            ]
+                        }
+                    },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeNumber" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeUrl" } },
+                    { kind: "Field", name: { kind: "Name", value: "origin" } },
+                    { kind: "Field", name: { kind: "Name", value: "state" } },
+                    { kind: "Field", name: { kind: "Name", value: "trust" } },
+                    { kind: "Field", name: { kind: "Name", value: "owned" } },
+                    { kind: "Field", name: { kind: "Name", value: "decision" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } },
+                    { kind: "Field", name: { kind: "Name", value: "lastSyncedAt" } }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<GetIssueSyncLinksQuery, GetIssueSyncLinksQueryVariables>;
+export const GetIssueSyncNotificationsDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "query",
+            name: { kind: "Name", value: "getIssueSyncNotifications" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                },
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "includeAcknowledged" } },
+                    type: { kind: "NamedType", name: { kind: "Name", value: "Boolean" } }
+                },
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "first" } },
+                    type: { kind: "NamedType", name: { kind: "Name", value: "Int" } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "node" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "id" },
+                                value: { kind: "Variable", name: { kind: "Name", value: "id" } }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                {
+                                    kind: "InlineFragment",
+                                    typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Issue" } },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            {
+                                                kind: "Field",
+                                                name: { kind: "Name", value: "syncNotifications" },
+                                                arguments: [
+                                                    {
+                                                        kind: "Argument",
+                                                        name: { kind: "Name", value: "includeAcknowledged" },
+                                                        value: {
+                                                            kind: "Variable",
+                                                            name: { kind: "Name", value: "includeAcknowledged" }
+                                                        }
+                                                    },
+                                                    {
+                                                        kind: "Argument",
+                                                        name: { kind: "Name", value: "first" },
+                                                        value: {
+                                                            kind: "Variable",
+                                                            name: { kind: "Name", value: "first" }
+                                                        }
+                                                    }
+                                                ],
+                                                selectionSet: {
+                                                    kind: "SelectionSet",
+                                                    selections: [
+                                                        { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                                        {
+                                                            kind: "FragmentSpread",
+                                                            name: { kind: "Name", value: "SyncNotificationInfo" }
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncNotificationInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncNotification" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "severity" } },
+                    { kind: "Field", name: { kind: "Name", value: "code" } },
+                    { kind: "Field", name: { kind: "Name", value: "message" } },
+                    { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+                    { kind: "Field", name: { kind: "Name", value: "imsProjectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "issueId" } },
+                    { kind: "Field", name: { kind: "Name", value: "acknowledgedAt" } }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<GetIssueSyncNotificationsQuery, GetIssueSyncNotificationsQueryVariables>;
+export const GetImsProjectSyncNotificationsDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "query",
+            name: { kind: "Name", value: "getIMSProjectSyncNotifications" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                },
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "includeAcknowledged" } },
+                    type: { kind: "NamedType", name: { kind: "Name", value: "Boolean" } }
+                },
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "first" } },
+                    type: { kind: "NamedType", name: { kind: "Name", value: "Int" } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "node" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "id" },
+                                value: { kind: "Variable", name: { kind: "Name", value: "id" } }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                {
+                                    kind: "InlineFragment",
+                                    typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            {
+                                                kind: "Field",
+                                                name: { kind: "Name", value: "syncNotifications" },
+                                                arguments: [
+                                                    {
+                                                        kind: "Argument",
+                                                        name: { kind: "Name", value: "includeAcknowledged" },
+                                                        value: {
+                                                            kind: "Variable",
+                                                            name: { kind: "Name", value: "includeAcknowledged" }
+                                                        }
+                                                    },
+                                                    {
+                                                        kind: "Argument",
+                                                        name: { kind: "Name", value: "first" },
+                                                        value: {
+                                                            kind: "Variable",
+                                                            name: { kind: "Name", value: "first" }
+                                                        }
+                                                    }
+                                                ],
+                                                selectionSet: {
+                                                    kind: "SelectionSet",
+                                                    selections: [
+                                                        { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                                        {
+                                                            kind: "FragmentSpread",
+                                                            name: { kind: "Name", value: "SyncNotificationInfo" }
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncNotificationInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncNotification" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "severity" } },
+                    { kind: "Field", name: { kind: "Name", value: "code" } },
+                    { kind: "Field", name: { kind: "Name", value: "message" } },
+                    { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+                    { kind: "Field", name: { kind: "Name", value: "imsProjectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "issueId" } },
+                    { kind: "Field", name: { kind: "Name", value: "acknowledgedAt" } }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<GetImsProjectSyncNotificationsQuery, GetImsProjectSyncNotificationsQueryVariables>;
+export const GetImsProjectSyncStatusDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "query",
+            name: { kind: "Name", value: "getIMSProjectSyncStatus" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "node" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "id" },
+                                value: { kind: "Variable", name: { kind: "Name", value: "id" } }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                {
+                                    kind: "InlineFragment",
+                                    typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            {
+                                                kind: "Field",
+                                                name: { kind: "Name", value: "syncStatus" },
+                                                selectionSet: {
+                                                    kind: "SelectionSet",
+                                                    selections: [
+                                                        { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                                        {
+                                                            kind: "FragmentSpread",
+                                                            name: { kind: "Name", value: "IMSProjectSyncStatusInfo" }
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "IMSProjectSyncStatusInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProjectSyncStatus" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "lastCycleAt" } },
+                    { kind: "Field", name: { kind: "Name", value: "lastError" } },
+                    { kind: "Field", name: { kind: "Name", value: "lastErrorAt" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "issueLinks" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "state" } },
+                                { kind: "Field", name: { kind: "Name", value: "count" } }
+                            ]
+                        }
+                    },
+                    { kind: "Field", name: { kind: "Name", value: "commentLinks" } },
+                    { kind: "Field", name: { kind: "Name", value: "openNotifications" } },
+                    { kind: "Field", name: { kind: "Name", value: "lastNotificationAt" } }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<GetImsProjectSyncStatusQuery, GetImsProjectSyncStatusQueryVariables>;
+export const AcknowledgeSyncNotificationDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "mutation",
+            name: { kind: "Name", value: "acknowledgeSyncNotification" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "String" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "acknowledgeSyncNotification" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "input" },
+                                value: {
+                                    kind: "ObjectValue",
+                                    fields: [
+                                        {
+                                            kind: "ObjectField",
+                                            name: { kind: "Name", value: "id" },
+                                            value: { kind: "Variable", name: { kind: "Name", value: "id" } }
+                                        }
+                                    ]
+                                }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "syncNotification" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            {
+                                                kind: "FragmentSpread",
+                                                name: { kind: "Name", value: "SyncNotificationInfo" }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncNotificationInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncNotification" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "severity" } },
+                    { kind: "Field", name: { kind: "Name", value: "code" } },
+                    { kind: "Field", name: { kind: "Name", value: "message" } },
+                    { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+                    { kind: "Field", name: { kind: "Name", value: "imsProjectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "issueId" } },
+                    { kind: "Field", name: { kind: "Name", value: "acknowledgedAt" } }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<AcknowledgeSyncNotificationMutation, AcknowledgeSyncNotificationMutationVariables>;
+export const GetIssueImsIssuesForSyncDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "query",
+            name: { kind: "Name", value: "getIssueIMSIssuesForSync" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "node" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "id" },
+                                value: { kind: "Variable", name: { kind: "Name", value: "id" } }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                {
+                                    kind: "InlineFragment",
+                                    typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Issue" } },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            {
+                                                kind: "Field",
+                                                name: { kind: "Name", value: "imsIssues" },
+                                                selectionSet: {
+                                                    kind: "SelectionSet",
+                                                    selections: [
+                                                        { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                                        {
+                                                            kind: "Field",
+                                                            name: { kind: "Name", value: "nodes" },
+                                                            selectionSet: {
+                                                                kind: "SelectionSet",
+                                                                selections: [
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: { kind: "Name", value: "__typename" }
+                                                                    },
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: { kind: "Name", value: "id" }
+                                                                    },
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: { kind: "Name", value: "imsProject" },
+                                                                        selectionSet: {
+                                                                            kind: "SelectionSet",
+                                                                            selections: [
+                                                                                {
+                                                                                    kind: "Field",
+                                                                                    name: {
+                                                                                        kind: "Name",
+                                                                                        value: "__typename"
+                                                                                    }
+                                                                                },
+                                                                                {
+                                                                                    kind: "FragmentSpread",
+                                                                                    name: {
+                                                                                        kind: "Name",
+                                                                                        value: "SyncIMSProjectInfo"
+                                                                                    }
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: {
+                                                                            kind: "Name",
+                                                                            value: "templatedFields"
+                                                                        },
+                                                                        arguments: [
+                                                                            {
+                                                                                kind: "Argument",
+                                                                                name: { kind: "Name", value: "names" },
+                                                                                value: {
+                                                                                    kind: "ListValue",
+                                                                                    values: [
+                                                                                        {
+                                                                                            kind: "StringValue",
+                                                                                            value: "url",
+                                                                                            block: false
+                                                                                        },
+                                                                                        {
+                                                                                            kind: "StringValue",
+                                                                                            value: "number",
+                                                                                            block: false
+                                                                                        },
+                                                                                        {
+                                                                                            kind: "StringValue",
+                                                                                            value: "id",
+                                                                                            block: false
+                                                                                        },
+                                                                                        {
+                                                                                            kind: "StringValue",
+                                                                                            value: "last-notification",
+                                                                                            block: false
+                                                                                        }
+                                                                                    ]
+                                                                                }
+                                                                            }
+                                                                        ],
+                                                                        selectionSet: {
+                                                                            kind: "SelectionSet",
+                                                                            selections: [
+                                                                                {
+                                                                                    kind: "Field",
+                                                                                    name: {
+                                                                                        kind: "Name",
+                                                                                        value: "__typename"
+                                                                                    }
+                                                                                },
+                                                                                {
+                                                                                    kind: "Field",
+                                                                                    name: {
+                                                                                        kind: "Name",
+                                                                                        value: "name"
+                                                                                    }
+                                                                                },
+                                                                                {
+                                                                                    kind: "Field",
+                                                                                    name: {
+                                                                                        kind: "Name",
+                                                                                        value: "value"
+                                                                                    }
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    }
+                                                                ]
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<GetIssueImsIssuesForSyncQuery, GetIssueImsIssuesForSyncQueryVariables>;
+export const GetImsProjectLastNotificationDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "query",
+            name: { kind: "Name", value: "getIMSProjectLastNotification" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "node" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "id" },
+                                value: { kind: "Variable", name: { kind: "Name", value: "id" } }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                {
+                                    kind: "InlineFragment",
+                                    typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            {
+                                                kind: "Field",
+                                                alias: { kind: "Name", value: "lastNotification" },
+                                                name: { kind: "Name", value: "templatedField" },
+                                                arguments: [
+                                                    {
+                                                        kind: "Argument",
+                                                        name: { kind: "Name", value: "name" },
+                                                        value: {
+                                                            kind: "StringValue",
+                                                            value: "last-notification",
+                                                            block: false
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<GetImsProjectLastNotificationQuery, GetImsProjectLastNotificationQueryVariables>;
 export const GetIssueTemplateListDocument = {
     kind: "Document",
     definitions: [
@@ -66977,6 +74066,80 @@ export const GetFilteredImsProjectListDocument = {
         }
     ]
 } as unknown as DocumentNode<GetFilteredImsProjectListQuery, GetFilteredImsProjectListQueryVariables>;
+export const GetImsProjectSyncPermissionsDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "query",
+            name: { kind: "Name", value: "getIMSProjectSyncPermissions" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "node" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "id" },
+                                value: { kind: "Variable", name: { kind: "Name", value: "id" } }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                {
+                                    kind: "InlineFragment",
+                                    typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            {
+                                                kind: "Field",
+                                                name: { kind: "Name", value: "trackable" },
+                                                selectionSet: {
+                                                    kind: "SelectionSet",
+                                                    selections: [
+                                                        { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                                        { kind: "Field", name: { kind: "Name", value: "id" } },
+                                                        {
+                                                            kind: "Field",
+                                                            alias: { kind: "Name", value: "manageIMS" },
+                                                            name: { kind: "Name", value: "hasPermission" },
+                                                            arguments: [
+                                                                {
+                                                                    kind: "Argument",
+                                                                    name: { kind: "Name", value: "permission" },
+                                                                    value: { kind: "EnumValue", value: "MANAGE_IMS" }
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<GetImsProjectSyncPermissionsQuery, GetImsProjectSyncPermissionsQueryVariables>;
 export const GetIssueDocument = {
     kind: "Document",
     definitions: [
@@ -67376,6 +74539,7 @@ export const GetIssueDocument = {
                                                     ]
                                                 }
                                             },
+                                            { kind: "FragmentSpread", name: { kind: "Name", value: "IssueSyncInfo" } },
                                             {
                                                 kind: "Field",
                                                 alias: { kind: "Name", value: "manageIssues" },
@@ -67462,6 +74626,46 @@ export const GetIssueDocument = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -67478,6 +74682,28 @@ export const GetIssueDocument = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -67951,6 +75177,17 @@ export const GetIssueDocument = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "bodyProvenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
                             ]
                         }
                     }
@@ -69243,6 +76480,65 @@ export const GetIssueDocument = {
                     }
                 ]
             }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "IssueSyncInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Issue" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "origin" } },
+                    { kind: "Field", name: { kind: "Name", value: "originAliases" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "publishedTo" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "nodes" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            {
+                                                kind: "FragmentSpread",
+                                                name: { kind: "Name", value: "SyncIMSProjectInfo" }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
         }
     ]
 } as unknown as DocumentNode<GetIssueQuery, GetIssueQueryVariables>;
@@ -69346,6 +76642,46 @@ export const ChangeIssueTypeDocument = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -69362,6 +76698,28 @@ export const ChangeIssueTypeDocument = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -69533,6 +76891,46 @@ export const ChangeIssueStateDocument = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -69549,6 +76947,28 @@ export const ChangeIssueStateDocument = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -69718,6 +77138,46 @@ export const ChangeIssuePriorityDocument = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -69734,6 +77194,28 @@ export const ChangeIssuePriorityDocument = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -69904,6 +77386,46 @@ export const AddLabelToIssueDocument = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -69920,6 +77442,28 @@ export const AddLabelToIssueDocument = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -70078,6 +77622,46 @@ export const RemoveLabelFromIssueDocument = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -70094,6 +77678,28 @@ export const RemoveLabelFromIssueDocument = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -70242,6 +77848,46 @@ export const RemoveAssignmentDocument = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -70258,6 +77904,28 @@ export const RemoveAssignmentDocument = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -70473,6 +78141,46 @@ export const ChangeAssignmentTypeDocument = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -70489,6 +78197,28 @@ export const ChangeAssignmentTypeDocument = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -70728,6 +78458,46 @@ export const CreateAssignmentDocument = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -70744,6 +78514,28 @@ export const CreateAssignmentDocument = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -70929,6 +78721,46 @@ export const RemoveIssueRelationDocument = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -70945,6 +78777,28 @@ export const RemoveIssueRelationDocument = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -71279,6 +79133,46 @@ export const ChangeIssueRelationTypeDocument = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -71295,6 +79189,28 @@ export const ChangeIssueRelationTypeDocument = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -71668,6 +79584,46 @@ export const CreateIssueRelationDocument = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -71684,6 +79640,28 @@ export const CreateIssueRelationDocument = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -72002,6 +79980,46 @@ export const ChangeIssueTitleDocument = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -72018,6 +80036,28 @@ export const ChangeIssueTitleDocument = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -72140,6 +80180,46 @@ export const AddAffectedEntityToIssueDocument = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -72156,6 +80236,28 @@ export const AddAffectedEntityToIssueDocument = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -72424,6 +80526,46 @@ export const RemoveAffectedEntityFromIssueDocument = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -72440,6 +80582,28 @@ export const RemoveAffectedEntityFromIssueDocument = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -72692,6 +80856,46 @@ export const ChangeIssueTemplatedFieldDocument = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -72708,6 +80912,28 @@ export const ChangeIssueTemplatedFieldDocument = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -72831,6 +81057,46 @@ export const AddIssueToTrackableDocument = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -72847,6 +81113,28 @@ export const AddIssueToTrackableDocument = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
@@ -73004,6 +81292,46 @@ export const RemoveIssueFromTrackableDocument = {
         },
         {
             kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
             name: { kind: "Name", value: "TimelineItemInfo" },
             typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
             selectionSet: {
@@ -73020,6 +81348,28 @@ export const RemoveIssueFromTrackableDocument = {
                             selections: [
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
                             ]
                         }
                     }
