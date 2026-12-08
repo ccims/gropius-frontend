@@ -215,8 +215,10 @@ import ConfirmationDialog from "@/components/dialog/ConfirmationDialog.vue";
 import { markdownToText } from "@/util/markdownToText";
 import { useRouter } from "vue-router";
 import { issueKey } from "@/util/keys";
-import type { CommentTimelineInfoFragment } from "@/gql/graphql";
+import type { CommentTimelineInfoFragment, SyncImsProjectInfoFragment } from "@/gql/graphql";
 import SyncViaMarker from "@/components/sync/SyncViaMarker.vue";
+import { resolveSyncProject } from "@/util/sync/syncApi";
+import { computedAsync } from "@vueuse/core";
 
 const updateBodyMutation = graphql(`
     mutation updateBodyForTimeline($id: ID!, $body: String!) {
@@ -361,14 +363,19 @@ const showBodyEditMarker = computed(() => {
     );
 });
 
-// importedFrom is the project of the item, it only names the project of the edit if both are the same
-const bodyEditImportedFrom = computed(() => {
+// importedFrom is the project of the item; the project of a later edit from another project is resolved by id
+const bodyEditImportedFrom = computedAsync(async (): Promise<SyncImsProjectInfoFragment | null> => {
     const importedFrom = props.item.importedFrom;
-    if (importedFrom != undefined && importedFrom.id === props.item.bodyProvenance?.projectId) {
+    const projectId = props.item.bodyProvenance?.projectId;
+    if (importedFrom != undefined && importedFrom.id === projectId) {
         return importedFrom;
     }
-    return null;
-});
+    if (!showBodyEditMarker.value || projectId == undefined) {
+        return null;
+    }
+    const project = await resolveSyncProject(projectId);
+    return project != null ? { __typename: "IMSProject", id: projectId, name: project.name, ims: null } : null;
+}, null);
 
 function isItemDeleted(item: Comment) {
     return item.__typename === "IssueComment" && item.isDeleted;

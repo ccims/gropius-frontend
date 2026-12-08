@@ -174,6 +174,20 @@ const acknowledgeSyncNotificationMutation = graphql(`
     }
 `);
 
+const getSyncNotificationProjectQuery = graphql(`
+    query getSyncNotificationProject($id: ID!) {
+        node(id: $id) {
+            id
+            ... on IMSProject {
+                name
+                ims {
+                    id
+                }
+            }
+        }
+    }
+`);
+
 // ------------------------------------------------------------------ fallback documents (older api-public)
 
 const getIssueIMSIssuesForSyncQuery = graphql(`
@@ -425,6 +439,37 @@ export async function fetchProjectSyncNotifications(
             ? parseLastNotification(node.lastNotification, { id: `last-notification-${imsProjectId}`, imsProjectId })
             : null;
     return { available: true, source: "fallback", value: last ? [last] : [] };
+}
+
+/** Name (and IMS id, for routes) of an IMSProject referenced by id, e.g. in a provenance or a notification */
+export interface SyncProjectName {
+    name: string;
+    ims: string | undefined;
+}
+
+const projectNameCache = new Map<string, Promise<SyncProjectName | null>>();
+
+/**
+ * Resolves the name of an IMSProject by id (cached per page load); null if it is not readable or does not exist.
+ * Provenances and notifications only carry the IMSProject id.
+ */
+export function resolveSyncProject(id: string): Promise<SyncProjectName | null> {
+    let result = projectNameCache.get(id);
+    if (result == undefined) {
+        result = requestThrow(getSyncNotificationProjectQuery, { id })
+            .then((res) => {
+                const node = res.node;
+                return node != undefined && "name" in node ? { name: node.name, ims: node.ims?.id } : null;
+            })
+            .catch((error) => {
+                // not readable or deleted projects simply have no name; retry on the next call
+                console.warn(error);
+                projectNameCache.delete(id);
+                return null;
+            });
+        projectNameCache.set(id, result);
+    }
+    return result;
 }
 
 /**

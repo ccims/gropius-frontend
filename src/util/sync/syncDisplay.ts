@@ -115,7 +115,10 @@ const notificationCodes: Record<string, string> = {
     ECHO_AMBIGUOUS: "An unmarked item matched several issues, so it was not linked to any of them.",
     AUTH_FAILED: "The sync could not authenticate against the IMS.",
     WRITE_REJECTED: "The IMS rejected a write of the sync.",
-    CONFIG_INVALID: "The configuration of the IMS project is invalid."
+    CONFIG_INVALID: "The configuration of the IMS project is invalid.",
+    NATIVE_DELETED: "The synced copy of this issue was deleted in the IMS. It is not re-created or updated anymore.",
+    ASSIGNEE_UNMAPPED:
+        "An assignee has no account on this IMS (no linked IMS user), so the assignment was not written there."
 };
 
 export function notificationCodeDescription(code: string): string | undefined {

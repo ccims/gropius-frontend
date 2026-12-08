@@ -24,28 +24,17 @@
 </template>
 <script lang="ts" setup>
 import SyncNotificationList from "@/components/sync/SyncNotificationList.vue";
-import { graphql } from "@/gql";
-import { requestThrow } from "@/gql/client";
-import { fetchIssueSyncNotifications, type SyncNotificationView } from "@/util/sync/syncApi";
+import {
+    fetchIssueSyncNotifications,
+    resolveSyncProject,
+    type SyncNotificationView,
+    type SyncProjectName
+} from "@/util/sync/syncApi";
 import { compareSeverity } from "@/util/sync/syncDisplay";
 import { withErrorMessage } from "@/util/withErrorMessage";
 import { computedAsync } from "@vueuse/core";
 import { computed, ref } from "vue";
 import type { RouteLocationRaw } from "vue-router";
-
-const getSyncNotificationProjectQuery = graphql(`
-    query getSyncNotificationProject($id: ID!) {
-        node(id: $id) {
-            id
-            ... on IMSProject {
-                name
-                ims {
-                    id
-                }
-            }
-        }
-    }
-`);
 
 const props = defineProps({
     issue: {
@@ -96,24 +85,18 @@ const projects = computedAsync(
                     .filter((id): id is string => id != undefined)
             )
         ];
-        const result: Record<string, { name: string; ims: string | undefined }> = {};
+        const result: Record<string, SyncProjectName> = {};
         await Promise.all(
             ids.map(async (id) => {
-                try {
-                    const res = await requestThrow(getSyncNotificationProjectQuery, { id });
-                    const node = res.node;
-                    if (node != undefined && "name" in node) {
-                        result[id] = { name: node.name, ims: node.ims?.id };
-                    }
-                } catch (error) {
-                    // not readable or deleted projects simply have no name
-                    console.warn(error);
+                const project = await resolveSyncProject(id);
+                if (project != null) {
+                    result[id] = project;
                 }
             })
         );
         return result;
     },
-    {} as Record<string, { name: string; ims: string | undefined }>
+    {} as Record<string, SyncProjectName>
 );
 
 const projectNames = computed(() =>
