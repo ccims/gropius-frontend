@@ -2,6 +2,11 @@
     <div class="pa-4 h-100 overflow-y-auto">
         <DetailCompartment name="Danger Zone" color="error-container">
             <SyncOthersAllowedSwitch :target="imsId" />
+            <div class="text-body-2 text-medium-emphasis mb-2">
+                Required if your account is this IMS's sync account (IMS field sync-user): without it the sync gets no
+                token for your account. The sync then writes all users' issues and comments on this IMS through your
+                account, with an attribution line naming the Gropius author.
+            </div>
             <v-divider class="mb-3 mt-1" />
             <DefaultButton color="error">
                 Delete IMS

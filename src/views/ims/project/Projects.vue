@@ -12,9 +12,6 @@
                 :subtitle="item.description || 'No description provided'"
                 :italic-subtitle="!item.description"
             >
-                <template #append>
-                    <SyncSelfAllowedSwitch :target="item" />
-                </template>
             </ListItem>
         </template>
         <CreateIMSProjectDialog
@@ -31,7 +28,6 @@ import { type RouteLocationRaw, useRoute, useRouter } from "vue-router";
 import ListItem from "@/components/ListItem.vue";
 import type { IdObject } from "@/util/types";
 import { type DefaultImsProjectInfoFragment, type ImsProjectOrder, type ImsProjectOrderField } from "@/gql/graphql";
-import SyncSelfAllowedSwitch from "@/components/input/SyncSelfAllowedSwitch.vue";
 import { computed } from "vue";
 import CreateIMSProjectDialog from "@/components/dialog/CreateIMSProjectDialog.vue";
 import { ItemManager } from "@/util/itemManager";

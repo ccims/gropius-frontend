@@ -13,9 +13,6 @@
                 :subtitle="item.description || 'No description provided'"
                 :italic-subtitle="!item.description"
             >
-                <template #append>
-                    <SyncSelfAllowedSwitch :target="item as any" />
-                </template>
             </ListItem>
         </template>
         <template #additional-filter>
@@ -40,7 +37,6 @@ import CreateIMSDialog from "@/components/dialog/CreateIMSDialog.vue";
 import type { IdObject } from "@/util/types";
 import type { ImsFilterInput, ImsOrder, ImsListItemInfoFragment } from "@/gql/graphql";
 import { type ImsOrderField } from "@/gql/graphql";
-import SyncSelfAllowedSwitch from "@/components/input/SyncSelfAllowedSwitch.vue";
 import { ItemManager } from "@/util/itemManager";
 import { useFilterOption } from "@/util/useFilterOption";
 import FilterDropdown from "@/components/input/FilterDropdown.vue";

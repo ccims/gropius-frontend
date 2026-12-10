@@ -15,9 +15,6 @@
                 :subtitle="item.description || 'No description provided'"
                 :italic-subtitle="!item.description"
             >
-                <template #append>
-                    <SyncSelfAllowedSwitch :target="item" />
-                </template>
             </ListItem>
         </template>
         <template #additional-filter>
@@ -48,7 +45,6 @@ import {
     type ImsProjectOrder,
     type ImsProjectOrderField
 } from "@/gql/graphql";
-import SyncSelfAllowedSwitch from "@/components/input/SyncSelfAllowedSwitch.vue";
 import { computed } from "vue";
 import CreateIMSProjectDialog from "@/components/dialog/CreateIMSProjectDialog.vue";
 import { ItemManager } from "@/util/itemManager";

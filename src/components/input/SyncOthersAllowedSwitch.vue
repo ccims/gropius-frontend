@@ -10,10 +10,9 @@
         v-model="confirmationDialog"
         title="Allow sync others?"
         message="
-            Caution: this will allow the sync to sync data of other users, e.g., issues and comments, to a remote issue management system.
-            On the remove issue management system, it will look like you are the author of the data.
-            This feature is intended for bot accounts, which sync data for users who do not
-            have access to the remote issue management system or do not allow the sync to sync their data.
+            Caution: this allows the sync to use your account on this IMS to write the issues and comments of other
+            Gropius users to the remote issue management system. On the remote system you will appear as the author;
+            the sync adds an attribution line naming the Gropius author. Intended for bot or sync accounts.
         "
         :activator="undefined"
         @confirm="updateSyncOthersAllowed(true)"

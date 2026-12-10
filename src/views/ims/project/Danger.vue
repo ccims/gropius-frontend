@@ -1,8 +1,6 @@
 <template>
     <div class="pa-4 h-100 overflow-y-auto">
         <DetailCompartment name="Danger Zone" color="error-container">
-            <SyncOthersAllowedSwitch :target="imsProjectId" />
-            <v-divider class="mb-3 mt-1" />
             <DefaultButton color="error">
                 Delete IMS project
                 <ConfirmationDialog
@@ -18,7 +16,6 @@
 <script lang="ts" setup>
 import DetailCompartment from "@/components/DetailCompartment.vue";
 import ConfirmationDialog from "@/components/dialog/ConfirmationDialog.vue";
-import SyncOthersAllowedSwitch from "@/components/input/SyncOthersAllowedSwitch.vue";
 import { request } from "@/gql/client";
 import { graphql } from "@/gql";
 import { computed } from "vue";
