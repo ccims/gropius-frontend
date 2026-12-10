@@ -24,7 +24,12 @@
                             · dismissed <RelativeTimeWrapper :time="notification.acknowledgedAt" />
                         </span>
                     </div>
-                    <div class="text-body-2 notification-message">{{ notification.message }}</div>
+                    <div v-if="notification.message" class="text-body-2 notification-message">
+                        {{ notification.message }}
+                    </div>
+                    <div v-else class="text-body-2 text-medium-emphasis">
+                        Details are only visible to users who can manage this IMSProject.
+                    </div>
                     <div
                         v-if="notificationCodeDescription(notification.code)"
                         class="text-caption text-medium-emphasis"
