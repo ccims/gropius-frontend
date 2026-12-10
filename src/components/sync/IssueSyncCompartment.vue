@@ -50,8 +50,8 @@
                     </div>
                     <div class="d-flex align-center flex-wrap ga-1 text-body-2 text-medium-emphasis">
                         <a
-                            v-if="link.nativeUrl"
-                            :href="link.nativeUrl"
+                            v-if="safeHttpUrl(link.nativeUrl)"
+                            :href="safeHttpUrl(link.nativeUrl)"
                             target="_blank"
                             rel="noopener noreferrer"
                             class="native-link"
@@ -143,6 +143,7 @@ import PublishIssueDialog from "@/components/dialog/PublishIssueDialog.vue";
 import { graphql } from "@/gql";
 import { requestThrow } from "@/gql/client";
 import type { IssueSyncInfoFragment, SyncImsProjectInfoFragment } from "@/gql/graphql";
+import { safeHttpUrl } from "@/util/sync/safeUrl";
 import { fetchIssueSyncLinks, type SyncLinkView } from "@/util/sync/syncApi";
 import { hopsDescription, isUntrusted, linkStateInfo, untrustedDescription } from "@/util/sync/syncDisplay";
 import { withErrorMessage } from "@/util/withErrorMessage";
@@ -203,8 +204,11 @@ const isImported = computed(() => props.issue.provenance.kind == "IMPORTED");
 function nativeLabel(link: SyncLinkView): string {
     if (link.nativeNumber) {
         return `#${link.nativeNumber}`;
-    } else if (link.nativeUrl) {
+    } else if (safeHttpUrl(link.nativeUrl)) {
         return "Open";
+    } else if (link.nativeUrl) {
+        // not an http(s) URL, so it is not rendered as a link, only shown as plain text
+        return link.nativeUrl;
     } else if (link.state == "PENDING") {
         return "being created";
     }
