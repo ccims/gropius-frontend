@@ -20,6 +20,7 @@
         </DetailCompartment>
         <TemplatedFieldsDetailCompartment
             :templated-node="imsProject"
+            :ims-project-id="imsProjectId"
             :readonly="!hasPermission"
             :save="save"
             class="mt-4"

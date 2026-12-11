@@ -4,6 +4,13 @@
             <SyncPolicyInput
                 v-if="isSyncPolicySchema(field.name, field.schema.value)"
                 v-model="field.value.value"
+                :schema="field.schema.value"
+                class="mb-4"
+            />
+            <SyncMappingInput
+                v-else-if="isSyncMappingSchema(field.name, field.schema.value)"
+                v-model="field.value.value"
+                compact
                 class="mb-4"
             />
             <SyncUserInput
@@ -29,8 +36,10 @@
 <script setup lang="ts">
 import { type PropType, computed } from "vue";
 import MetaForm from "@/components/input/schema/MetaForm.vue";
+import SyncMappingInput from "@/components/input/SyncMappingInput.vue";
 import SyncPolicyInput from "@/components/input/SyncPolicyInput.vue";
 import SyncUserInput from "@/components/input/SyncUserInput.vue";
+import { isSyncMappingSchema } from "@/util/sync/syncMapping";
 import { isSyncPolicySchema } from "@/util/sync/syncPolicy";
 import { isImsUserFieldSchema } from "@/util/sync/syncUser";
 
