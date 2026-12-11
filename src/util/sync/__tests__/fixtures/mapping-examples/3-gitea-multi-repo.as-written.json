@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "routing": { "keepOnPrimary": true, "components": { "carrier": "none" } },
+  "templates": { "default": "tpl-task", "policies": { "tpl-task": { "…": "as in §2" } } },
+  "vocabulary": {
+    "state": { "carrier": "label", "prefix": "status/", "labelStyle": "SCOPED" },
+    "type": { "carrier": "label", "prefix": "kind/" },
+    "priority": { "carrier": "label", "prefix": "prio/" } },
+  "relations": { "mode": "BY_TYPE",
+    "byType": [ { "type": "rel-depends-on", "native": "BLOCKS", "reverse": true } ], "importUntyped": false },
+  "section": { "mode": "ON" },
+  "labels": { "ordinary": true }
+}

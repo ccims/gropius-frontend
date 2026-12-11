@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "routing": {
+    "keepOnPrimary": true,
+    "components": {
+      "carrier": "label",
+      "prefix": "component/",
+      "aliases": {
+        "cmp-app": "app",
+        "cmp-server": "server",
+        "cmp-docs": "docs"
+      }
+    }
+  },
+  "templates": {
+    "default": "tpl-task",
+    "policies": {
+      "tpl-task": {
+        "defaultType": "ty-task",
+        "initialState": "st-todo",
+        "closedState": "st-done",
+        "reopenState": "st-todo",
+        "autoStates": false,
+        "stateBuckets": {
+          "st-todo": "todo",
+          "st-progress": "doing",
+          "st-review": "doing",
+          "st-done": "done"
+        },
+        "bucketDefaults": {
+          "todo": "st-todo",
+          "doing": "st-progress",
+          "done": "st-done"
+        },
+        "enumFields": {
+          "Effort estimate": {
+            "labelPrefix": "effort/",
+            "labels": {
+              "XS": "effort/XS",
+              "S": "effort/S",
+              "M": "effort/M",
+              "L": "effort/L",
+              "XL": "effort/XL"
+            },
+            "native": {
+              "field": "weight",
+              "values": {
+                "XS": 1,
+                "S": 2,
+                "M": 3,
+                "L": 5,
+                "XL": 8
+              }
+            }
+          }
+        },
+        "nativeAssignee": {
+          "role": "role-implementer",
+          "mode": "PRIMARY"
+        }
+      },
+      "tpl-bug": {
+        "defaultType": "ty-bug",
+        "initialState": "st-b-open",
+        "closedState": "st-b-fixed",
+        "reopenState": "st-b-open",
+        "autoStates": true,
+        "nativeAssignee": {
+          "role": "role-implementer",
+          "mode": "PRIMARY"
+        }
+      }
+    }
+  },
+  "vocabulary": {
+    "state": {
+      "carrier": "label",
+      "prefix": "workflow/",
+      "labelStyle": "SCOPED"
+    },
+    "type": {
+      "carrier": "label",
+      "prefix": "type/",
+      "aliases": {
+        "ty-task": "task",
+        "ty-bug": "bug"
+      }
+    },
+    "priority": {
+      "carrier": "label",
+      "prefix": "priority/",
+      "aliases": {}
+    }
+  },
+  "relations": {
+    "mode": "ALL_AS_LINK",
+    "link": "RELATES",
+    "importUntyped": true
+  },
+  "section": {
+    "mode": "ON",
+    "rewriteLegacy": "LAZY"
+  },
+  "labels": {
+    "ordinary": true
+  }
+}

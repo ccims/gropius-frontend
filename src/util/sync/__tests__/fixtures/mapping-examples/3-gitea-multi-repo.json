@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "routing": {
+    "keepOnPrimary": true,
+    "components": {
+      "carrier": "none"
+    }
+  },
+  "templates": {
+    "default": "tpl-task",
+    "policies": {
+      "tpl-task": {
+        "defaultType": "ty-task",
+        "initialState": "st-todo",
+        "closedState": "st-done",
+        "reopenState": "st-todo",
+        "autoStates": false,
+        "stateBuckets": {
+          "st-todo": "todo",
+          "st-progress": "doing",
+          "st-review": "doing",
+          "st-done": "done"
+        },
+        "bucketDefaults": {
+          "todo": "st-todo",
+          "doing": "st-progress",
+          "done": "st-done"
+        },
+        "enumFields": {
+          "Effort estimate": {
+            "labelPrefix": "effort/",
+            "labels": {
+              "XS": "effort/XS",
+              "S": "effort/S",
+              "M": "effort/M",
+              "L": "effort/L",
+              "XL": "effort/XL"
+            }
+          }
+        },
+        "nativeAssignee": {
+          "role": "role-implementer",
+          "mode": "PRIMARY"
+        }
+      }
+    }
+  },
+  "vocabulary": {
+    "state": {
+      "carrier": "label",
+      "prefix": "status/",
+      "labelStyle": "SCOPED"
+    },
+    "type": {
+      "carrier": "label",
+      "prefix": "kind/"
+    },
+    "priority": {
+      "carrier": "label",
+      "prefix": "prio/"
+    }
+  },
+  "relations": {
+    "mode": "BY_TYPE",
+    "byType": [
+      {
+        "type": "rel-depends-on",
+        "native": "BLOCKS",
+        "reverse": true
+      }
+    ],
+    "importUntyped": false
+  },
+  "section": {
+    "mode": "ON"
+  },
+  "labels": {
+    "ordinary": true
+  }
+}

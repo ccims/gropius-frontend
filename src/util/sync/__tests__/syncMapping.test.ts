@@ -1,0 +1,398 @@
+/**
+ * Tests of the sync mapping model against the mapping examples of sync-rework notes/cohort-sync/examples.md (copies in
+ * fixtures/mapping-examples, from gropius-sync sync-core/src/test/resources/cohort-sync/mapping-examples @ 8f4b907).
+ * Run with `npm run test:sync` (scripts/test-sync.mjs bundles and runs these files with node:test).
+ */
+import { strict as assert } from "node:assert";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+import {
+    buildPreset,
+    effectiveMapping,
+    labelName,
+    mappingLabels,
+    mappingPresets,
+    slugKey,
+    syncMappingErrors,
+    validateMapping,
+    withMappingValue,
+    withoutMappingValue,
+    type MappingCapabilities,
+    type MappingCatalog,
+    type MappingContext
+} from "../syncMapping";
+
+const fixtures = process.env.SYNC_TEST_FIXTURES ?? "src/util/sync/__tests__/fixtures";
+
+function example(name: string): any {
+    const text = readFileSync(join(fixtures, "mapping-examples", name), "utf8");
+    if (name.endsWith(".jsonc")) {
+        // like MappingProfileTest: strip // line comments (no string in the reference contains //)
+        return JSON.parse(
+            text
+                .split("\n")
+                .map((line) => line.replace(/\s*\/\/.*$/, ""))
+                .join("\n")
+        );
+    }
+    return JSON.parse(text);
+}
+
+/** The Gropius side of examples.md §2: cohort Project with three components, task and bug templates */
+const cohortCatalog: MappingCatalog = {
+    trackables: [
+        { id: "cohort-2027", name: "Cohort 2027", kind: "PROJECT", primary: true },
+        { id: "cmp-app", name: "App", kind: "COMPONENT", primary: false },
+        { id: "cmp-server", name: "Server", kind: "COMPONENT", primary: false },
+        { id: "cmp-docs", name: "Docs", kind: "COMPONENT", primary: false }
+    ],
+    templates: [
+        {
+            id: "tpl-task",
+            name: "Task",
+            inUse: true,
+            fieldSpecs: { "Effort estimate": { enum: ["XS", "S", "M", "L", "XL"], nullable: true }, Notes: {} },
+            states: [
+                { id: "st-todo", name: "To do", open: true },
+                { id: "st-progress", name: "In progress", open: true },
+                { id: "st-review", name: "In review", open: true },
+                { id: "st-done", name: "Done", open: false }
+            ],
+            types: [{ id: "ty-task", name: "Task" }],
+            priorities: [
+                { id: "pr-high", name: "High" },
+                { id: "pr-low", name: "Low" }
+            ],
+            assignmentTypes: [{ id: "role-implementer", name: "Implementer" }],
+            relationTypes: [{ id: "rel-depends-on", name: "depends on", inverseName: "is dependency of" }]
+        },
+        {
+            id: "tpl-bug",
+            name: "Bug",
+            inUse: true,
+            fieldSpecs: {},
+            states: [
+                { id: "st-b-open", name: "Open", open: true },
+                { id: "st-b-fixed", name: "Fixed", open: false }
+            ],
+            types: [{ id: "ty-bug", name: "Bug" }],
+            priorities: [],
+            assignmentTypes: [{ id: "role-implementer", name: "Implementer" }],
+            relationTypes: []
+        }
+    ]
+};
+
+const gitlabFree: MappingCapabilities = {
+    maxAssignees: 1,
+    labelNameMaxLength: 255,
+    labelForbiddenChars: ",",
+    exclusiveLabelScopes: "NONE",
+    linkKinds: ["RELATES"],
+    crossProjectLinks: true,
+    nativeFields: [{ name: "issue_type", type: "enum", values: ["issue", "incident", "task"], writable: true }],
+    structuredCarrier: "BODY_SECTION"
+};
+
+const gitlabPremium: MappingCapabilities = {
+    ...gitlabFree,
+    maxAssignees: 100,
+    exclusiveLabelScopes: "DOUBLE_COLON",
+    linkKinds: ["RELATES", "BLOCKS"],
+    nativeFields: [...gitlabFree.nativeFields!, { name: "weight", type: "int", writable: true }]
+};
+
+const gitea: MappingCapabilities = {
+    labelNameMaxLength: 50,
+    exclusiveLabelScopes: "EXCLUSIVE_FLAG",
+    linkKinds: ["BLOCKS"],
+    nativeFields: [],
+    structuredCarrier: "BODY_SECTION"
+};
+
+function codes(issues: { code: string; path: string }[]): string[] {
+    return issues.map((issue) => `${issue.code} ${issue.path}`);
+}
+
+function check(stored: any, context: MappingContext) {
+    assert.deepEqual(syncMappingErrors(stored), []);
+    const profile = effectiveMapping(stored);
+    assert.ok(profile);
+    return { profile, ...validateMapping(profile, context) };
+}
+
+test("examples are structurally valid, also in their string form", () => {
+    for (const name of [
+        "1-reference.jsonc",
+        "2-gitlab-monorepo.json",
+        "2b-gitlab-monorepo-premium.json",
+        "3-gitea-multi-repo.json",
+        "4-legacy-converted.json",
+        "5-plain.json"
+    ]) {
+        const value = example(name);
+        assert.deepEqual(syncMappingErrors(value), [], name);
+        assert.deepEqual(syncMappingErrors(JSON.stringify(value)), [], `${name} as string`);
+    }
+    assert.deepEqual(syncMappingErrors(null), []);
+    assert.equal(effectiveMapping(null), null);
+});
+
+test("examples.md §3 as written and a legacy sync-profile are invalid (D16)", () => {
+    const asWritten = syncMappingErrors(example("3-gitea-multi-repo.as-written.json"));
+    assert.ok(
+        asWritten.some((issue) => issue.message.includes("…")),
+        JSON.stringify(asWritten)
+    );
+    assert.deepEqual(codes(syncMappingErrors(example("4-legacy-sync-profile.json"))), ["VERSION /version"]);
+});
+
+test("structural errors fail closed like MappingProfile.parse", () => {
+    const bad: [string, string?][] = [
+        ["{}", "version"],
+        ['{"version":2}', "version"],
+        ['{"version":"1"}', "version"],
+        ['{"version":1,"routing":{"keepOnPrimay":false}}', "keepOnPrimay"],
+        ['{"version":1,"extra":true}', "extra"],
+        ['{"version":1,"routing":{"components":{"carrier":"Label"}}}', "Label"],
+        ['{"version":1,"routing":{"components":{"carrier":"native-project"}}}', "native-project"],
+        ['{"version":1,"vocabulary":{"type":{"carrier":"native-priority"}}}', "native-priority"],
+        ['{"version":1,"relations":{"mode":"ALL_AS_LINK","link":"SUBTASK"}}', "SUBTASK"],
+        ['{"version":1,"relations":{"byType":[{"type":"t"}]}}', "native"],
+        ['{"version":1,"routing":{"components":{"aliases":null}}}'],
+        ['{"version":1,"templates":{"policies":{"t":{"autoStates":"yes"}}}}'],
+        [
+            '{"version":1,"templates":{"policies":{"t":{"enumFields":{"f":{"native":{"field":"weight","values":{"a":[1]}}}}}}}}'
+        ],
+        ['{"version":1,"section":{"mode":"on"}}', "on"],
+        ["[1]"]
+    ];
+    for (const [json, fragment] of bad) {
+        const errors = syncMappingErrors(JSON.parse(json));
+        assert.ok(errors.length > 0, json);
+        if (fragment != undefined) {
+            const text = errors.map((error) => `${error.path} ${error.message}`).join("; ");
+            assert.ok(text.includes(fragment), `${text} should mention ${fragment}`);
+        }
+    }
+    assert.ok(syncMappingErrors("not json").length > 0);
+    assert.ok(syncMappingErrors(3).length > 0);
+    // explicit nulls where the schema allows them
+    assert.deepEqual(
+        syncMappingErrors({ version: 1, templates: { default: null, policies: { t: { defaultType: null } } } }),
+        []
+    );
+});
+
+test("GitLab monorepo (§2) is valid against its catalog and produces the iPraktikum labels", () => {
+    const { profile, errors, warnings } = check(example("2-gitlab-monorepo.json"), {
+        catalog: cohortCatalog,
+        capabilities: gitlabFree
+    });
+    assert.deepEqual(errors, []);
+    assert.deepEqual(warnings, []);
+    const labels = new Set(
+        mappingLabels(profile, { catalog: cohortCatalog, capabilities: gitlabFree }).map((l) => l.label)
+    );
+    for (const label of [
+        "component/app",
+        "component/server",
+        "component/docs",
+        "workflow/todo",
+        "workflow/doing",
+        "workflow/done",
+        "workflow/open",
+        "workflow/fixed",
+        "type/task",
+        "type/bug",
+        "priority/high",
+        "effort/M"
+    ]) {
+        assert.ok(labels.has(label), `${label} in ${[...labels].join(", ")}`);
+    }
+});
+
+test("keys from the report replace the expected keys in the preview", () => {
+    const profile = effectiveMapping(example("2-gitlab-monorepo.json"))!;
+    const labels = mappingLabels(profile, {
+        catalog: cohortCatalog,
+        keys: { "state:st-b-open": "open-3f2a9c", "priority:pr-high": "high-0a1b2c" }
+    });
+    const bugOpen = labels.find((l) => l.nodeId == "st-b-open")!;
+    assert.equal(bugOpen.label, "workflow/open-3f2a9c");
+    assert.equal(bugOpen.suffixSource, "key");
+    assert.equal(labels.find((l) => l.nodeId == "pr-high")!.label, "priority/high-0a1b2c");
+    assert.equal(labels.find((l) => l.nodeId == "pr-low")!.suffixSource, "expected-key");
+});
+
+test("GitLab Premium variant: weight and scoped labels need the capabilities", () => {
+    const stored = example("2b-gitlab-monorepo-premium.json");
+    const premium = check(stored, { catalog: cohortCatalog, capabilities: gitlabPremium });
+    assert.deepEqual(premium.errors, []);
+    const labels = mappingLabels(premium.profile, { catalog: cohortCatalog, capabilities: gitlabPremium });
+    assert.ok(labels.some((l) => l.label == "workflow::doing"));
+    const free = check(stored, { catalog: cohortCatalog, capabilities: gitlabFree });
+    assert.deepEqual(codes(free.errors), [
+        "CAPABILITY_MISSING /templates/policies/tpl-task/enumFields/Effort estimate/native/field"
+    ]);
+    assert.deepEqual(codes(free.warnings), ["CAPABILITY_MISSING /vocabulary/state/labelStyle"]);
+});
+
+test("Gitea multi-repo (§3, expanded) is valid; RELATES-only rules degrade with a warning", () => {
+    const stored = example("3-gitea-multi-repo.json");
+    const result = check(stored, {
+        catalog: { ...cohortCatalog, trackables: [{ id: "cmp-app", name: "App", primary: true }] },
+        capabilities: gitea
+    });
+    assert.deepEqual(result.errors, []);
+    assert.deepEqual(result.warnings, []);
+    const labels = mappingLabels(result.profile, { catalog: cohortCatalog, capabilities: gitea }).map((l) => l.label);
+    assert.ok(labels.includes("status/doing"));
+    assert.ok(labels.includes("kind/task"));
+    const relates = withMappingValue(stored, ["relations", "byType", "0", "native"], "RELATES");
+    // a path segment "0" on an array replaces the entry like an object key would
+    assert.equal(relates.relations.byType[0].native, "RELATES");
+    const degraded = check(relates, { catalog: cohortCatalog, capabilities: gitea });
+    assert.deepEqual(codes(degraded.warnings), ["CAPABILITY_MISSING /relations/byType/0/native"]);
+});
+
+test("legacy conversion (§4) is valid with automatic state labels plus a doing bucket", () => {
+    const catalog: MappingCatalog = {
+        ...cohortCatalog,
+        templates: [
+            {
+                ...cohortCatalog.templates[0],
+                fieldSpecs: { "Effort estimate": { enum: ["S", "M"] } }
+            }
+        ]
+    };
+    const result = check(example("4-legacy-converted.json"), { catalog, capabilities: gitlabFree });
+    assert.deepEqual(result.errors, []);
+    const labels = mappingLabels(result.profile, { catalog }).map((l) => l.label);
+    assert.deepEqual(
+        labels.filter((label) => label.startsWith("workflow/")),
+        ["workflow/to-do", "workflow/doing", "workflow/done"]
+    );
+    // with the full enum of the field the labels do not cover XS, L, XL
+    const full = check(example("4-legacy-converted.json"), { catalog: cohortCatalog });
+    assert.deepEqual(codes(full.errors), [
+        "ENUM_NOT_COVERED /templates/policies/tpl-task/enumFields/Effort estimate/labels"
+    ]);
+});
+
+test("workflow rules: mixed buckets, missing defaults, open/closed defaults", () => {
+    const base = example("2-gitlab-monorepo.json");
+    const mixed = withMappingValue(base, ["templates", "policies", "tpl-task", "stateBuckets", "st-done"], "doing");
+    const mixedResult = check(mixed, { catalog: cohortCatalog });
+    assert.ok(codes(mixedResult.errors).includes("BUCKET_MIXED /templates/policies/tpl-task/stateBuckets"));
+
+    const noDefault = withoutMappingValue(base, ["templates", "policies", "tpl-task", "bucketDefaults", "doing"]);
+    assert.ok(
+        codes(check(noDefault, { catalog: cohortCatalog }).errors).includes(
+            "BUCKET_DEFAULT_MISSING /templates/policies/tpl-task/bucketDefaults"
+        )
+    );
+
+    const unmapped = withoutMappingValue(base, ["templates", "policies", "tpl-task", "stateBuckets", "st-review"]);
+    assert.ok(
+        codes(check(unmapped, { catalog: cohortCatalog }).errors).includes(
+            "STATE_UNMAPPED /templates/policies/tpl-task/stateBuckets"
+        )
+    );
+
+    const closedOpen = withMappingValue(base, ["templates", "policies", "tpl-bug", "closedState"], "st-b-open");
+    assert.ok(
+        codes(check(closedOpen, { catalog: cohortCatalog }).errors).includes(
+            "STATE_OPEN_MISMATCH /templates/policies/tpl-bug/closedState"
+        )
+    );
+});
+
+test("prefixes, aliases and label limits", () => {
+    const base = example("2-gitlab-monorepo.json");
+    const overlap = withMappingValue(base, ["vocabulary", "type", "prefix"], "workflow/t");
+    assert.ok(codes(check(overlap, {}).errors).includes("PREFIX_OVERLAP /vocabulary/type/prefix"));
+
+    const duplicate = withMappingValue(base, ["routing", "components", "aliases", "cmp-docs"], "app");
+    assert.ok(
+        codes(check(duplicate, { catalog: cohortCatalog }).errors).includes(
+            "ALIAS_DUPLICATE /routing/components/aliases/cmp-docs"
+        )
+    );
+
+    const collision = withMappingValue(base, ["vocabulary", "type", "aliases", "ty-task"], "defect");
+    assert.ok(
+        codes(check(collision, { keys: { "type:ty-other": "defect" } }).errors).includes(
+            "ALIAS_COLLISION /vocabulary/type/aliases/ty-task"
+        )
+    );
+
+    const long = withMappingValue(base, ["routing", "components", "aliases", "cmp-app"], "a".repeat(60));
+    assert.ok(
+        codes(check(long, { catalog: cohortCatalog }).errors).includes(
+            "LABEL_TOO_LONG /routing/components/aliases/cmp-app"
+        )
+    );
+    // GitLab allows 255 characters, but no comma
+    assert.deepEqual(check(long, { catalog: cohortCatalog, capabilities: gitlabFree }).errors, []);
+    const comma = withMappingValue(base, ["routing", "components", "aliases", "cmp-app"], "a,b");
+    assert.ok(
+        codes(check(comma, { catalog: cohortCatalog, capabilities: gitlabFree }).errors).includes(
+            "LABEL_FORBIDDEN_CHAR /routing/components/aliases/cmp-app"
+        )
+    );
+});
+
+test("label names and keys", () => {
+    assert.equal(slugKey("In Progress"), "in-progress");
+    assert.equal(slugKey("  Ünit / Tests!! "), "unit-tests");
+    assert.equal(slugKey("***"), "x");
+    assert.equal(slugKey("a".repeat(50)).length, 40);
+    assert.equal(labelName("workflow/", "doing"), "workflow/doing");
+    assert.equal(labelName("workflow/", "doing", "SCOPED", "DOUBLE_COLON"), "workflow::doing");
+    assert.equal(labelName("status/", "doing", "SCOPED", "EXCLUSIVE_FLAG"), "status/doing");
+    assert.equal(labelName(null, "x"), "x");
+});
+
+test("editing helpers keep untouched keys and prune empty objects", () => {
+    const base = { version: 1, labels: { ordinary: false } };
+    const set = withMappingValue(base, ["vocabulary", "state", "prefix"], "workflow/");
+    assert.deepEqual(set, { version: 1, labels: { ordinary: false }, vocabulary: { state: { prefix: "workflow/" } } });
+    assert.deepEqual(base, { version: 1, labels: { ordinary: false } }, "input not mutated");
+    assert.deepEqual(withoutMappingValue(set, ["vocabulary", "state", "prefix"]), base);
+    assert.deepEqual(withMappingValue(null, ["section", "mode"], "ON"), { version: 1, section: { mode: "ON" } });
+    assert.deepEqual(withMappingValue("[]", ["section", "mode"], "ON"), { version: 1, section: { mode: "ON" } });
+});
+
+test("presets produce structurally valid profiles without semantic errors", () => {
+    const contexts: [string, MappingContext][] = [
+        ["unknown", {}],
+        ["gitlab-free", { catalog: cohortCatalog, capabilities: gitlabFree }],
+        ["gitlab-premium", { catalog: cohortCatalog, capabilities: gitlabPremium }],
+        ["gitea", { catalog: cohortCatalog, capabilities: gitea }]
+    ];
+    const produced: Record<string, unknown> = {};
+    for (const preset of mappingPresets) {
+        for (const [name, context] of contexts) {
+            const stored = buildPreset(preset.id, context);
+            produced[`${preset.id}/${name}`] = stored;
+            const result = check(stored, context);
+            assert.deepEqual(result.errors, [], `${preset.id} / ${name}`);
+            if (name == "gitea") {
+                assert.notEqual(result.profile.relations.mode, "ALL_AS_LINK", "Gitea has no RELATES links");
+            }
+        }
+    }
+    const monorepo = effectiveMapping(buildPreset("cohort-monorepo", contexts[1][1]))!;
+    assert.equal(monorepo.routing.components.carrier, "label");
+    assert.deepEqual(Object.keys(monorepo.templates.policies), ["tpl-task", "tpl-bug"]);
+    assert.equal(monorepo.templates.policies["tpl-task"].closedState, "st-done");
+    assert.equal(monorepo.templates.policies["tpl-task"].nativeAssignee.mode, "PRIMARY");
+    assert.deepEqual(effectiveMapping(buildPreset("plain"))!.routing.components.carrier, "none");
+    // written for scripts/test-sync.mjs, which validates them with an independent JSON Schema validator if available
+    if (process.env.SYNC_TEST_OUT) {
+        mkdirSync(process.env.SYNC_TEST_OUT, { recursive: true });
+        writeFileSync(join(process.env.SYNC_TEST_OUT, "presets.json"), JSON.stringify(produced, null, 1));
+    }
+});

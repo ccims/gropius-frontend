@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "routing": {
+    "keepOnPrimary": true,                 // issues always stay on the IMSProject's trackable
+    "components": {
+      "carrier": "label",                  // label | native-component (Jira, later) | none
+      "prefix": "component/",
+      "aliases": { "<trackableId>": "frontend" }   // default suffix = key from the key table
+    }
+  },
+  "templates": {
+    "default": "<IssueTemplate id>",       // incoming default; else IMS/IMSProject field default-template
+    "policies": {
+      "<IssueTemplate id>": {
+        "defaultType": "<IssueType id>",
+        "initialState": "<IssueState id (open)>",
+        "closedState": "<IssueState id (closed)>",
+        "reopenState": "<IssueState id (open)>",
+        "autoStates": true,                // one workflow label per state unless listed in stateBuckets
+        "stateBuckets": { "<IssueState id>": "<bucket>" },
+        "bucketDefaults": { "<bucket>": "<IssueState id>" },
+        "requiredFields": { "<field name>": "<JSON value>" },
+        "enumFields": {
+          "<field name>": {
+            "labelPrefix": "effort/",
+            "labels": { "<enum value>": "effort/<x>" },          // must cover every allowed value
+            "native": { "field": "weight", "values": { "<enum value>": 1 } }   // optional, capability-gated
+          }
+        },
+        "nativeAssignee": { "role": "<AssignmentType id | null>", "mode": "PRIMARY" }  // PRIMARY | ALL | OFF
+      }
+    }
+  },
+  "vocabulary": {
+    "state":    { "carrier": "label", "prefix": "workflow/", "labelStyle": "PLAIN" },  // PLAIN | SCOPED; carrier label | native-status | none
+    "type":     { "carrier": "label", "prefix": "type/", "aliases": { "<IssueType id>": "bug" } },   // label | native-type | none
+    "priority": { "carrier": "label", "prefix": "priority/", "aliases": {} }                        // label | native-priority | none
+  },
+  "relations": {
+    "mode": "ALL_AS_LINK",                 // OFF | ALL_AS_LINK | BY_TYPE
+    "link": "RELATES",                     // native kind used by ALL_AS_LINK
+    "byType": [ { "type": "<IssueRelationType id>", "native": "BLOCKS", "reverse": false } ],
+    "importUntyped": true
+  },
+  "section": { "mode": "ON", "rewriteLegacy": "LAZY" },     // ON | OFF; LAZY | EAGER
+  "labels": { "ordinary": true, "ignorePrefixes": [] }
+}
