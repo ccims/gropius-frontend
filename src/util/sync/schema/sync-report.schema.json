@@ -436,7 +436,6 @@
         "enum": [
          "DUPLICATE",
          "CLAIMED_ORIGIN",
-         "LEGACY_IDENTITY",
          "UNTRUSTED"
         ]
        }

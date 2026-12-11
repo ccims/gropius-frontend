@@ -29,7 +29,7 @@ const fixtures = process.env.SYNC_TEST_FIXTURES ?? "src/util/sync/__tests__/fixt
 const vectors = JSON.parse(readFileSync(join(fixtures, "mapping-vectors.json"), "utf8"));
 
 /** Sections of the file; a new one fails here until this test decides whether the frontend runs it */
-const SECTIONS = ["format", "conventions", "catalogs", "capabilities", "slug", "legacyKey", "cases"];
+const SECTIONS = ["format", "conventions", "catalogs", "capabilities", "slug", "cases"];
 /** Expectations per case; same as above */
 const EXPECTATIONS = ["keys", "labels", "errors", "warnings"];
 
@@ -72,16 +72,6 @@ test("slug vectors", () => {
         assert.equal(slugKey(vector.name, vector.fallback), vector.expected, JSON.stringify(vector.name));
     }
 });
-
-test(
-    "legacyKey vectors",
-    {
-        skip:
-            "not implemented by the frontend: legacy iPraktikum keys are only computed by the migration (WP7); " +
-            "the editor gets them through the key table (case 'example 4' covers imported legacy keys)"
-    },
-    () => {}
-);
 
 for (const vector of vectors.cases) {
     test(`case: ${vector.name}`, () => {

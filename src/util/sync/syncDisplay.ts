@@ -198,8 +198,7 @@ const notificationCodes: Record<string, string> = {
         "A Gropius label uses a prefix the sync mapping reserves for its own labels, so it is not exported.",
     RELATION_LINK_SHARED:
         "A native link that stands for several relations was removed; it was restored. Remove single relations in " +
-        "Gropius or in the sync section instead.",
-    MIGRATED_ERROR: "An item could not be taken over from the previous sync (iPraktikum migration) as it was."
+        "Gropius or in the sync section instead."
 };
 
 export function notificationCodeDescription(code: string): string | undefined {
@@ -283,7 +282,6 @@ const heldReasons: Record<string, string> = {
     // copies
     DUPLICATE: "A surplus copy of an issue that is already synced",
     CLAIMED_ORIGIN: "Claims to be a copy of an issue of this instance, but was not written by it",
-    LEGACY_IDENTITY: "Carries the identity of an issue of the previous (iPraktikum) sync that is linked elsewhere",
     // labels
     RENAMED: "Renamed in the IMS",
     DELETED: "Deleted in the IMS"

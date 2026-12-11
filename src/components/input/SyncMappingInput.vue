@@ -413,18 +413,6 @@
                                 :error-messages="messages('/section/mode')"
                                 @update:model-value="set(['section', 'mode'], $event)"
                             />
-                            <v-select
-                                :model-value="profile.section.rewriteLegacy"
-                                :items="rewriteItems"
-                                label="Legacy iPraktikum sections"
-                                persistent-hint
-                                :hint="
-                                    rewriteItems.find((item) => item.value == profile!.section.rewriteLegacy)
-                                        ?.description
-                                "
-                                :readonly="readonly"
-                                @update:model-value="set(['section', 'rewriteLegacy'], $event)"
-                            />
                         </div>
                         <v-switch
                             :model-value="profile.labels.ordinary"
@@ -949,11 +937,6 @@ const sectionItems = [
             "assignments and relations"
     },
     { title: "Off", value: "OFF", description: "Exact values travel through labels and native fields only" }
-];
-
-const rewriteItems = [
-    { title: "Lazily", value: "LAZY", description: "Rewritten to the new format on the next write of the issue" },
-    { title: "Eagerly", value: "EAGER", description: "Rewritten as soon as possible (within the write budget)" }
 ];
 </script>
 <style scoped>
