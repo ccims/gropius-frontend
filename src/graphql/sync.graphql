@@ -58,6 +58,7 @@ fragment SyncNotificationInfo on SyncNotification {
     imsProjectId
     issueId
     acknowledgedAt
+    acknowledgedById
 }
 
 fragment IMSProjectSyncStatusInfo on IMSProjectSyncStatus {
@@ -78,4 +79,16 @@ fragment IMSProjectSyncStatusBaseInfo on IMSProjectSyncStatus {
     commentLinks
     openNotifications
     lastNotificationAt
+}
+
+fragment SyncImsUserInfo on IMSUser {
+    id
+    username
+    displayName
+    avatar
+    gropiusUser {
+        id
+        username
+        displayName
+    }
 }

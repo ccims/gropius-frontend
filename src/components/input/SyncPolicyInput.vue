@@ -4,6 +4,20 @@
         <div class="text-body-2 text-medium-emphasis mb-3">
             What the sync may write to this IMS project and forward from it. Unset options use their defaults.
         </div>
+        <v-alert v-if="errors.length > 0" type="error" variant="tonal" density="compact" class="mb-4">
+            <div class="font-weight-medium">This sync policy is invalid, the IMS project is not synced</div>
+            <div class="text-body-2">
+                The sync does not fall back to defaults: it stops syncing this IMS project and reports CONFIG_INVALID
+                until the policy is fixed.
+            </div>
+            <ul class="text-body-2 ml-4 mt-1">
+                <li v-for="(error, index) in errors" :key="index">{{ syncPolicyErrorText(error) }}</li>
+            </ul>
+            <div class="text-body-2 mt-1">
+                The options below show the defaults in place of the invalid values. Choose a value for each invalid
+                option{{ readonly ? "" : ', or use "Reset to defaults"' }}, then save.
+            </div>
+        </v-alert>
         <v-sheet
             class="sensitive-card pa-3 mb-4"
             rounded="lg"
@@ -38,6 +52,7 @@
             :readonly="readonly"
             :hint="defaultHint('exportPolicy')"
             persistent-hint
+            :error-messages="keyErrors('exportPolicy')"
             class="mb-4"
             @update:model-value="set('exportPolicy', $event)"
         >
@@ -70,6 +85,7 @@
             :readonly="readonly"
             :hint="selectedDirection?.description"
             persistent-hint
+            :error-messages="keyErrors('direction')"
             class="mb-3"
             @update:model-value="set('direction', $event)"
         >
@@ -86,6 +102,7 @@
                 defaultHint('forwardImported')
             "
             persistent-hint
+            :error-messages="keyErrors('forwardImported')"
             class="mb-4"
             @update:model-value="set('forwardImported', !!$event)"
         />
@@ -99,6 +116,7 @@
                 defaultHint('identityPreserving')
             "
             persistent-hint
+            :error-messages="keyErrors('identityPreserving')"
             class="mb-4"
             @update:model-value="set('identityPreserving', !!$event)"
         />
@@ -108,6 +126,7 @@
             label="Trusted sync accounts"
             hint="Native usernames of partner sync accounts (e.g. another Gropius instance's sync bot) whose sync markers are trusted. Press enter to add."
             persistent-hint
+            :error-messages="keyErrors('trustedSyncAccounts')"
             multiple
             chips
             closable-chips
@@ -131,6 +150,7 @@
                         :readonly="readonly"
                         :min="field.min"
                         :rules="[integerRule(field.min)]"
+                        :error-messages="keyErrors(field.key)"
                         class="mb-4"
                         @update:model-value="setInteger(field.key, $event)"
                     />
@@ -143,9 +163,27 @@
                         :hint="selectedOriginMode?.description"
                         persistent-hint
                         :readonly="readonly"
+                        :error-messages="keyErrors('originMode')"
                         class="mb-4"
                         @update:model-value="set('originMode', $event)"
                     />
+                    <v-select
+                        :model-value="policy.untrustedComments"
+                        :items="untrustedCommentsOptions"
+                        item-title="title"
+                        item-value="value"
+                        label="Comments on untrusted copies"
+                        :hint="(selectedUntrustedComments?.description ?? '') + ' ' + defaultHint('untrustedComments')"
+                        persistent-hint
+                        :readonly="readonly"
+                        :error-messages="keyErrors('untrustedComments')"
+                        class="mb-4"
+                        @update:model-value="set('untrustedComments', $event)"
+                    >
+                        <template #item="{ props: itemProps, item }">
+                            <v-list-item v-bind="itemProps" :subtitle="item.description" lines="two" />
+                        </template>
+                    </v-select>
                     <v-checkbox
                         :model-value="policy.editForeignIssues"
                         :readonly="readonly"
@@ -155,6 +193,7 @@
                             defaultHint('editForeignIssues')
                         "
                         persistent-hint
+                        :error-messages="keyErrors('editForeignIssues')"
                         class="mb-4"
                         @update:model-value="set('editForeignIssues', !!$event)"
                     />
@@ -167,6 +206,7 @@
                             defaultHint('echoMatching')
                         "
                         persistent-hint
+                        :error-messages="keyErrors('echoMatching')"
                         class="mb-4"
                         @update:model-value="set('echoMatching', !!$event)"
                     />
@@ -179,6 +219,7 @@
                             defaultHint('resolveRaces')
                         "
                         persistent-hint
+                        :error-messages="keyErrors('resolveRaces')"
                         class="mb-4"
                         @update:model-value="set('resolveRaces', !!$event)"
                     />
@@ -202,7 +243,10 @@ import {
     exportPolicyOptions,
     isPolicyKeySet,
     originModeOptions,
+    syncPolicyErrors,
+    syncPolicyErrorText,
     syncPolicyKeys,
+    untrustedCommentsOptions,
     withoutPolicyKeys,
     withPolicyValue,
     type StoredSyncPolicy,
@@ -223,21 +267,38 @@ const props = defineProps({
 });
 
 const model = defineModel({
-    type: Object as PropType<StoredSyncPolicy>,
+    // a stored value that is not an object is invalid, but has to be shown (and replaced) as well
+    type: [Object, String, Number, Boolean, Array] as PropType<StoredSyncPolicy>,
     required: false
 });
 
 const policy = computed(() => effectiveSyncPolicy(model.value));
 
+const errors = computed(() => syncPolicyErrors(model.value));
+
 const isSensitive = computed(() => policy.value.exportPolicy == "LOCAL_ONLY");
 
-const isDefault = computed(() => model.value == undefined || Object.keys(model.value).length == 0);
+const isDefault = computed(
+    () =>
+        model.value == undefined ||
+        (errors.value.length == 0 && typeof model.value === "object" && Object.keys(model.value).length == 0)
+);
 
 const selectedExportPolicy = computed(() =>
     exportPolicyOptions.find((option) => option.value == policy.value.exportPolicy)
 );
 const selectedDirection = computed(() => directionOptions.find((option) => option.value == policy.value.direction));
 const selectedOriginMode = computed(() => originModeOptions.find((option) => option.value == policy.value.originMode));
+const selectedUntrustedComments = computed(() =>
+    untrustedCommentsOptions.find((option) => option.value == policy.value.untrustedComments)
+);
+
+/** Error messages of an invalid stored value of [key] */
+function keyErrors(key: SyncPolicyKey): string[] {
+    return errors.value
+        .filter((error) => error.key == key)
+        .map((error) => `Invalid stored value, the IMS project is not synced: ${syncPolicyErrorText(error)}`);
+}
 
 function set<K extends SyncPolicyKey>(key: K, value: SyncPolicy[K] | null) {
     if (props.readonly) {

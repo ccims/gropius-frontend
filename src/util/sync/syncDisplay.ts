@@ -41,7 +41,9 @@ const linkStates: Record<string, DisplayInfo> = {
         label: "Deleted",
         color: "error",
         icon: "mdi-grave-stone",
-        description: "The native item or this issue was deleted. Kept so that it is never re-imported or re-created."
+        description:
+            "The native item or this issue was deleted, or the link was retired because the IMS project was " +
+            "re-pointed to another project. Kept so that it is never re-imported or re-created."
     },
     PENDING: {
         label: "Pending",

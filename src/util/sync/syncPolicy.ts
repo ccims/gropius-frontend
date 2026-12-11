@@ -1,7 +1,9 @@
 /**
  * The sync policy of an IMSProject, stored as a JSON object in its templated field `sync-policy`.
  * Mirrors `SyncPolicy` in gropius-sync `sync-core/.../policy/SyncPolicy.kt`: missing keys take their defaults,
- * unknown keys are ignored by the sync (and kept by the editor).
+ * unknown keys are ignored by the sync (and kept by the editor). A known key with an invalid value makes the whole
+ * policy invalid: the sync fails closed and does not sync the IMSProject at all (`CONFIG_INVALID`), see
+ * [syncPolicyErrors].
  */
 
 /** Name of the templated field of an IMSProject that holds the policy */
@@ -15,6 +17,9 @@ export type ExportPolicy = (typeof exportPolicies)[number];
 
 export const originModes = ["PLAIN", "HASHED"] as const;
 export type OriginMode = (typeof originModes)[number];
+
+export const untrustedCommentsModes = ["HOLD", "IMPORT"] as const;
+export type UntrustedCommentsMode = (typeof untrustedCommentsModes)[number];
 
 export interface SyncPolicy {
     direction: SyncDirection;
@@ -31,12 +36,16 @@ export interface SyncPolicy {
     echoWindowCycles: number;
     echoMatching: boolean;
     resolveRaces: boolean;
+    untrustedComments: UntrustedCommentsMode;
 }
 
 export type SyncPolicyKey = keyof SyncPolicy;
 
-/** The value of the templated field: null (all defaults) or an object with some of the keys */
-export type StoredSyncPolicy = (Partial<SyncPolicy> & Record<string, unknown>) | null | undefined;
+/**
+ * The value of the templated field: null (all defaults) or an object with some of the keys.
+ * The sync also accepts a string holding such an object; any other value is invalid ([syncPolicyErrors]).
+ */
+export type StoredSyncPolicy = (Partial<SyncPolicy> & Record<string, unknown>) | string | null | undefined;
 
 export const defaultSyncPolicy: Readonly<SyncPolicy> = Object.freeze({
     direction: "BOTH",
@@ -52,7 +61,8 @@ export const defaultSyncPolicy: Readonly<SyncPolicy> = Object.freeze({
     holdCycles: 2,
     echoWindowCycles: 5,
     echoMatching: true,
-    resolveRaces: true
+    resolveRaces: true,
+    untrustedComments: "HOLD"
 });
 
 export const syncPolicyKeys = Object.keys(defaultSyncPolicy) as SyncPolicyKey[];
@@ -60,20 +70,118 @@ export const syncPolicyKeys = Object.keys(defaultSyncPolicy) as SyncPolicyKey[];
 const enumKeys: Partial<Record<SyncPolicyKey, readonly string[]>> = {
     direction: syncDirections,
     exportPolicy: exportPolicies,
-    originMode: originModes
+    originMode: originModes,
+    untrustedComments: untrustedCommentsModes
 };
 
+const INT32_MIN = -2147483648;
+const INT32_MAX = 2147483647;
+
 /**
- * Reads a stored policy leniently, like `SyncPolicy.parse` in sync-core:
- * enum values case-insensitively, invalid values fall back to the default of the key.
+ * The stored value as an object of keys, like `SyncPolicy.parse` reads it: null / undefined = all defaults
+ * (`null`), an object, or a string holding a JSON object. Anything else is invalid (`undefined`).
+ */
+function storedPolicyObject(stored: unknown): Record<string, unknown> | null | undefined {
+    if (stored == undefined) {
+        return null;
+    }
+    let value = stored;
+    if (typeof value === "string") {
+        try {
+            value = JSON.parse(value);
+        } catch {
+            return undefined;
+        }
+    }
+    if (value == undefined || typeof value !== "object" || Array.isArray(value)) {
+        return undefined;
+    }
+    return value as Record<string, unknown>;
+}
+
+/** Why the stored value of one key is invalid, null if it is valid (or null / absent = default) */
+function policyValueError(key: SyncPolicyKey, value: unknown): string | null {
+    if (value === undefined || value === null) {
+        return null;
+    }
+    const allowed = enumKeys[key];
+    const defaultValue = defaultSyncPolicy[key];
+    if (allowed != undefined) {
+        const upper = typeof value === "string" ? value.toUpperCase() : undefined;
+        return upper != undefined && allowed.includes(upper) ? null : `must be one of ${allowed.join(", ")}`;
+    }
+    if (Array.isArray(defaultValue)) {
+        return Array.isArray(value) && value.every((entry) => typeof entry === "string")
+            ? null
+            : "must be a list of strings";
+    }
+    if (typeof defaultValue === "boolean") {
+        return typeof value === "boolean" ? null : "must be true or false";
+    }
+    return typeof value === "number" && Number.isInteger(value) && value >= INT32_MIN && value <= INT32_MAX
+        ? null
+        : "must be a whole number";
+}
+
+export interface SyncPolicyError {
+    /** The invalid key, null if the whole value is invalid (not an object) */
+    key: SyncPolicyKey | null;
+    message: string;
+    /** The stored value, for display */
+    value: unknown;
+}
+
+/**
+ * Why the stored policy is invalid, empty if it is valid. Same rules as `SyncPolicy.parse` in sync-core, which fails
+ * closed: with any of these errors the sync does not sync the IMSProject at all and reports `CONFIG_INVALID`.
+ * Values the api-public accepts on save are always valid (the template's JTD schema has the same rules); an invalid
+ * value can come from an older template, a migration or a direct database write.
+ */
+export function syncPolicyErrors(stored: unknown): SyncPolicyError[] {
+    const policy = storedPolicyObject(stored);
+    if (policy === undefined) {
+        return [{ key: null, message: "must be a JSON object", value: stored }];
+    }
+    if (policy === null) {
+        return [];
+    }
+    const errors: SyncPolicyError[] = [];
+    for (const key of syncPolicyKeys) {
+        const message = policyValueError(key, policy[key]);
+        if (message != null) {
+            errors.push({ key, message, value: policy[key] });
+        }
+    }
+    return errors;
+}
+
+/** Display text of an error, e.g. `exportPolicy "SOMETIMES" must be one of ...` */
+export function syncPolicyErrorText(error: SyncPolicyError): string {
+    let shown: string;
+    try {
+        shown = JSON.stringify(error.value) ?? String(error.value);
+    } catch {
+        shown = String(error.value);
+    }
+    if (shown.length > 60) {
+        shown = shown.slice(0, 57) + "...";
+    }
+    return `${error.key ?? "The value"} ${shown} ${error.message}`;
+}
+
+/**
+ * The values the editor shows: the stored keys, and the default for missing keys. A key with an invalid value also
+ * shows its default, so the editor stays usable; whether the stored policy is valid at all is told by
+ * [syncPolicyErrors] - the sync does **not** use these defaults for an invalid policy, it stops syncing.
  */
 export function effectiveSyncPolicy(stored: StoredSyncPolicy): SyncPolicy {
     const result: Record<string, unknown> = { ...defaultSyncPolicy, trustedSyncAccounts: [] };
-    if (stored == undefined || typeof stored !== "object") {
+    const policy = storedPolicyObject(stored);
+    if (policy == undefined) {
         return result as unknown as SyncPolicy;
     }
     for (const key of syncPolicyKeys) {
-        const value = stored[key];
+        const value = policy[key];
         if (value === undefined || value === null) {
             continue;
         }
@@ -105,7 +213,8 @@ export function withPolicyValue<K extends SyncPolicyKey>(
     key: K,
     value: SyncPolicy[K]
 ): NonNullable<StoredSyncPolicy> {
-    return { ...(stored ?? {}), [key]: value };
+    // a value that is not an object (invalid) is replaced
+    return { ...(storedPolicyObject(stored) ?? {}), [key]: value };
 }
 
 /** Returns a new stored policy without the given keys, so they take their defaults again */
@@ -113,7 +222,12 @@ export function withoutPolicyKeys(stored: StoredSyncPolicy, keys: SyncPolicyKey[
     if (stored == undefined) {
         return stored;
     }
-    const copy: Record<string, unknown> = { ...stored };
+    const policy = storedPolicyObject(stored);
+    if (policy == undefined) {
+        // not an object (invalid): nothing to keep
+        return null;
+    }
+    const copy: Record<string, unknown> = { ...policy };
     for (const key of keys) {
         delete copy[key];
     }
@@ -121,7 +235,8 @@ export function withoutPolicyKeys(stored: StoredSyncPolicy, keys: SyncPolicyKey[
 }
 
 export function isPolicyKeySet(stored: StoredSyncPolicy, key: SyncPolicyKey): boolean {
-    return stored != undefined && stored[key] !== undefined && stored[key] !== null;
+    const policy = storedPolicyObject(stored);
+    return policy != undefined && policy[key] !== undefined && policy[key] !== null;
 }
 
 /**
@@ -186,6 +301,21 @@ export const originModeOptions: PolicyOption<OriginMode>[] = [
         value: "HASHED",
         title: "Hashed",
         description: "Origin ids are hashed before they are written. Obfuscation, not confidentiality."
+    }
+];
+
+export const untrustedCommentsOptions: PolicyOption<UntrustedCommentsMode>[] = [
+    {
+        value: "HOLD",
+        title: "Hold (default)",
+        description:
+            "Comments on untrusted copies (matched by content, or marked by an account that is not trusted) are not " +
+            "imported; the sync notifies once per copy."
+    },
+    {
+        value: "IMPORT",
+        title: "Import",
+        description: "Comments on untrusted copies are imported, but never relayed to other IMS projects."
     }
 ];
 

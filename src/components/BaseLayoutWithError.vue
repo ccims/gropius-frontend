@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PropType } from "vue";
+import { computed, type PropType } from "vue";
 import BaseLayout, { type TabSegment, type TitleSegment } from "@/components/BaseLayout.vue";
 import type { SideBarItem } from "@/components/SideBar.vue";
 
@@ -27,6 +27,11 @@ const props = defineProps({
         type: Boolean
     }
 });
+
+// while loading, the segments that need the data have no name yet
+const loadingTitleSegments = computed(() =>
+    props.titleSegments.filter((segment) => !("name" in segment) || segment.name.length > 0)
+);
 </script>
 
 <template>
@@ -41,7 +46,14 @@ const props = defineProps({
             <slot name="content"></slot>
         </template>
     </BaseLayout>
-    <h1 v-else-if="!evaluating">Not found</h1>
+    <BaseLayout v-else-if="evaluating" :title-segments="loadingTitleSegments">
+        <template #content>
+            <div class="d-flex justify-center align-center h-100" role="status" aria-label="Loading">
+                <v-progress-circular indeterminate color="primary" />
+            </div>
+        </template>
+    </BaseLayout>
+    <h1 v-else>Not found</h1>
 </template>
 
 <style scoped lang="scss"></style>

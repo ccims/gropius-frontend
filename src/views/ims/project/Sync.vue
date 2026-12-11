@@ -93,7 +93,7 @@
             <div class="d-flex align-center mb-3">
                 <v-switch
                     v-model="includeAcknowledged"
-                    label="Show dismissed"
+                    label="Show dismissed and resolved"
                     hide-details
                     density="compact"
                     color="primary"
