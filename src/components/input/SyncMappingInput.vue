@@ -527,6 +527,7 @@ import SyncMappingTemplateCard from "@/components/sync/SyncMappingTemplateCard.v
 import { fetchImsSyncMappings } from "@/util/sync/syncApi";
 import {
     buildPreset,
+    cloneJson,
     effectiveMapping,
     mappingIssueText,
     mappingLabels,
@@ -789,7 +790,7 @@ async function loadOtherMappings() {
 }
 
 function copyFrom(mapping: unknown) {
-    const value = typeof mapping === "string" ? mapping : structuredClone(mapping);
+    const value = typeof mapping === "string" ? mapping : cloneJson(mapping);
     update(value as StoredSyncMapping);
 }
 

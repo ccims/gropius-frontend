@@ -56,7 +56,7 @@ import {
     syncErrorMessage,
     type SyncFieldsView
 } from "@/util/sync/syncApi";
-import { SYNC_MAPPING_FIELD } from "@/util/sync/syncMapping";
+import { cloneJson, SYNC_MAPPING_FIELD } from "@/util/sync/syncMapping";
 import { SYNC_POLICY_FIELD, syncPolicyWideningKeys } from "@/util/sync/syncPolicy";
 import { reportKeys, type SyncReport } from "@/util/sync/syncReport";
 import { pushErrorMessage, withErrorMessage } from "@/util/withErrorMessage";
@@ -115,7 +115,7 @@ const saved = computed(() => fields.value?.mapping.value ?? null);
 watch(
     saved,
     (value) => {
-        edited.value = structuredClone(value);
+        edited.value = cloneJson(value);
     },
     { immediate: true }
 );
@@ -128,7 +128,7 @@ const engineWarnings = computed(() => props.report?.mapping?.warnings ?? []);
 const renamed = computed(() => (props.report?.mapping?.vocabulary ?? []).filter((entry) => entry.renamedSince != null));
 
 function discard() {
-    edited.value = structuredClone(saved.value);
+    edited.value = cloneJson(saved.value);
 }
 
 async function save() {

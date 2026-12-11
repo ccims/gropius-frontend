@@ -371,6 +371,14 @@ export function effectiveMapping(stored: StoredSyncMapping): MappingProfile | nu
 }
 
 /**
+ * Deep copy of a JSON value. Unlike structuredClone this also copies Vue reactive proxies (which structuredClone
+ * rejects); undefined stays undefined.
+ */
+export function cloneJson<T>(value: T): T {
+    return value === undefined ? value : (JSON.parse(JSON.stringify(value)) as T);
+}
+
+/**
  * Returns a new stored mapping with the value at [path] set (missing objects on the way are created). A value that
  * is not an object (invalid) is replaced by `{"version": 1}` first.
  */
@@ -379,9 +387,9 @@ export function withMappingValue(
     path: readonly string[],
     value: unknown
 ): Record<string, any> {
-    const root: Record<string, any> = structuredClone(storedMappingObject(stored) ?? { version: MAPPING_VERSION });
+    const root: Record<string, any> = cloneJson(storedMappingObject(stored) ?? { version: MAPPING_VERSION });
     if (path.length == 0) {
-        return isObject(value) ? structuredClone(value) : root;
+        return isObject(value) ? cloneJson(value) : root;
     }
     let node = root;
     for (const segment of path.slice(0, -1)) {
@@ -391,7 +399,7 @@ export function withMappingValue(
         }
         node = node[segment];
     }
-    node[path[path.length - 1]] = structuredClone(value);
+    node[path[path.length - 1]] = cloneJson(value);
     return root;
 }
 
@@ -404,7 +412,7 @@ export function withoutMappingValue(stored: StoredSyncMapping, path: readonly st
     if (value == undefined || path.length == 0) {
         return value === undefined ? null : value;
     }
-    const root: Record<string, any> = structuredClone(value);
+    const root: Record<string, any> = cloneJson(value);
     const nodes: Record<string, any>[] = [root];
     for (const segment of path.slice(0, -1)) {
         const next = nodes[nodes.length - 1][segment];
