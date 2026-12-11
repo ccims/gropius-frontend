@@ -90,5 +90,6 @@ fragment SyncImsUserInfo on IMSUser {
         id
         username
         displayName
+        avatar
     }
 }

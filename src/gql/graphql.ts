@@ -12514,7 +12514,13 @@ export type SearchImsUsersForSyncUserQuery = {
               username: string | null;
               displayName: string;
               avatar: any;
-              gropiusUser: { __typename: "GropiusUser"; id: string; username: string; displayName: string } | null;
+              gropiusUser: {
+                  __typename: "GropiusUser";
+                  id: string;
+                  username: string;
+                  displayName: string;
+                  avatar: any;
+              } | null;
           }
     >;
 };
@@ -12564,6 +12570,7 @@ export type ListImsUsersForSyncUserQuery = {
                           id: string;
                           username: string;
                           displayName: string;
+                          avatar: any;
                       } | null;
                   }>;
               };
@@ -12672,7 +12679,13 @@ export type GetImsUserForSyncUserQuery = {
               username: string | null;
               displayName: string;
               avatar: any;
-              gropiusUser: { __typename: "GropiusUser"; id: string; username: string; displayName: string } | null;
+              gropiusUser: {
+                  __typename: "GropiusUser";
+                  id: string;
+                  username: string;
+                  displayName: string;
+                  avatar: any;
+              } | null;
           }
         | { __typename: "IMSUserTemplate"; id: string }
         | { __typename: "IncomingRelationTypeChangedEvent"; id: string }
@@ -14579,7 +14592,7 @@ export type SyncImsUserInfoFragment = {
     username: string | null;
     displayName: string;
     avatar: any;
-    gropiusUser: { __typename: "GropiusUser"; id: string; username: string; displayName: string } | null;
+    gropiusUser: { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any } | null;
 };
 
 type DefaultSyncPermissionTargetInfo_Ims_Fragment = {
@@ -36858,7 +36871,8 @@ export const SyncImsUserInfoFragmentDoc = {
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "Field", name: { kind: "Name", value: "id" } },
                                 { kind: "Field", name: { kind: "Name", value: "username" } },
-                                { kind: "Field", name: { kind: "Name", value: "displayName" } }
+                                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                                { kind: "Field", name: { kind: "Name", value: "avatar" } }
                             ]
                         }
                     }
@@ -64304,7 +64318,8 @@ export const SearchImsUsersForSyncUserDocument = {
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "Field", name: { kind: "Name", value: "id" } },
                                 { kind: "Field", name: { kind: "Name", value: "username" } },
-                                { kind: "Field", name: { kind: "Name", value: "displayName" } }
+                                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                                { kind: "Field", name: { kind: "Name", value: "avatar" } }
                             ]
                         }
                     }
@@ -64425,7 +64440,8 @@ export const ListImsUsersForSyncUserDocument = {
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "Field", name: { kind: "Name", value: "id" } },
                                 { kind: "Field", name: { kind: "Name", value: "username" } },
-                                { kind: "Field", name: { kind: "Name", value: "displayName" } }
+                                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                                { kind: "Field", name: { kind: "Name", value: "avatar" } }
                             ]
                         }
                     }
@@ -64505,7 +64521,8 @@ export const GetImsUserForSyncUserDocument = {
                                 { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                 { kind: "Field", name: { kind: "Name", value: "id" } },
                                 { kind: "Field", name: { kind: "Name", value: "username" } },
-                                { kind: "Field", name: { kind: "Name", value: "displayName" } }
+                                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                                { kind: "Field", name: { kind: "Name", value: "avatar" } }
                             ]
                         }
                     }
