@@ -392,12 +392,31 @@
          "OUT_OF_SCOPE",
          "UNPUBLISHED",
          "QUARANTINED",
-         "BREAKER"
+         "BREAKER",
+         "WRITE_REJECTED"
         ]
        },
        "since": {
         "type": "string",
         "format": "date-time"
+       },
+       "fields": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "WRITE_REJECTED: what the refused request wrote (title, body, section, state, labels, assignees, fields, create, comment)"
+       },
+       "status": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "WRITE_REJECTED: HTTP status of the refusal"
+       },
+       "retry": {
+        "type": "boolean",
+        "description": "WRITE_REJECTED: true = transient (409, 412, 423, 429, 5xx), retried with back-off; false = held until the issue changes"
        }
       },
       "additionalProperties": false,
@@ -405,7 +424,7 @@
        "reason"
       ]
      },
-     "description": "issues not synced as a whole",
+     "description": "issues not synced as a whole, and issues whose last write the IMS refused (WRITE_REJECTED)",
      "maxItems": 1000
     },
     "copies": {
