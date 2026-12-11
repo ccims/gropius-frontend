@@ -137,7 +137,13 @@ const notificationCodes: Record<string, string> = {
         "The repository behind the IMS project changed identity (deleted and re-created, or transferred). Sync of the " +
         "project is stopped until the project field is updated.",
     ASSIGNEE_UNMAPPED:
-        "An assignee has no account on this IMS (no linked IMS user), so the assignment was not written there."
+        "An assignee has no account on this IMS (no linked IMS user), so the assignment was not written there.",
+    ECHO_STANDS_IN:
+        "This issue's copy in the project was made by another tool and is only linked by matching content. No copy of " +
+        "its own is created there, and Gropius changes of the issue do not reach the project.",
+    EDITS_DIVERGED:
+        "The title or body was edited in two places at about the same time. Gropius keeps the later edit, but an " +
+        "issue the sync may not edit keeps the other value until someone edits one of them."
 };
 
 export function notificationCodeDescription(code: string): string | undefined {
