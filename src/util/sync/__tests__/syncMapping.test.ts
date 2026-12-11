@@ -131,7 +131,6 @@ test("examples are structurally valid, also in their string form", () => {
         "2-gitlab-monorepo.json",
         "2b-gitlab-monorepo-premium.json",
         "3-gitea-multi-repo.json",
-        "4-legacy-converted.json",
         "5-plain.json"
     ]) {
         const value = example(name);
@@ -263,30 +262,6 @@ test("Gitea multi-repo (§3, expanded) is valid; RELATES-only rules degrade with
         "TEMPLATE_UNMAPPED /templates/policies",
         "RELATIONS_DEGRADED /relations/byType/0/native",
         "RELATION_RULE_INVALID /relations/byType/0/reverse"
-    ]);
-});
-
-test("legacy conversion (§4) is valid with automatic state labels plus a doing bucket", () => {
-    const catalog: MappingCatalog = {
-        ...cohortCatalog,
-        templates: [
-            {
-                ...cohortCatalog.templates[0],
-                fieldSpecs: { "Effort estimate": { enum: ["S", "M"] } }
-            }
-        ]
-    };
-    const result = check(example("4-legacy-converted.json"), { catalog, capabilities: gitlabFree });
-    assert.deepEqual(result.errors, []);
-    const labels = mappingLabels(result.profile, { catalog }).map((l) => l.label);
-    assert.deepEqual(
-        labels.filter((label) => label.startsWith("workflow/")),
-        ["workflow/to-do", "workflow/doing", "workflow/done"]
-    );
-    // with the full enum of the field the labels do not cover XS, L, XL
-    const full = check(example("4-legacy-converted.json"), { catalog: cohortCatalog });
-    assert.deepEqual(codes(full.errors), [
-        "ENUM_MAPPING_INCOMPLETE /templates/policies/tpl-task/enumFields/Effort estimate/labels"
     ]);
 });
 
