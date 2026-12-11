@@ -1,7 +1,7 @@
 <template>
     <v-switch
         v-if="targetNode != undefined"
-        :model-value="targetNode.isSyncOthersAllowed"
+        :model-value="switchValue"
         @update:model-value="toggleSyncOthersAllowed($event ?? false)"
         label="Allow sync others"
         @click.stop
@@ -16,6 +16,7 @@
         "
         :activator="undefined"
         @confirm="updateSyncOthersAllowed(true)"
+        @cancel="resetSwitch"
     />
 </template>
 <script setup lang="ts">
@@ -24,7 +25,7 @@ import { graphql } from "@/gql";
 import { withErrorMessage } from "@/util/withErrorMessage";
 import { computedAsync } from "@vueuse/core";
 import ConfirmationDialog from "../dialog/ConfirmationDialog.vue";
-import { ref } from "vue";
+import { ref, watch } from "vue";
 
 const props = defineProps({
     target: {
@@ -66,7 +67,24 @@ const targetNode = computedAsync(
 
 const confirmationDialog = ref(false);
 
+// Own model of the switch: the switch's native checkbox toggles on click, so a cancelled confirmation (or a failed
+// update) must set the model back explicitly; binding the stored value directly left the checkbox checked after a
+// cancel, and the next click then switched consent off without asking.
+const switchValue = ref(false);
+watch(
+    () => targetNode.value?.isSyncOthersAllowed,
+    (value) => {
+        switchValue.value = value ?? false;
+    },
+    { immediate: true }
+);
+
+function resetSwitch() {
+    switchValue.value = targetNode.value?.isSyncOthersAllowed ?? false;
+}
+
 function toggleSyncOthersAllowed(value: boolean) {
+    switchValue.value = value;
     if (value) {
         confirmationDialog.value = true;
     } else {
@@ -75,14 +93,18 @@ function toggleSyncOthersAllowed(value: boolean) {
 }
 
 async function updateSyncOthersAllowed(value: boolean) {
-    await withErrorMessage(async () => {
-        await requestThrow(updateSyncPermissionsMutation, {
-            input: {
-                id: props.target,
-                canSyncOthers: value
-            }
-        });
-        targetNode.value!.isSyncOthersAllowed = value;
-    }, "Failed to update sync others permission");
+    try {
+        await withErrorMessage(async () => {
+            await requestThrow(updateSyncPermissionsMutation, {
+                input: {
+                    id: props.target,
+                    canSyncOthers: value
+                }
+            });
+            targetNode.value!.isSyncOthersAllowed = value;
+        }, "Failed to update sync others permission");
+    } finally {
+        resetSwitch();
+    }
 }
 </script>

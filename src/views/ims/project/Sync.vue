@@ -52,6 +52,15 @@
                             <RelativeTimeWrapper :time="status.value.lastErrorAt" />
                         </div>
                     </v-alert>
+                    <!-- the backend hides the error text without MANAGE_IMS, but keeps its time -->
+                    <span
+                        v-else-if="status.value.lastErrorAt && imsProject && !canAcknowledge"
+                        class="text-medium-emphasis"
+                    >
+                        Hidden: details are only visible to users who can manage this IMSProject (<RelativeTimeWrapper
+                            :time="status.value.lastErrorAt"
+                        />)
+                    </span>
                     <span v-else class="text-medium-emphasis">None</span>
                 </div>
                 <div class="text-medium-emphasis">Synced issues</div>
