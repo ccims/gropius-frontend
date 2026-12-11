@@ -52,8 +52,6 @@ export const nativeLinkKinds = ["RELATES", "BLOCKS", "PARENT_CHILD", "OTHER"] as
 export type NativeLinkKind = (typeof nativeLinkKinds)[number];
 export const sectionModes = ["ON", "OFF"] as const;
 export type SectionMode = (typeof sectionModes)[number];
-export const rewriteLegacyModes = ["LAZY", "EAGER"] as const;
-export type RewriteLegacy = (typeof rewriteLegacyModes)[number];
 
 export interface ComponentRouting {
     carrier: RoutingCarrier;
@@ -147,7 +145,6 @@ export interface RelationsMapping {
 
 export interface SectionMapping {
     mode: SectionMode;
-    rewriteLegacy: RewriteLegacy;
 }
 
 export interface LabelsMapping {
@@ -493,8 +490,7 @@ export function effectiveMapping(stored: StoredSyncMapping): MappingProfile | nu
             importUntyped: bool(relations.importUntyped, false)
         },
         section: {
-            mode: oneOf(sectionModes, section.mode, "OFF"),
-            rewriteLegacy: oneOf(rewriteLegacyModes, section.rewriteLegacy, "LAZY")
+            mode: oneOf(sectionModes, section.mode, "OFF")
         },
         labels: {
             ordinary: bool(labels.ordinary, true),
@@ -2187,7 +2183,7 @@ export function buildPreset(id: MappingPresetId, context: MappingContext = {}): 
         profile.section = { mode: "OFF" };
     } else {
         profile.relations = relations;
-        profile.section = { mode: "ON", rewriteLegacy: "LAZY" };
+        profile.section = { mode: "ON" };
     }
     profile.labels = { ordinary: true };
     return profile;

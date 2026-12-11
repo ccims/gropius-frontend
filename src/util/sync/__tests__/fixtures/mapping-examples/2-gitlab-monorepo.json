@@ -20,6 +20,6 @@
     "type": { "carrier": "label", "prefix": "type/", "aliases": { "ty-task": "task", "ty-bug": "bug" } },
     "priority": { "carrier": "label", "prefix": "priority/", "aliases": {} } },
   "relations": { "mode": "ALL_AS_LINK", "link": "RELATES", "importUntyped": true },
-  "section": { "mode": "ON", "rewriteLegacy": "LAZY" },
+  "section": { "mode": "ON" },
   "labels": { "ordinary": true }
 }

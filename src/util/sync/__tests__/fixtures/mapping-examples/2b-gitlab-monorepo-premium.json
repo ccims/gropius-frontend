@@ -98,8 +98,7 @@
     "importUntyped": true
   },
   "section": {
-    "mode": "ON",
-    "rewriteLegacy": "LAZY"
+    "mode": "ON"
   },
   "labels": {
     "ordinary": true

@@ -436,13 +436,6 @@
             "OFF"
           ],
           "default": "OFF"
-        },
-        "rewriteLegacy": {
-          "enum": [
-            "LAZY",
-            "EAGER"
-          ],
-          "default": "LAZY"
         }
       }
     },

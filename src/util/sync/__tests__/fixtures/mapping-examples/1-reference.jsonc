@@ -42,6 +42,6 @@
     "byType": [ { "type": "<IssueRelationType id>", "native": "BLOCKS", "reverse": false } ],
     "importUntyped": true
   },
-  "section": { "mode": "ON", "rewriteLegacy": "LAZY" },     // ON | OFF; LAZY | EAGER
+  "section": { "mode": "ON" },          // ON | OFF
   "labels": { "ordinary": true, "ignorePrefixes": [] }
 }
