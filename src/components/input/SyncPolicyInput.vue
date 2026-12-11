@@ -43,6 +43,31 @@
                 />
             </div>
         </v-sheet>
+        <template v-if="showCohortKeys">
+            <v-select
+                :model-value="policy.mode"
+                :items="syncModeOptions"
+                item-title="title"
+                item-value="value"
+                label="Mode"
+                :readonly="readonly"
+                :hint="(selectedMode?.description ?? '') + ' ' + defaultHint('mode') + wideningHint('mode')"
+                persistent-hint
+                :error-messages="keyErrors('mode')"
+                class="mb-4"
+                @update:model-value="set('mode', $event)"
+            >
+                <template #item="{ props: itemProps, item }">
+                    <v-list-item v-bind="itemProps" :subtitle="item.description" lines="two" />
+                </template>
+            </v-select>
+            <v-alert v-if="modeWarning" type="warning" variant="tonal" density="compact" class="mb-4">
+                {{ modeWarning }}
+            </v-alert>
+            <v-alert v-else-if="modeNote" type="info" variant="tonal" density="compact" class="mb-4">
+                {{ modeNote }}
+            </v-alert>
+        </template>
         <v-select
             :model-value="policy.exportPolicy"
             :items="exportPolicyOptions"
@@ -50,7 +75,7 @@
             item-value="value"
             label="Export policy: what may be written to this project"
             :readonly="readonly"
-            :hint="defaultHint('exportPolicy')"
+            :hint="defaultHint('exportPolicy') + wideningHint('exportPolicy')"
             persistent-hint
             :error-messages="keyErrors('exportPolicy')"
             class="mb-4"
@@ -140,12 +165,12 @@
                         Brakes stop runaway copying. The defaults are safe for most setups.
                     </div>
                     <v-text-field
-                        v-for="field in brakeFields"
+                        v-for="field in visibleBrakeFields"
                         :key="field.key"
                         type="number"
                         :model-value="policy[field.key]"
                         :label="field.title"
-                        :hint="field.description + ' ' + defaultHint(field.key)"
+                        :hint="field.description + ' ' + defaultHint(field.key) + wideningHint(field.key)"
                         persistent-hint
                         :readonly="readonly"
                         :min="field.min"
@@ -184,19 +209,51 @@
                             <v-list-item v-bind="itemProps" :subtitle="item.description" lines="two" />
                         </template>
                     </v-select>
-                    <v-checkbox
+                    <v-select
                         :model-value="policy.editForeignIssues"
-                        :readonly="readonly"
+                        :items="foreignIssueEditsItems"
+                        item-title="title"
+                        item-value="value"
                         label="Edit issues the sync did not create"
                         :hint="
-                            'Also change labels, state and assignees of native issues created by others. ' +
-                            defaultHint('editForeignIssues')
+                            (selectedForeignIssueEdits?.description ?? '') +
+                            ' ' +
+                            defaultHint('editForeignIssues') +
+                            wideningHint('editForeignIssues')
                         "
                         persistent-hint
+                        :readonly="readonly"
                         :error-messages="keyErrors('editForeignIssues')"
                         class="mb-4"
-                        @update:model-value="set('editForeignIssues', !!$event)"
-                    />
+                        @update:model-value="set('editForeignIssues', $event)"
+                    >
+                        <template #item="{ props: itemProps, item }">
+                            <v-list-item v-bind="itemProps" :subtitle="item.description" lines="three" />
+                        </template>
+                    </v-select>
+                    <v-select
+                        v-if="showCohortKeys"
+                        :model-value="policy.foreignCommentEdits"
+                        :items="foreignCommentEditsOptions"
+                        item-title="title"
+                        item-value="value"
+                        label="Gropius edits of comments the sync did not write"
+                        :hint="
+                            (selectedForeignCommentEdits?.description ?? '') +
+                            ' ' +
+                            defaultHint('foreignCommentEdits') +
+                            wideningHint('foreignCommentEdits')
+                        "
+                        persistent-hint
+                        :readonly="readonly"
+                        :error-messages="keyErrors('foreignCommentEdits')"
+                        class="mb-4"
+                        @update:model-value="set('foreignCommentEdits', $event)"
+                    >
+                        <template #item="{ props: itemProps, item }">
+                            <v-list-item v-bind="itemProps" :subtitle="item.description" lines="two" />
+                        </template>
+                    </v-select>
                     <v-checkbox
                         :model-value="policy.echoMatching"
                         :readonly="readonly"
@@ -226,6 +283,13 @@
                 </v-expansion-panel-text>
             </v-expansion-panel>
         </v-expansion-panels>
+        <v-alert v-if="!readonly && widened.length > 0" type="info" variant="tonal" density="compact" class="mt-3">
+            <div class="font-weight-medium">This change widens the policy</div>
+            <div class="text-body-2">
+                {{ widened.join(", ") }}: more data may leave Gropius or reach this project. Saving it needs ADMIN
+                permission on the IMS{{ imsAdmin === false ? ", which you do not have" : "" }}.
+            </div>
+        </v-alert>
         <div v-if="!readonly" class="d-flex mt-3">
             <v-spacer />
             <DefaultButton variant="text" color="" size="small" :disabled="isDefault" @click="resetToDefaults">
@@ -235,17 +299,24 @@
     </div>
 </template>
 <script lang="ts" setup>
+import { fetchProjectSyncReport } from "@/util/sync/syncApi";
 import {
     brakeFields,
+    cohortPolicyKeys,
     defaultSyncPolicy,
     directionOptions,
     effectiveSyncPolicy,
     exportPolicyOptions,
+    foreignCommentEditsOptions,
+    foreignIssueEditsOptions,
+    isCohortPolicySchema,
     isPolicyKeySet,
     originModeOptions,
+    syncModeOptions,
     syncPolicyErrors,
     syncPolicyErrorText,
     syncPolicyKeys,
+    syncPolicyWideningKeys,
     untrustedCommentsOptions,
     withoutPolicyKeys,
     withPolicyValue,
@@ -253,6 +324,8 @@ import {
     type SyncPolicy,
     type SyncPolicyKey
 } from "@/util/sync/syncPolicy";
+import type { SyncReport } from "@/util/sync/syncReport";
+import { computedAsync } from "@vueuse/core";
 import { computed, type PropType } from "vue";
 
 const props = defineProps({
@@ -263,6 +336,33 @@ const props = defineProps({
     readonly: {
         type: Boolean,
         default: false
+    },
+    /** JTD schema of the field: the cohort keys are offered only if it admits them (else saving them fails) */
+    schema: {
+        required: false
+    },
+    /** The saved value, to show which changes widen the policy (saving a widening needs ADMIN on the IMS) */
+    savedValue: {
+        type: [Object, String, Number, Boolean, Array] as PropType<StoredSyncPolicy>,
+        required: false
+    },
+    /** True / false if known whether the user has ADMIN on the IMS */
+    imsAdmin: {
+        type: Boolean,
+        default: undefined
+    },
+    /**
+     * The IMSProject whose policy this is (absent while it is created): its report tells whether the mode is in
+     * effect. Not needed if [report] is given.
+     */
+    imsProjectId: {
+        type: String,
+        required: false
+    },
+    /** The IMSProject's report, if the caller already has it (null = no report yet) */
+    report: {
+        type: Object as PropType<SyncReport | null>,
+        default: undefined
     }
 });
 
@@ -292,6 +392,88 @@ const selectedOriginMode = computed(() => originModeOptions.find((option) => opt
 const selectedUntrustedComments = computed(() =>
     untrustedCommentsOptions.find((option) => option.value == policy.value.untrustedComments)
 );
+const selectedMode = computed(() => syncModeOptions.find((option) => option.value == policy.value.mode));
+const selectedForeignIssueEdits = computed(() =>
+    foreignIssueEditsOptions.find((option) => option.value == policy.value.editForeignIssues)
+);
+const selectedForeignCommentEdits = computed(() =>
+    foreignCommentEditsOptions.find((option) => option.value == policy.value.foreignCommentEdits)
+);
+
+/**
+ * Cohort keys (mode, write budget, comment corrections, editing everything of foreign issues) are offered if the
+ * field's schema admits them, and always shown when the stored value already has one
+ */
+const cohortSchema = computed(() => isCohortPolicySchema(props.schema));
+const showCohortKeys = computed(
+    () =>
+        cohortSchema.value ||
+        cohortPolicyKeys.some((key) => isPolicyKeySet(model.value, key)) ||
+        policy.value.editForeignIssues == "ALL"
+);
+
+const visibleBrakeFields = computed(() =>
+    showCohortKeys.value ? brakeFields : brakeFields.filter((field) => !cohortPolicyKeys.includes(field.key))
+);
+
+const foreignIssueEditsItems = computed(() =>
+    showCohortKeys.value ? foreignIssueEditsOptions : foreignIssueEditsOptions.filter((option) => option.value != "ALL")
+);
+
+/** Keys in which the edited policy is wider than the saved one (a new IMSProject is compared with the defaults) */
+const widened = computed(() => syncPolicyWideningKeys(model.value, props.savedValue ?? null));
+
+function wideningHint(key: SyncPolicyKey): string {
+    return widened.value.includes(key) ? " Widening: saving needs ADMIN on the IMS." : "";
+}
+
+const fetchedReport = computedAsync(
+    async () => {
+        if (props.report !== undefined || props.imsProjectId == undefined) {
+            return undefined;
+        }
+        try {
+            const result = await fetchProjectSyncReport(props.imsProjectId);
+            return result.available ? result.value : undefined;
+        } catch {
+            return undefined;
+        }
+    },
+    undefined,
+    { shallow: true }
+);
+
+/** The IMSProject's report: null = none yet, undefined = unknown (new project, not loaded, error) */
+const projectReport = computed(() => (props.report !== undefined ? props.report : fetchedReport.value));
+
+/**
+ * D5: syncs before cohort sync ignore `mode` and keep syncing LIVE. A sync that understands it writes a report with
+ * `summary.mode` every cycle, so without one the mode cannot be trusted to be in effect.
+ */
+const modeWarning = computed(() => {
+    if (policy.value.mode == "LIVE") {
+        return undefined;
+    }
+    const report = projectReport.value;
+    if (report != null && report.summary.mode != null) {
+        return undefined;
+    }
+    const what = policy.value.mode == "DRY_RUN" ? "Dry run" : "Paused";
+    return (
+        `${what} is only in effect once the sync service writes a report for this IMS project` +
+        (report === null ? " (none so far)" : "") +
+        ". Sync services before cohort sync ignore the mode and keep syncing live: check the Sync page for a " +
+        "report before relying on it."
+    );
+});
+
+const modeNote = computed(() => {
+    const reported = projectReport.value?.summary.mode;
+    if (reported == undefined || reported == policy.value.mode) {
+        return undefined;
+    }
+    return `The last report was written in mode ${reported}; the mode applies from the next cycle after saving.`;
+});
 
 /** Error messages of an invalid stored value of [key] */
 function keyErrors(key: SyncPolicyKey): string[] {
