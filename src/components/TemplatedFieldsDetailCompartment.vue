@@ -14,6 +14,14 @@
                 v-model="modelValue.value"
                 :readonly="readonly"
             />
+            <SyncUserInput
+                v-else-if="imsId != undefined && isImsUserFieldSchema(templatedField.schema)"
+                v-model="modelValue.value"
+                :ims-id="imsId"
+                :name="templatedField.name"
+                :label="templatedField.name"
+                :readonly="readonly"
+            />
             <MetaForm
                 v-else
                 :schema="templatedField.schema"
@@ -31,7 +39,9 @@ import DetailCompartment from "./DetailCompartment.vue";
 import InputWrapper from "./input/InputWrapper.vue";
 import MetaForm from "./input/schema/MetaForm.vue";
 import SyncPolicyInput from "./input/SyncPolicyInput.vue";
+import SyncUserInput from "./input/SyncUserInput.vue";
 import { isSyncPolicySchema } from "@/util/sync/syncPolicy";
+import { isImsUserFieldSchema } from "@/util/sync/syncUser";
 
 const props = defineProps({
     templatedNode: {
@@ -44,6 +54,14 @@ const props = defineProps({
     readonly: {
         type: Boolean,
         required: true
+    },
+    /**
+     * Set if the node is an IMS: templated fields that reference an IMSUser (e.g. `sync-user`) then get a picker of
+     * the users of this IMS instead of a text field
+     */
+    imsId: {
+        type: String,
+        required: false
     },
     save: {
         type: Function as PropType<(input: { templatedFields: [{ name: string; value: any }] }) => unknown>,

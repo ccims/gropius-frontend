@@ -21,7 +21,11 @@
                             <RelativeTimeWrapper :time="notification.createdAt" />
                         </span>
                         <span v-if="notification.acknowledgedAt" class="text-body-2 text-medium-emphasis">
-                            · dismissed <RelativeTimeWrapper :time="notification.acknowledgedAt" />
+                            · {{ notification.resolvedBySync ? "resolved by sync" : "dismissed" }}
+                            <RelativeTimeWrapper :time="notification.acknowledgedAt" />
+                            <v-tooltip v-if="notification.resolvedBySync" activator="parent" location="bottom">
+                                The sync closed this notification because its cause is gone
+                            </v-tooltip>
                         </span>
                     </div>
                     <div v-if="notification.message" class="text-body-2 notification-message">

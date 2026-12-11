@@ -6,6 +6,14 @@
                 v-model="field.value.value"
                 class="mb-4"
             />
+            <SyncUserInput
+                v-else-if="imsUserFields && isImsUserFieldSchema(field.schema.value)"
+                v-model="field.value.value"
+                :ims-id="imsId"
+                :name="field.name"
+                :label="field.name"
+                class="mb-4"
+            />
             <MetaForm
                 v-else
                 :name="field.name"
@@ -22,7 +30,9 @@
 import { type PropType, computed } from "vue";
 import MetaForm from "@/components/input/schema/MetaForm.vue";
 import SyncPolicyInput from "@/components/input/SyncPolicyInput.vue";
+import SyncUserInput from "@/components/input/SyncUserInput.vue";
 import { isSyncPolicySchema } from "@/util/sync/syncPolicy";
+import { isImsUserFieldSchema } from "@/util/sync/syncUser";
 
 export interface Field {
     name: string;
@@ -37,6 +47,18 @@ const props = defineProps({
     modelValue: {
         type: Array as PropType<Field[]>,
         required: true
+    },
+    /**
+     * True for the fields of an IMS: fields that reference an IMSUser (e.g. `sync-user`) get the IMS user picker
+     * (of the IMS [imsId], or an explanation while the IMS is created)
+     */
+    imsUserFields: {
+        type: Boolean,
+        default: false
+    },
+    imsId: {
+        type: String,
+        required: false
     }
 });
 

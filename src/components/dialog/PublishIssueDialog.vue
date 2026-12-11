@@ -20,8 +20,11 @@
                         <div class="flex-1-1 min-width-0">
                             <div class="d-flex align-center flex-wrap ga-1">
                                 <span class="text-high-emphasis">{{ target.name }}</span>
+                                <v-chip v-if="target.policyErrors.length > 0" size="x-small" color="error">
+                                    Invalid sync policy
+                                </v-chip>
                                 <v-chip
-                                    v-if="target.policy.exportPolicy == 'LOCAL_ONLY'"
+                                    v-else-if="target.policy.exportPolicy == 'LOCAL_ONLY'"
                                     size="x-small"
                                     color="primary"
                                 >
@@ -34,7 +37,12 @@
                             <div class="text-body-2 text-medium-emphasis">
                                 {{ target.ims?.name }} · syncs {{ target.trackableName }}
                             </div>
-                            <div v-if="target.policy.direction == 'IMPORT_ONLY'" class="text-body-2 text-warning">
+                            <div v-if="target.policyErrors.length > 0" class="text-body-2 text-error">
+                                The sync policy of this IMS project is invalid ({{
+                                    target.policyErrors.map(syncPolicyErrorText).join("; ")
+                                }}), so the sync does not sync it at all until the policy is fixed.
+                            </div>
+                            <div v-else-if="target.policy.direction == 'IMPORT_ONLY'" class="text-body-2 text-warning">
                                 This IMS project is import only, the sync does not export to it.
                             </div>
                             <div
@@ -78,7 +86,14 @@
 import { graphql } from "@/gql";
 import { queryNodeThrow, requestThrow } from "@/gql/client";
 import type { SyncImsProjectInfoFragment } from "@/gql/graphql";
-import { effectiveSyncPolicy, SYNC_POLICY_FIELD, type SyncPolicy } from "@/util/sync/syncPolicy";
+import {
+    effectiveSyncPolicy,
+    SYNC_POLICY_FIELD,
+    syncPolicyErrors,
+    syncPolicyErrorText,
+    type SyncPolicy,
+    type SyncPolicyError
+} from "@/util/sync/syncPolicy";
 import { useBlockingWithErrorMessage, withErrorMessage } from "@/util/withErrorMessage";
 import { computedAsync } from "@vueuse/core";
 import { computed, type PropType } from "vue";
@@ -138,6 +153,8 @@ const unpublishIssueFromIMSProjectMutation = graphql(`
 interface PublishTarget extends SyncImsProjectInfoFragment {
     trackableName: string;
     policy: SyncPolicy;
+    /** Not empty if the stored policy is invalid: then the sync does not sync the IMS project at all */
+    policyErrors: SyncPolicyError[];
 }
 
 const props = defineProps({
@@ -179,7 +196,12 @@ const targets = computedAsync(
         for (const trackable of issue.trackables.nodes) {
             for (const imsProject of trackable.syncsTo.nodes) {
                 const { syncPolicy, ...info } = imsProject;
-                result.push({ ...info, trackableName: trackable.name, policy: effectiveSyncPolicy(syncPolicy) });
+                result.push({
+                    ...info,
+                    trackableName: trackable.name,
+                    policy: effectiveSyncPolicy(syncPolicy),
+                    policyErrors: syncPolicyErrors(syncPolicy)
+                });
             }
         }
         return result;

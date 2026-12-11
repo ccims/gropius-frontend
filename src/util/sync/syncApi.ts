@@ -60,6 +60,11 @@ export interface SyncNotificationView {
     imsProjectId: string | null;
     issueId: string | null;
     acknowledgedAt: string | null;
+    /**
+     * True if the notification was closed by the sync service because its condition is gone (`acknowledgedAt` set,
+     * but no `acknowledgedById`, see `syncResolveNotifications`), false if a user dismissed it or it is open
+     */
+    resolvedBySync: boolean;
     /** False for the `last-notification` fallback, which has no identity */
     canAcknowledge: boolean;
 }
@@ -253,6 +258,7 @@ function mapNotification(notification: SyncNotificationInfoFragment): SyncNotifi
         ...notification,
         issueId: notification.issueId ?? null,
         acknowledgedAt: notification.acknowledgedAt ?? null,
+        resolvedBySync: notification.acknowledgedAt != undefined && notification.acknowledgedById == undefined,
         canAcknowledge: true
     };
 }
@@ -345,6 +351,7 @@ export function parseLastNotification(
         imsProjectId: context.imsProjectId ?? null,
         issueId: context.issueId ?? null,
         acknowledgedAt: null,
+        resolvedBySync: false,
         canAcknowledge: false
     };
 }
