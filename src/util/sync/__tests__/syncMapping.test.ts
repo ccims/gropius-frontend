@@ -16,6 +16,7 @@ import {
     mappingPresets,
     slugKey,
     syncMappingErrors,
+    syncMappingTextErrors,
     validateMapping,
     withMappingValue,
     withoutMappingValue,
@@ -364,6 +365,29 @@ test("label names and keys", () => {
     assert.equal(labelName("workflow", "doing", "SCOPED", "DOUBLE_COLON"), "workflow::doing");
     assert.equal(labelName("status/", "doing", "SCOPED", "EXCLUSIVE_FLAG"), "status/doing");
     assert.equal(labelName(null, "x"), "x");
+});
+
+test("version 1.0 is told apart in the JSON text, as MappingProfile.parse does (kotlinx intOrNull)", () => {
+    // accepted by the engine: integer literals, also with an integral exponent
+    for (const version of ["1", "1e0", "1E+0", "10e-1", "100e-2"]) {
+        const text = `{"templates": {"policies": {"t": {"requiredFields": {"version": 2.0}}}}, "version": ${version}}`;
+        assert.deepEqual(syncMappingTextErrors(text), [], version);
+        assert.deepEqual(syncMappingErrors(text), [], version);
+    }
+    // rejected by the engine although JSON.parse reads 1
+    for (const version of ["1.0", "1.00", "0.1e1", "1.0e0", "100000000000000000000e-20"]) {
+        const text = `{\n  "version" : ${version} ,\n  "labels": {"ignorePrefixes": ["}\\""]}\n}`;
+        assert.equal(JSON.parse(text).version, 1, version);
+        assert.deepEqual(codes(syncMappingTextErrors(text)), ["VERSION /version"], version);
+        assert.deepEqual(codes(syncMappingErrors(text)), ["VERSION /version"], version);
+    }
+    // the last member wins, like JSON.parse
+    assert.deepEqual(codes(syncMappingTextErrors('{"version": 1, "version": 1.0}')), ["VERSION /version"]);
+    assert.deepEqual(syncMappingTextErrors('{"version": 1.0, "version": 1}'), []);
+    // other values are reported by syncMappingErrors' version check, not as text errors
+    assert.deepEqual(syncMappingTextErrors('{"version": 2.0}'), []);
+    assert.deepEqual(syncMappingTextErrors("not json"), []);
+    assert.deepEqual(syncMappingTextErrors("[1.0]"), []);
 });
 
 test("collision keys get a hash suffix and fill the preview; without a catalog the profile's own labels are shown", () => {

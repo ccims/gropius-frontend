@@ -110,7 +110,12 @@
             <v-expansion-panels variant="accordion" bg-color="surface-container-high">
                 <v-expansion-panel title="JSON">
                     <v-expansion-panel-text>
-                        <SyncJsonEditor :model-value="model" :readonly="readonly" @update:model-value="replace" />
+                        <SyncJsonEditor
+                            :model-value="model"
+                            :readonly="readonly"
+                            :check-text="checkText"
+                            @update:model-value="replace"
+                        />
                     </v-expansion-panel-text>
                 </v-expansion-panel>
             </v-expansion-panels>
@@ -478,7 +483,12 @@
 
                 <v-expansion-panel value="json" title="JSON">
                     <v-expansion-panel-text>
-                        <SyncJsonEditor :model-value="model" :readonly="readonly" @update:model-value="replace" />
+                        <SyncJsonEditor
+                            :model-value="model"
+                            :readonly="readonly"
+                            :check-text="checkText"
+                            @update:model-value="replace"
+                        />
                     </v-expansion-panel-text>
                 </v-expansion-panel>
             </v-expansion-panels>
@@ -491,6 +501,7 @@
                 v-if="structureErrors.length > 0"
                 :model-value="model"
                 :readonly="readonly"
+                :check-text="checkText"
                 @update:model-value="replace"
             />
         </template>
@@ -535,6 +546,7 @@ import {
     mapsVocabulary,
     nativeLinkKinds,
     syncMappingErrors,
+    syncMappingTextErrors,
     validateMapping,
     withMappingValue,
     withoutMappingValue,
@@ -743,6 +755,12 @@ function setList(path: string[], value: unknown) {
     } else {
         set(path, list);
     }
+}
+
+/** What JSON.parse loses: the sync rejects `"version": 1.0` */
+function checkText(text: string): string | undefined {
+    const errors = syncMappingTextErrors(text);
+    return errors.length == 0 ? undefined : errors.map(mappingIssueText).join("; ");
 }
 
 function replace(value: StoredSyncMapping) {

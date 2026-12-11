@@ -202,9 +202,133 @@ export function storedMappingObject(stored: unknown): Record<string, any> | null
 }
 
 /**
+ * The source text of the value of the top-level member [name] of a JSON object text (the last one, as JSON.parse
+ * keeps), or undefined if there is none. [text] must be valid JSON.
+ */
+function topLevelMemberText(text: string, name: string): string | undefined {
+    let i = 0;
+    const skipSpace = () => {
+        while (i < text.length && " \t\n\r".includes(text[i])) {
+            i++;
+        }
+    };
+    const skipString = () => {
+        for (i++; text[i] != '"'; i++) {
+            if (text[i] == "\\") {
+                i++;
+            }
+        }
+        i++;
+    };
+    const skipValue = () => {
+        if (text[i] == '"') {
+            skipString();
+            return;
+        }
+        let depth = 0;
+        while (i < text.length) {
+            const char = text[i];
+            if (char == '"') {
+                skipString();
+                continue;
+            }
+            if (char == "{" || char == "[") {
+                depth++;
+            } else if (char == "}" || char == "]") {
+                if (depth == 0) {
+                    return;
+                }
+                depth--;
+            } else if (depth == 0 && (char == "," || " \t\n\r".includes(char))) {
+                return;
+            }
+            i++;
+        }
+    };
+    skipSpace();
+    if (text[i] != "{") {
+        return undefined;
+    }
+    i++;
+    let result: string | undefined;
+    for (;;) {
+        skipSpace();
+        if (text[i] != '"') {
+            return result;
+        }
+        const keyStart = i;
+        skipString();
+        const key = JSON.parse(text.slice(keyStart, i));
+        skipSpace();
+        i++; // :
+        skipSpace();
+        const valueStart = i;
+        skipValue();
+        if (key === name) {
+            result = text.slice(valueStart, i);
+        }
+        skipSpace();
+        if (text[i] != ",") {
+            return result;
+        }
+        i++;
+    }
+}
+
+/**
+ * The integer sync-core reads from a JSON number literal (kotlinx `JsonPrimitive.intOrNull`): digits with an optional
+ * exponent and an integral value in the Int range; a fraction part (`1.0`) is never an integer. Null if none.
+ */
+function engineInt(literal: string): number | null {
+    const match = /^(-?)(\d+)(?:[eE]([+-]?\d+))?$/.exec(literal);
+    if (match == null) {
+        return null;
+    }
+    let mantissa = BigInt(match[2]);
+    const exponent = Number(match[3] ?? "0");
+    if (mantissa > 2n ** 63n - 1n || Math.abs(exponent) > 40) {
+        return mantissa == 0n ? 0 : null;
+    }
+    const scale = 10n ** BigInt(Math.abs(exponent));
+    if (exponent < 0) {
+        if (mantissa % scale != 0n) {
+            return null;
+        }
+        mantissa /= scale;
+    } else {
+        mantissa *= scale;
+    }
+    const value = match[1] == "-" ? -mantissa : mantissa;
+    return value >= -(2n ** 31n) && value < 2n ** 31n ? Number(value) : null;
+}
+
+const VERSION_ERROR: MappingIssue = {
+    path: "/version",
+    code: "VERSION",
+    message: `version must be ${MAPPING_VERSION}`
+};
+
+/**
+ * Errors only the JSON text shows: the sync reads `version` as an integer literal, so `"version": 1.0` (which
+ * JSON.parse turns into 1) blocks the project. Empty if [text] is no JSON object (other checks report that).
+ */
+export function syncMappingTextErrors(text: string): MappingIssue[] {
+    try {
+        JSON.parse(text);
+    } catch {
+        return [];
+    }
+    const version = topLevelMemberText(text, "version");
+    if (version != undefined && Number(version) === MAPPING_VERSION && engineInt(version) !== MAPPING_VERSION) {
+        return [{ ...VERSION_ERROR, message: `version must be ${MAPPING_VERSION} (an integer, not ${version})` }];
+    }
+    return [];
+}
+
+/**
  * Structural errors of the stored value, empty if it is valid or null (no mapping). Same verdict as
  * `MappingProfile.parse` in sync-core: with any of these the sync does not sync the IMSProject (MAPPING_INVALID).
- * Known difference: JSON cannot tell `1.0` from `1` after parsing, the sync rejects `"version": 1.0`.
+ * A stored string is checked as text as well ([syncMappingTextErrors]); an object can no longer tell `1.0` from `1`.
  */
 export function syncMappingErrors(stored: unknown): MappingIssue[] {
     const value = storedMappingObject(stored);
@@ -215,7 +339,13 @@ export function syncMappingErrors(stored: unknown): MappingIssue[] {
         return [];
     }
     if (value.version !== MAPPING_VERSION) {
-        return [{ path: "/version", code: "VERSION", message: `version must be ${MAPPING_VERSION}` }];
+        return [VERSION_ERROR];
+    }
+    if (typeof stored === "string") {
+        const textErrors = syncMappingTextErrors(stored);
+        if (textErrors.length > 0) {
+            return textErrors;
+        }
     }
     return validateJsonSchema(value, mappingJsonSchema as any).map((error) => ({
         path: error.path,
