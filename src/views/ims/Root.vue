@@ -144,11 +144,11 @@ const leftSidebarItems = computed(() => {
             ],
             [
                 {
+                    // not only for admins: it holds the "Allow sync others" consent of the current user
                     icon: "mdi-alert",
                     name: "Danger",
                     color: "error",
-                    to: imsPath("ims-details-danger"),
-                    disabled: !(ims?.value?.admin ?? false)
+                    to: imsPath("ims-details-danger")
                 }
             ]
         ];

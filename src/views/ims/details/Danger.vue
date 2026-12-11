@@ -7,16 +7,18 @@
                 token for your account. The sync then writes all users' issues and comments on this IMS through your
                 account, with an attribution line naming the Gropius author.
             </div>
-            <v-divider class="mb-3 mt-1" />
-            <DefaultButton color="error">
-                Delete IMS
-                <ConfirmationDialog
-                    title="Delete IMS"
-                    message="Are you sure you want to delete this IMS? This deletes all associated IMS projects."
-                    confirm-text="Delete IMS"
-                    @confirm="deleteIMS"
-                />
-            </DefaultButton>
+            <template v-if="ims?.admin">
+                <v-divider class="mb-3 mt-1" />
+                <DefaultButton color="error">
+                    Delete IMS
+                    <ConfirmationDialog
+                        title="Delete IMS"
+                        message="Are you sure you want to delete this IMS? This deletes all associated IMS projects."
+                        confirm-text="Delete IMS"
+                        @confirm="deleteIMS"
+                    />
+                </DefaultButton>
+            </template>
         </DetailCompartment>
     </div>
 </template>
@@ -24,9 +26,13 @@
 import DetailCompartment from "@/components/DetailCompartment.vue";
 import ConfirmationDialog from "@/components/dialog/ConfirmationDialog.vue";
 import SyncOthersAllowedSwitch from "@/components/input/SyncOthersAllowedSwitch.vue";
-import { request } from "@/gql/client";
+import { queryNodeThrow, request } from "@/gql/client";
 import { graphql } from "@/gql";
+// the getIMS query of Root.vue (not declared twice: operation names must be unique for codegen)
+import { GetImsDocument } from "@/gql/graphql";
 import { computed } from "vue";
+import { computedAsync } from "@vueuse/core";
+import { withErrorMessage } from "@/util/withErrorMessage";
 import { useRoute, useRouter } from "vue-router";
 
 const deleteIMSMutation = graphql(`
@@ -40,6 +46,13 @@ const deleteIMSMutation = graphql(`
 const route = useRoute();
 const router = useRouter();
 const imsId = computed(() => route.params.ims as string);
+
+// the consent switch is for every user who can read the IMS (the owner of its sync account is usually no admin),
+// deleting the IMS needs ADMIN
+const ims = computedAsync(
+    () => withErrorMessage(() => queryNodeThrow(GetImsDocument, "IMS", { id: imsId.value }), "Error loading IMS"),
+    null
+);
 
 async function deleteIMS() {
     const res = await request(deleteIMSMutation, { id: imsId.value });
