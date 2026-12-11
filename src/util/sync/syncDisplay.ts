@@ -91,8 +91,9 @@ export function isUntrusted(trust: string | null | undefined): boolean {
 }
 
 export const untrustedDescription =
-    "Untrusted: this copy carries a sync marker, but was not written by a trusted sync account. " +
-    "It is imported, but its changes are never pushed to other projects.";
+    "Untrusted: this copy was not written by a trusted sync account (it carries a marker of another author, or was " +
+    "matched by content only). Its field edits are only reported, its comments are held unless the sync policy " +
+    "imports them, and nothing from it is pushed to other projects.";
 
 const severities: Record<string, DisplayInfo> = {
     ERROR: { label: "Error", color: "error", icon: "mdi-alert-circle", description: "Error" },
@@ -107,7 +108,13 @@ export function severityInfo(severity: string): DisplayInfo {
 /** Explanations of the notification codes the sync engine emits (sync-core engine) */
 const notificationCodes: Record<string, string> = {
     UNTRUSTED_MARKER: "An item carries a sync marker but was not written by a trusted sync account.",
-    UNTRUSTED_EDIT: "An untrusted copy was edited. The edit is imported, but not pushed to other projects.",
+    UNTRUSTED_EDIT: "An untrusted copy was edited. The edit is not imported and not pushed to other projects.",
+    UNTRUSTED_COMMENTS_HELD:
+        "Comments on an untrusted copy are not imported (sync policy untrustedComments: HOLD, the default).",
+    UNTRUSTED_RACE:
+        "An older copy of this issue is not trusted, so the trusted copy is kept and the older one is not used.",
+    TRUSTED_ACCOUNT_CHANGED:
+        "A trusted sync account name now belongs to another user id, so its markers are not trusted anymore.",
     CLAIMED_ORIGIN: "An item claims to be a copy of an issue of this instance, but was not written by this instance.",
     BREAKER_TRIPPED: "The circuit breaker for this issue tripped: too many copies, exporting it here is stopped.",
     PROJECT_BREAKER: "Too many issues were created in one cycle: outgoing sync for the project is paused.",
@@ -116,7 +123,17 @@ const notificationCodes: Record<string, string> = {
     AUTH_FAILED: "The sync could not authenticate against the IMS.",
     WRITE_REJECTED: "The IMS rejected a write of the sync.",
     CONFIG_INVALID: "The configuration of the IMS project is invalid.",
-    NATIVE_DELETED: "The synced copy of this issue was deleted in the IMS. It is not re-created or updated anymore.",
+    NATIVE_DELETED:
+        "The linked issue (a copy or the original) was deleted in the IMS or is no longer accessible. It is not " +
+        "re-created or updated anymore.",
+    NATIVE_RESTORED: "A linked issue that was deleted or inaccessible is accessible again and synced as before.",
+    LINKED_EXISTING:
+        "An existing item that already carried this issue's marker was linked as its copy instead of a new one.",
+    ITEM_QUARANTINED: "An item failed to sync several times and is skipped until it changes.",
+    TITLE_NOT_FORWARDED: "Not exported: the title was imported from a project that does not forward imported issues.",
+    PROJECT_IDENTITY_CHANGED:
+        "The repository behind the IMS project changed identity (deleted and re-created, or transferred). Sync of the " +
+        "project is stopped until the project field is updated.",
     ASSIGNEE_UNMAPPED:
         "An assignee has no account on this IMS (no linked IMS user), so the assignment was not written there."
 };
