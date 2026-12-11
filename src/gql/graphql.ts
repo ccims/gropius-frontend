@@ -1922,6 +1922,8 @@ export type ImsProjectFilterInput = {
     or?: Array<ImsProjectFilterInput> | null | undefined;
     /** Filter by syncOthersAllowedBy */
     syncOthersAllowedBy?: GropiusUserListFilterInput | null | undefined;
+    /** Filter by syncScope */
+    syncScope?: TrackableListFilterInput | null | undefined;
     /** Filter by syncSelfAllowedBy */
     syncSelfAllowedBy?: GropiusUserListFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
@@ -4584,7 +4586,16 @@ export type SubTemplateInput = {
     templateFieldSpecifications?: Array<JsonFieldInput> | null | undefined;
 };
 
-export type SyncActionState = "CANCELLED" | "DONE" | "FAILED" | "PENDING";
+/** State of a SyncAction */
+export type SyncActionState =
+    /** Cancelled by a user before the sync engine executed it */
+    | "CANCELLED"
+    /** Executed by the sync engine */
+    | "DONE"
+    /** The sync engine could not execute it (see result) */
+    | "FAILED"
+    /** Requested, not executed yet */
+    | "PENDING";
 
 /** How the identity of an incoming item was determined */
 export type SyncIdentityDecision =
@@ -4658,6 +4669,7 @@ export type SyncPermissionTargetListFilterInput = {
     none?: SyncPermissionTargetFilterInput | null | undefined;
 };
 
+/** Kind of a trackable in the sync catalog */
 export type SyncTrackableKind = "COMPONENT" | "PROJECT";
 
 /** Filter used to filter TemplateChangedEvent */

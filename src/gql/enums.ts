@@ -909,10 +909,15 @@ export const ShapeType = {
 } as const;
 
 export type ShapeType = (typeof ShapeType)[keyof typeof ShapeType];
+/** State of a SyncAction */
 export const SyncActionState = {
+    /** Cancelled by a user before the sync engine executed it */
     Cancelled: "CANCELLED",
+    /** Executed by the sync engine */
     Done: "DONE",
+    /** The sync engine could not execute it (see result) */
     Failed: "FAILED",
+    /** Requested, not executed yet */
     Pending: "PENDING"
 } as const;
 
@@ -980,6 +985,7 @@ export const SyncPermissionTargetOrderField = {
 
 export type SyncPermissionTargetOrderField =
     (typeof SyncPermissionTargetOrderField)[keyof typeof SyncPermissionTargetOrderField];
+/** Kind of a trackable in the sync catalog */
 export const SyncTrackableKind = {
     Component: "COMPONENT",
     Project: "PROJECT"
