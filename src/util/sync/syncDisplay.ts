@@ -136,6 +136,12 @@ const notificationCodes: Record<string, string> = {
     PROJECT_IDENTITY_CHANGED:
         "The repository behind the IMS project changed identity (deleted and re-created, or transferred). Sync of the " +
         "project is stopped until the project field is updated.",
+    PROJECT_MOVED:
+        "The repository behind the IMS project was renamed or moved. The sync follows a move within the allowed " +
+        "projects; a move outside them stops sync of the project until the project field is updated.",
+    INCOMING_CURSOR_REJECTED:
+        "The stored read position belongs to a different repository than the project field now names. Sync of the " +
+        "project is stopped until the project field is updated.",
     ASSIGNEE_UNMAPPED:
         "An assignee has no account on this IMS (no linked IMS user), so the assignment was not written there.",
     ECHO_STANDS_IN:
