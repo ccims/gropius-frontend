@@ -279,6 +279,7 @@ const heldReasons: Record<string, string> = {
     UNPUBLISHED: "Unpublished from this IMS project",
     QUARANTINED: "Failed several times; skipped until it changes",
     BREAKER: "Held by a circuit breaker",
+    WRITE_REJECTED: "The IMS refused a write",
     // copies
     DUPLICATE: "A surplus copy of an issue that is already synced",
     CLAIMED_ORIGIN: "Claims to be a copy of an issue of this instance, but was not written by it",

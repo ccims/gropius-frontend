@@ -6,6 +6,7 @@ import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { validateJsonSchema } from "../jsonSchema";
 import reportSchema from "../schema/sync-report.schema.json";
+import { heldReasonDescription } from "../syncDisplay";
 import { heldCount, readSyncReport, reportKeys } from "../syncReport";
 
 const example = (reportSchema as any).examples[0];
@@ -42,4 +43,30 @@ test("the reader is lenient: summary-only, strings, unknown keys, wrong types", 
     assert.equal(readSyncReport(null), null);
     assert.equal(readSyncReport("not json"), null);
     assert.equal(readSyncReport([1]), null);
+});
+
+test("a held issue for a refused write (WRITE_REJECTED) validates and reads", () => {
+    const report = {
+        ...example,
+        held: {
+            ...example.held,
+            issues: [
+                {
+                    issueId: "iss-9",
+                    nativeNumber: "12",
+                    reason: "WRITE_REJECTED",
+                    since: "2026-12-11T10:00:00Z",
+                    fields: ["state"],
+                    status: 412,
+                    retry: true
+                }
+            ]
+        }
+    };
+    assert.deepEqual(validateJsonSchema(report, reportSchema as any), []);
+    const read = readSyncReport(report)!;
+    assert.deepEqual(read.held!.issues[0].fields, ["state"]);
+    assert.equal(read.held!.issues[0].status, 412);
+    assert.equal(read.held!.issues[0].retry, true);
+    assert.equal(heldReasonDescription("WRITE_REJECTED"), "The IMS refused a write");
 });

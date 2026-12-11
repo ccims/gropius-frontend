@@ -94,6 +94,12 @@ export interface ReportHeldField extends ReportIssueRef {
 export interface ReportHeldIssue extends ReportIssueRef {
     reason: string;
     since: string | null;
+    /** WRITE_REJECTED: the refused write ("create", "comment" or field names) */
+    fields: string[];
+    /** WRITE_REJECTED: HTTP status of the refusal */
+    status: number | null;
+    /** WRITE_REJECTED: true when the engine retries with back-off, false when held until the issue changes */
+    retry: boolean | null;
 }
 
 export interface ReportCopy extends ReportIssueRef {
@@ -300,7 +306,12 @@ export function readSyncReport(value: unknown): SyncReport | null {
                       issues: list(held.issues, (entry) => ({
                           ...issueRef(entry),
                           reason: str(entry.reason) ?? "",
-                          since: str(entry.since)
+                          since: str(entry.since),
+                          fields: Array.isArray(entry.fields)
+                              ? entry.fields.filter((f: unknown): f is string => typeof f == "string")
+                              : [],
+                          status: num(entry.status),
+                          retry: bool(entry.retry)
                       })),
                       copies: list(held.copies, (entry) => ({ ...issueRef(entry), reason: str(entry.reason) ?? "" })),
                       intents: list(held.intents, (entry) =>

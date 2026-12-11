@@ -80,6 +80,11 @@
                                 />
                                 <div class="text-caption text-medium-emphasis">
                                     {{ heldReasonDescription(item.reason) }}
+                                    <template v-if="item.reason == 'WRITE_REJECTED'">
+                                        ({{ item.fields.join(", ") || "write"
+                                        }}<template v-if="item.status">, HTTP {{ item.status }}</template
+                                        >; {{ item.retry ? "retried with back-off" : "held until the issue changes" }})
+                                    </template>
                                     <template v-if="item.since">
                                         , since <RelativeTimeWrapper :time="item.since" />
                                     </template>
