@@ -57,6 +57,26 @@ export function linkStateInfo(state: string): DisplayInfo {
     return linkStates[state] ?? unknownInfo(state);
 }
 
+/**
+ * State of a sync link for display: like [linkStateInfo], but a TOMBSTONE link with `retiredFrom` (the IMSProject was
+ * re-pointed to another native project, link meta `retiredFrom` = `<previous project> (<identity>)`) reads "Retired"
+ * and names the previous project instead of "Deleted".
+ */
+export function syncLinkStateInfo(link: { state: string | null; retiredFrom?: string | null }): DisplayInfo {
+    if (link.retiredFrom != null && link.retiredFrom.length > 0) {
+        return {
+            label: "Retired",
+            color: "secondary",
+            icon: "mdi-archive-arrow-down-outline",
+            description:
+                `Retired: this copy belongs to ${link.retiredFrom}, the project the IMS project synced before it was ` +
+                "re-pointed. It is no longer synced and kept so that it is never re-imported; it becomes active again " +
+                "if the issue shows up in the configured project."
+        };
+    }
+    return linkStateInfo(link.state ?? "UNKNOWN");
+}
+
 const syncHealths: Record<string, DisplayInfo> = {
     unknown: {
         label: "Not synced yet",
@@ -149,7 +169,37 @@ const notificationCodes: Record<string, string> = {
         "its own is created there, and Gropius changes of the issue do not reach the project.",
     EDITS_DIVERGED:
         "The title or body was edited in two places at about the same time. Gropius keeps the later edit, but an " +
-        "issue the sync may not edit keeps the other value until someone edits one of them."
+        "issue the sync may not edit keeps the other value until someone edits one of them.",
+    // cohort sync (sync-rework notes/cohort-sync/wp0-contract.md D20)
+    MAPPING_INVALID:
+        "The sync mapping of the IMS project is invalid (or the backend lacks cohort support). The project is not " +
+        "synced until it is fixed; the Sync page lists the errors.",
+    TEMPLATE_UNMAPPED:
+        "The issue's template has no policy in the sync mapping, so the issue is held (not synced) until one is added.",
+    SCOPE_CANDIDATE:
+        "A component of the project is not in the sync scope of the IMS project. Add it on the Sync page to sync its " +
+        "issues; it is never added automatically.",
+    OUT_OF_SCOPE:
+        "The issue left every trackable the IMS project syncs. Its copy is kept but no longer updated, and is synced " +
+        "again if the issue comes back.",
+    PROJECTION_CONFLICT:
+        "Labels, native fields or the sync section of the native issue disagree about a value (e.g. two workflow " +
+        "labels). The field is held, neither imported nor written, until they agree again or the conflict is " +
+        "resolved on the Sync page.",
+    PROJECTION_INVALID:
+        "A label or native field of the issue does not stand for a known value. The field is held until it is fixed.",
+    SECTION_INVALID:
+        "The sync section in the native issue's description is broken (invalid YAML, duplicated or cut off). The " +
+        "values it carries are held and the section is not rewritten until it is fixed.",
+    PROJECTION_LABEL_CHANGED:
+        "A label the sync manages was renamed or deleted in the IMS. The affected values are held until the label is " +
+        'repaired ("Repair label" on the Sync page).',
+    LABEL_RESERVED:
+        "A Gropius label uses a prefix the sync mapping reserves for its own labels, so it is not exported.",
+    RELATION_LINK_SHARED:
+        "A native link that stands for several relations was removed; it was restored. Remove single relations in " +
+        "Gropius or in the sync section instead.",
+    MIGRATED_ERROR: "An item could not be taken over from the previous sync (iPraktikum migration) as it was."
 };
 
 export function notificationCodeDescription(code: string): string | undefined {
@@ -171,4 +221,166 @@ export function hopsDescription(hops: number): string {
     } else {
         return `Copy (${hops} hops): the source item was written by a chain of syncs`;
     }
+}
+
+// ------------------------------------------------------------------ cohort sync: report and actions
+
+const modes: Record<string, DisplayInfo> = {
+    LIVE: { label: "Live", color: "success", icon: "mdi-sync", description: "The sync reads and writes normally." },
+    DRY_RUN: {
+        label: "Dry run",
+        color: "info",
+        icon: "mdi-eye-outline",
+        description:
+            "The sync reads both sides and computes what it would write (see Preview), but writes nothing except " +
+            "its report."
+    },
+    PAUSED: {
+        label: "Paused",
+        color: "warning",
+        icon: "mdi-pause-circle-outline",
+        description: "The sync does not sync this IMS project. Requested actions wait."
+    }
+};
+
+/** The mode the report was written in */
+export function syncModeInfo(mode: string): DisplayInfo {
+    return modes[mode] ?? unknownInfo(mode);
+}
+
+/** Readable name of a projection field key (sync-core ProjectionFields): `field:<name>` -> `field <name>` */
+export function projectionFieldLabel(key: string): string {
+    if (key.startsWith("field:")) {
+        return `field "${key.slice("field:".length)}"`;
+    }
+    const names: Record<string, string> = {
+        template: "template",
+        type: "type",
+        state: "state",
+        priority: "priority",
+        trackables: "components",
+        assignments: "assignments",
+        relations: "relations"
+    };
+    return names[key] ?? key;
+}
+
+const heldReasons: Record<string, string> = {
+    // fields
+    CONFLICT: "Carriers disagree (e.g. two workflow labels, or a label and the section)",
+    INVALID: "A carrier holds no known value",
+    SECTION_INVALID: "The sync section is broken",
+    LABEL_CHANGED: "A managed label was renamed or deleted",
+    CONFIG_CHANGED: "The mapping of this field changed; the Gropius value is written again",
+    UNTRUSTED: "Untrusted copy: changes are only reported",
+    // issues
+    TEMPLATE_UNMAPPED: "The template has no policy in the mapping",
+    DETACHED: "Detached by an operator",
+    OUT_OF_SCOPE: "Not on a trackable the IMS project syncs",
+    UNPUBLISHED: "Unpublished from this IMS project",
+    QUARANTINED: "Failed several times; skipped until it changes",
+    BREAKER: "Held by a circuit breaker",
+    // copies
+    DUPLICATE: "A surplus copy of an issue that is already synced",
+    CLAIMED_ORIGIN: "Claims to be a copy of an issue of this instance, but was not written by it",
+    LEGACY_IDENTITY: "Carries the identity of an issue of the previous (iPraktikum) sync that is linked elsewhere",
+    // labels
+    RENAMED: "Renamed in the IMS",
+    DELETED: "Deleted in the IMS"
+};
+
+/** Explanation of a reason in `report.held` (field holds, held issues, copies, changed labels) */
+export function heldReasonDescription(reason: string): string {
+    return heldReasons[reason] ?? reason;
+}
+
+const planOps: Record<string, string> = {
+    IMPORT: "Import into Gropius",
+    EXPORT: "Create in the IMS",
+    UPDATE_NATIVE: "Update in the IMS",
+    UPDATE_GROPIUS: "Update in Gropius",
+    COMMENT: "Comment",
+    CREATE_LABEL: "Create label",
+    CREATE_LINK: "Create link",
+    DELETE_LINK: "Delete link"
+};
+
+/** Readable name of an operation of the dry-run plan (`report.plan.items[].op`) */
+export function planOpLabel(op: string): string {
+    return planOps[op] ?? op;
+}
+
+const planCounts: Record<string, string> = {
+    import: "imports",
+    export: "exports",
+    update: "updates",
+    comment: "comments",
+    createLabel: "labels to create",
+    createLink: "links to create",
+    deleteLink: "links to delete",
+    gropiusWrite: "Gropius writes"
+};
+
+export function planCountLabel(key: string): string {
+    return planCounts[key] ?? key;
+}
+
+/** Operator action kinds (sync-core SyncActionKinds, wp0-contract D14) */
+const actionKinds: Record<string, { label: string; description: string }> = {
+    DETACH: { label: "Detach", description: "Stop syncing this issue permanently (the link is held)." },
+    ADOPT_AS_NEW: {
+        label: "Adopt as new issue",
+        description: "Import this native copy as an issue of its own instead of treating it as a copy."
+    },
+    RETRY_CREATE: {
+        label: "Retry create",
+        description: "Create the native copy again; the sync could not tell whether the earlier attempt succeeded."
+    },
+    REPAIR_LABEL: {
+        label: "Repair label",
+        description: "Recreate or rename the managed label in the IMS so that it matches the mapping again."
+    },
+    RESOLVE: {
+        label: "Resolve",
+        description: "Release a held field by taking the Gropius value or the native value."
+    },
+    SET_PRIMARY: {
+        label: "Set primary assignment",
+        description: "Choose which assignment becomes the native assignee (or automatic / none)."
+    },
+    RESYNC: { label: "Full compare", description: "Compare every field of this issue on the next cycle." },
+    REFRESH: {
+        label: "Refresh report",
+        description: "Run discovery and write the report now (also in dry run)."
+    }
+};
+
+export function actionKindInfo(kind: string): { label: string; description: string } {
+    return actionKinds[kind] ?? { label: kind, description: kind };
+}
+
+const actionStates: Record<string, DisplayInfo> = {
+    PENDING: {
+        label: "Pending",
+        color: "info",
+        icon: "mdi-progress-clock",
+        description: "Waits for the next cycle of the sync (in dry run only Refresh runs; the others wait for live)."
+    },
+    DONE: { label: "Done", color: "success", icon: "mdi-check-circle", description: "Executed by the sync." },
+    FAILED: {
+        label: "Failed",
+        color: "error",
+        icon: "mdi-alert-circle",
+        description: "The sync could not execute it."
+    },
+    CANCELLED: {
+        label: "Cancelled",
+        color: "default",
+        icon: "mdi-cancel",
+        description: "Cancelled before the sync executed it."
+    }
+};
+
+export function actionStateInfo(state: string): DisplayInfo {
+    return actionStates[state] ?? unknownInfo(state);
 }

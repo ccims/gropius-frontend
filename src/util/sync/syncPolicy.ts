@@ -21,6 +21,21 @@ export type OriginMode = (typeof originModes)[number];
 export const untrustedCommentsModes = ["HOLD", "IMPORT"] as const;
 export type UntrustedCommentsMode = (typeof untrustedCommentsModes)[number];
 
+/** Operating mode (cohort sync): LIVE syncs, DRY_RUN only writes the report, PAUSED does nothing */
+export const syncModes = ["LIVE", "DRY_RUN", "PAUSED"] as const;
+export type SyncMode = (typeof syncModes)[number];
+
+/**
+ * How far the sync may edit native issues it did not create (cohort sync). Stored as `false` (NONE), `true` (FIELDS)
+ * or `"ALL"` under the key `editForeignIssues`; the sync also reads `"FIELDS"`. Ordered NONE < FIELDS < ALL.
+ */
+export const foreignIssueEditLevels = ["NONE", "FIELDS", "ALL"] as const;
+export type ForeignIssueEdits = (typeof foreignIssueEditLevels)[number];
+
+/** What a Gropius edit of a comment whose native counterpart the sync does not own does (cohort sync) */
+export const foreignCommentEditsModes = ["IGNORE", "CORRECTION_NOTE"] as const;
+export type ForeignCommentEdits = (typeof foreignCommentEditsModes)[number];
+
 export interface SyncPolicy {
     direction: SyncDirection;
     exportPolicy: ExportPolicy;
@@ -28,7 +43,8 @@ export interface SyncPolicy {
     identityPreserving: boolean;
     originMode: OriginMode;
     trustedSyncAccounts: string[];
-    editForeignIssues: boolean;
+    /** Effective level; see [ForeignIssueEdits] for the stored form */
+    editForeignIssues: ForeignIssueEdits;
     hopLimit: number;
     maxCopies: number;
     maxCreatesPerCycle: number;
@@ -37,6 +53,9 @@ export interface SyncPolicy {
     echoMatching: boolean;
     resolveRaces: boolean;
     untrustedComments: UntrustedCommentsMode;
+    mode: SyncMode;
+    maxWritesPerCycle: number;
+    foreignCommentEdits: ForeignCommentEdits;
 }
 
 export type SyncPolicyKey = keyof SyncPolicy;
@@ -45,7 +64,7 @@ export type SyncPolicyKey = keyof SyncPolicy;
  * The value of the templated field: null (all defaults) or an object with some of the keys.
  * The sync also accepts a string holding such an object; any other value is invalid ([syncPolicyErrors]).
  */
-export type StoredSyncPolicy = (Partial<SyncPolicy> & Record<string, unknown>) | string | null | undefined;
+export type StoredSyncPolicy = Record<string, unknown> | string | null | undefined;
 
 export const defaultSyncPolicy: Readonly<SyncPolicy> = Object.freeze({
     direction: "BOTH",
@@ -54,7 +73,7 @@ export const defaultSyncPolicy: Readonly<SyncPolicy> = Object.freeze({
     identityPreserving: true,
     originMode: "PLAIN",
     trustedSyncAccounts: [],
-    editForeignIssues: false,
+    editForeignIssues: "NONE",
     hopLimit: 6,
     maxCopies: 2,
     maxCreatesPerCycle: 50,
@@ -62,17 +81,34 @@ export const defaultSyncPolicy: Readonly<SyncPolicy> = Object.freeze({
     echoWindowCycles: 5,
     echoMatching: true,
     resolveRaces: true,
-    untrustedComments: "HOLD"
+    untrustedComments: "HOLD",
+    mode: "LIVE",
+    maxWritesPerCycle: 200,
+    foreignCommentEdits: "IGNORE"
 });
 
 export const syncPolicyKeys = Object.keys(defaultSyncPolicy) as SyncPolicyKey[];
+
+/**
+ * Keys added with cohort sync. The `sync-policy` JTD of a template from before cohort sync rejects them on save
+ * (and `editForeignIssues: "ALL"`), see [isCohortPolicySchema].
+ */
+export const cohortPolicyKeys: readonly SyncPolicyKey[] = ["mode", "maxWritesPerCycle", "foreignCommentEdits"];
 
 const enumKeys: Partial<Record<SyncPolicyKey, readonly string[]>> = {
     direction: syncDirections,
     exportPolicy: exportPolicies,
     originMode: originModes,
-    untrustedComments: untrustedCommentsModes
+    untrustedComments: untrustedCommentsModes,
+    mode: syncModes,
+    foreignCommentEdits: foreignCommentEditsModes
 };
+
+/** Integer keys that must not be negative (the other integer keys accept any int32) */
+const nonNegativeIntKeys: readonly SyncPolicyKey[] = ["maxWritesPerCycle"];
+
+/** Stored values of `editForeignIssues` besides booleans (case-insensitive) */
+const FOREIGN_ISSUE_EDIT_STRINGS = ["FIELDS", "ALL"];
 
 const INT32_MIN = -2147483648;
 const INT32_MAX = 2147483647;
@@ -104,6 +140,9 @@ function policyValueError(key: SyncPolicyKey, value: unknown): string | null {
     if (value === undefined || value === null) {
         return null;
     }
+    if (key === "editForeignIssues") {
+        return parseForeignIssueEdits(value) != undefined ? null : "must be true, false, FIELDS or ALL";
+    }
     const allowed = enumKeys[key];
     const defaultValue = defaultSyncPolicy[key];
     if (allowed != undefined) {
@@ -118,9 +157,34 @@ function policyValueError(key: SyncPolicyKey, value: unknown): string | null {
     if (typeof defaultValue === "boolean") {
         return typeof value === "boolean" ? null : "must be true or false";
     }
-    return typeof value === "number" && Number.isInteger(value) && value >= INT32_MIN && value <= INT32_MAX
+    const min = nonNegativeIntKeys.includes(key) ? 0 : INT32_MIN;
+    return typeof value === "number" && Number.isInteger(value) && value >= min && value <= INT32_MAX
         ? null
-        : "must be a whole number";
+        : min == 0
+          ? "must be a whole number of at least 0"
+          : "must be a whole number";
+}
+
+/** The level of a stored `editForeignIssues` value, undefined if invalid (null / absent: default NONE) */
+export function parseForeignIssueEdits(value: unknown): ForeignIssueEdits | undefined {
+    if (value === undefined || value === null || value === false) {
+        return "NONE";
+    }
+    if (value === true) {
+        return "FIELDS";
+    }
+    if (typeof value === "string" && FOREIGN_ISSUE_EDIT_STRINGS.includes(value.toUpperCase())) {
+        return value.toUpperCase() as ForeignIssueEdits;
+    }
+    return undefined;
+}
+
+/**
+ * The stored form of a level: `false`, `true` or `"ALL"` (D4: booleans stay readable by syncs before cohort sync,
+ * which reject `"ALL"` and so fail closed)
+ */
+export function storedForeignIssueEdits(level: ForeignIssueEdits): boolean | string {
+    return level == "NONE" ? false : level == "FIELDS" ? true : "ALL";
 }
 
 export interface SyncPolicyError {
@@ -187,7 +251,9 @@ export function effectiveSyncPolicy(stored: StoredSyncPolicy): SyncPolicy {
         }
         const defaultValue = defaultSyncPolicy[key];
         const allowed = enumKeys[key];
-        if (allowed != undefined) {
+        if (key === "editForeignIssues") {
+            result[key] = parseForeignIssueEdits(value) ?? defaultValue;
+        } else if (allowed != undefined) {
             const upper = typeof value === "string" ? value.toUpperCase() : undefined;
             if (upper != undefined && allowed.includes(upper)) {
                 result[key] = upper;
@@ -197,7 +263,9 @@ export function effectiveSyncPolicy(stored: StoredSyncPolicy): SyncPolicy {
                 result[key] = value.filter((entry) => typeof entry === "string");
             }
         } else if (typeof value === typeof defaultValue) {
-            result[key] = value;
+            if (!nonNegativeIntKeys.includes(key) || (value as number) >= 0) {
+                result[key] = value;
+            }
         }
     }
     return result as unknown as SyncPolicy;
@@ -214,7 +282,8 @@ export function withPolicyValue<K extends SyncPolicyKey>(
     value: SyncPolicy[K]
 ): NonNullable<StoredSyncPolicy> {
     // a value that is not an object (invalid) is replaced
-    return { ...(storedPolicyObject(stored) ?? {}), [key]: value };
+    const storedValue = key === "editForeignIssues" ? storedForeignIssueEdits(value as ForeignIssueEdits) : value;
+    return { ...(storedPolicyObject(stored) ?? {}), [key]: storedValue };
 }
 
 /** Returns a new stored policy without the given keys, so they take their defaults again */
@@ -249,6 +318,61 @@ export function isSyncPolicySchema(name: string, schema: any): boolean {
     }
     const properties = { ...(schema.properties ?? {}), ...(schema.optionalProperties ?? {}) };
     return "exportPolicy" in properties && Array.isArray(properties.exportPolicy?.enum);
+}
+
+/**
+ * True if the JTD schema of the `sync-policy` field admits the cohort keys (`SyncPolicy.JTD_SCHEMA_COHORT`): `mode`,
+ * `maxWritesPerCycle`, `foreignCommentEdits` and `editForeignIssues: "ALL"`. An older template rejects them on save,
+ * so the editor offers them only with this schema (and shows stored values anyway).
+ */
+export function isCohortPolicySchema(schema: any): boolean {
+    if (schema == undefined || typeof schema !== "object") {
+        return false;
+    }
+    const properties = { ...(schema.properties ?? {}), ...(schema.optionalProperties ?? {}) };
+    return "mode" in properties;
+}
+
+function rank<T extends string>(values: readonly T[], value: T): number {
+    return values.indexOf(value);
+}
+
+/**
+ * The keys in which [next] is less restrictive than [previous] ("widening"), in the order of
+ * `SyncPolicy.wideningKeys` (gropius-sync) and `SyncFieldGuardService.policyWidening` (backend). api-public requires
+ * ADMIN on the IMS to save a widening; a new IMSProject is compared with the defaults. Both values are read like
+ * [effectiveSyncPolicy].
+ */
+export function syncPolicyWideningKeys(next: StoredSyncPolicy, previous: StoredSyncPolicy): SyncPolicyKey[] {
+    const a = effectiveSyncPolicy(next);
+    const b = effectiveSyncPolicy(previous);
+    const keys: SyncPolicyKey[] = [];
+    const exportRank = ["LOCAL_ONLY", "ORIGINALS_ONLY", "ALL"] as const;
+    if (rank(exportRank, a.exportPolicy) > rank(exportRank, b.exportPolicy)) keys.push("exportPolicy");
+    if (b.direction == "IMPORT_ONLY" && a.direction != "IMPORT_ONLY") keys.push("direction");
+    if (a.forwardImported && !b.forwardImported) keys.push("forwardImported");
+    if (rank(foreignIssueEditLevels, a.editForeignIssues) > rank(foreignIssueEditLevels, b.editForeignIssues)) {
+        keys.push("editForeignIssues");
+    }
+    if (a.untrustedComments == "IMPORT" && b.untrustedComments != "IMPORT") keys.push("untrustedComments");
+    if (!a.trustedSyncAccounts.every((account) => b.trustedSyncAccounts.includes(account))) {
+        keys.push("trustedSyncAccounts");
+    }
+    if (a.originMode == "PLAIN" && b.originMode != "PLAIN") keys.push("originMode");
+    if (a.hopLimit > b.hopLimit) keys.push("hopLimit");
+    if (a.maxCopies > b.maxCopies) keys.push("maxCopies");
+    if (a.maxCreatesPerCycle > b.maxCreatesPerCycle) keys.push("maxCreatesPerCycle");
+    if (a.holdCycles < b.holdCycles) keys.push("holdCycles");
+    if (a.echoWindowCycles < b.echoWindowCycles) keys.push("echoWindowCycles");
+    if (!a.echoMatching && b.echoMatching) keys.push("echoMatching");
+    if (!a.resolveRaces && b.resolveRaces) keys.push("resolveRaces");
+    if (a.identityPreserving && !b.identityPreserving) keys.push("identityPreserving");
+    if (a.mode == "LIVE" && b.mode != "LIVE") keys.push("mode");
+    if (a.maxWritesPerCycle > b.maxWritesPerCycle) keys.push("maxWritesPerCycle");
+    if (a.foreignCommentEdits == "CORRECTION_NOTE" && b.foreignCommentEdits != "CORRECTION_NOTE") {
+        keys.push("foreignCommentEdits");
+    }
+    return keys;
 }
 
 export interface PolicyOption<T extends string> {
@@ -319,6 +443,58 @@ export const untrustedCommentsOptions: PolicyOption<UntrustedCommentsMode>[] = [
     }
 ];
 
+export const syncModeOptions: PolicyOption<SyncMode>[] = [
+    { value: "LIVE", title: "Live (default)", description: "Sync normally." },
+    {
+        value: "DRY_RUN",
+        title: "Dry run",
+        description:
+            "Read both sides and compute what would be written, but write nothing except the sync report (shown on " +
+            "the Sync page). Nothing is imported or exported; a later live cycle catches up."
+    },
+    {
+        value: "PAUSED",
+        title: "Paused",
+        description: "Do not sync this IMS project at all. The last report stays; requested actions wait."
+    }
+];
+
+export const foreignIssueEditsOptions: PolicyOption<ForeignIssueEdits>[] = [
+    {
+        value: "NONE",
+        title: "None (default)",
+        description: "Never change native issues the sync did not create."
+    },
+    {
+        value: "FIELDS",
+        title: "Fields",
+        description: "Also change labels, state, assignees, native fields and links of native issues created by others."
+    },
+    {
+        value: "ALL",
+        title: "Everything",
+        description:
+            "Fields, and also title and description (including the sync section) of native issues created by others, " +
+            "e.g. student issues in a cohort repository. Syncs before cohort sync reject this value and stop syncing " +
+            "the project."
+    }
+];
+
+export const foreignCommentEditsOptions: PolicyOption<ForeignCommentEdits>[] = [
+    {
+        value: "IGNORE",
+        title: "Ignore (default)",
+        description: "A Gropius edit of a comment the sync did not write natively leaves the native comment as it is."
+    },
+    {
+        value: "CORRECTION_NOTE",
+        title: "Correction note",
+        description:
+            'Post one note "Correction to <link>:" with the new text, and update that note on later edits. More ' +
+            "content leaves Gropius."
+    }
+];
+
 /** Explanations of the brake fields, shown under "Advanced" */
 export const brakeFields: { key: SyncPolicyKey; title: string; description: string; min: number }[] = [
     { key: "hopLimit", title: "Hop limit", description: "Never create copies with more hops than this.", min: 0 },
@@ -332,6 +508,14 @@ export const brakeFields: { key: SyncPolicyKey; title: string; description: stri
         key: "maxCreatesPerCycle",
         title: "Max creates per cycle",
         description: "Issues created in this project in one cycle before outgoing sync is paused.",
+        min: 0
+    },
+    {
+        key: "maxWritesPerCycle",
+        title: "Max writes per cycle",
+        description:
+            "Requests that change the IMS (creates, updates, comments, labels, links) in one cycle; further writes " +
+            "wait for the next cycle. Bounds label renames and section rewrites of large projects.",
         min: 0
     },
     {

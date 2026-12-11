@@ -1,0 +1,466 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gropius.dev/schemas/sync-mapping/v1.json",
+  "title": "Gropius sync-mapping (version 1)",
+  "description": "IMSProject templated field `sync-mapping` (cohort sync). Mirrors gropius-sync sync-core `gropius.sync.core.mapping.MappingProfile`; structural only (ids, coverage, uniqueness and capability checks are the engine's MappingValidator). Ids are Gropius node ids. null (the field value) = no mapping.",
+  "$ref": "#/$defs/MappingProfile",
+  "$defs": {
+    "MappingProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "routing": {
+          "$ref": "#/$defs/RoutingMapping"
+        },
+        "templates": {
+          "$ref": "#/$defs/TemplatesMapping"
+        },
+        "vocabulary": {
+          "$ref": "#/$defs/VocabularyMapping"
+        },
+        "relations": {
+          "$ref": "#/$defs/RelationsMapping"
+        },
+        "section": {
+          "$ref": "#/$defs/SectionMapping"
+        },
+        "labels": {
+          "$ref": "#/$defs/LabelsMapping"
+        }
+      },
+      "required": [
+        "version"
+      ]
+    },
+    "RoutingMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "keepOnPrimary": {
+          "type": "boolean",
+          "default": true
+        },
+        "components": {
+          "$ref": "#/$defs/ComponentRouting"
+        }
+      }
+    },
+    "ComponentRouting": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "carrier": {
+          "enum": [
+            "label",
+            "native-component",
+            "none"
+          ],
+          "default": "none"
+        },
+        "prefix": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aliases": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "scope trackable id -> label suffix"
+        }
+      }
+    },
+    "TemplatesMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "default": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "IssueTemplate id for incoming issues"
+        },
+        "policies": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/TemplatePolicy"
+          },
+          "description": "IssueTemplate id -> policy"
+        }
+      }
+    },
+    "TemplatePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "defaultType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "initialState": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "closedState": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reopenState": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "autoStates": {
+          "type": "boolean",
+          "default": true
+        },
+        "stateBuckets": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "IssueState id -> bucket"
+        },
+        "bucketDefaults": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "bucket -> IssueState id"
+        },
+        "requiredFields": {
+          "type": "object",
+          "description": "templated field name -> JSON value"
+        },
+        "enumFields": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/EnumFieldMapping"
+          },
+          "description": "templated field name -> carriers"
+        },
+        "nativeAssignee": {
+          "$ref": "#/$defs/NativeAssigneeMapping"
+        }
+      }
+    },
+    "EnumFieldMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "labelPrefix": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "labels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "enum value -> full label name"
+        },
+        "native": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/NativeFieldMapping"
+            }
+          ]
+        }
+      }
+    },
+    "NativeFieldMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "type": "string"
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "integer",
+              "number",
+              "boolean"
+            ]
+          },
+          "description": "Gropius value -> native value (integers for int fields)"
+        }
+      },
+      "required": [
+        "field",
+        "values"
+      ]
+    },
+    "NativeAssigneeMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "AssignmentType id; null = any"
+        },
+        "mode": {
+          "enum": [
+            "PRIMARY",
+            "ALL",
+            "OFF"
+          ],
+          "default": "ALL"
+        }
+      }
+    },
+    "VocabularyMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/StateMapping"
+        },
+        "type": {
+          "$ref": "#/$defs/TypeMapping"
+        },
+        "priority": {
+          "$ref": "#/$defs/PriorityMapping"
+        }
+      }
+    },
+    "StateMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "carrier": {
+          "enum": [
+            "label",
+            "native-status",
+            "none"
+          ],
+          "default": "none"
+        },
+        "prefix": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "labelStyle": {
+          "enum": [
+            "PLAIN",
+            "SCOPED"
+          ],
+          "default": "PLAIN"
+        },
+        "field": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "IssueState id -> native value"
+        }
+      }
+    },
+    "TypeMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "carrier": {
+          "enum": [
+            "label",
+            "native-type",
+            "none"
+          ],
+          "default": "none"
+        },
+        "prefix": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aliases": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "IssueType id -> label suffix"
+        },
+        "field": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "IssueType id -> native value"
+        }
+      }
+    },
+    "PriorityMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "carrier": {
+          "enum": [
+            "label",
+            "native-priority",
+            "none"
+          ],
+          "default": "none"
+        },
+        "prefix": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aliases": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "IssuePriority id -> label suffix"
+        },
+        "field": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "IssuePriority id -> native value"
+        }
+      }
+    },
+    "RelationsMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "OFF",
+            "ALL_AS_LINK",
+            "BY_TYPE"
+          ],
+          "default": "OFF"
+        },
+        "link": {
+          "enum": [
+            "RELATES",
+            "BLOCKS",
+            "PARENT_CHILD",
+            "OTHER"
+          ],
+          "default": "RELATES"
+        },
+        "byType": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RelationRule"
+          }
+        },
+        "importUntyped": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "RelationRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "IssueRelationType id"
+        },
+        "native": {
+          "enum": [
+            "RELATES",
+            "BLOCKS",
+            "PARENT_CHILD",
+            "OTHER"
+          ]
+        },
+        "reverse": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "type",
+        "native"
+      ]
+    },
+    "SectionMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "ON",
+            "OFF"
+          ],
+          "default": "OFF"
+        },
+        "rewriteLegacy": {
+          "enum": [
+            "LAZY",
+            "EAGER"
+          ],
+          "default": "LAZY"
+        }
+      }
+    },
+    "LabelsMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ordinary": {
+          "type": "boolean",
+          "default": true
+        },
+        "ignorePrefixes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

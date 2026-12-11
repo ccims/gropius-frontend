@@ -13,6 +13,16 @@
                 v-if="isSyncPolicySchema(templatedField.name, templatedField.schema)"
                 v-model="modelValue.value"
                 :readonly="readonly"
+                :schema="templatedField.schema"
+                :saved-value="templatedField.value ?? null"
+                :ims-project-id="imsProjectId"
+            />
+            <SyncMappingInput
+                v-else-if="isSyncMappingSchema(templatedField.name, templatedField.schema)"
+                v-model="modelValue.value"
+                :readonly="readonly"
+                compact
+                :editor-route="imsProjectId ? { name: 'ims-project-sync', query: { tab: 'mapping' } } : undefined"
             />
             <SyncUserInput
                 v-else-if="imsId != undefined && isImsUserFieldSchema(templatedField.schema)"
@@ -38,8 +48,10 @@ import { computed, type PropType } from "vue";
 import DetailCompartment from "./DetailCompartment.vue";
 import InputWrapper from "./input/InputWrapper.vue";
 import MetaForm from "./input/schema/MetaForm.vue";
+import SyncMappingInput from "./input/SyncMappingInput.vue";
 import SyncPolicyInput from "./input/SyncPolicyInput.vue";
 import SyncUserInput from "./input/SyncUserInput.vue";
+import { isSyncMappingSchema } from "@/util/sync/syncMapping";
 import { isSyncPolicySchema } from "@/util/sync/syncPolicy";
 import { isImsUserFieldSchema } from "@/util/sync/syncUser";
 
@@ -60,6 +72,14 @@ const props = defineProps({
      * the users of this IMS instead of a text field
      */
     imsId: {
+        type: String,
+        required: false
+    },
+    /**
+     * Set if the node is an IMSProject: the sync policy editor then checks its sync report (dry run in effect?) and the
+     * sync mapping links to the full editor on the Sync page
+     */
+    imsProjectId: {
         type: String,
         required: false
     },
