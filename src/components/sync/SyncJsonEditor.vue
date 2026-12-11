@@ -21,7 +21,7 @@
     </div>
 </template>
 <script lang="ts" setup>
-import { computed, ref, watch } from "vue";
+import { computed, ref, watch, type PropType } from "vue";
 
 const props = defineProps({
     modelValue: {
@@ -30,6 +30,11 @@ const props = defineProps({
     readonly: {
         type: Boolean,
         default: false
+    },
+    /** Checks of the text itself (what JSON.parse loses, e.g. `1.0` vs `1`); a message keeps the text from applying */
+    checkText: {
+        type: Function as PropType<(text: string) => string | undefined>,
+        required: false
     }
 });
 
@@ -74,8 +79,10 @@ function reset() {
 function apply() {
     try {
         const value = JSON.parse(text.value);
-        parseError.value = undefined;
-        emit("update:modelValue", value);
+        parseError.value = props.checkText?.(text.value);
+        if (parseError.value == undefined) {
+            emit("update:modelValue", value);
+        }
     } catch (error) {
         parseError.value = `Not valid JSON: ${(error as Error).message}`;
     }

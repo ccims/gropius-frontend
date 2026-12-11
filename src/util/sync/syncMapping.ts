@@ -8,10 +8,14 @@
  * Three levels of checks:
  * - [syncMappingErrors]: structural, like `MappingProfile.parse` (strict, fails closed: unknown keys, wrong types,
  *   unknown enum spelling and a missing `version` make the sync block the project with MAPPING_INVALID),
- * - [validateMapping]: semantic checks against the Gropius vocabulary and the adapter capabilities, mirroring the
- *   engine's `MappingValidator` where the rules are known (iPraktikum's workflow rules, label limits, carriers);
- *   the engine's verdict is in the sync report (`report.mapping.errors`) and wins,
- * - the label preview ([mappingLabels]) shows which native labels the profile produces.
+ * - [validateMapping]: semantic checks against the Gropius vocabulary and the adapter capabilities, a port of the
+ *   engine's `DefaultMappingValidator` (same codes and paths); the engine's verdict is in the sync report
+ *   (`report.mapping.errors`) and wins,
+ * - the label preview ([mappingLabels]) shows which native labels the profile produces, with the engine's key
+ *   derivation ([slugKey], [fillKeyTable]) and label naming (`LabelVocabulary`).
+ *
+ * Keys, labels and findings are checked against the engine's shared vectors (`__tests__/fixtures/mapping-vectors.json`,
+ * a byte-identical copy of gropius-sync sync-core `cohort-sync/mapping-vectors.json`).
  *
  * The editor works on the stored JSON object ([withMappingValue] / [withoutMappingValue]) and reads it through
  * [effectiveMapping] (defaults filled in), so keys the user did not touch stay absent and unknown keys are not
@@ -19,6 +23,7 @@
  */
 import mappingJsonSchema from "./schema/sync-mapping.schema.json";
 import { validateJsonSchema } from "./jsonSchema";
+import { sha256Hex } from "./sha256";
 
 /** Name of the templated field of an IMSProject that holds the mapping */
 export const SYNC_MAPPING_FIELD = "sync-mapping";
@@ -197,9 +202,133 @@ export function storedMappingObject(stored: unknown): Record<string, any> | null
 }
 
 /**
+ * The source text of the value of the top-level member [name] of a JSON object text (the last one, as JSON.parse
+ * keeps), or undefined if there is none. [text] must be valid JSON.
+ */
+function topLevelMemberText(text: string, name: string): string | undefined {
+    let i = 0;
+    const skipSpace = () => {
+        while (i < text.length && " \t\n\r".includes(text[i])) {
+            i++;
+        }
+    };
+    const skipString = () => {
+        for (i++; text[i] != '"'; i++) {
+            if (text[i] == "\\") {
+                i++;
+            }
+        }
+        i++;
+    };
+    const skipValue = () => {
+        if (text[i] == '"') {
+            skipString();
+            return;
+        }
+        let depth = 0;
+        while (i < text.length) {
+            const char = text[i];
+            if (char == '"') {
+                skipString();
+                continue;
+            }
+            if (char == "{" || char == "[") {
+                depth++;
+            } else if (char == "}" || char == "]") {
+                if (depth == 0) {
+                    return;
+                }
+                depth--;
+            } else if (depth == 0 && (char == "," || " \t\n\r".includes(char))) {
+                return;
+            }
+            i++;
+        }
+    };
+    skipSpace();
+    if (text[i] != "{") {
+        return undefined;
+    }
+    i++;
+    let result: string | undefined;
+    for (;;) {
+        skipSpace();
+        if (text[i] != '"') {
+            return result;
+        }
+        const keyStart = i;
+        skipString();
+        const key = JSON.parse(text.slice(keyStart, i));
+        skipSpace();
+        i++; // :
+        skipSpace();
+        const valueStart = i;
+        skipValue();
+        if (key === name) {
+            result = text.slice(valueStart, i);
+        }
+        skipSpace();
+        if (text[i] != ",") {
+            return result;
+        }
+        i++;
+    }
+}
+
+/**
+ * The integer sync-core reads from a JSON number literal (kotlinx `JsonPrimitive.intOrNull`): digits with an optional
+ * exponent and an integral value in the Int range; a fraction part (`1.0`) is never an integer. Null if none.
+ */
+function engineInt(literal: string): number | null {
+    const match = /^(-?)(\d+)(?:[eE]([+-]?\d+))?$/.exec(literal);
+    if (match == null) {
+        return null;
+    }
+    let mantissa = BigInt(match[2]);
+    const exponent = Number(match[3] ?? "0");
+    if (mantissa > 2n ** 63n - 1n || Math.abs(exponent) > 40) {
+        return mantissa == 0n ? 0 : null;
+    }
+    const scale = 10n ** BigInt(Math.abs(exponent));
+    if (exponent < 0) {
+        if (mantissa % scale != 0n) {
+            return null;
+        }
+        mantissa /= scale;
+    } else {
+        mantissa *= scale;
+    }
+    const value = match[1] == "-" ? -mantissa : mantissa;
+    return value >= -(2n ** 31n) && value < 2n ** 31n ? Number(value) : null;
+}
+
+const VERSION_ERROR: MappingIssue = {
+    path: "/version",
+    code: "VERSION",
+    message: `version must be ${MAPPING_VERSION}`
+};
+
+/**
+ * Errors only the JSON text shows: the sync reads `version` as an integer literal, so `"version": 1.0` (which
+ * JSON.parse turns into 1) blocks the project. Empty if [text] is no JSON object (other checks report that).
+ */
+export function syncMappingTextErrors(text: string): MappingIssue[] {
+    try {
+        JSON.parse(text);
+    } catch {
+        return [];
+    }
+    const version = topLevelMemberText(text, "version");
+    if (version != undefined && Number(version) === MAPPING_VERSION && engineInt(version) !== MAPPING_VERSION) {
+        return [{ ...VERSION_ERROR, message: `version must be ${MAPPING_VERSION} (an integer, not ${version})` }];
+    }
+    return [];
+}
+
+/**
  * Structural errors of the stored value, empty if it is valid or null (no mapping). Same verdict as
  * `MappingProfile.parse` in sync-core: with any of these the sync does not sync the IMSProject (MAPPING_INVALID).
- * Known difference: JSON cannot tell `1.0` from `1` after parsing, the sync rejects `"version": 1.0`.
+ * A stored string is checked as text as well ([syncMappingTextErrors]); an object can no longer tell `1.0` from `1`.
  */
 export function syncMappingErrors(stored: unknown): MappingIssue[] {
     const value = storedMappingObject(stored);
@@ -210,7 +339,13 @@ export function syncMappingErrors(stored: unknown): MappingIssue[] {
         return [];
     }
     if (value.version !== MAPPING_VERSION) {
-        return [{ path: "/version", code: "VERSION", message: `version must be ${MAPPING_VERSION}` }];
+        return [VERSION_ERROR];
+    }
+    if (typeof stored === "string") {
+        const textErrors = syncMappingTextErrors(stored);
+        if (textErrors.length > 0) {
+            return textErrors;
+        }
     }
     return validateJsonSchema(value, mappingJsonSchema as any).map((error) => ({
         path: error.path,
@@ -487,6 +622,8 @@ export interface MappingCatalog {
     templates: CatalogTemplate[];
     /** Primary trackable and scope trackables */
     trackables: CatalogTrackable[];
+    /** Components of a Project primary that are not in scope; they get keys too (sync-core `KeyTable.fill`) */
+    scopeCandidates?: CatalogEntry[];
 }
 
 /** Adapter capabilities as published in the report (`report.capabilities`); all optional */
@@ -502,10 +639,14 @@ export interface MappingCapabilities {
 }
 
 export interface MappingContext {
+    /** undefined = unknown (no MANAGE_IMS): catalog checks are skipped */
     catalog?: MappingCatalog;
     /** null / undefined = unknown (no report yet): capability checks are skipped */
     capabilities?: MappingCapabilities | null;
-    /** Key table (`"<kind>:<nodeId>"` -> key), e.g. from the report's resolved vocabulary */
+    /**
+     * Known keys (`"<kind>:<nodeId>"` -> key), e.g. from the report's resolved vocabulary; keys of other catalog nodes
+     * are derived like the sync does on first sight ([fillKeyTable])
+     */
     keys?: Record<string, string>;
 }
 
@@ -513,52 +654,415 @@ export interface MappingContext {
 export const DEFAULT_LABEL_NAME_MAX_LENGTH = 50;
 
 /**
- * The enum values of a templated field whose JTD is a root string enum (`{"enum": [...]}`, possibly nullable), else
- * null: only such fields can be projected (design §2.6).
+ * The enum values of a templated field whose JTD is a root string enum (`{"enum": [...]}`, possibly nullable, with
+ * metadata), else null: only such fields can be projected (design §2.6, sync-core `EnumFields.schema`: other keywords,
+ * no values or duplicate values make it no enum field).
  */
 export function enumFieldValues(schema: unknown): string[] | null {
     if (!isObject(schema) || !Array.isArray(schema.enum)) {
         return null;
     }
-    return schema.enum.every((value: unknown) => typeof value === "string") ? [...schema.enum] : null;
+    if (Object.keys(schema).some((key) => !["enum", "nullable", "metadata"].includes(key))) {
+        return null;
+    }
+    const values: unknown[] = schema.enum;
+    if (values.length == 0 || !values.every((value) => typeof value === "string")) {
+        return null;
+    }
+    return new Set(values).size == values.length ? [...(values as string[])] : null;
 }
 
-// ------------------------------------------------------------------ keys and label names
+// ------------------------------------------------------------------ keys and label names (sync-core KeyTable.kt)
+
+/** Kinds of Gropius nodes with a native-visible key (sync-core `KeyKind`), as in the key table `"<kind>:<nodeId>"` */
+export const keyKinds = [
+    "trackable",
+    "template",
+    "state",
+    "type",
+    "priority",
+    "assignmentType",
+    "relationType"
+] as const;
+export type KeyKind = (typeof keyKinds)[number];
+
+/** A key table: `"<kind>:<nodeId>"` -> key (sync state `mapping.keys`, the report's resolved vocabulary) */
+export type KeyTable = Record<string, string>;
+
+/** Longest slug part of a key (sync-core `Keys.MAX_SLUG`) */
+const MAX_SLUG = 40;
+
+function own<T>(map: Record<string, T>, key: string): T | undefined {
+    return Object.prototype.hasOwnProperty.call(map, key) ? map[key] : undefined;
+}
+
+function lower(value: string): string {
+    return value.toLowerCase();
+}
 
 /**
- * The key the sync derives from a name on first sight (design §2.5): lower case, runs of other characters than
- * `a-z0-9` become `-`, at most 40 characters. On a collision the sync appends a hash, and keys never change on a
- * rename, so the real key comes from the key table (report); this is only the expectation for new entries.
+ * The key the sync derives from a name (sync-core `Keys.slug`, design §2.5): NFKD, combining marks removed, lower
+ * case, every run of characters outside `[a-z0-9-]` replaced by `-`, `-` trimmed at both ends, at most 40 characters
+ * (trailing `-` trimmed again); empty -> [fallback]. Characters NFKD does not decompose (ß, æ, ø) are dropped, not
+ * transliterated. Keys never change on a rename and get a hash suffix on a collision ([fillKeyTable]).
  */
-export function slugKey(name: string): string {
-    const slug = name
-        .normalize("NFKD")
-        .replace(/[̀-ͯ]/g, "")
+export function slugKey(name: string, fallback = "x"): string {
+    const plain = name.normalize("NFKD").replace(/\p{M}+/gu, "");
+    const slug = plain
         .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/[^a-z0-9-]+/g, "-")
         .replace(/^-+|-+$/g, "")
-        .slice(0, 40)
+        .slice(0, MAX_SLUG)
         .replace(/-+$/, "");
-    return slug.length > 0 ? slug : "x";
+    return slug.length > 0 ? slug : fallback;
+}
+
+/** Slug of a node without usable characters in its name (sync-core `KeyKind.fallback`, e.g. `assignment-type`) */
+export function keyFallback(kind: KeyKind): string {
+    return slugKey(kind.replace(/([a-z])([A-Z])/g, "$1-$2"), "x");
+}
+
+/** First [length] hex characters of sha256(`<kind>:<nodeId>`) (sync-core `Keys.hash`) */
+export function keyHash(kind: KeyKind, nodeId: string, length: number): string {
+    return sha256Hex(`${kind}:${nodeId}`).slice(0, length);
+}
+
+/** Read access to a key table (sync-core `KeyTable`): keys per node, nodes per key (case-insensitive) */
+class KeyIndex {
+    private readonly byNode = new Map<KeyKind, Map<string, string>>();
+    private readonly byKey = new Map<KeyKind, Map<string, string | null>>();
+
+    constructor(readonly entries: KeyTable) {
+        for (const kind of keyKinds) {
+            this.byNode.set(kind, new Map());
+            this.byKey.set(kind, new Map());
+        }
+        for (const [entry, key] of Object.entries(entries)) {
+            const kind = keyKinds.find((candidate) => entry.startsWith(`${candidate}:`));
+            if (kind != undefined) {
+                this.byNode.get(kind)!.set(entry.slice(kind.length + 1), key);
+            }
+        }
+        for (const [kind, nodes] of this.byNode) {
+            const keys = this.byKey.get(kind)!;
+            for (const [node, key] of nodes) {
+                // ambiguous keys (a broken table) resolve to no node
+                keys.set(lower(key), keys.has(lower(key)) ? null : node);
+            }
+        }
+    }
+
+    key(kind: KeyKind, nodeId: string): string | null {
+        return this.byNode.get(kind)!.get(nodeId) ?? null;
+    }
+
+    /** Node id of [key] (case-insensitive), null if unknown or ambiguous */
+    node(kind: KeyKind, key: string): string | null {
+        return this.byKey.get(kind)!.get(lower(key)) ?? null;
+    }
+
+    /** node id -> key */
+    keys(kind: KeyKind): Map<string, string> {
+        return this.byNode.get(kind)!;
+    }
+
+    /** Keys used by more than one node of a kind (kinds in [keyKinds] order) */
+    collisions(): [KeyKind, string[]][] {
+        const result: [KeyKind, string[]][] = [];
+        for (const kind of keyKinds) {
+            const count = new Map<string, number>();
+            for (const key of this.byNode.get(kind)!.values()) {
+                count.set(lower(key), (count.get(lower(key)) ?? 0) + 1);
+            }
+            const duplicates = [...count.entries()].filter(([, n]) => n > 1).map(([key]) => key);
+            if (duplicates.length > 0) {
+                result.push([kind, duplicates]);
+            }
+        }
+        return result;
+    }
+}
+
+/** Aliases per key kind, node id -> label suffix (sync-core `ProjectionContext.aliasesOf`) */
+export function mappingAliases(profile: MappingProfile): Partial<Record<KeyKind, Record<string, string>>> {
+    return {
+        trackable: profile.routing.components.aliases,
+        type: profile.vocabulary.type.aliases,
+        priority: profile.vocabulary.priority.aliases
+    };
 }
 
 /**
- * Native label name of a projection label. SCOPED labels on a platform with `::` scopes (GitLab Premium) use the
- * prefix without its trailing `/` as scope (`workflow/` + `todo` -> `workflow::todo`); everywhere else, and for PLAIN,
- * the name is prefix + suffix (Gitea exclusive labels keep the name, the scope is the part before the last `/`).
+ * The key table with keys for every catalog node that has none yet, as the sync fills it on first sight
+ * (sync-core `KeyTable.fill`): new keys are `slug(name)`; if that is already used by another node of the kind or equals
+ * an alias of another node of the kind (case-insensitive), `slug-<sha256(kind:id)[:6]>`, then `[:12]`. Nodes are
+ * processed in node id order. Existing keys are never changed.
  */
+export function fillKeyTable(
+    catalog: MappingCatalog | undefined,
+    existing: KeyTable = {},
+    aliases: Partial<Record<KeyKind, Record<string, string>>> = {}
+): KeyTable {
+    const names = new Map<KeyKind, Map<string, string>>();
+    const add = (kind: KeyKind, entry: CatalogEntry) => {
+        let nodes = names.get(kind);
+        if (nodes == undefined) {
+            nodes = new Map();
+            names.set(kind, nodes);
+        }
+        if (!nodes.has(entry.id)) {
+            nodes.set(entry.id, entry.name);
+        }
+    };
+    for (const trackable of [...(catalog?.trackables ?? []), ...(catalog?.scopeCandidates ?? [])]) {
+        add("trackable", trackable);
+    }
+    for (const template of catalog?.templates ?? []) {
+        add("template", template);
+        template.states.forEach((entry) => add("state", entry));
+        template.types.forEach((entry) => add("type", entry));
+        template.priorities.forEach((entry) => add("priority", entry));
+        template.assignmentTypes.forEach((entry) => add("assignmentType", entry));
+        template.relationTypes.forEach((entry) => add("relationType", entry));
+    }
+    const index = new KeyIndex(existing);
+    const result: KeyTable = { ...existing };
+    for (const [kind, nodes] of names) {
+        const keyed = index.keys(kind);
+        const used = new Set([...keyed.values()].map(lower));
+        const taken = Object.entries(aliases[kind] ?? {});
+        for (const id of [...nodes.keys()].sort()) {
+            if (keyed.has(id)) {
+                continue;
+            }
+            const slug = slugKey(nodes.get(id)!, keyFallback(kind));
+            // an alias of another node is taken (its own alias is not: the label is the same)
+            const others = new Set(taken.filter(([node]) => node != id).map(([, alias]) => lower(alias)));
+            const free = (candidate: string) => !used.has(lower(candidate)) && !others.has(lower(candidate));
+            let key = slug;
+            if (!free(key)) {
+                key = `${slug}-${keyHash(kind, id, 6)}`;
+            }
+            if (!free(key)) {
+                key = `${slug}-${keyHash(kind, id, 12)}`;
+            }
+            if (!free(key)) {
+                key = `${slug}-${keyHash(kind, id, 64)}`;
+            }
+            used.add(lower(key));
+            result[`${kind}:${id}`] = key;
+        }
+    }
+    return result;
+}
+
+/** The key table the sync uses for [profile]: the known keys ([MappingContext.keys]) filled for the catalog */
+export function mappingKeys(profile: MappingProfile, context: MappingContext = {}): KeyTable {
+    return fillKeyTable(context.catalog, context.keys, mappingAliases(profile));
+}
+
+/** State keys do not depend on the profile's aliases: one filled table per context */
+const stateKeyCache = new WeakMap<MappingContext, KeyIndex>();
+
+/** The key of a state: from the filled key table, else (state not in the catalog) the slug of its name */
+export function stateKey(context: MappingContext, state: CatalogEntry): string {
+    let index = stateKeyCache.get(context);
+    if (index == undefined) {
+        index = new KeyIndex(fillKeyTable(context.catalog, context.keys));
+        stateKeyCache.set(context, index);
+    }
+    return index.key("state", state.id) ?? slugKey(state.name, keyFallback("state"));
+}
+
+/**
+ * The state label prefix as written (sync-core `LabelVocabulary.effectiveStatePrefix`): SCOPED on a platform with
+ * `::` scopes (GitLab Premium) turns a trailing `/` into `::` (`workflow/` -> `workflow::`); everything else is
+ * written as is (Gitea exclusive labels keep the name, the scope is the part before the last `/`).
+ */
+export function effectiveStatePrefix(prefix: string, style: LabelStyle, exclusiveLabelScopes?: string | null): string {
+    if (style == "SCOPED" && exclusiveLabelScopes == "DOUBLE_COLON" && !prefix.endsWith("::")) {
+        return `${prefix.endsWith("/") ? prefix.slice(0, -1) : prefix}::`;
+    }
+    return prefix;
+}
+
+/** Native label name of a projection label: prefix (for state labels: [effectiveStatePrefix]) + suffix */
 export function labelName(
     prefix: string | null,
     suffix: string,
     style: LabelStyle = "PLAIN",
     exclusiveLabelScopes?: string | null
 ): string {
-    const p = prefix ?? "";
-    if (style == "SCOPED" && exclusiveLabelScopes == "DOUBLE_COLON" && p.length > 0) {
-        return `${p.replace(/[/:]+$/, "")}::${suffix}`;
-    }
-    return p + suffix;
+    return effectiveStatePrefix(prefix ?? "", style, exclusiveLabelScopes) + suffix;
 }
+
+/** Label-relevant parts of the mapping (sync-core `LabelVocabulary`) */
+class Vocabulary {
+    readonly routingPrefix: string | null;
+    readonly statePrefix: string | null;
+    readonly typePrefix: string | null;
+    readonly priorityPrefix: string | null;
+    readonly primaryId: string | null;
+
+    constructor(
+        readonly profile: MappingProfile,
+        readonly catalog: MappingCatalog,
+        readonly keys: KeyIndex,
+        capabilities: MappingCapabilities | null | undefined
+    ) {
+        const v = profile.vocabulary;
+        const routing = profile.routing.components;
+        this.routingPrefix = routing.carrier == "label" ? routing.prefix : null;
+        this.statePrefix =
+            v.state.carrier == "label" && v.state.prefix != null
+                ? effectiveStatePrefix(v.state.prefix, v.state.labelStyle, capabilities?.exclusiveLabelScopes)
+                : null;
+        this.typePrefix = v.type.carrier == "label" ? v.type.prefix : null;
+        this.priorityPrefix = v.priority.carrier == "label" ? v.priority.prefix : null;
+        this.primaryId = (catalog.trackables.find((entry) => entry.primary) ?? catalog.trackables[0])?.id ?? null;
+    }
+
+    routingSuffix(id: string): string | null {
+        return own(this.profile.routing.components.aliases, id) ?? this.keys.key("trackable", id);
+    }
+
+    /** Routing label of scope trackable [id] (never for the primary) */
+    routingLabel(id: string): string | null {
+        if (this.routingPrefix == null || id == this.primaryId) {
+            return null;
+        }
+        const suffix = this.routingSuffix(id);
+        return suffix == null ? null : this.routingPrefix + suffix;
+    }
+
+    stateLabel(bucket: string): string | null {
+        return this.statePrefix == null ? null : this.statePrefix + bucket;
+    }
+
+    typeLabel(id: string): string | null {
+        const suffix = own(this.profile.vocabulary.type.aliases, id) ?? this.keys.key("type", id);
+        return this.typePrefix == null || suffix == null ? null : this.typePrefix + suffix;
+    }
+
+    priorityLabel(id: string): string | null {
+        const suffix = own(this.profile.vocabulary.priority.aliases, id) ?? this.keys.key("priority", id);
+        return this.priorityPrefix == null || suffix == null ? null : this.priorityPrefix + suffix;
+    }
+}
+
+/** Case-insensitive prefix test (sync-core `LabelVocabulary.startsWith`) */
+function startsWithIgnoreCase(label: string, prefix: string): boolean {
+    return label.length >= prefix.length && lower(label.slice(0, prefix.length)) == lower(prefix);
+}
+
+// ------------------------------------------------------------------ workflow (sync-core Workflow.kt)
+
+function workflowBucket(stateId: string, policy: TemplatePolicy, keys: KeyIndex): string | null {
+    return own(policy.stateBuckets, stateId) ?? (policy.autoStates ? keys.key("state", stateId) : null);
+}
+
+/** bucket -> state ids, in state order (states without a bucket are left out) */
+function workflowBuckets(template: CatalogTemplate, policy: TemplatePolicy, keys: KeyIndex): Map<string, string[]> {
+    const buckets = new Map<string, string[]>();
+    for (const state of template.states) {
+        const bucket = workflowBucket(state.id, policy, keys);
+        if (bucket != null) {
+            buckets.set(bucket, [...(buckets.get(bucket) ?? []), state.id]);
+        }
+    }
+    return buckets;
+}
+
+/**
+ * Default state of [bucket]: `bucketDefaults[bucket]`, else for an automatic bucket (not an explicit one) the state
+ * whose key it is; null if none or if it is not in the bucket. So every explicit bucket needs a `bucketDefaults` entry.
+ */
+function workflowDefaultState(
+    bucket: string,
+    policy: TemplatePolicy,
+    template: CatalogTemplate,
+    keys: KeyIndex
+): string | null {
+    const automatic = policy.autoStates && !Object.values(policy.stateBuckets).includes(bucket);
+    const state = own(policy.bucketDefaults, bucket) ?? (automatic ? keys.node("state", bucket) : null);
+    if (state == null || !template.states.some((entry) => entry.id == state)) {
+        return null;
+    }
+    return workflowBucket(state, policy, keys) == bucket ? state : null;
+}
+
+/** Findings of sync-core `Workflow.validate` with their codes; paths relative to the policy (not escaped, as there) */
+function workflowFindings(
+    policy: TemplatePolicy,
+    template: CatalogTemplate,
+    keys: KeyIndex,
+    labelCarrier: boolean
+): [string, string, string][] {
+    const findings: [string, string, string][] = [];
+    const states = new Map(template.states.map((state) => [state.id, state]));
+    const notAState = (id: string) => `state ${id} is not a state of template ${template.id}`;
+    const check = (path: string, id: string | null, open: boolean) => {
+        const state = id == null ? undefined : states.get(id);
+        if (id == null) {
+            findings.push([path, "POLICY_INCOMPLETE", `${path.slice(1)} is required`]);
+        } else if (state == undefined) {
+            findings.push([path, "UNKNOWN_ID", notAState(id)]);
+        } else if (state.open != open) {
+            findings.push([path, "BUCKET_INVALID", `state ${state.name} must be ${open ? "open" : "closed"}`]);
+        }
+    };
+    check("/initialState", policy.initialState, true);
+    check("/closedState", policy.closedState, false);
+    check("/reopenState", policy.reopenState, true);
+    for (const id of Object.keys(policy.stateBuckets)) {
+        if (!states.has(id)) {
+            findings.push([`/stateBuckets/${id}`, "UNKNOWN_ID", notAState(id)]);
+        }
+    }
+    const explicit = Object.values(policy.stateBuckets);
+    for (const [bucket, id] of Object.entries(policy.bucketDefaults)) {
+        const path = `/bucketDefaults/${bucket}`;
+        if (!explicit.includes(bucket) && !(policy.autoStates && keys.node("state", bucket) != null)) {
+            findings.push([path, "BUCKET_INVALID", `bucket ${bucket} is not used`]);
+        } else if (!states.has(id)) {
+            findings.push([path, "UNKNOWN_ID", notAState(id)]);
+        } else if (workflowBucket(id, policy, keys) != bucket) {
+            findings.push([path, "BUCKET_INVALID", "default state belongs to another bucket"]);
+        }
+    }
+    if (!labelCarrier) {
+        return findings;
+    }
+    for (const state of template.states) {
+        if (workflowBucket(state.id, policy, keys) == null) {
+            findings.push([
+                "/stateBuckets",
+                "BUCKET_INVALID",
+                `state ${state.name} (${state.id}) needs a bucket (autoStates is off)`
+            ]);
+        }
+    }
+    for (const [bucket, ids] of workflowBuckets(template, policy, keys)) {
+        if (new Set(ids.map((id) => states.get(id)!.open)).size > 1) {
+            findings.push(["/stateBuckets", "BUCKET_INVALID", `bucket ${bucket} mixes open and closed states`]);
+        }
+        if (workflowDefaultState(bucket, policy, template, keys) == null) {
+            findings.push(["/bucketDefaults", "BUCKET_INVALID", `choose a default state for bucket ${bucket}`]);
+        }
+    }
+    return findings;
+}
+
+/** The bucket (label suffix) of a state under a template policy, null if the state has none (an error) */
+export function stateBucket(policy: TemplatePolicy, state: CatalogEntry, context: MappingContext): string | null {
+    const explicit = own(policy.stateBuckets, state.id);
+    if (explicit != undefined) {
+        return explicit;
+    }
+    return policy.autoStates ? stateKey(context, state) : null;
+}
+
+// ------------------------------------------------------------------ label preview
 
 export type MappingLabelKind = "trackable" | "state" | "bucket" | "type" | "priority" | "enumValue";
 
@@ -578,525 +1082,224 @@ export interface MappingLabel {
     path: string;
 }
 
-function keyOf(context: MappingContext, kind: string, entry: CatalogEntry): { key: string; known: boolean } {
-    const key = context.keys?.[`${kind}:${entry.id}`];
-    return key != undefined ? { key, known: true } : { key: slugKey(entry.name), known: false };
-}
-
-function suffixOf(
-    context: MappingContext,
-    kind: string,
-    entry: CatalogEntry,
-    aliases: Record<string, string>
-): { suffix: string; source: MappingLabel["suffixSource"] } {
-    const alias = aliases[entry.id];
-    if (alias != undefined && alias.length > 0) {
-        return { suffix: alias, source: "alias" };
-    }
-    const { key, known } = keyOf(context, kind, entry);
-    return { suffix: key, source: known ? "key" : "expected-key" };
-}
-
 function escapePointer(segment: string): string {
     return segment.replace(/~/g, "~0").replace(/\//g, "~1");
 }
 
-/** The bucket (label suffix) of a state under a template policy, null if the state has none (an error) */
-export function stateBucket(policy: TemplatePolicy, state: CatalogEntry, context: MappingContext): string | null {
-    const bucket = policy.stateBuckets[state.id];
-    if (bucket != undefined) {
-        return bucket;
-    }
-    return policy.autoStates ? keyOf(context, "state", state).key : null;
-}
+const EMPTY_CATALOG: MappingCatalog = { templates: [], trackables: [] };
 
 /**
- * The projection labels of [profile]: routing labels of the scope trackables, state labels (buckets) per template,
- * type and priority labels, enum field labels. Only label carriers; entries the catalog does not know are listed by
- * the ids the profile names (aliases, buckets, enum labels).
+ * The projection labels of [profile], like the sync's managed labels (sync-core `LabelVocabulary.managedLabels`): in
+ * creation order (routing labels of the scope trackables, then per template policy its state buckets, types,
+ * priorities and enum labels), each case-insensitive name once in its first spelling (all occurrences with
+ * `distinct: false`). Keys come from [mappingKeys]; a suffix from a key the report does not list yet is
+ * "expected-key". Without a catalog the labels named by the profile itself (aliases, buckets, enum labels) are listed.
  */
-export function mappingLabels(profile: MappingProfile, context: MappingContext = {}): MappingLabel[] {
+export function mappingLabels(
+    profile: MappingProfile,
+    context: MappingContext = {},
+    options: { distinct?: boolean } = {}
+): MappingLabel[] {
+    const distinct = options.distinct ?? true;
+    const catalog = context.catalog ?? EMPTY_CATALOG;
+    const keys = new KeyIndex(mappingKeys(profile, context));
+    const vocabulary = new Vocabulary(profile, catalog, keys, context.capabilities);
+    const reported = context.keys ?? {};
+    const keySource = (kind: KeyKind, id: string) =>
+        own(reported, `${kind}:${id}`) != undefined ? ("key" as const) : ("expected-key" as const);
     const labels: MappingLabel[] = [];
-    const catalog = context.catalog;
-    const scopes = context.capabilities?.exclusiveLabelScopes;
+    const seen = new Set<string>();
+    const add = (entry: MappingLabel) => {
+        if (distinct && seen.has(lower(entry.label))) {
+            return;
+        }
+        seen.add(lower(entry.label));
+        labels.push(entry);
+    };
 
     const routing = profile.routing.components;
-    if (routing.carrier == "label") {
-        const trackables = (catalog?.trackables ?? []).filter((trackable) => !trackable.primary);
-        const known = new Set(trackables.map((trackable) => trackable.id));
-        for (const trackable of trackables) {
-            const { suffix, source } = suffixOf(context, "trackable", trackable, routing.aliases);
-            labels.push({
+    for (const trackable of catalog.trackables) {
+        const label = vocabulary.routingLabel(trackable.id);
+        if (label != null) {
+            const alias = own(routing.aliases, trackable.id) != undefined;
+            add({
                 kind: "trackable",
                 nodeId: trackable.id,
                 templateId: null,
                 title: trackable.name,
-                suffix,
-                suffixSource: source,
-                label: labelName(routing.prefix, suffix),
+                suffix: label.slice(vocabulary.routingPrefix!.length),
+                suffixSource: alias ? "alias" : keySource("trackable", trackable.id),
+                label,
                 path: `/routing/components/aliases/${escapePointer(trackable.id)}`
             });
-        }
-        for (const [id, alias] of Object.entries(routing.aliases)) {
-            if (!known.has(id)) {
-                labels.push({
-                    kind: "trackable",
-                    nodeId: id,
-                    templateId: null,
-                    title: id,
-                    suffix: alias,
-                    suffixSource: "alias",
-                    label: labelName(routing.prefix, alias),
-                    path: `/routing/components/aliases/${escapePointer(id)}`
-                });
-            }
-        }
-    }
-
-    const state = profile.vocabulary.state;
-    if (state.carrier == "label") {
-        for (const [templateId, policy] of Object.entries(profile.templates.policies)) {
-            const template = catalog?.templates.find((entry) => entry.id == templateId);
-            const seen = new Set<string>();
-            for (const entry of template?.states ?? []) {
-                const bucket = stateBucket(policy, entry, context);
-                if (bucket == null || seen.has(bucket)) {
-                    continue;
-                }
-                seen.add(bucket);
-                const explicit = policy.stateBuckets[entry.id] != undefined;
-                labels.push({
-                    kind: explicit ? "bucket" : "state",
-                    nodeId: explicit ? null : entry.id,
-                    templateId,
-                    title: explicit ? `bucket ${bucket}` : entry.name,
-                    suffix: bucket,
-                    suffixSource: explicit
-                        ? "bucket"
-                        : context.keys?.[`state:${entry.id}`] != undefined
-                          ? "key"
-                          : "expected-key",
-                    label: labelName(state.prefix, bucket, state.labelStyle, scopes),
-                    path: explicit
-                        ? `/templates/policies/${escapePointer(templateId)}/stateBuckets/${escapePointer(entry.id)}`
-                        : `/templates/policies/${escapePointer(templateId)}/autoStates`
-                });
-            }
-            if (template == undefined) {
-                for (const bucket of new Set(Object.values(policy.stateBuckets))) {
-                    labels.push({
-                        kind: "bucket",
-                        nodeId: null,
-                        templateId,
-                        title: `bucket ${bucket}`,
-                        suffix: bucket,
-                        suffixSource: "bucket",
-                        label: labelName(state.prefix, bucket, state.labelStyle, scopes),
-                        path: `/templates/policies/${escapePointer(templateId)}/stateBuckets`
-                    });
-                }
-            }
-        }
-    }
-
-    for (const kind of ["type", "priority"] as const) {
-        const mapping = profile.vocabulary[kind];
-        if (mapping.carrier != "label") {
-            continue;
-        }
-        const entries = new Map<string, CatalogEntry>();
-        for (const template of catalog?.templates ?? []) {
-            if (!(template.id in profile.templates.policies)) {
-                continue;
-            }
-            for (const entry of kind == "type" ? template.types : template.priorities) {
-                entries.set(entry.id, entry);
-            }
-        }
-        for (const entry of entries.values()) {
-            const { suffix, source } = suffixOf(context, kind, entry, mapping.aliases);
-            labels.push({
-                kind,
-                nodeId: entry.id,
-                templateId: null,
-                title: entry.name,
-                suffix,
-                suffixSource: source,
-                label: labelName(mapping.prefix, suffix),
-                path: `/vocabulary/${kind}/aliases/${escapePointer(entry.id)}`
-            });
-        }
-        for (const [id, alias] of Object.entries(mapping.aliases)) {
-            if (!entries.has(id)) {
-                labels.push({
-                    kind,
-                    nodeId: id,
-                    templateId: null,
-                    title: id,
-                    suffix: alias,
-                    suffixSource: "alias",
-                    label: labelName(mapping.prefix, alias),
-                    path: `/vocabulary/${kind}/aliases/${escapePointer(id)}`
-                });
-            }
         }
     }
 
     for (const [templateId, policy] of Object.entries(profile.templates.policies)) {
+        const template = catalog.templates.find((entry) => entry.id == templateId);
+        if (template == undefined) {
+            continue;
+        }
+        const base = `/templates/policies/${escapePointer(templateId)}`;
+        for (const [bucket, stateIds] of workflowBuckets(template, policy, keys)) {
+            const label = vocabulary.stateLabel(bucket);
+            if (label == null) {
+                continue;
+            }
+            const explicit = stateIds.find((id) => own(policy.stateBuckets, id) != undefined);
+            const state = template.states.find((entry) => entry.id == stateIds[0])!;
+            add({
+                kind: explicit != undefined ? "bucket" : "state",
+                nodeId: explicit != undefined ? null : state.id,
+                templateId,
+                title: explicit != undefined ? `bucket ${bucket}` : state.name,
+                suffix: bucket,
+                suffixSource: explicit != undefined ? "bucket" : keySource("state", state.id),
+                label,
+                path: explicit != undefined ? `${base}/stateBuckets/${escapePointer(explicit)}` : `${base}/autoStates`
+            });
+        }
+        for (const kind of ["type", "priority"] as const) {
+            const prefix = kind == "type" ? vocabulary.typePrefix : vocabulary.priorityPrefix;
+            const aliases = profile.vocabulary[kind].aliases;
+            for (const entry of kind == "type" ? template.types : template.priorities) {
+                const label = kind == "type" ? vocabulary.typeLabel(entry.id) : vocabulary.priorityLabel(entry.id);
+                if (label != null) {
+                    add({
+                        kind,
+                        nodeId: entry.id,
+                        templateId: null,
+                        title: entry.name,
+                        suffix: label.slice(prefix!.length),
+                        suffixSource: own(aliases, entry.id) != undefined ? "alias" : keySource(kind, entry.id),
+                        label,
+                        path: `/vocabulary/${kind}/aliases/${escapePointer(entry.id)}`
+                    });
+                }
+            }
+        }
         for (const [field, mapping] of Object.entries(policy.enumFields)) {
             for (const [value, label] of Object.entries(mapping.labels)) {
+                add(enumLabel(templateId, field, mapping, value, label));
+            }
+        }
+    }
+
+    if (context.catalog == undefined) {
+        profileOnlyLabels(profile, vocabulary).forEach(add);
+    }
+    return labels;
+}
+
+function enumLabel(
+    templateId: string,
+    field: string,
+    mapping: EnumFieldMapping,
+    value: string,
+    label: string
+): MappingLabel {
+    const prefix = mapping.labelPrefix ?? "";
+    return {
+        kind: "enumValue",
+        nodeId: null,
+        templateId,
+        title: `${field} = ${value}`,
+        suffix: label.startsWith(prefix) ? label.slice(prefix.length) : label,
+        suffixSource: "explicit",
+        label,
+        path: `/templates/policies/${escapePointer(templateId)}/enumFields/${escapePointer(field)}/labels/${escapePointer(value)}`
+    };
+}
+
+/** Without a catalog: the labels the profile names itself (aliases, explicit buckets, enum labels) */
+function profileOnlyLabels(profile: MappingProfile, vocabulary: Vocabulary): MappingLabel[] {
+    const labels: MappingLabel[] = [];
+    if (vocabulary.routingPrefix != null) {
+        for (const [id, alias] of Object.entries(profile.routing.components.aliases)) {
+            labels.push({
+                kind: "trackable",
+                nodeId: id,
+                templateId: null,
+                title: id,
+                suffix: alias,
+                suffixSource: "alias",
+                label: vocabulary.routingPrefix + alias,
+                path: `/routing/components/aliases/${escapePointer(id)}`
+            });
+        }
+    }
+    for (const [templateId, policy] of Object.entries(profile.templates.policies)) {
+        for (const bucket of new Set(Object.values(policy.stateBuckets))) {
+            const label = vocabulary.stateLabel(bucket);
+            if (label != null) {
                 labels.push({
-                    kind: "enumValue",
+                    kind: "bucket",
                     nodeId: null,
                     templateId,
-                    title: `${field} = ${value}`,
-                    suffix: label.startsWith(mapping.labelPrefix ?? "")
-                        ? label.slice((mapping.labelPrefix ?? "").length)
-                        : label,
-                    suffixSource: "explicit",
+                    title: `bucket ${bucket}`,
+                    suffix: bucket,
+                    suffixSource: "bucket",
                     label,
-                    path: `/templates/policies/${escapePointer(templateId)}/enumFields/${escapePointer(field)}/labels/${escapePointer(value)}`
+                    path: `/templates/policies/${escapePointer(templateId)}/stateBuckets`
                 });
+            }
+        }
+    }
+    for (const kind of ["type", "priority"] as const) {
+        const prefix = kind == "type" ? vocabulary.typePrefix : vocabulary.priorityPrefix;
+        if (prefix == null) {
+            continue;
+        }
+        for (const [id, alias] of Object.entries(profile.vocabulary[kind].aliases)) {
+            labels.push({
+                kind,
+                nodeId: id,
+                templateId: null,
+                title: id,
+                suffix: alias,
+                suffixSource: "alias",
+                label: prefix + alias,
+                path: `/vocabulary/${kind}/aliases/${escapePointer(id)}`
+            });
+        }
+    }
+    for (const [templateId, policy] of Object.entries(profile.templates.policies)) {
+        for (const [field, mapping] of Object.entries(policy.enumFields)) {
+            for (const [value, label] of Object.entries(mapping.labels)) {
+                labels.push(enumLabel(templateId, field, mapping, value, label));
             }
         }
     }
     return labels;
 }
 
-// ------------------------------------------------------------------ semantic checks
+// ------------------------------------------------------------------ semantic checks (sync-core MappingValidator.kt)
 
 export interface MappingValidation {
     errors: MappingIssue[];
     warnings: MappingIssue[];
 }
 
-function forbiddenChars(capabilities: MappingCapabilities | null | undefined): string[] {
-    const value = capabilities?.labelForbiddenChars;
-    if (value == undefined) {
-        return [];
+/** Aliases and bucket names: letters, digits and hyphens, 1-64, starting with a letter or digit */
+const ALIAS = /^[a-zA-Z0-9][a-zA-Z0-9-]{0,63}$/;
+/** Kotlin `Char.isWhitespace` (trim, isBlank) */
+const KOTLIN_WHITESPACE = /[\p{Z}\t\n\u000B\f\r\u001C-\u001F]/u;
+const ISO_CONTROL = /[\u0000-\u001F\u007F-\u009F]/;
+
+function kotlinTrimStart(value: string): string {
+    let i = 0;
+    while (i < value.length && KOTLIN_WHITESPACE.test(value[i])) {
+        i++;
     }
-    return Array.isArray(value) ? value.flatMap((entry) => [...String(entry)]) : [...value];
+    return value.slice(i);
 }
 
-/** Carrier prefixes of a profile with their paths, for the overlap check */
-function carrierPrefixes(profile: MappingProfile): { prefix: string; path: string; templateId: string | null }[] {
-    const prefixes: { prefix: string; path: string; templateId: string | null }[] = [];
-    const add = (prefix: string | null, path: string, templateId: string | null = null) => {
-        if (prefix != null && prefix.length > 0) {
-            prefixes.push({ prefix, path, templateId });
-        }
-    };
-    if (profile.routing.components.carrier == "label") {
-        add(profile.routing.components.prefix, "/routing/components/prefix");
+function kotlinTrim(value: string): string {
+    let end = value.length;
+    while (end > 0 && KOTLIN_WHITESPACE.test(value[end - 1])) {
+        end--;
     }
-    for (const kind of ["state", "type", "priority"] as const) {
-        if (profile.vocabulary[kind].carrier == "label") {
-            add(profile.vocabulary[kind].prefix, `/vocabulary/${kind}/prefix`);
-        }
-    }
-    for (const [templateId, policy] of Object.entries(profile.templates.policies)) {
-        for (const [field, mapping] of Object.entries(policy.enumFields)) {
-            add(
-                mapping.labelPrefix,
-                `/templates/policies/${escapePointer(templateId)}/enumFields/${escapePointer(field)}/labelPrefix`,
-                templateId
-            );
-        }
-    }
-    return prefixes;
-}
-
-/**
- * Semantic checks of a structurally valid profile against the Gropius vocabulary ([MappingContext.catalog]), the key
- * table and the adapter capabilities; each part is only checked when it is known. Mirrors the engine's validation
- * where its rules are fixed by the design (§2.3–§2.10, iPraktikum's workflow rules); the engine's verdict in the
- * report wins. Errors block the project (MAPPING_INVALID) in the engine; warnings are degradations.
- */
-export function validateMapping(profile: MappingProfile, context: MappingContext = {}): MappingValidation {
-    const errors: MappingIssue[] = [];
-    const warnings: MappingIssue[] = [];
-    const error = (path: string, code: string, message: string) => errors.push({ path, code, message });
-    const warn = (path: string, code: string, message: string) => warnings.push({ path, code, message });
-    const catalog = context.catalog;
-    const capabilities = context.capabilities;
-    const templates = new Map((catalog?.templates ?? []).map((template) => [template.id, template]));
-    const nativeFields = new Map((capabilities?.nativeFields ?? []).map((field) => [field.name, field]));
-
-    // carriers that need a prefix / a native field
-    const routing = profile.routing.components;
-    if (routing.carrier == "label" && !routing.prefix) {
-        error("/routing/components/prefix", "PREFIX_MISSING", "Label routing needs a prefix, e.g. component/");
-    }
-    if (routing.carrier == "native-component") {
-        warn("/routing/components/carrier", "NOT_SUPPORTED", "Native components are not supported by any adapter yet");
-    }
-    if (routing.carrier != "none" && catalog != undefined && catalog.trackables.every((entry) => entry.primary)) {
-        warn(
-            "/routing/components/carrier",
-            "NO_SCOPE",
-            "Routing has nothing to route to: the IMS project has no scope trackables"
-        );
-    }
-    for (const kind of ["state", "type", "priority"] as const) {
-        const mapping = profile.vocabulary[kind];
-        if (mapping.carrier == "label" && !mapping.prefix) {
-            error(`/vocabulary/${kind}/prefix`, "PREFIX_MISSING", `A ${kind} label carrier needs a prefix`);
-        }
-        if (mapping.carrier.startsWith("native-")) {
-            if (!mapping.field) {
-                error(`/vocabulary/${kind}/field`, "FIELD_MISSING", `The native ${kind} carrier needs a native field`);
-            } else if (capabilities != undefined && !nativeFields.has(mapping.field)) {
-                error(
-                    `/vocabulary/${kind}/field`,
-                    "CAPABILITY_MISSING",
-                    `The IMS has no native field "${mapping.field}"`
-                );
-            }
-        }
-    }
-    if (
-        profile.vocabulary.state.labelStyle == "SCOPED" &&
-        profile.vocabulary.state.carrier == "label" &&
-        capabilities != undefined &&
-        (capabilities.exclusiveLabelScopes ?? "NONE") == "NONE"
-    ) {
-        warn(
-            "/vocabulary/state/labelStyle",
-            "CAPABILITY_MISSING",
-            "This IMS has no exclusive (scoped) labels; the sync uses PLAIN labels"
-        );
-    }
-
-    // prefixes must not overlap (a label must belong to exactly one carrier); enum prefixes only within a template
-    const prefixes = carrierPrefixes(profile);
-    for (let i = 0; i < prefixes.length; i++) {
-        for (let j = i + 1; j < prefixes.length; j++) {
-            const a = prefixes[i];
-            const b = prefixes[j];
-            if (a.templateId != null && b.templateId != null && a.templateId != b.templateId) {
-                continue;
-            }
-            if (a.prefix.startsWith(b.prefix) || b.prefix.startsWith(a.prefix)) {
-                error(b.path, "PREFIX_OVERLAP", `Prefix "${b.prefix}" overlaps "${a.prefix}" (${a.path})`);
-            }
-        }
-    }
-    for (const [index, ignored] of profile.labels.ignorePrefixes.entries()) {
-        const overlap = prefixes.find((entry) => entry.prefix.startsWith(ignored) || ignored.startsWith(entry.prefix));
-        if (overlap != undefined) {
-            warn(
-                `/labels/ignorePrefixes/${index}`,
-                "PREFIX_OVERLAP",
-                `Ignored prefix "${ignored}" overlaps the carrier prefix "${overlap.prefix}"`
-            );
-        }
-    }
-
-    // aliases: unique per kind, not another entry's key, valid suffixes
-    const aliasSets: [string, string, Record<string, string>][] = [
-        ["trackable", "/routing/components/aliases", routing.aliases],
-        ["type", "/vocabulary/type/aliases", profile.vocabulary.type.aliases],
-        ["priority", "/vocabulary/priority/aliases", profile.vocabulary.priority.aliases]
-    ];
-    for (const [kind, path, aliases] of aliasSets) {
-        const seen = new Map<string, string>();
-        for (const [id, alias] of Object.entries(aliases)) {
-            const aliasPath = `${path}/${escapePointer(id)}`;
-            if (alias.trim().length == 0 || /\s/.test(alias)) {
-                error(aliasPath, "ALIAS_INVALID", `Alias "${alias}" must not be empty or contain whitespace`);
-            }
-            const other = seen.get(alias);
-            if (other != undefined) {
-                error(aliasPath, "ALIAS_DUPLICATE", `Alias "${alias}" is also used for ${other}`);
-            }
-            seen.set(alias, id);
-            for (const [key, value] of Object.entries(context.keys ?? {})) {
-                if (
-                    key.startsWith(`${kind}:`) &&
-                    key != `${kind}:${id}` &&
-                    value == alias &&
-                    !(key.slice(kind.length + 1) in aliases)
-                ) {
-                    error(
-                        aliasPath,
-                        "ALIAS_COLLISION",
-                        `Alias "${alias}" equals the key of ${key.slice(kind.length + 1)}`
-                    );
-                }
-            }
-        }
-    }
-    if (catalog != undefined && catalog.trackables.length > 0) {
-        const scope = new Set(catalog.trackables.filter((entry) => !entry.primary).map((entry) => entry.id));
-        for (const id of Object.keys(routing.aliases)) {
-            if (!scope.has(id)) {
-                warn(
-                    `/routing/components/aliases/${escapePointer(id)}`,
-                    "UNKNOWN_ID",
-                    `${id} is not a scope trackable of this IMS project`
-                );
-            }
-        }
-    }
-
-    // templates
-    const knownTemplates = catalog != undefined && catalog.templates.length > 0;
-    if (profile.templates.default != null) {
-        if (knownTemplates && !templates.has(profile.templates.default)) {
-            error("/templates/default", "UNKNOWN_ID", "The default template is not a known issue template");
-        } else if (!(profile.templates.default in profile.templates.policies) && mapsVocabulary(profile)) {
-            warn(
-                "/templates/default",
-                "TEMPLATE_UNMAPPED",
-                "The default template has no policy: incoming issues with it are held"
-            );
-        }
-    }
-    const nativeFieldUse = new Map<string, string>();
-    for (const [templateId, policy] of Object.entries(profile.templates.policies)) {
-        const base = `/templates/policies/${escapePointer(templateId)}`;
-        const template = templates.get(templateId);
-        if (template == undefined) {
-            if (knownTemplates) {
-                error(base, "UNKNOWN_ID", `${templateId} is not a known issue template`);
-            }
-        } else {
-            if (template.abstract) {
-                warn(base, "TEMPLATE_ABSTRACT", `${template.name} is abstract: issues never have it`);
-            }
-            validateTemplatePolicy(profile, policy, template, base, context, error, warn);
-        }
-        for (const [field, mapping] of Object.entries(policy.enumFields)) {
-            const fieldPath = `${base}/enumFields/${escapePointer(field)}`;
-            const values = template != undefined ? enumFieldValues(template.fieldSpecs[field]) : null;
-            if (template != undefined && !(field in template.fieldSpecs)) {
-                error(fieldPath, "UNKNOWN_FIELD", `${template.name} has no field "${field}"`);
-            } else if (template != undefined && values == null) {
-                error(fieldPath, "FIELD_NOT_ENUM", `"${field}" is not a string enum field`);
-            }
-            if (values != null) {
-                const missing = values.filter((value) => !(value in mapping.labels));
-                if (missing.length > 0 && Object.keys(mapping.labels).length > 0) {
-                    error(`${fieldPath}/labels`, "ENUM_NOT_COVERED", `No label for ${missing.join(", ")}`);
-                }
-                const extra = Object.keys(mapping.labels).filter((value) => !values.includes(value));
-                if (extra.length > 0) {
-                    error(`${fieldPath}/labels`, "UNKNOWN_VALUE", `"${field}" has no value ${extra.join(", ")}`);
-                }
-            }
-            const labelOwners = new Map<string, string>();
-            for (const [value, label] of Object.entries(mapping.labels)) {
-                if (mapping.labelPrefix && !label.startsWith(mapping.labelPrefix)) {
-                    error(
-                        `${fieldPath}/labels/${escapePointer(value)}`,
-                        "LABEL_PREFIX",
-                        `Label "${label}" does not start with the field's prefix "${mapping.labelPrefix}"`
-                    );
-                }
-                if (labelOwners.has(label)) {
-                    error(
-                        `${fieldPath}/labels/${escapePointer(value)}`,
-                        "LABEL_DUPLICATE",
-                        `Label "${label}" is also used for ${labelOwners.get(label)}`
-                    );
-                }
-                labelOwners.set(label, value);
-            }
-            if (Object.keys(mapping.labels).length > 0 && !mapping.labelPrefix) {
-                error(`${fieldPath}/labelPrefix`, "PREFIX_MISSING", "Enum field labels need a reserved prefix");
-            }
-            if (mapping.native != null) {
-                validateNativeField(mapping.native, values, `${fieldPath}/native`, nativeFields, capabilities, error);
-                // at most one templated field per native field (the same field name in several templates is fine)
-                const user = nativeFieldUse.get(mapping.native.field);
-                if (user != undefined && user != field) {
-                    error(
-                        `${fieldPath}/native/field`,
-                        "NATIVE_FIELD_SHARED",
-                        `Native field "${mapping.native.field}" is already used for the field "${user}"`
-                    );
-                } else {
-                    nativeFieldUse.set(mapping.native.field, field);
-                }
-            }
-        }
-    }
-
-    // relations
-    const relations = profile.relations;
-    const linkKinds = capabilities?.linkKinds;
-    if (relations.mode == "ALL_AS_LINK") {
-        if (relations.link == "OTHER") {
-            error("/relations/link", "LINK_KIND_INVALID", "OTHER links are only read, never written");
-        } else if (linkKinds != undefined && !linkKinds.includes(relations.link)) {
-            warn(
-                "/relations/link",
-                "CAPABILITY_MISSING",
-                `This IMS has no ${relations.link} links: relations stay in Gropius and the section`
-            );
-        }
-    }
-    if (relations.mode == "BY_TYPE") {
-        const relationTypes = new Set(
-            (catalog?.templates ?? []).flatMap((template) => template.relationTypes.map((entry) => entry.id))
-        );
-        const seen = new Set<string>();
-        relations.byType.forEach((rule, index) => {
-            const path = `/relations/byType/${index}`;
-            if (seen.has(rule.type)) {
-                error(`${path}/type`, "RULE_DUPLICATE", "Only one rule per relation type");
-            }
-            seen.add(rule.type);
-            if (relationTypes.size > 0 && !relationTypes.has(rule.type)) {
-                error(`${path}/type`, "UNKNOWN_ID", `${rule.type} is not a known relation type`);
-            }
-            if (rule.native == "OTHER") {
-                error(`${path}/native`, "LINK_KIND_INVALID", "OTHER links are only read, never written");
-            } else if (linkKinds != undefined && !linkKinds.includes(rule.native)) {
-                warn(
-                    `${path}/native`,
-                    "CAPABILITY_MISSING",
-                    `This IMS has no ${rule.native} links: these relations stay in Gropius and the section`
-                );
-            }
-        });
-        if (relations.byType.length == 0) {
-            warn("/relations/byType", "NO_RULES", "BY_TYPE without rules projects no relations");
-        }
-    }
-
-    if (
-        profile.section.mode == "ON" &&
-        capabilities?.structuredCarrier != undefined &&
-        capabilities.structuredCarrier == "NONE"
-    ) {
-        warn("/section/mode", "CAPABILITY_MISSING", "This IMS cannot carry the sync section");
-    }
-
-    // label names against the adapter's limits
-    const maxLength = capabilities?.labelNameMaxLength ?? DEFAULT_LABEL_NAME_MAX_LENGTH;
-    const forbidden = forbiddenChars(capabilities);
-    const owners = new Map<string, MappingLabel>();
-    for (const label of mappingLabels(profile, context)) {
-        if (label.label.length > maxLength) {
-            error(label.path, "LABEL_TOO_LONG", `Label "${label.label}" is longer than ${maxLength} characters`);
-        }
-        const bad = forbidden.filter((char) => label.label.includes(char));
-        if (bad.length > 0) {
-            error(label.path, "LABEL_FORBIDDEN_CHAR", `Label "${label.label}" contains ${bad.join(" ")}`);
-        }
-        const owner = owners.get(label.label);
-        if (
-            owner != undefined &&
-            owner.kind != label.kind &&
-            !(owner.kind == "state" && label.kind == "bucket") &&
-            !(owner.kind == "bucket" && label.kind == "state")
-        ) {
-            error(label.path, "LABEL_DUPLICATE", `Label "${label.label}" is also produced for ${owner.title}`);
-        }
-        owners.set(label.label, label);
-    }
-    return { errors, warnings };
+    return kotlinTrimStart(value.slice(0, end));
 }
 
 /** True if the profile projects any vocabulary (then issues of templates without policy are held) */
@@ -1106,161 +1309,737 @@ export function mapsVocabulary(profile: MappingProfile): boolean {
         v.state.carrier != "none" ||
         v.type.carrier != "none" ||
         v.priority.carrier != "none" ||
-        profile.section.mode == "ON"
+        profile.section.mode == "ON" ||
+        Object.keys(profile.templates.policies).length > 0
     );
 }
 
-function validateNativeField(
-    native: NativeFieldMapping,
-    values: string[] | null,
-    path: string,
-    nativeFields: Map<string, NonNullable<MappingCapabilities["nativeFields"]>[number]>,
-    capabilities: MappingCapabilities | null | undefined,
-    error: (path: string, code: string, message: string) => void
-) {
-    if (!native.field) {
-        error(`${path}/field`, "FIELD_MISSING", "Choose the native field");
-        return;
-    }
-    const descriptor = nativeFields.get(native.field);
-    if (capabilities != undefined && descriptor == undefined) {
-        error(`${path}/field`, "CAPABILITY_MISSING", `The IMS has no native field "${native.field}"`);
-    } else if (descriptor != undefined && descriptor.writable === false) {
-        error(`${path}/field`, "CAPABILITY_MISSING", `The native field "${native.field}" is read-only`);
-    }
-    if (values != null) {
-        const missing = values.filter((value) => !(value in native.values));
-        if (missing.length > 0) {
-            error(`${path}/values`, "ENUM_NOT_COVERED", `No native value for ${missing.join(", ")}`);
-        }
-    }
-    const nativeValues = Object.values(native.values);
-    if (new Set(nativeValues.map((value) => JSON.stringify(value))).size != nativeValues.length) {
-        error(`${path}/values`, "VALUE_DUPLICATE", "Native values must be distinct");
-    }
-    if (descriptor?.type == "int" || native.field == "weight") {
-        if (nativeValues.some((value) => typeof value !== "number" || !Number.isInteger(value) || value < 0)) {
-            error(`${path}/values`, "VALUE_INVALID", `"${native.field}" takes whole numbers of at least 0`);
-        }
-    } else if (Array.isArray(descriptor?.values)) {
-        const allowed = descriptor!.values!.map((value) => String(value));
-        const unknown = nativeValues.filter((value) => !allowed.includes(String(value)));
-        if (unknown.length > 0) {
-            error(`${path}/values`, "VALUE_INVALID", `"${native.field}" has no value ${unknown.join(", ")}`);
-        }
-    }
-}
+/**
+ * Semantic checks of a structurally valid profile, a port of the engine's `DefaultMappingValidator` (sync-core
+ * MappingValidator.kt; same codes, JSON pointers and order, checked by the shared `mapping-vectors.json`). The keys are
+ * [MappingContext.keys] filled for the catalog ([mappingKeys]). Parts of the context the editor does not know are not
+ * checked: without a catalog no catalog lookups (only the labels the profile names), without capabilities no
+ * capability checks (label length then defaults to [DEFAULT_LABEL_NAME_MAX_LENGTH], like the engine's). Errors block
+ * the project (MAPPING_INVALID) in the engine; warnings are degradations. The engine's verdict in the report wins.
+ */
+export function validateMapping(profile: MappingProfile, context: MappingContext = {}): MappingValidation {
+    const errors: MappingIssue[] = [];
+    const warnings: MappingIssue[] = [];
+    const error = (path: string, code: string, message: string) => errors.push({ path, code, message });
+    const warn = (path: string, code: string, message: string) => warnings.push({ path, code, message });
 
-function validateTemplatePolicy(
-    profile: MappingProfile,
-    policy: TemplatePolicy,
-    template: CatalogTemplate,
-    base: string,
-    context: MappingContext,
-    error: (path: string, code: string, message: string) => void,
-    warn: (path: string, code: string, message: string) => void
-) {
-    const states = new Map(template.states.map((state) => [state.id, state]));
-    if (policy.defaultType != null && !template.types.some((type) => type.id == policy.defaultType)) {
-        error(`${base}/defaultType`, "UNKNOWN_ID", `The default type is not a type of ${template.name}`);
+    const knownCatalog = context.catalog != undefined;
+    const catalog = context.catalog ?? EMPTY_CATALOG;
+    const caps = context.capabilities ?? undefined;
+    const knownCaps = caps != undefined;
+    const forbidden = forbiddenChars(caps);
+    const scopes = caps?.exclusiveLabelScopes ?? "NONE";
+    const linkKinds = caps?.linkKinds ?? [];
+    const maxLength = caps?.labelNameMaxLength ?? DEFAULT_LABEL_NAME_MAX_LENGTH;
+    const templates = new Map(catalog.templates.map((template) => [template.id, template]));
+    const keys = new KeyIndex(mappingKeys(profile, context));
+    const vocabulary = new Vocabulary(profile, catalog, keys, caps);
+    /** Every generated label (lower case) -> the namespace that produced it */
+    const generated = new Map<string, string>();
+    const v = profile.vocabulary;
+
+    // ---------------------------------------------------------------- helpers
+
+    const labelProblem = (name: string): [string, string] | null => {
+        if (kotlinTrim(name).length == 0 || name != kotlinTrim(name)) {
+            return ["LABEL_INVALID", `label '${name}' is blank or has surrounding whitespace`];
+        }
+        if (ISO_CONTROL.test(name)) {
+            return ["LABEL_INVALID", `label '${name}' contains control characters`];
+        }
+        if (forbidden.some((char) => name.includes(char))) {
+            return [
+                "LABEL_INVALID",
+                `label '${name}' contains a character the platform forbids (${forbidden.join("")})`
+            ];
+        }
+        if (name.length > maxLength) {
+            return [
+                "LABEL_TOO_LONG",
+                `label '${name}' is longer than ${maxLength} characters; set a shorter alias / bucket`
+            ];
+        }
+        return null;
+    };
+
+    /** Checks a generated label; [owner] = namespace that may produce the same label several times */
+    const label = (path: string, name: string | null, owner: string = path, checkName = true) => {
+        if (name == null) {
+            return;
+        }
+        const problem = checkName ? labelProblem(name) : null;
+        if (problem != null) {
+            error(path, problem[0], problem[1]);
+        }
+        const previous = generated.get(lower(name));
+        if (previous == undefined) {
+            generated.set(lower(name), owner);
+        } else if (previous != owner) {
+            error(path, "LABEL_COLLISION", `label '${name}' is also produced by ${previous}`);
+        }
+    };
+
+    const prefix = (path: string, value: string | null) => {
+        if (value == null) {
+            error(path, "PREFIX_INVALID", "a label carrier needs a prefix");
+        } else if (
+            kotlinTrim(value).length == 0 ||
+            value != kotlinTrimStart(value) ||
+            ISO_CONTROL.test(value) ||
+            forbidden.some((char) => value.includes(char))
+        ) {
+            error(path, "PREFIX_INVALID", `invalid label prefix '${value}'`);
+        } else if (value.length >= maxLength) {
+            error(path, "LABEL_TOO_LONG", `prefix '${value}' leaves no room for a label suffix`);
+        }
+    };
+
+    /** Aliases unique per kind (case-insensitive), valid, and never equal to another entry's key */
+    const aliasSet = (path: string, kind: KeyKind, aliases: Record<string, string>) => {
+        for (const [id, alias] of Object.entries(aliases)) {
+            if (!ALIAS.test(alias)) {
+                error(
+                    `${path}/${escapePointer(id)}`,
+                    "ALIAS_INVALID",
+                    `alias '${alias}' must contain letters, digits and hyphens (1-64 characters, starting with a letter or digit)`
+                );
+            }
+        }
+        const count = new Map<string, number>();
+        Object.values(aliases).forEach((alias) => count.set(lower(alias), (count.get(lower(alias)) ?? 0) + 1));
+        for (const [alias, n] of count) {
+            if (n > 1) {
+                error(path, "ALIAS_COLLISION", `alias '${alias}' is used twice`);
+            }
+        }
+        for (const [id, alias] of Object.entries(aliases)) {
+            const owner = keys.node(kind, alias);
+            if (owner != null && owner != id) {
+                error(
+                    `${path}/${escapePointer(id)}`,
+                    "ALIAS_COLLISION",
+                    `alias '${alias}' equals the key of another ${kind} (${owner})`
+                );
+            }
+        }
+    };
+
+    type Descriptor = NonNullable<MappingCapabilities["nativeFields"]>[number];
+    /** The native field [name]; null (after reporting why) if unusable, or if the capabilities are unknown */
+    const nativeField = (path: string, name: string | null): Descriptor | null => {
+        if (name == null) {
+            error(path, "NATIVE_FIELD_INVALID", "a native carrier needs a field");
+            return null;
+        }
+        if (!knownCaps) {
+            return null;
+        }
+        const descriptor = (caps.nativeFields ?? []).find((field) => field.name == name);
+        if (descriptor == undefined) {
+            error(path, "CARRIER_UNSUPPORTED", `the adapter has no native field '${name}'`);
+            return null;
+        }
+        if (descriptor.writable === false) {
+            error(path, "CARRIER_UNSUPPORTED", `native field '${name}' is read only`);
+            return null;
+        }
+        return descriptor;
+    };
+
+    // ---------------------------------------------------------------- key table
+
+    for (const [kind, duplicates] of keys.collisions()) {
+        error("", "KEY_COLLISION", `key table: ${kind} keys used twice: ${duplicates.join(", ")}`);
     }
-    const defaults: [keyof TemplatePolicy, boolean, string][] = [
-        ["initialState", true, "The initial state must be an open state"],
-        ["closedState", false, "The closed state must be a closed state"],
-        ["reopenState", true, "The reopen state must be an open state"]
-    ];
-    for (const [key, open, message] of defaults) {
-        const id = policy[key] as string | null;
-        if (id == null) {
+
+    // ---------------------------------------------------------------- routing
+
+    const routing = profile.routing.components;
+    if (routing.carrier == "native-component") {
+        error(
+            "/routing/components/carrier",
+            "CARRIER_UNSUPPORTED",
+            "native-component routing is not supported by this adapter"
+        );
+    } else if (routing.carrier == "label") {
+        const path = "/routing/components";
+        prefix(`${path}/prefix`, routing.prefix);
+        const inScope = new Set(catalog.trackables.map((entry) => entry.id));
+        for (const id of Object.keys(routing.aliases)) {
+            if (knownCatalog && !inScope.has(id)) {
+                warn(
+                    `${path}/aliases/${escapePointer(id)}`,
+                    "UNKNOWN_TRACKABLE",
+                    `trackable ${id} is not in the sync scope`
+                );
+            }
+        }
+        aliasSet(`${path}/aliases`, "trackable", routing.aliases);
+        for (const trackable of catalog.trackables) {
+            label(`${path}/aliases/${escapePointer(trackable.id)}`, vocabulary.routingLabel(trackable.id));
+        }
+        if (knownCatalog && !profile.routing.keepOnPrimary && !catalog.trackables.some((entry) => entry.primary)) {
+            warn("/routing/keepOnPrimary", "UNKNOWN_TRACKABLE", "no primary trackable in the catalog");
+        }
+    }
+
+    // ---------------------------------------------------------------- templates
+
+    const policies = profile.templates.policies;
+    const defaultTemplate = profile.templates.default;
+    if (defaultTemplate != null) {
+        const template = templates.get(defaultTemplate);
+        if (knownCatalog && template == undefined) {
+            error("/templates/default", "UNKNOWN_ID", `template ${defaultTemplate} is not in the catalog`);
+        } else if (template?.abstract) {
+            error("/templates/default", "TEMPLATE_ABSTRACT", `template ${template.name} is abstract`);
+        } else if (mapsVocabulary(profile) && own(policies, defaultTemplate) == undefined) {
+            error("/templates/default", "POLICY_INCOMPLETE", "the default template needs a policy");
+        }
+    }
+    const templateNativeUse = new Map<string, string[]>();
+    for (const [id, policy] of Object.entries(policies)) {
+        const path = `/templates/policies/${escapePointer(id)}`;
+        const template = templates.get(id);
+        if (template == undefined) {
+            if (knownCatalog) {
+                warn(path, "UNKNOWN_TEMPLATE", `template ${id} is not in the catalog (policy ignored)`);
+            }
             continue;
         }
-        const state = states.get(id);
-        if (state == undefined) {
-            error(`${base}/${key}`, "UNKNOWN_ID", `Not a state of ${template.name}`);
-        } else if (state.open != open) {
-            error(`${base}/${key}`, "STATE_OPEN_MISMATCH", message);
+        if (template.abstract) {
+            warn(path, "TEMPLATE_ABSTRACT", `template ${template.name} is abstract (no issue can use it)`);
         }
+        validatePolicy(path, template, policy);
     }
-    for (const id of Object.keys(policy.stateBuckets)) {
-        if (!states.has(id)) {
-            error(`${base}/stateBuckets/${escapePointer(id)}`, "UNKNOWN_ID", `Not a state of ${template.name}`);
-        }
-    }
-    if (profile.vocabulary.state.carrier == "label") {
-        // iPraktikum Workflow.validate: every state has a bucket, a bucket never mixes open and closed states, and
-        // every bucket has a default state in it (implicit for an automatic single-state bucket)
-        const buckets = new Map<string, CatalogState[]>();
-        for (const state of template.states) {
-            const bucket = stateBucket(policy, state, context);
-            if (bucket == null) {
-                error(
-                    `${base}/stateBuckets`,
-                    "STATE_UNMAPPED",
-                    `State ${state.name} needs a bucket (or turn on automatic state labels)`
-                );
-                continue;
-            }
-            buckets.set(bucket, [...(buckets.get(bucket) ?? []), state]);
-        }
-        const explicitBuckets = new Set(Object.values(policy.stateBuckets));
-        for (const [bucket, entries] of buckets) {
-            if (new Set(entries.map((entry) => entry.open)).size > 1) {
-                error(
-                    `${base}/stateBuckets`,
-                    "BUCKET_MIXED",
-                    `Bucket "${bucket}" mixes open and closed states (${entries.map((entry) => entry.name).join(", ")})`
-                );
-            }
-            const defaultState = policy.bucketDefaults[bucket];
-            if (defaultState == undefined) {
-                if (!(policy.autoStates && !explicitBuckets.has(bucket))) {
-                    if (entries.length > 1 || explicitBuckets.has(bucket)) {
-                        error(
-                            `${base}/bucketDefaults`,
-                            "BUCKET_DEFAULT_MISSING",
-                            `Choose a default state for bucket "${bucket}"`
-                        );
-                    }
-                }
-            } else if (!entries.some((entry) => entry.id == defaultState)) {
-                error(
-                    `${base}/bucketDefaults/${escapePointer(bucket)}`,
-                    "BUCKET_DEFAULT_OUTSIDE",
-                    `The default state of bucket "${bucket}" is not in that bucket`
-                );
-            }
-        }
-        for (const bucket of Object.keys(policy.bucketDefaults)) {
-            if (!buckets.has(bucket)) {
-                warn(
-                    `${base}/bucketDefaults/${escapePointer(bucket)}`,
-                    "UNUSED",
-                    `There is no bucket "${bucket}" in this template`
-                );
-            }
-        }
-    }
-    const role = policy.nativeAssignee.role;
-    if (role != null && !template.assignmentTypes.some((entry) => entry.id == role)) {
-        error(`${base}/nativeAssignee/role`, "UNKNOWN_ID", `Not an assignment type of ${template.name}`);
-    }
-    const maxAssignees = context.capabilities?.maxAssignees;
-    if (policy.nativeAssignee.mode == "ALL" && maxAssignees == 1) {
-        warn(
-            `${base}/nativeAssignee/mode`,
-            "CAPABILITY_LIMITED",
-            "This IMS has a single assignee: with several eligible assignments the sync projects one (PRIMARY)"
-        );
-    }
-    for (const field of Object.keys(policy.requiredFields)) {
-        if (!(field in template.fieldSpecs)) {
+    for (const [field, users] of templateNativeUse) {
+        if (users.length > 1) {
             error(
-                `${base}/requiredFields/${escapePointer(field)}`,
-                "UNKNOWN_FIELD",
-                `${template.name} has no field "${field}"`
+                users[1],
+                "NATIVE_FIELD_SHARED",
+                `native field ${field} is used by more than one carrier (${users.join(", ")})`
             );
         }
     }
+    if (mapsVocabulary(profile)) {
+        for (const template of catalog.templates) {
+            if (template.inUse && !template.abstract && own(policies, template.id) == undefined) {
+                warn(
+                    "/templates/policies",
+                    "TEMPLATE_UNMAPPED",
+                    `template ${template.name} (${template.id}) is in use but has no policy: its issues are held`
+                );
+            }
+        }
+    }
+
+    function validatePolicy(path: string, template: CatalogTemplate, policy: TemplatePolicy) {
+        if (policy.defaultType == null) {
+            error(`${path}/defaultType`, "POLICY_INCOMPLETE", "defaultType is required");
+        } else if (!template.types.some((type) => type.id == policy.defaultType)) {
+            error(
+                `${path}/defaultType`,
+                "UNKNOWN_ID",
+                `type ${policy.defaultType} is not a type of template ${template.name}`
+            );
+        }
+        const labelCarrier = v.state.carrier == "label";
+        for (const [sub, code, message] of workflowFindings(policy, template, keys, labelCarrier)) {
+            error(path + sub, code, message);
+        }
+        for (const bucket of new Set(Object.values(policy.stateBuckets))) {
+            if (!ALIAS.test(bucket)) {
+                error(
+                    `${path}/stateBuckets`,
+                    "ALIAS_INVALID",
+                    `bucket name '${bucket}' must contain letters, digits and hyphens (1-64)`
+                );
+            }
+        }
+        if (labelCarrier) {
+            // an automatic bucket (state key) must not coincide with an explicit bucket name
+            const explicit = new Set(Object.values(policy.stateBuckets).map(lower));
+            for (const state of template.states) {
+                const key = keys.key("state", state.id);
+                if (own(policy.stateBuckets, state.id) == undefined && policy.autoStates && key != null) {
+                    if (explicit.has(lower(key))) {
+                        error(
+                            `${path}/stateBuckets`,
+                            "BUCKET_INVALID",
+                            `state ${state.name} (key ${key}) collides with an explicit bucket of the same name`
+                        );
+                    }
+                }
+            }
+            if (v.state.labelStyle == "SCOPED" && scopes == "EXCLUSIVE_FLAG") {
+                for (const bucket of workflowBuckets(template, policy, keys).keys()) {
+                    if (bucket.includes("/")) {
+                        error(
+                            `${path}/stateBuckets`,
+                            "BUCKET_INVALID",
+                            `bucket '${bucket}' must not contain '/' with exclusive labels`
+                        );
+                    }
+                }
+            }
+            // the same bucket name in several templates is the same label by design
+            for (const bucket of workflowBuckets(template, policy, keys).keys()) {
+                label(`${path}/stateBuckets`, vocabulary.stateLabel(bucket), "/vocabulary/state");
+            }
+        }
+        for (const name of Object.keys(policy.requiredFields)) {
+            if (own(template.fieldSpecs, name) == undefined) {
+                error(
+                    `${path}/requiredFields/${escapePointer(name)}`,
+                    "FIELD_UNKNOWN",
+                    `template ${template.name} has no field '${name}'`
+                );
+            }
+        }
+        const role = policy.nativeAssignee.role;
+        if (role != null && !template.assignmentTypes.some((entry) => entry.id == role)) {
+            error(
+                `${path}/nativeAssignee/role`,
+                "UNKNOWN_ID",
+                `assignment type ${role} is not an assignment type of template ${template.name}`
+            );
+        }
+        if (policy.nativeAssignee.mode == "ALL" && caps?.maxAssignees == 1) {
+            warn(
+                `${path}/nativeAssignee/mode`,
+                "ASSIGNEE_DEGRADED",
+                "the platform keeps one assignee: ALL is projected as PRIMARY"
+            );
+        }
+        // enum fields
+        const prefixes: [string, string][] = [];
+        for (const [name, mapping] of Object.entries(policy.enumFields)) {
+            const fieldPath = `${path}/enumFields/${escapePointer(name)}`;
+            if (own(template.fieldSpecs, name) == undefined) {
+                error(fieldPath, "FIELD_UNKNOWN", `template ${template.name} has no field '${name}'`);
+                continue;
+            }
+            const values = enumFieldValues(template.fieldSpecs[name]);
+            if (values == null) {
+                error(fieldPath, "ENUM_FIELD_INVALID", `field '${name}' must have a root string-enum schema`);
+                continue;
+            }
+            const sameValues = (keys: string[]) =>
+                new Set(keys).size == new Set(values).size && keys.every((key) => values.includes(key));
+            if (Object.keys(mapping.labels).length > 0 || mapping.labelPrefix != null) {
+                const labelPrefix = mapping.labelPrefix;
+                if (labelPrefix == null || !labelPrefix.endsWith("/") || labelPrefix.length < 2) {
+                    error(
+                        `${fieldPath}/labelPrefix`,
+                        "PREFIX_INVALID",
+                        "enum label prefix must end with '/' (e.g. 'effort/')"
+                    );
+                } else {
+                    prefix(`${fieldPath}/labelPrefix`, labelPrefix);
+                }
+                if (!sameValues(Object.keys(mapping.labels))) {
+                    error(
+                        `${fieldPath}/labels`,
+                        "ENUM_MAPPING_INCOMPLETE",
+                        `labels must cover exactly the field's values [${values.join(", ")}]`
+                    );
+                }
+                const count = new Map<string, number>();
+                Object.values(mapping.labels).forEach((l) => count.set(lower(l), (count.get(lower(l)) ?? 0) + 1));
+                for (const [l, n] of count) {
+                    if (n > 1) {
+                        error(`${fieldPath}/labels`, "LABEL_COLLISION", `label '${l}' is used twice`);
+                    }
+                }
+                for (const [value, l] of Object.entries(mapping.labels)) {
+                    const valuePath = `${fieldPath}/labels/${escapePointer(value)}`;
+                    if (
+                        labelPrefix != null &&
+                        !(startsWithIgnoreCase(l, labelPrefix) && l.length > labelPrefix.length)
+                    ) {
+                        error(valuePath, "PREFIX_INVALID", `label '${l}' must start with '${labelPrefix}'`);
+                    }
+                    const problem = labelProblem(l);
+                    if (problem != null) {
+                        error(valuePath, problem[0], problem[1]);
+                    }
+                }
+                if (labelPrefix != null) {
+                    prefixes.push([labelPrefix, fieldPath]);
+                }
+            }
+            const native = mapping.native;
+            if (native != null) {
+                templateNativeUse.set(native.field, [
+                    ...(templateNativeUse.get(native.field) ?? []),
+                    `${fieldPath}/native`
+                ]);
+                const descriptor = nativeField(`${fieldPath}/native`, native.field);
+                if (descriptor != null) {
+                    validateEnumNativeValues(`${fieldPath}/native`, native, values, descriptor);
+                }
+            }
+        }
+        // enum prefixes must not overlap within a template (identical prefixes across templates are fine)
+        for (let i = 0; i < prefixes.length; i++) {
+            for (let j = i + 1; j < prefixes.length; j++) {
+                const [a, pathA] = prefixes[i];
+                const [b] = prefixes[j];
+                if (startsWithIgnoreCase(a, b) || startsWithIgnoreCase(b, a)) {
+                    error(pathA, "PREFIX_OVERLAP", `enum label prefixes '${a}' and '${b}' overlap`);
+                }
+            }
+        }
+        for (const [field, mapping] of Object.entries(policy.enumFields)) {
+            for (const l of Object.values(mapping.labels)) {
+                label(
+                    `${path}/enumFields/${escapePointer(field)}`,
+                    l,
+                    `enum:${lower(mapping.labelPrefix ?? field)}`,
+                    false
+                );
+            }
+        }
+    }
+
+    function validateEnumNativeValues(
+        path: string,
+        native: NativeFieldMapping,
+        values: string[],
+        descriptor: Descriptor
+    ) {
+        const mapped = Object.keys(native.values);
+        if (new Set(mapped).size != new Set(values).size || !mapped.every((key) => values.includes(key))) {
+            error(
+                `${path}/values`,
+                "ENUM_MAPPING_INCOMPLETE",
+                `native values must cover exactly the field's values [${values.join(", ")}]`
+            );
+        }
+        const nativeValues = Object.values(native.values);
+        if (new Set(nativeValues.map((value) => String(value))).size != nativeValues.length) {
+            error(`${path}/values`, "NATIVE_FIELD_INVALID", "native values must be distinct");
+        }
+        for (const [value, nativeValue] of Object.entries(native.values)) {
+            const ok =
+                descriptor.type == "int"
+                    ? typeof nativeValue === "number" && Number.isSafeInteger(nativeValue) && nativeValue >= 0
+                    : descriptor.type == "string"
+                      ? typeof nativeValue === "string"
+                      : typeof nativeValue === "string" &&
+                        (descriptor.values == null || descriptor.values.map(String).includes(nativeValue));
+            if (!ok) {
+                error(
+                    `${path}/values/${escapePointer(value)}`,
+                    "NATIVE_FIELD_INVALID",
+                    `invalid ${descriptor.type ?? "enum"} value ${JSON.stringify(nativeValue)} for native field ${descriptor.name}` +
+                        (descriptor.type == "int" ? " (non-negative integers)" : "")
+                );
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- vocabulary
+
+    const vocabularyNativeUse = new Map<string, string>();
+    for (const policy of Object.values(policies)) {
+        for (const mapping of Object.values(policy.enumFields)) {
+            if (mapping.native != null) {
+                vocabularyNativeUse.set(mapping.native.field, "/templates");
+            }
+        }
+    }
+    const mapped = Object.keys(policies)
+        .map((id) => templates.get(id))
+        .filter((template): template is CatalogTemplate => template != undefined);
+    const nativeCarrier = (
+        path: string,
+        field: string | null,
+        values: Record<string, string>,
+        ids: Set<string>,
+        what: string
+    ) => {
+        const descriptor = nativeField(`${path}/field`, field);
+        if (descriptor == null) {
+            return;
+        }
+        const user = vocabularyNativeUse.get(descriptor.name);
+        if (user != undefined) {
+            error(`${path}/field`, "NATIVE_FIELD_SHARED", `native field ${descriptor.name} is already used by ${user}`);
+        }
+        vocabularyNativeUse.set(descriptor.name, path);
+        if (descriptor.type == "int") {
+            error(`${path}/field`, "NATIVE_FIELD_INVALID", `native field ${descriptor.name} is an integer field`);
+        }
+        for (const [id, nativeValue] of Object.entries(values)) {
+            if (knownCatalog && !ids.has(id)) {
+                error(`${path}/values/${escapePointer(id)}`, "UNKNOWN_ID", `${what} ${id} is not in the catalog`);
+            }
+            if (
+                descriptor.type == "enum" &&
+                descriptor.values != null &&
+                !descriptor.values.map(String).includes(nativeValue)
+            ) {
+                error(
+                    `${path}/values/${escapePointer(id)}`,
+                    "NATIVE_FIELD_INVALID",
+                    `'${nativeValue}' is not a value of native field ${descriptor.name}`
+                );
+            }
+        }
+        const count = new Map<string, number>();
+        Object.values(values).forEach((value) => count.set(value, (count.get(value) ?? 0) + 1));
+        for (const [value, n] of count) {
+            if (n > 1) {
+                error(`${path}/values`, "NATIVE_FIELD_INVALID", `native value '${value}' is used twice`);
+            }
+        }
+        const missing = [...ids].filter((id) => own(values, id) == undefined);
+        if (knownCatalog && missing.length > 0) {
+            warn(
+                `${path}/values`,
+                "NATIVE_VALUE_MISSING",
+                `${missing.length} ${what}s without native value stay in the section / labels only`
+            );
+        }
+    };
+    const idsOf = (list: (template: CatalogTemplate) => CatalogEntry[]) =>
+        new Set(mapped.flatMap((template) => list(template).map((entry) => entry.id)));
+
+    // state
+    if (v.state.carrier == "label") {
+        prefix("/vocabulary/state/prefix", v.state.prefix);
+        if (v.state.labelStyle == "SCOPED" && knownCaps) {
+            if (scopes == "EXCLUSIVE_FLAG") {
+                if (!v.state.prefix?.endsWith("/")) {
+                    error(
+                        "/vocabulary/state/prefix",
+                        "PREFIX_INVALID",
+                        "exclusive labels need a prefix ending with '/' (the scope)"
+                    );
+                }
+            } else if (scopes != "DOUBLE_COLON") {
+                error(
+                    "/vocabulary/state/labelStyle",
+                    "CARRIER_UNSUPPORTED",
+                    "the platform has no exclusive label scopes: use PLAIN"
+                );
+            }
+        }
+    } else if (v.state.carrier == "native-status") {
+        nativeCarrier(
+            "/vocabulary/state",
+            v.state.field,
+            v.state.values,
+            idsOf((t) => t.states),
+            "state"
+        );
+    }
+    // type
+    const typeIds = new Set(catalog.templates.flatMap((template) => template.types.map((entry) => entry.id)));
+    if (v.type.carrier == "label") {
+        prefix("/vocabulary/type/prefix", v.type.prefix);
+        for (const id of Object.keys(v.type.aliases)) {
+            if (knownCatalog && !typeIds.has(id)) {
+                warn(`/vocabulary/type/aliases/${escapePointer(id)}`, "UNKNOWN_ID", `type ${id} is not in the catalog`);
+            }
+        }
+        aliasSet("/vocabulary/type/aliases", "type", v.type.aliases);
+        for (const id of idsOf((t) => t.types)) {
+            label(`/vocabulary/type/aliases/${escapePointer(id)}`, vocabulary.typeLabel(id));
+        }
+    } else if (v.type.carrier == "native-type") {
+        nativeCarrier(
+            "/vocabulary/type",
+            v.type.field,
+            v.type.values,
+            idsOf((t) => t.types),
+            "type"
+        );
+    }
+    if (v.type.carrier != "label" && Object.keys(v.type.aliases).length > 0) {
+        aliasSet("/vocabulary/type/aliases", "type", v.type.aliases);
+    }
+    // priority
+    const priorityIds = new Set(catalog.templates.flatMap((template) => template.priorities.map((entry) => entry.id)));
+    if (v.priority.carrier == "label") {
+        prefix("/vocabulary/priority/prefix", v.priority.prefix);
+        for (const id of Object.keys(v.priority.aliases)) {
+            if (knownCatalog && !priorityIds.has(id)) {
+                warn(
+                    `/vocabulary/priority/aliases/${escapePointer(id)}`,
+                    "UNKNOWN_ID",
+                    `priority ${id} is not in the catalog`
+                );
+            }
+        }
+        aliasSet("/vocabulary/priority/aliases", "priority", v.priority.aliases);
+        for (const id of idsOf((t) => t.priorities)) {
+            label(`/vocabulary/priority/aliases/${escapePointer(id)}`, vocabulary.priorityLabel(id));
+        }
+    } else if (v.priority.carrier == "native-priority") {
+        nativeCarrier(
+            "/vocabulary/priority",
+            v.priority.field,
+            v.priority.values,
+            idsOf((t) => t.priorities),
+            "priority"
+        );
+    }
+
+    // ---------------------------------------------------------------- relations
+
+    const relations = profile.relations;
+    const relationTypes = new Set(
+        catalog.templates.flatMap((template) => template.relationTypes.map((entry) => entry.id))
+    );
+    if (relations.mode == "OFF") {
+        if (relations.byType.length > 0) {
+            warn("/relations/byType", "RELATIONS_DEGRADED", "rules are ignored while mode is OFF");
+        }
+    } else if (relations.mode == "ALL_AS_LINK") {
+        if (relations.link != "RELATES") {
+            error("/relations/link", "RELATION_RULE_INVALID", "ALL_AS_LINK needs the symmetric kind RELATES");
+        } else if (knownCaps && !linkKinds.includes(relations.link)) {
+            warn(
+                "/relations/link",
+                "RELATIONS_DEGRADED",
+                `the platform has no ${relations.link} links: relations stay in the section (mode degrades to OFF)`
+            );
+        }
+    } else {
+        if (relations.byType.length == 0) {
+            warn("/relations/byType", "RELATIONS_DEGRADED", "BY_TYPE without rules");
+        }
+        const ruleCount = new Map<string, number>();
+        relations.byType.forEach((rule) => ruleCount.set(rule.type, (ruleCount.get(rule.type) ?? 0) + 1));
+        for (const [type, n] of ruleCount) {
+            if (n > 1) {
+                error("/relations/byType", "RELATION_RULE_INVALID", `relation type ${type} has two rules`);
+            }
+        }
+        relations.byType.forEach((rule, index) => {
+            const path = `/relations/byType/${index}`;
+            if (knownCatalog && !relationTypes.has(rule.type)) {
+                error(`${path}/type`, "UNKNOWN_ID", `relation type ${rule.type} is not in the catalog`);
+            }
+            if (rule.native == "OTHER") {
+                error(`${path}/native`, "RELATION_RULE_INVALID", "OTHER links are read only");
+            } else if (knownCaps && !linkKinds.includes(rule.native)) {
+                warn(
+                    `${path}/native`,
+                    "RELATIONS_DEGRADED",
+                    `the platform has no ${rule.native} links: this rule stays in the section`
+                );
+            }
+            if (rule.native == "RELATES" && rule.reverse) {
+                warn(`${path}/reverse`, "RELATION_RULE_INVALID", "reverse has no effect on symmetric links");
+            }
+        });
+        if (relations.importUntyped && knownCaps) {
+            const kindCount = new Map<string, number>();
+            relations.byType
+                .filter((rule) => linkKinds.includes(rule.native))
+                .forEach((rule) => kindCount.set(rule.native, (kindCount.get(rule.native) ?? 0) + 1));
+            for (const [kind, n] of kindCount) {
+                if (n > 1) {
+                    warn(
+                        "/relations/importUntyped",
+                        "RELATION_RULE_INVALID",
+                        `several rules use ${kind}: new native ${kind} links are not imported (ambiguous type)`
+                    );
+                }
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- section
+
+    if (profile.section.mode == "ON" && knownCaps && (caps.structuredCarrier ?? "BODY_SECTION") != "BODY_SECTION") {
+        warn(
+            "/section/mode",
+            "SECTION_UNSUPPORTED",
+            "the platform has no body section carrier: section-carried values stay in Gropius"
+        );
+    }
+
+    // ---------------------------------------------------------------- labels
+
+    // reserved prefixes must not overlap each other (except identical enum prefixes of different templates)
+    const carriers: [string, string][] = [];
+    const addCarrier = (value: string | null, path: string) => {
+        if (value != null) {
+            carriers.push([value, path]);
+        }
+    };
+    addCarrier(vocabulary.routingPrefix, "/routing/components/prefix");
+    addCarrier(vocabulary.statePrefix, "/vocabulary/state/prefix");
+    addCarrier(vocabulary.typePrefix, "/vocabulary/type/prefix");
+    addCarrier(vocabulary.priorityPrefix, "/vocabulary/priority/prefix");
+    const enumPrefixes = new Set<string>();
+    for (const [templateId, policy] of Object.entries(policies)) {
+        for (const [field, mapping] of Object.entries(policy.enumFields)) {
+            const value = mapping.labelPrefix;
+            if (value != null && Object.keys(mapping.labels).length > 0 && !enumPrefixes.has(lower(value))) {
+                enumPrefixes.add(lower(value));
+                carriers.push([
+                    value,
+                    `/templates/policies/${escapePointer(templateId)}/enumFields/${escapePointer(field)}/labelPrefix`
+                ]);
+            }
+        }
+    }
+    for (let i = 0; i < carriers.length; i++) {
+        for (let j = i + 1; j < carriers.length; j++) {
+            const [a, pathA] = carriers[i];
+            const [b, pathB] = carriers[j];
+            if (startsWithIgnoreCase(a, b) || startsWithIgnoreCase(b, a)) {
+                error(pathB, "PREFIX_OVERLAP", `prefix '${b}' overlaps '${a}' (${pathA})`);
+            }
+        }
+    }
+    profile.labels.ignorePrefixes.forEach((ignored, index) => {
+        const path = `/labels/ignorePrefixes/${index}`;
+        if (ignored.length == 0) {
+            error(path, "PREFIX_INVALID", "empty prefix");
+            return;
+        }
+        for (const [value, carrierPath] of carriers) {
+            if (startsWithIgnoreCase(value, ignored) || startsWithIgnoreCase(ignored, value)) {
+                error(
+                    path,
+                    "PREFIX_OVERLAP",
+                    `ignored prefix '${ignored}' overlaps the carrier prefix '${value}' (${carrierPath})`
+                );
+            }
+        }
+    });
+
+    // without a catalog: at least the label names the profile spells out itself
+    if (!knownCatalog) {
+        for (const entry of profileOnlyLabels(profile, vocabulary)) {
+            if (entry.kind != "enumValue") {
+                const problem = labelProblem(entry.label);
+                if (problem != null) {
+                    error(entry.path, problem[0], problem[1]);
+                }
+            }
+        }
+    }
+    return { errors, warnings };
+}
+
+function forbiddenChars(capabilities: MappingCapabilities | null | undefined): string[] {
+    const value = capabilities?.labelForbiddenChars;
+    if (value == undefined) {
+        return [];
+    }
+    return Array.isArray(value) ? value.flatMap((entry) => [...String(entry)]) : [...value];
 }
 
 // ------------------------------------------------------------------ presets

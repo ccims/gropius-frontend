@@ -220,6 +220,7 @@ import {
     labelName,
     slugKey,
     stateBucket,
+    stateKey,
     type CatalogState,
     type CatalogTemplate,
     type EnumFieldMapping,
@@ -312,7 +313,7 @@ function setMapEntry(path: string[], value: unknown) {
 const stateRows = computed(() =>
     (props.template?.states ?? []).map((state) => {
         const bucket = stateBucket(props.policy, state, props.context);
-        const key = props.context.keys?.[`state:${state.id}`] ?? slugKey(state.name);
+        const key = stateKey(props.context, state);
         return {
             state,
             key,
