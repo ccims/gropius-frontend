@@ -909,6 +909,14 @@ export const ShapeType = {
 } as const;
 
 export type ShapeType = (typeof ShapeType)[keyof typeof ShapeType];
+export const SyncActionState = {
+    Cancelled: "CANCELLED",
+    Done: "DONE",
+    Failed: "FAILED",
+    Pending: "PENDING"
+} as const;
+
+export type SyncActionState = (typeof SyncActionState)[keyof typeof SyncActionState];
 /** How the identity of an incoming item was determined */
 export const SyncIdentityDecision = {
     CreatedByExport: "CREATED_BY_EXPORT",
@@ -972,6 +980,12 @@ export const SyncPermissionTargetOrderField = {
 
 export type SyncPermissionTargetOrderField =
     (typeof SyncPermissionTargetOrderField)[keyof typeof SyncPermissionTargetOrderField];
+export const SyncTrackableKind = {
+    Component: "COMPONENT",
+    Project: "PROJECT"
+} as const;
+
+export type SyncTrackableKind = (typeof SyncTrackableKind)[keyof typeof SyncTrackableKind];
 /** Fields a list of TimelineItem can be sorted by */
 export const TimelineItemOrderField = {
     /** Order by createdAt */

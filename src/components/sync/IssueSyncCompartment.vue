@@ -38,13 +38,13 @@
                         <v-chip
                             v-if="link.state != undefined"
                             size="x-small"
-                            :color="linkStateInfo(link.state).color"
-                            :prepend-icon="linkStateInfo(link.state).icon"
+                            :color="syncLinkStateInfo(link).color"
+                            :prepend-icon="syncLinkStateInfo(link).icon"
                             class="flex-0-0"
                         >
-                            {{ linkStateInfo(link.state).label }}
+                            {{ syncLinkStateInfo(link).label }}
                             <v-tooltip activator="parent" location="bottom" max-width="300">
-                                {{ linkStateInfo(link.state).description }}
+                                {{ syncLinkStateInfo(link).description }}
                             </v-tooltip>
                         </v-chip>
                     </div>
@@ -145,7 +145,7 @@ import { requestThrow } from "@/gql/client";
 import type { IssueSyncInfoFragment, SyncImsProjectInfoFragment } from "@/gql/graphql";
 import { safeHttpUrl } from "@/util/sync/safeUrl";
 import { fetchIssueSyncLinks, type SyncLinkView } from "@/util/sync/syncApi";
-import { hopsDescription, isUntrusted, linkStateInfo, untrustedDescription } from "@/util/sync/syncDisplay";
+import { hopsDescription, isUntrusted, syncLinkStateInfo, untrustedDescription } from "@/util/sync/syncDisplay";
 import { withErrorMessage } from "@/util/withErrorMessage";
 import { computedAsync } from "@vueuse/core";
 import { computed, ref, type PropType } from "vue";

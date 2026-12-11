@@ -4584,6 +4584,8 @@ export type SubTemplateInput = {
     templateFieldSpecifications?: Array<JsonFieldInput> | null | undefined;
 };
 
+export type SyncActionState = "CANCELLED" | "DONE" | "FAILED" | "PENDING";
+
 /** How the identity of an incoming item was determined */
 export type SyncIdentityDecision =
     | "CREATED_BY_EXPORT"
@@ -4655,6 +4657,8 @@ export type SyncPermissionTargetListFilterInput = {
     /** Filters for nodes where none of the related nodes match this filter */
     none?: SyncPermissionTargetFilterInput | null | undefined;
 };
+
+export type SyncTrackableKind = "COMPONENT" | "PROJECT";
 
 /** Filter used to filter TemplateChangedEvent */
 export type TemplateChangedEventFilterInput = {
@@ -14595,6 +14599,108 @@ export type SyncImsUserInfoFragment = {
     gropiusUser: { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any } | null;
 };
 
+export type IssueSyncLinkCohortInfoFragment = {
+    __typename: "IssueSyncLink";
+    retiredFrom: string | null;
+    id: string;
+    kind: SyncLinkKind;
+    nodeId: string;
+    nativeId: string | null;
+    nativeNumber: string | null;
+    nativeUrl: string | null;
+    origin: string;
+    state: SyncLinkState;
+    trust: SyncLinkTrust;
+    owned: boolean;
+    decision: SyncIdentityDecision;
+    hops: number;
+    lastSyncedAt: any;
+    imsProject: {
+        __typename: "IMSProject";
+        id: string;
+        name: string;
+        ims: { __typename: "IMS"; id: string; name: string } | null;
+    };
+};
+
+type SyncScopeTrackableInfo_Component_Fragment = { __typename: "Component"; id: string; name: string };
+
+type SyncScopeTrackableInfo_Project_Fragment = { __typename: "Project"; id: string; name: string };
+
+export type SyncScopeTrackableInfoFragment =
+    SyncScopeTrackableInfo_Component_Fragment | SyncScopeTrackableInfo_Project_Fragment;
+
+export type SyncScopeInfoFragment = {
+    __typename: "IMSProject";
+    id: string;
+    trackable:
+        | { __typename: "Component"; id: string; name: string; manageIMS: boolean }
+        | { __typename: "Project"; id: string; name: string; manageIMS: boolean };
+    syncScope: {
+        __typename: "TrackableConnection";
+        totalCount: number;
+        nodes: Array<
+            | { __typename: "Component"; id: string; name: string; manageIMS: boolean }
+            | { __typename: "Project"; id: string; name: string; manageIMS: boolean }
+        >;
+    };
+    syncScopeCandidates: Array<{
+        __typename: "Component";
+        id: string;
+        name: string;
+        manageIMS: boolean;
+        exportIssues: boolean;
+    }>;
+};
+
+export type SyncCatalogInfoFragment = {
+    __typename: "SyncCatalog";
+    projectId: string;
+    revision: string;
+    templates: Array<{
+        __typename: "SyncCatalogTemplate";
+        id: string;
+        name: string;
+        deprecated: boolean;
+        abstract: boolean;
+        inUse: boolean;
+        fieldSpecs: any;
+        states: Array<{ __typename: "SyncCatalogState"; id: string; name: string; open: boolean }>;
+        types: Array<{ __typename: "SyncCatalogEntry"; id: string; name: string }>;
+        priorities: Array<{ __typename: "SyncCatalogPriority"; id: string; name: string; value: number }>;
+        assignmentTypes: Array<{ __typename: "SyncCatalogEntry"; id: string; name: string }>;
+        relationTypes: Array<{ __typename: "SyncCatalogRelationType"; id: string; name: string; inverseName: string }>;
+    }>;
+    trackables: Array<{
+        __typename: "SyncCatalogTrackable";
+        id: string;
+        name: string;
+        kind: SyncTrackableKind;
+        primary: boolean;
+    }>;
+    scopeCandidates: Array<{
+        __typename: "SyncCatalogTrackable";
+        id: string;
+        name: string;
+        kind: SyncTrackableKind;
+        primary: boolean;
+    }>;
+};
+
+export type SyncActionInfoFragment = {
+    __typename: "SyncAction";
+    id: string;
+    projectId: string;
+    kind: string;
+    issueId: string | null;
+    args: any;
+    requestedById: string | null;
+    requestedAt: any;
+    state: SyncActionState;
+    result: any;
+    completedAt: any;
+};
+
 type DefaultSyncPermissionTargetInfo_Ims_Fragment = {
     __typename: "IMS";
     id: string;
@@ -19386,6 +19492,124 @@ export type RemoveIssueStateFromBoardColumnMutation = {
     removeIssueStateFromBoardColumn: { __typename: "IssueBoardColumn"; id: string };
 };
 
+export type GetIssueSyncLinksCohortQueryVariables = Exact<{
+    id: string;
+}>;
+
+export type GetIssueSyncLinksCohortQuery = {
+    __typename: "Query";
+    node:
+        | { __typename: "AddedAffectedEntityEvent"; id: string }
+        | { __typename: "AddedArtefactEvent"; id: string }
+        | { __typename: "AddedLabelEvent"; id: string }
+        | { __typename: "AddedToPinnedIssuesEvent"; id: string }
+        | { __typename: "AddedToTrackableEvent"; id: string }
+        | { __typename: "AggregatedIssue"; id: string }
+        | { __typename: "AggregatedIssueRelation"; id: string }
+        | { __typename: "Artefact"; id: string }
+        | { __typename: "ArtefactTemplate"; id: string }
+        | { __typename: "Assignment"; id: string }
+        | { __typename: "AssignmentType"; id: string }
+        | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Body"; id: string }
+        | { __typename: "Component"; id: string }
+        | { __typename: "ComponentPermission"; id: string }
+        | { __typename: "ComponentTemplate"; id: string }
+        | { __typename: "ComponentVersion"; id: string }
+        | { __typename: "ComponentVersionTemplate"; id: string }
+        | { __typename: "FillStyle"; id: string }
+        | { __typename: "GlobalPermission"; id: string }
+        | { __typename: "GropiusUser"; id: string }
+        | { __typename: "IMS"; id: string }
+        | { __typename: "IMSIssue"; id: string }
+        | { __typename: "IMSIssueTemplate"; id: string }
+        | { __typename: "IMSPermission"; id: string }
+        | { __typename: "IMSProject"; id: string }
+        | { __typename: "IMSProjectTemplate"; id: string }
+        | { __typename: "IMSTemplate"; id: string }
+        | { __typename: "IMSUser"; id: string }
+        | { __typename: "IMSUserTemplate"; id: string }
+        | { __typename: "IncomingRelationTypeChangedEvent"; id: string }
+        | { __typename: "Interface"; id: string }
+        | { __typename: "InterfaceDefinition"; id: string }
+        | { __typename: "InterfacePart"; id: string }
+        | { __typename: "InterfacePartTemplate"; id: string }
+        | { __typename: "InterfaceSpecification"; id: string }
+        | { __typename: "InterfaceSpecificationDerivationCondition"; id: string }
+        | { __typename: "InterfaceSpecificationTemplate"; id: string }
+        | { __typename: "InterfaceSpecificationVersion"; id: string }
+        | { __typename: "InterfaceSpecificationVersionTemplate"; id: string }
+        | { __typename: "IntraComponentDependencyParticipant"; id: string }
+        | { __typename: "IntraComponentDependencySpecification"; id: string }
+        | { __typename: "IntraComponentDependencySpecificationType"; id: string }
+        | {
+              __typename: "Issue";
+              id: string;
+              syncLinks: Array<{
+                  __typename: "IssueSyncLink";
+                  retiredFrom: string | null;
+                  id: string;
+                  kind: SyncLinkKind;
+                  nodeId: string;
+                  nativeId: string | null;
+                  nativeNumber: string | null;
+                  nativeUrl: string | null;
+                  origin: string;
+                  state: SyncLinkState;
+                  trust: SyncLinkTrust;
+                  owned: boolean;
+                  decision: SyncIdentityDecision;
+                  hops: number;
+                  lastSyncedAt: any;
+                  imsProject: {
+                      __typename: "IMSProject";
+                      id: string;
+                      name: string;
+                      ims: { __typename: "IMS"; id: string; name: string } | null;
+                  };
+              }>;
+          }
+        | { __typename: "IssueBoard"; id: string }
+        | { __typename: "IssueBoardColumn"; id: string }
+        | { __typename: "IssueBoardItem"; id: string }
+        | { __typename: "IssueComment"; id: string }
+        | { __typename: "IssuePriority"; id: string }
+        | { __typename: "IssueRelation"; id: string }
+        | { __typename: "IssueRelationType"; id: string }
+        | { __typename: "IssueState"; id: string }
+        | { __typename: "IssueTemplate"; id: string }
+        | { __typename: "IssueType"; id: string }
+        | { __typename: "Label"; id: string }
+        | { __typename: "LegalInformation"; id: string }
+        | { __typename: "OutgoingRelationTypeChangedEvent"; id: string }
+        | { __typename: "PriorityChangedEvent"; id: string }
+        | { __typename: "Project"; id: string }
+        | { __typename: "ProjectPermission"; id: string }
+        | { __typename: "RelatedByIssueEvent"; id: string }
+        | { __typename: "Relation"; id: string }
+        | { __typename: "RelationCondition"; id: string }
+        | { __typename: "RelationLayout"; id: string }
+        | { __typename: "RelationPartnerLayout"; id: string }
+        | { __typename: "RelationTemplate"; id: string }
+        | { __typename: "RemovedAffectedEntityEvent"; id: string }
+        | { __typename: "RemovedArtefactEvent"; id: string }
+        | { __typename: "RemovedAssignmentEvent"; id: string }
+        | { __typename: "RemovedFromPinnedIssuesEvent"; id: string }
+        | { __typename: "RemovedFromTrackableEvent"; id: string }
+        | { __typename: "RemovedIncomingRelationEvent"; id: string }
+        | { __typename: "RemovedLabelEvent"; id: string }
+        | { __typename: "RemovedOutgoingRelationEvent"; id: string }
+        | { __typename: "RemovedTemplatedFieldEvent"; id: string }
+        | { __typename: "StateChangedEvent"; id: string }
+        | { __typename: "StrokeStyle"; id: string }
+        | { __typename: "TemplateChangedEvent"; id: string }
+        | { __typename: "TemplatedFieldChangedEvent"; id: string }
+        | { __typename: "TitleChangedEvent"; id: string }
+        | { __typename: "TypeChangedEvent"; id: string }
+        | { __typename: "View"; id: string }
+        | null;
+};
+
 export type GetIssueSyncLinksQueryVariables = Exact<{
     id: string;
 }>;
@@ -20209,6 +20433,957 @@ export type GetImsProjectLastNotificationQuery = {
         | { __typename: "IntraComponentDependencySpecification"; id: string }
         | { __typename: "IntraComponentDependencySpecificationType"; id: string }
         | { __typename: "Issue"; id: string }
+        | { __typename: "IssueBoard"; id: string }
+        | { __typename: "IssueBoardColumn"; id: string }
+        | { __typename: "IssueBoardItem"; id: string }
+        | { __typename: "IssueComment"; id: string }
+        | { __typename: "IssuePriority"; id: string }
+        | { __typename: "IssueRelation"; id: string }
+        | { __typename: "IssueRelationType"; id: string }
+        | { __typename: "IssueState"; id: string }
+        | { __typename: "IssueTemplate"; id: string }
+        | { __typename: "IssueType"; id: string }
+        | { __typename: "Label"; id: string }
+        | { __typename: "LegalInformation"; id: string }
+        | { __typename: "OutgoingRelationTypeChangedEvent"; id: string }
+        | { __typename: "PriorityChangedEvent"; id: string }
+        | { __typename: "Project"; id: string }
+        | { __typename: "ProjectPermission"; id: string }
+        | { __typename: "RelatedByIssueEvent"; id: string }
+        | { __typename: "Relation"; id: string }
+        | { __typename: "RelationCondition"; id: string }
+        | { __typename: "RelationLayout"; id: string }
+        | { __typename: "RelationPartnerLayout"; id: string }
+        | { __typename: "RelationTemplate"; id: string }
+        | { __typename: "RemovedAffectedEntityEvent"; id: string }
+        | { __typename: "RemovedArtefactEvent"; id: string }
+        | { __typename: "RemovedAssignmentEvent"; id: string }
+        | { __typename: "RemovedFromPinnedIssuesEvent"; id: string }
+        | { __typename: "RemovedFromTrackableEvent"; id: string }
+        | { __typename: "RemovedIncomingRelationEvent"; id: string }
+        | { __typename: "RemovedLabelEvent"; id: string }
+        | { __typename: "RemovedOutgoingRelationEvent"; id: string }
+        | { __typename: "RemovedTemplatedFieldEvent"; id: string }
+        | { __typename: "StateChangedEvent"; id: string }
+        | { __typename: "StrokeStyle"; id: string }
+        | { __typename: "TemplateChangedEvent"; id: string }
+        | { __typename: "TemplatedFieldChangedEvent"; id: string }
+        | { __typename: "TitleChangedEvent"; id: string }
+        | { __typename: "TypeChangedEvent"; id: string }
+        | { __typename: "View"; id: string }
+        | null;
+};
+
+export type GetImsProjectSyncReportQueryVariables = Exact<{
+    id: string;
+}>;
+
+export type GetImsProjectSyncReportQuery = {
+    __typename: "Query";
+    node:
+        | { __typename: "AddedAffectedEntityEvent"; id: string }
+        | { __typename: "AddedArtefactEvent"; id: string }
+        | { __typename: "AddedLabelEvent"; id: string }
+        | { __typename: "AddedToPinnedIssuesEvent"; id: string }
+        | { __typename: "AddedToTrackableEvent"; id: string }
+        | { __typename: "AggregatedIssue"; id: string }
+        | { __typename: "AggregatedIssueRelation"; id: string }
+        | { __typename: "Artefact"; id: string }
+        | { __typename: "ArtefactTemplate"; id: string }
+        | { __typename: "Assignment"; id: string }
+        | { __typename: "AssignmentType"; id: string }
+        | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Body"; id: string }
+        | { __typename: "Component"; id: string }
+        | { __typename: "ComponentPermission"; id: string }
+        | { __typename: "ComponentTemplate"; id: string }
+        | { __typename: "ComponentVersion"; id: string }
+        | { __typename: "ComponentVersionTemplate"; id: string }
+        | { __typename: "FillStyle"; id: string }
+        | { __typename: "GlobalPermission"; id: string }
+        | { __typename: "GropiusUser"; id: string }
+        | { __typename: "IMS"; id: string }
+        | { __typename: "IMSIssue"; id: string }
+        | { __typename: "IMSIssueTemplate"; id: string }
+        | { __typename: "IMSPermission"; id: string }
+        | { __typename: "IMSProject"; syncReport: any; id: string }
+        | { __typename: "IMSProjectTemplate"; id: string }
+        | { __typename: "IMSTemplate"; id: string }
+        | { __typename: "IMSUser"; id: string }
+        | { __typename: "IMSUserTemplate"; id: string }
+        | { __typename: "IncomingRelationTypeChangedEvent"; id: string }
+        | { __typename: "Interface"; id: string }
+        | { __typename: "InterfaceDefinition"; id: string }
+        | { __typename: "InterfacePart"; id: string }
+        | { __typename: "InterfacePartTemplate"; id: string }
+        | { __typename: "InterfaceSpecification"; id: string }
+        | { __typename: "InterfaceSpecificationDerivationCondition"; id: string }
+        | { __typename: "InterfaceSpecificationTemplate"; id: string }
+        | { __typename: "InterfaceSpecificationVersion"; id: string }
+        | { __typename: "InterfaceSpecificationVersionTemplate"; id: string }
+        | { __typename: "IntraComponentDependencyParticipant"; id: string }
+        | { __typename: "IntraComponentDependencySpecification"; id: string }
+        | { __typename: "IntraComponentDependencySpecificationType"; id: string }
+        | { __typename: "Issue"; id: string }
+        | { __typename: "IssueBoard"; id: string }
+        | { __typename: "IssueBoardColumn"; id: string }
+        | { __typename: "IssueBoardItem"; id: string }
+        | { __typename: "IssueComment"; id: string }
+        | { __typename: "IssuePriority"; id: string }
+        | { __typename: "IssueRelation"; id: string }
+        | { __typename: "IssueRelationType"; id: string }
+        | { __typename: "IssueState"; id: string }
+        | { __typename: "IssueTemplate"; id: string }
+        | { __typename: "IssueType"; id: string }
+        | { __typename: "Label"; id: string }
+        | { __typename: "LegalInformation"; id: string }
+        | { __typename: "OutgoingRelationTypeChangedEvent"; id: string }
+        | { __typename: "PriorityChangedEvent"; id: string }
+        | { __typename: "Project"; id: string }
+        | { __typename: "ProjectPermission"; id: string }
+        | { __typename: "RelatedByIssueEvent"; id: string }
+        | { __typename: "Relation"; id: string }
+        | { __typename: "RelationCondition"; id: string }
+        | { __typename: "RelationLayout"; id: string }
+        | { __typename: "RelationPartnerLayout"; id: string }
+        | { __typename: "RelationTemplate"; id: string }
+        | { __typename: "RemovedAffectedEntityEvent"; id: string }
+        | { __typename: "RemovedArtefactEvent"; id: string }
+        | { __typename: "RemovedAssignmentEvent"; id: string }
+        | { __typename: "RemovedFromPinnedIssuesEvent"; id: string }
+        | { __typename: "RemovedFromTrackableEvent"; id: string }
+        | { __typename: "RemovedIncomingRelationEvent"; id: string }
+        | { __typename: "RemovedLabelEvent"; id: string }
+        | { __typename: "RemovedOutgoingRelationEvent"; id: string }
+        | { __typename: "RemovedTemplatedFieldEvent"; id: string }
+        | { __typename: "StateChangedEvent"; id: string }
+        | { __typename: "StrokeStyle"; id: string }
+        | { __typename: "TemplateChangedEvent"; id: string }
+        | { __typename: "TemplatedFieldChangedEvent"; id: string }
+        | { __typename: "TitleChangedEvent"; id: string }
+        | { __typename: "TypeChangedEvent"; id: string }
+        | { __typename: "View"; id: string }
+        | null;
+};
+
+export type GetImsProjectSyncScopeQueryVariables = Exact<{
+    id: string;
+}>;
+
+export type GetImsProjectSyncScopeQuery = {
+    __typename: "Query";
+    node:
+        | { __typename: "AddedAffectedEntityEvent"; id: string }
+        | { __typename: "AddedArtefactEvent"; id: string }
+        | { __typename: "AddedLabelEvent"; id: string }
+        | { __typename: "AddedToPinnedIssuesEvent"; id: string }
+        | { __typename: "AddedToTrackableEvent"; id: string }
+        | { __typename: "AggregatedIssue"; id: string }
+        | { __typename: "AggregatedIssueRelation"; id: string }
+        | { __typename: "Artefact"; id: string }
+        | { __typename: "ArtefactTemplate"; id: string }
+        | { __typename: "Assignment"; id: string }
+        | { __typename: "AssignmentType"; id: string }
+        | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Body"; id: string }
+        | { __typename: "Component"; id: string }
+        | { __typename: "ComponentPermission"; id: string }
+        | { __typename: "ComponentTemplate"; id: string }
+        | { __typename: "ComponentVersion"; id: string }
+        | { __typename: "ComponentVersionTemplate"; id: string }
+        | { __typename: "FillStyle"; id: string }
+        | { __typename: "GlobalPermission"; id: string }
+        | { __typename: "GropiusUser"; id: string }
+        | { __typename: "IMS"; id: string }
+        | { __typename: "IMSIssue"; id: string }
+        | { __typename: "IMSIssueTemplate"; id: string }
+        | { __typename: "IMSPermission"; id: string }
+        | {
+              __typename: "IMSProject";
+              id: string;
+              trackable:
+                  | { __typename: "Component"; id: string; name: string; manageIMS: boolean }
+                  | { __typename: "Project"; id: string; name: string; manageIMS: boolean };
+              syncScope: {
+                  __typename: "TrackableConnection";
+                  totalCount: number;
+                  nodes: Array<
+                      | { __typename: "Component"; id: string; name: string; manageIMS: boolean }
+                      | { __typename: "Project"; id: string; name: string; manageIMS: boolean }
+                  >;
+              };
+              syncScopeCandidates: Array<{
+                  __typename: "Component";
+                  id: string;
+                  name: string;
+                  manageIMS: boolean;
+                  exportIssues: boolean;
+              }>;
+          }
+        | { __typename: "IMSProjectTemplate"; id: string }
+        | { __typename: "IMSTemplate"; id: string }
+        | { __typename: "IMSUser"; id: string }
+        | { __typename: "IMSUserTemplate"; id: string }
+        | { __typename: "IncomingRelationTypeChangedEvent"; id: string }
+        | { __typename: "Interface"; id: string }
+        | { __typename: "InterfaceDefinition"; id: string }
+        | { __typename: "InterfacePart"; id: string }
+        | { __typename: "InterfacePartTemplate"; id: string }
+        | { __typename: "InterfaceSpecification"; id: string }
+        | { __typename: "InterfaceSpecificationDerivationCondition"; id: string }
+        | { __typename: "InterfaceSpecificationTemplate"; id: string }
+        | { __typename: "InterfaceSpecificationVersion"; id: string }
+        | { __typename: "InterfaceSpecificationVersionTemplate"; id: string }
+        | { __typename: "IntraComponentDependencyParticipant"; id: string }
+        | { __typename: "IntraComponentDependencySpecification"; id: string }
+        | { __typename: "IntraComponentDependencySpecificationType"; id: string }
+        | { __typename: "Issue"; id: string }
+        | { __typename: "IssueBoard"; id: string }
+        | { __typename: "IssueBoardColumn"; id: string }
+        | { __typename: "IssueBoardItem"; id: string }
+        | { __typename: "IssueComment"; id: string }
+        | { __typename: "IssuePriority"; id: string }
+        | { __typename: "IssueRelation"; id: string }
+        | { __typename: "IssueRelationType"; id: string }
+        | { __typename: "IssueState"; id: string }
+        | { __typename: "IssueTemplate"; id: string }
+        | { __typename: "IssueType"; id: string }
+        | { __typename: "Label"; id: string }
+        | { __typename: "LegalInformation"; id: string }
+        | { __typename: "OutgoingRelationTypeChangedEvent"; id: string }
+        | { __typename: "PriorityChangedEvent"; id: string }
+        | { __typename: "Project"; id: string }
+        | { __typename: "ProjectPermission"; id: string }
+        | { __typename: "RelatedByIssueEvent"; id: string }
+        | { __typename: "Relation"; id: string }
+        | { __typename: "RelationCondition"; id: string }
+        | { __typename: "RelationLayout"; id: string }
+        | { __typename: "RelationPartnerLayout"; id: string }
+        | { __typename: "RelationTemplate"; id: string }
+        | { __typename: "RemovedAffectedEntityEvent"; id: string }
+        | { __typename: "RemovedArtefactEvent"; id: string }
+        | { __typename: "RemovedAssignmentEvent"; id: string }
+        | { __typename: "RemovedFromPinnedIssuesEvent"; id: string }
+        | { __typename: "RemovedFromTrackableEvent"; id: string }
+        | { __typename: "RemovedIncomingRelationEvent"; id: string }
+        | { __typename: "RemovedLabelEvent"; id: string }
+        | { __typename: "RemovedOutgoingRelationEvent"; id: string }
+        | { __typename: "RemovedTemplatedFieldEvent"; id: string }
+        | { __typename: "StateChangedEvent"; id: string }
+        | { __typename: "StrokeStyle"; id: string }
+        | { __typename: "TemplateChangedEvent"; id: string }
+        | { __typename: "TemplatedFieldChangedEvent"; id: string }
+        | { __typename: "TitleChangedEvent"; id: string }
+        | { __typename: "TypeChangedEvent"; id: string }
+        | { __typename: "View"; id: string }
+        | null;
+};
+
+export type GetImsProjectSyncCatalogQueryVariables = Exact<{
+    id: string;
+}>;
+
+export type GetImsProjectSyncCatalogQuery = {
+    __typename: "Query";
+    node:
+        | { __typename: "AddedAffectedEntityEvent"; id: string }
+        | { __typename: "AddedArtefactEvent"; id: string }
+        | { __typename: "AddedLabelEvent"; id: string }
+        | { __typename: "AddedToPinnedIssuesEvent"; id: string }
+        | { __typename: "AddedToTrackableEvent"; id: string }
+        | { __typename: "AggregatedIssue"; id: string }
+        | { __typename: "AggregatedIssueRelation"; id: string }
+        | { __typename: "Artefact"; id: string }
+        | { __typename: "ArtefactTemplate"; id: string }
+        | { __typename: "Assignment"; id: string }
+        | { __typename: "AssignmentType"; id: string }
+        | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Body"; id: string }
+        | { __typename: "Component"; id: string }
+        | { __typename: "ComponentPermission"; id: string }
+        | { __typename: "ComponentTemplate"; id: string }
+        | { __typename: "ComponentVersion"; id: string }
+        | { __typename: "ComponentVersionTemplate"; id: string }
+        | { __typename: "FillStyle"; id: string }
+        | { __typename: "GlobalPermission"; id: string }
+        | { __typename: "GropiusUser"; id: string }
+        | { __typename: "IMS"; id: string }
+        | { __typename: "IMSIssue"; id: string }
+        | { __typename: "IMSIssueTemplate"; id: string }
+        | { __typename: "IMSPermission"; id: string }
+        | {
+              __typename: "IMSProject";
+              id: string;
+              syncCatalog: {
+                  __typename: "SyncCatalog";
+                  projectId: string;
+                  revision: string;
+                  templates: Array<{
+                      __typename: "SyncCatalogTemplate";
+                      id: string;
+                      name: string;
+                      deprecated: boolean;
+                      abstract: boolean;
+                      inUse: boolean;
+                      fieldSpecs: any;
+                      states: Array<{ __typename: "SyncCatalogState"; id: string; name: string; open: boolean }>;
+                      types: Array<{ __typename: "SyncCatalogEntry"; id: string; name: string }>;
+                      priorities: Array<{ __typename: "SyncCatalogPriority"; id: string; name: string; value: number }>;
+                      assignmentTypes: Array<{ __typename: "SyncCatalogEntry"; id: string; name: string }>;
+                      relationTypes: Array<{
+                          __typename: "SyncCatalogRelationType";
+                          id: string;
+                          name: string;
+                          inverseName: string;
+                      }>;
+                  }>;
+                  trackables: Array<{
+                      __typename: "SyncCatalogTrackable";
+                      id: string;
+                      name: string;
+                      kind: SyncTrackableKind;
+                      primary: boolean;
+                  }>;
+                  scopeCandidates: Array<{
+                      __typename: "SyncCatalogTrackable";
+                      id: string;
+                      name: string;
+                      kind: SyncTrackableKind;
+                      primary: boolean;
+                  }>;
+              } | null;
+          }
+        | { __typename: "IMSProjectTemplate"; id: string }
+        | { __typename: "IMSTemplate"; id: string }
+        | { __typename: "IMSUser"; id: string }
+        | { __typename: "IMSUserTemplate"; id: string }
+        | { __typename: "IncomingRelationTypeChangedEvent"; id: string }
+        | { __typename: "Interface"; id: string }
+        | { __typename: "InterfaceDefinition"; id: string }
+        | { __typename: "InterfacePart"; id: string }
+        | { __typename: "InterfacePartTemplate"; id: string }
+        | { __typename: "InterfaceSpecification"; id: string }
+        | { __typename: "InterfaceSpecificationDerivationCondition"; id: string }
+        | { __typename: "InterfaceSpecificationTemplate"; id: string }
+        | { __typename: "InterfaceSpecificationVersion"; id: string }
+        | { __typename: "InterfaceSpecificationVersionTemplate"; id: string }
+        | { __typename: "IntraComponentDependencyParticipant"; id: string }
+        | { __typename: "IntraComponentDependencySpecification"; id: string }
+        | { __typename: "IntraComponentDependencySpecificationType"; id: string }
+        | { __typename: "Issue"; id: string }
+        | { __typename: "IssueBoard"; id: string }
+        | { __typename: "IssueBoardColumn"; id: string }
+        | { __typename: "IssueBoardItem"; id: string }
+        | { __typename: "IssueComment"; id: string }
+        | { __typename: "IssuePriority"; id: string }
+        | { __typename: "IssueRelation"; id: string }
+        | { __typename: "IssueRelationType"; id: string }
+        | { __typename: "IssueState"; id: string }
+        | { __typename: "IssueTemplate"; id: string }
+        | { __typename: "IssueType"; id: string }
+        | { __typename: "Label"; id: string }
+        | { __typename: "LegalInformation"; id: string }
+        | { __typename: "OutgoingRelationTypeChangedEvent"; id: string }
+        | { __typename: "PriorityChangedEvent"; id: string }
+        | { __typename: "Project"; id: string }
+        | { __typename: "ProjectPermission"; id: string }
+        | { __typename: "RelatedByIssueEvent"; id: string }
+        | { __typename: "Relation"; id: string }
+        | { __typename: "RelationCondition"; id: string }
+        | { __typename: "RelationLayout"; id: string }
+        | { __typename: "RelationPartnerLayout"; id: string }
+        | { __typename: "RelationTemplate"; id: string }
+        | { __typename: "RemovedAffectedEntityEvent"; id: string }
+        | { __typename: "RemovedArtefactEvent"; id: string }
+        | { __typename: "RemovedAssignmentEvent"; id: string }
+        | { __typename: "RemovedFromPinnedIssuesEvent"; id: string }
+        | { __typename: "RemovedFromTrackableEvent"; id: string }
+        | { __typename: "RemovedIncomingRelationEvent"; id: string }
+        | { __typename: "RemovedLabelEvent"; id: string }
+        | { __typename: "RemovedOutgoingRelationEvent"; id: string }
+        | { __typename: "RemovedTemplatedFieldEvent"; id: string }
+        | { __typename: "StateChangedEvent"; id: string }
+        | { __typename: "StrokeStyle"; id: string }
+        | { __typename: "TemplateChangedEvent"; id: string }
+        | { __typename: "TemplatedFieldChangedEvent"; id: string }
+        | { __typename: "TitleChangedEvent"; id: string }
+        | { __typename: "TypeChangedEvent"; id: string }
+        | { __typename: "View"; id: string }
+        | null;
+};
+
+export type GetImsProjectSyncActionsQueryVariables = Exact<{
+    id: string;
+    includeDone?: boolean | null | undefined;
+    first?: number | null | undefined;
+}>;
+
+export type GetImsProjectSyncActionsQuery = {
+    __typename: "Query";
+    node:
+        | { __typename: "AddedAffectedEntityEvent"; id: string }
+        | { __typename: "AddedArtefactEvent"; id: string }
+        | { __typename: "AddedLabelEvent"; id: string }
+        | { __typename: "AddedToPinnedIssuesEvent"; id: string }
+        | { __typename: "AddedToTrackableEvent"; id: string }
+        | { __typename: "AggregatedIssue"; id: string }
+        | { __typename: "AggregatedIssueRelation"; id: string }
+        | { __typename: "Artefact"; id: string }
+        | { __typename: "ArtefactTemplate"; id: string }
+        | { __typename: "Assignment"; id: string }
+        | { __typename: "AssignmentType"; id: string }
+        | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Body"; id: string }
+        | { __typename: "Component"; id: string }
+        | { __typename: "ComponentPermission"; id: string }
+        | { __typename: "ComponentTemplate"; id: string }
+        | { __typename: "ComponentVersion"; id: string }
+        | { __typename: "ComponentVersionTemplate"; id: string }
+        | { __typename: "FillStyle"; id: string }
+        | { __typename: "GlobalPermission"; id: string }
+        | { __typename: "GropiusUser"; id: string }
+        | { __typename: "IMS"; id: string }
+        | { __typename: "IMSIssue"; id: string }
+        | { __typename: "IMSIssueTemplate"; id: string }
+        | { __typename: "IMSPermission"; id: string }
+        | {
+              __typename: "IMSProject";
+              id: string;
+              syncActions: Array<{
+                  __typename: "SyncAction";
+                  id: string;
+                  projectId: string;
+                  kind: string;
+                  issueId: string | null;
+                  args: any;
+                  requestedById: string | null;
+                  requestedAt: any;
+                  state: SyncActionState;
+                  result: any;
+                  completedAt: any;
+              }>;
+          }
+        | { __typename: "IMSProjectTemplate"; id: string }
+        | { __typename: "IMSTemplate"; id: string }
+        | { __typename: "IMSUser"; id: string }
+        | { __typename: "IMSUserTemplate"; id: string }
+        | { __typename: "IncomingRelationTypeChangedEvent"; id: string }
+        | { __typename: "Interface"; id: string }
+        | { __typename: "InterfaceDefinition"; id: string }
+        | { __typename: "InterfacePart"; id: string }
+        | { __typename: "InterfacePartTemplate"; id: string }
+        | { __typename: "InterfaceSpecification"; id: string }
+        | { __typename: "InterfaceSpecificationDerivationCondition"; id: string }
+        | { __typename: "InterfaceSpecificationTemplate"; id: string }
+        | { __typename: "InterfaceSpecificationVersion"; id: string }
+        | { __typename: "InterfaceSpecificationVersionTemplate"; id: string }
+        | { __typename: "IntraComponentDependencyParticipant"; id: string }
+        | { __typename: "IntraComponentDependencySpecification"; id: string }
+        | { __typename: "IntraComponentDependencySpecificationType"; id: string }
+        | { __typename: "Issue"; id: string }
+        | { __typename: "IssueBoard"; id: string }
+        | { __typename: "IssueBoardColumn"; id: string }
+        | { __typename: "IssueBoardItem"; id: string }
+        | { __typename: "IssueComment"; id: string }
+        | { __typename: "IssuePriority"; id: string }
+        | { __typename: "IssueRelation"; id: string }
+        | { __typename: "IssueRelationType"; id: string }
+        | { __typename: "IssueState"; id: string }
+        | { __typename: "IssueTemplate"; id: string }
+        | { __typename: "IssueType"; id: string }
+        | { __typename: "Label"; id: string }
+        | { __typename: "LegalInformation"; id: string }
+        | { __typename: "OutgoingRelationTypeChangedEvent"; id: string }
+        | { __typename: "PriorityChangedEvent"; id: string }
+        | { __typename: "Project"; id: string }
+        | { __typename: "ProjectPermission"; id: string }
+        | { __typename: "RelatedByIssueEvent"; id: string }
+        | { __typename: "Relation"; id: string }
+        | { __typename: "RelationCondition"; id: string }
+        | { __typename: "RelationLayout"; id: string }
+        | { __typename: "RelationPartnerLayout"; id: string }
+        | { __typename: "RelationTemplate"; id: string }
+        | { __typename: "RemovedAffectedEntityEvent"; id: string }
+        | { __typename: "RemovedArtefactEvent"; id: string }
+        | { __typename: "RemovedAssignmentEvent"; id: string }
+        | { __typename: "RemovedFromPinnedIssuesEvent"; id: string }
+        | { __typename: "RemovedFromTrackableEvent"; id: string }
+        | { __typename: "RemovedIncomingRelationEvent"; id: string }
+        | { __typename: "RemovedLabelEvent"; id: string }
+        | { __typename: "RemovedOutgoingRelationEvent"; id: string }
+        | { __typename: "RemovedTemplatedFieldEvent"; id: string }
+        | { __typename: "StateChangedEvent"; id: string }
+        | { __typename: "StrokeStyle"; id: string }
+        | { __typename: "TemplateChangedEvent"; id: string }
+        | { __typename: "TemplatedFieldChangedEvent"; id: string }
+        | { __typename: "TitleChangedEvent"; id: string }
+        | { __typename: "TypeChangedEvent"; id: string }
+        | { __typename: "View"; id: string }
+        | null;
+};
+
+export type AddTrackableToSyncScopeMutationVariables = Exact<{
+    imsProject: string;
+    trackable: string;
+}>;
+
+export type AddTrackableToSyncScopeMutation = {
+    __typename: "Mutation";
+    addTrackableToSyncScope: {
+        __typename: "AddTrackableToSyncScopePayload";
+        imsProject: { __typename: "IMSProject"; id: string };
+    };
+};
+
+export type RemoveTrackableFromSyncScopeMutationVariables = Exact<{
+    imsProject: string;
+    trackable: string;
+}>;
+
+export type RemoveTrackableFromSyncScopeMutation = {
+    __typename: "Mutation";
+    removeTrackableFromSyncScope: {
+        __typename: "RemoveTrackableFromSyncScopePayload";
+        imsProject: { __typename: "IMSProject"; id: string };
+    };
+};
+
+export type RequestSyncActionMutationVariables = Exact<{
+    imsProject: string;
+    kind: string;
+    issue?: string | null | undefined;
+    args?: any;
+}>;
+
+export type RequestSyncActionMutation = {
+    __typename: "Mutation";
+    requestSyncAction: {
+        __typename: "RequestSyncActionPayload";
+        syncAction: {
+            __typename: "SyncAction";
+            id: string;
+            projectId: string;
+            kind: string;
+            issueId: string | null;
+            args: any;
+            requestedById: string | null;
+            requestedAt: any;
+            state: SyncActionState;
+            result: any;
+            completedAt: any;
+        };
+    };
+};
+
+export type CancelSyncActionMutationVariables = Exact<{
+    id: string;
+}>;
+
+export type CancelSyncActionMutation = {
+    __typename: "Mutation";
+    cancelSyncAction: {
+        __typename: "CancelSyncActionPayload";
+        syncAction: {
+            __typename: "SyncAction";
+            id: string;
+            projectId: string;
+            kind: string;
+            issueId: string | null;
+            args: any;
+            requestedById: string | null;
+            requestedAt: any;
+            state: SyncActionState;
+            result: any;
+            completedAt: any;
+        };
+    };
+};
+
+export type GetImsProjectSyncFieldsQueryVariables = Exact<{
+    id: string;
+}>;
+
+export type GetImsProjectSyncFieldsQuery = {
+    __typename: "Query";
+    node:
+        | { __typename: "AddedAffectedEntityEvent"; id: string }
+        | { __typename: "AddedArtefactEvent"; id: string }
+        | { __typename: "AddedLabelEvent"; id: string }
+        | { __typename: "AddedToPinnedIssuesEvent"; id: string }
+        | { __typename: "AddedToTrackableEvent"; id: string }
+        | { __typename: "AggregatedIssue"; id: string }
+        | { __typename: "AggregatedIssueRelation"; id: string }
+        | { __typename: "Artefact"; id: string }
+        | { __typename: "ArtefactTemplate"; id: string }
+        | { __typename: "Assignment"; id: string }
+        | { __typename: "AssignmentType"; id: string }
+        | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Body"; id: string }
+        | { __typename: "Component"; id: string }
+        | { __typename: "ComponentPermission"; id: string }
+        | { __typename: "ComponentTemplate"; id: string }
+        | { __typename: "ComponentVersion"; id: string }
+        | { __typename: "ComponentVersionTemplate"; id: string }
+        | { __typename: "FillStyle"; id: string }
+        | { __typename: "GlobalPermission"; id: string }
+        | { __typename: "GropiusUser"; id: string }
+        | { __typename: "IMS"; id: string }
+        | { __typename: "IMSIssue"; id: string }
+        | { __typename: "IMSIssueTemplate"; id: string }
+        | { __typename: "IMSPermission"; id: string }
+        | {
+              __typename: "IMSProject";
+              name: string;
+              id: string;
+              templatedFields: Array<{ __typename: "JSONField"; name: string; value: any }>;
+              template: {
+                  __typename: "IMSProjectTemplate";
+                  templateFieldSpecifications: Array<{ __typename: "JSONField"; name: string; value: any }>;
+              };
+              ims: { __typename: "IMS"; id: string; syncTrackables: boolean; admin: boolean } | null;
+              trackable:
+                  | { __typename: "Component"; id: string; manageIMS: boolean }
+                  | { __typename: "Project"; id: string; manageIMS: boolean };
+          }
+        | { __typename: "IMSProjectTemplate"; id: string }
+        | { __typename: "IMSTemplate"; id: string }
+        | { __typename: "IMSUser"; id: string }
+        | { __typename: "IMSUserTemplate"; id: string }
+        | { __typename: "IncomingRelationTypeChangedEvent"; id: string }
+        | { __typename: "Interface"; id: string }
+        | { __typename: "InterfaceDefinition"; id: string }
+        | { __typename: "InterfacePart"; id: string }
+        | { __typename: "InterfacePartTemplate"; id: string }
+        | { __typename: "InterfaceSpecification"; id: string }
+        | { __typename: "InterfaceSpecificationDerivationCondition"; id: string }
+        | { __typename: "InterfaceSpecificationTemplate"; id: string }
+        | { __typename: "InterfaceSpecificationVersion"; id: string }
+        | { __typename: "InterfaceSpecificationVersionTemplate"; id: string }
+        | { __typename: "IntraComponentDependencyParticipant"; id: string }
+        | { __typename: "IntraComponentDependencySpecification"; id: string }
+        | { __typename: "IntraComponentDependencySpecificationType"; id: string }
+        | { __typename: "Issue"; id: string }
+        | { __typename: "IssueBoard"; id: string }
+        | { __typename: "IssueBoardColumn"; id: string }
+        | { __typename: "IssueBoardItem"; id: string }
+        | { __typename: "IssueComment"; id: string }
+        | { __typename: "IssuePriority"; id: string }
+        | { __typename: "IssueRelation"; id: string }
+        | { __typename: "IssueRelationType"; id: string }
+        | { __typename: "IssueState"; id: string }
+        | { __typename: "IssueTemplate"; id: string }
+        | { __typename: "IssueType"; id: string }
+        | { __typename: "Label"; id: string }
+        | { __typename: "LegalInformation"; id: string }
+        | { __typename: "OutgoingRelationTypeChangedEvent"; id: string }
+        | { __typename: "PriorityChangedEvent"; id: string }
+        | { __typename: "Project"; id: string }
+        | { __typename: "ProjectPermission"; id: string }
+        | { __typename: "RelatedByIssueEvent"; id: string }
+        | { __typename: "Relation"; id: string }
+        | { __typename: "RelationCondition"; id: string }
+        | { __typename: "RelationLayout"; id: string }
+        | { __typename: "RelationPartnerLayout"; id: string }
+        | { __typename: "RelationTemplate"; id: string }
+        | { __typename: "RemovedAffectedEntityEvent"; id: string }
+        | { __typename: "RemovedArtefactEvent"; id: string }
+        | { __typename: "RemovedAssignmentEvent"; id: string }
+        | { __typename: "RemovedFromPinnedIssuesEvent"; id: string }
+        | { __typename: "RemovedFromTrackableEvent"; id: string }
+        | { __typename: "RemovedIncomingRelationEvent"; id: string }
+        | { __typename: "RemovedLabelEvent"; id: string }
+        | { __typename: "RemovedOutgoingRelationEvent"; id: string }
+        | { __typename: "RemovedTemplatedFieldEvent"; id: string }
+        | { __typename: "StateChangedEvent"; id: string }
+        | { __typename: "StrokeStyle"; id: string }
+        | { __typename: "TemplateChangedEvent"; id: string }
+        | { __typename: "TemplatedFieldChangedEvent"; id: string }
+        | { __typename: "TitleChangedEvent"; id: string }
+        | { __typename: "TypeChangedEvent"; id: string }
+        | { __typename: "View"; id: string }
+        | null;
+};
+
+export type UpdateImsProjectSyncFieldMutationVariables = Exact<{
+    id: string;
+    name: string;
+    value?: any;
+}>;
+
+export type UpdateImsProjectSyncFieldMutation = {
+    __typename: "Mutation";
+    updateIMSProject: { __typename: "UpdateIMSProjectPayload"; imsProject: { __typename: "IMSProject"; id: string } };
+};
+
+export type GetImsSyncMappingsQueryVariables = Exact<{
+    id: string;
+}>;
+
+export type GetImsSyncMappingsQuery = {
+    __typename: "Query";
+    node:
+        | { __typename: "AddedAffectedEntityEvent"; id: string }
+        | { __typename: "AddedArtefactEvent"; id: string }
+        | { __typename: "AddedLabelEvent"; id: string }
+        | { __typename: "AddedToPinnedIssuesEvent"; id: string }
+        | { __typename: "AddedToTrackableEvent"; id: string }
+        | { __typename: "AggregatedIssue"; id: string }
+        | { __typename: "AggregatedIssueRelation"; id: string }
+        | { __typename: "Artefact"; id: string }
+        | { __typename: "ArtefactTemplate"; id: string }
+        | { __typename: "Assignment"; id: string }
+        | { __typename: "AssignmentType"; id: string }
+        | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Body"; id: string }
+        | { __typename: "Component"; id: string }
+        | { __typename: "ComponentPermission"; id: string }
+        | { __typename: "ComponentTemplate"; id: string }
+        | { __typename: "ComponentVersion"; id: string }
+        | { __typename: "ComponentVersionTemplate"; id: string }
+        | { __typename: "FillStyle"; id: string }
+        | { __typename: "GlobalPermission"; id: string }
+        | { __typename: "GropiusUser"; id: string }
+        | {
+              __typename: "IMS";
+              id: string;
+              projects: {
+                  __typename: "IMSProjectConnection";
+                  nodes: Array<{
+                      __typename: "IMSProject";
+                      id: string;
+                      name: string;
+                      templatedFields: Array<{ __typename: "JSONField"; name: string; value: any }>;
+                  }>;
+              };
+          }
+        | { __typename: "IMSIssue"; id: string }
+        | { __typename: "IMSIssueTemplate"; id: string }
+        | { __typename: "IMSPermission"; id: string }
+        | { __typename: "IMSProject"; id: string }
+        | { __typename: "IMSProjectTemplate"; id: string }
+        | { __typename: "IMSTemplate"; id: string }
+        | { __typename: "IMSUser"; id: string }
+        | { __typename: "IMSUserTemplate"; id: string }
+        | { __typename: "IncomingRelationTypeChangedEvent"; id: string }
+        | { __typename: "Interface"; id: string }
+        | { __typename: "InterfaceDefinition"; id: string }
+        | { __typename: "InterfacePart"; id: string }
+        | { __typename: "InterfacePartTemplate"; id: string }
+        | { __typename: "InterfaceSpecification"; id: string }
+        | { __typename: "InterfaceSpecificationDerivationCondition"; id: string }
+        | { __typename: "InterfaceSpecificationTemplate"; id: string }
+        | { __typename: "InterfaceSpecificationVersion"; id: string }
+        | { __typename: "InterfaceSpecificationVersionTemplate"; id: string }
+        | { __typename: "IntraComponentDependencyParticipant"; id: string }
+        | { __typename: "IntraComponentDependencySpecification"; id: string }
+        | { __typename: "IntraComponentDependencySpecificationType"; id: string }
+        | { __typename: "Issue"; id: string }
+        | { __typename: "IssueBoard"; id: string }
+        | { __typename: "IssueBoardColumn"; id: string }
+        | { __typename: "IssueBoardItem"; id: string }
+        | { __typename: "IssueComment"; id: string }
+        | { __typename: "IssuePriority"; id: string }
+        | { __typename: "IssueRelation"; id: string }
+        | { __typename: "IssueRelationType"; id: string }
+        | { __typename: "IssueState"; id: string }
+        | { __typename: "IssueTemplate"; id: string }
+        | { __typename: "IssueType"; id: string }
+        | { __typename: "Label"; id: string }
+        | { __typename: "LegalInformation"; id: string }
+        | { __typename: "OutgoingRelationTypeChangedEvent"; id: string }
+        | { __typename: "PriorityChangedEvent"; id: string }
+        | { __typename: "Project"; id: string }
+        | { __typename: "ProjectPermission"; id: string }
+        | { __typename: "RelatedByIssueEvent"; id: string }
+        | { __typename: "Relation"; id: string }
+        | { __typename: "RelationCondition"; id: string }
+        | { __typename: "RelationLayout"; id: string }
+        | { __typename: "RelationPartnerLayout"; id: string }
+        | { __typename: "RelationTemplate"; id: string }
+        | { __typename: "RemovedAffectedEntityEvent"; id: string }
+        | { __typename: "RemovedArtefactEvent"; id: string }
+        | { __typename: "RemovedAssignmentEvent"; id: string }
+        | { __typename: "RemovedFromPinnedIssuesEvent"; id: string }
+        | { __typename: "RemovedFromTrackableEvent"; id: string }
+        | { __typename: "RemovedIncomingRelationEvent"; id: string }
+        | { __typename: "RemovedLabelEvent"; id: string }
+        | { __typename: "RemovedOutgoingRelationEvent"; id: string }
+        | { __typename: "RemovedTemplatedFieldEvent"; id: string }
+        | { __typename: "StateChangedEvent"; id: string }
+        | { __typename: "StrokeStyle"; id: string }
+        | { __typename: "TemplateChangedEvent"; id: string }
+        | { __typename: "TemplatedFieldChangedEvent"; id: string }
+        | { __typename: "TitleChangedEvent"; id: string }
+        | { __typename: "TypeChangedEvent"; id: string }
+        | { __typename: "View"; id: string }
+        | null;
+};
+
+export type GetSyncIssueRefQueryVariables = Exact<{
+    id: string;
+}>;
+
+export type GetSyncIssueRefQuery = {
+    __typename: "Query";
+    node:
+        | { __typename: "AddedAffectedEntityEvent"; id: string }
+        | { __typename: "AddedArtefactEvent"; id: string }
+        | { __typename: "AddedLabelEvent"; id: string }
+        | { __typename: "AddedToPinnedIssuesEvent"; id: string }
+        | { __typename: "AddedToTrackableEvent"; id: string }
+        | { __typename: "AggregatedIssue"; id: string }
+        | { __typename: "AggregatedIssueRelation"; id: string }
+        | { __typename: "Artefact"; id: string }
+        | { __typename: "ArtefactTemplate"; id: string }
+        | { __typename: "Assignment"; id: string }
+        | { __typename: "AssignmentType"; id: string }
+        | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Body"; id: string }
+        | { __typename: "Component"; id: string }
+        | { __typename: "ComponentPermission"; id: string }
+        | { __typename: "ComponentTemplate"; id: string }
+        | { __typename: "ComponentVersion"; id: string }
+        | { __typename: "ComponentVersionTemplate"; id: string }
+        | { __typename: "FillStyle"; id: string }
+        | { __typename: "GlobalPermission"; id: string }
+        | { __typename: "GropiusUser"; id: string }
+        | { __typename: "IMS"; id: string }
+        | { __typename: "IMSIssue"; id: string }
+        | { __typename: "IMSIssueTemplate"; id: string }
+        | { __typename: "IMSPermission"; id: string }
+        | { __typename: "IMSProject"; id: string }
+        | { __typename: "IMSProjectTemplate"; id: string }
+        | { __typename: "IMSTemplate"; id: string }
+        | { __typename: "IMSUser"; id: string }
+        | { __typename: "IMSUserTemplate"; id: string }
+        | { __typename: "IncomingRelationTypeChangedEvent"; id: string }
+        | { __typename: "Interface"; id: string }
+        | { __typename: "InterfaceDefinition"; id: string }
+        | { __typename: "InterfacePart"; id: string }
+        | { __typename: "InterfacePartTemplate"; id: string }
+        | { __typename: "InterfaceSpecification"; id: string }
+        | { __typename: "InterfaceSpecificationDerivationCondition"; id: string }
+        | { __typename: "InterfaceSpecificationTemplate"; id: string }
+        | { __typename: "InterfaceSpecificationVersion"; id: string }
+        | { __typename: "InterfaceSpecificationVersionTemplate"; id: string }
+        | { __typename: "IntraComponentDependencyParticipant"; id: string }
+        | { __typename: "IntraComponentDependencySpecification"; id: string }
+        | { __typename: "IntraComponentDependencySpecificationType"; id: string }
+        | {
+              __typename: "Issue";
+              title: string;
+              id: string;
+              trackables: {
+                  __typename: "TrackableConnection";
+                  nodes: Array<{ __typename: "Component"; id: string } | { __typename: "Project"; id: string }>;
+              };
+          }
+        | { __typename: "IssueBoard"; id: string }
+        | { __typename: "IssueBoardColumn"; id: string }
+        | { __typename: "IssueBoardItem"; id: string }
+        | { __typename: "IssueComment"; id: string }
+        | { __typename: "IssuePriority"; id: string }
+        | { __typename: "IssueRelation"; id: string }
+        | { __typename: "IssueRelationType"; id: string }
+        | { __typename: "IssueState"; id: string }
+        | { __typename: "IssueTemplate"; id: string }
+        | { __typename: "IssueType"; id: string }
+        | { __typename: "Label"; id: string }
+        | { __typename: "LegalInformation"; id: string }
+        | { __typename: "OutgoingRelationTypeChangedEvent"; id: string }
+        | { __typename: "PriorityChangedEvent"; id: string }
+        | { __typename: "Project"; id: string }
+        | { __typename: "ProjectPermission"; id: string }
+        | { __typename: "RelatedByIssueEvent"; id: string }
+        | { __typename: "Relation"; id: string }
+        | { __typename: "RelationCondition"; id: string }
+        | { __typename: "RelationLayout"; id: string }
+        | { __typename: "RelationPartnerLayout"; id: string }
+        | { __typename: "RelationTemplate"; id: string }
+        | { __typename: "RemovedAffectedEntityEvent"; id: string }
+        | { __typename: "RemovedArtefactEvent"; id: string }
+        | { __typename: "RemovedAssignmentEvent"; id: string }
+        | { __typename: "RemovedFromPinnedIssuesEvent"; id: string }
+        | { __typename: "RemovedFromTrackableEvent"; id: string }
+        | { __typename: "RemovedIncomingRelationEvent"; id: string }
+        | { __typename: "RemovedLabelEvent"; id: string }
+        | { __typename: "RemovedOutgoingRelationEvent"; id: string }
+        | { __typename: "RemovedTemplatedFieldEvent"; id: string }
+        | { __typename: "StateChangedEvent"; id: string }
+        | { __typename: "StrokeStyle"; id: string }
+        | { __typename: "TemplateChangedEvent"; id: string }
+        | { __typename: "TemplatedFieldChangedEvent"; id: string }
+        | { __typename: "TitleChangedEvent"; id: string }
+        | { __typename: "TypeChangedEvent"; id: string }
+        | { __typename: "View"; id: string }
+        | null;
+};
+
+export type GetSyncIssueAssignmentsQueryVariables = Exact<{
+    id: string;
+}>;
+
+export type GetSyncIssueAssignmentsQuery = {
+    __typename: "Query";
+    node:
+        | { __typename: "AddedAffectedEntityEvent"; id: string }
+        | { __typename: "AddedArtefactEvent"; id: string }
+        | { __typename: "AddedLabelEvent"; id: string }
+        | { __typename: "AddedToPinnedIssuesEvent"; id: string }
+        | { __typename: "AddedToTrackableEvent"; id: string }
+        | { __typename: "AggregatedIssue"; id: string }
+        | { __typename: "AggregatedIssueRelation"; id: string }
+        | { __typename: "Artefact"; id: string }
+        | { __typename: "ArtefactTemplate"; id: string }
+        | { __typename: "Assignment"; id: string }
+        | { __typename: "AssignmentType"; id: string }
+        | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Body"; id: string }
+        | { __typename: "Component"; id: string }
+        | { __typename: "ComponentPermission"; id: string }
+        | { __typename: "ComponentTemplate"; id: string }
+        | { __typename: "ComponentVersion"; id: string }
+        | { __typename: "ComponentVersionTemplate"; id: string }
+        | { __typename: "FillStyle"; id: string }
+        | { __typename: "GlobalPermission"; id: string }
+        | { __typename: "GropiusUser"; id: string }
+        | { __typename: "IMS"; id: string }
+        | { __typename: "IMSIssue"; id: string }
+        | { __typename: "IMSIssueTemplate"; id: string }
+        | { __typename: "IMSPermission"; id: string }
+        | { __typename: "IMSProject"; id: string }
+        | { __typename: "IMSProjectTemplate"; id: string }
+        | { __typename: "IMSTemplate"; id: string }
+        | { __typename: "IMSUser"; id: string }
+        | { __typename: "IMSUserTemplate"; id: string }
+        | { __typename: "IncomingRelationTypeChangedEvent"; id: string }
+        | { __typename: "Interface"; id: string }
+        | { __typename: "InterfaceDefinition"; id: string }
+        | { __typename: "InterfacePart"; id: string }
+        | { __typename: "InterfacePartTemplate"; id: string }
+        | { __typename: "InterfaceSpecification"; id: string }
+        | { __typename: "InterfaceSpecificationDerivationCondition"; id: string }
+        | { __typename: "InterfaceSpecificationTemplate"; id: string }
+        | { __typename: "InterfaceSpecificationVersion"; id: string }
+        | { __typename: "InterfaceSpecificationVersionTemplate"; id: string }
+        | { __typename: "IntraComponentDependencyParticipant"; id: string }
+        | { __typename: "IntraComponentDependencySpecification"; id: string }
+        | { __typename: "IntraComponentDependencySpecificationType"; id: string }
+        | {
+              __typename: "Issue";
+              id: string;
+              assignments: {
+                  __typename: "AssignmentConnection";
+                  nodes: Array<{
+                      __typename: "Assignment";
+                      id: string;
+                      user:
+                          | { __typename: "GropiusUser"; id: string; displayName: string; username: string }
+                          | { __typename: "IMSUser"; id: string; displayName: string; username: string | null };
+                      type: { __typename: "AssignmentType"; id: string; name: string } | null;
+                  }>;
+              };
+          }
         | { __typename: "IssueBoard"; id: string }
         | { __typename: "IssueBoardColumn"; id: string }
         | { __typename: "IssueBoardItem"; id: string }
@@ -36674,71 +37849,6 @@ export const IssueSyncInfoFragmentDoc = {
         }
     ]
 } as unknown as DocumentNode<IssueSyncInfoFragment, unknown>;
-export const IssueSyncLinkInfoFragmentDoc = {
-    kind: "Document",
-    definitions: [
-        {
-            kind: "FragmentDefinition",
-            name: { kind: "Name", value: "IssueSyncLinkInfo" },
-            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IssueSyncLink" } },
-            selectionSet: {
-                kind: "SelectionSet",
-                selections: [
-                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
-                    { kind: "Field", name: { kind: "Name", value: "id" } },
-                    { kind: "Field", name: { kind: "Name", value: "kind" } },
-                    { kind: "Field", name: { kind: "Name", value: "nodeId" } },
-                    {
-                        kind: "Field",
-                        name: { kind: "Name", value: "imsProject" },
-                        selectionSet: {
-                            kind: "SelectionSet",
-                            selections: [
-                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
-                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
-                            ]
-                        }
-                    },
-                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
-                    { kind: "Field", name: { kind: "Name", value: "nativeNumber" } },
-                    { kind: "Field", name: { kind: "Name", value: "nativeUrl" } },
-                    { kind: "Field", name: { kind: "Name", value: "origin" } },
-                    { kind: "Field", name: { kind: "Name", value: "state" } },
-                    { kind: "Field", name: { kind: "Name", value: "trust" } },
-                    { kind: "Field", name: { kind: "Name", value: "owned" } },
-                    { kind: "Field", name: { kind: "Name", value: "decision" } },
-                    { kind: "Field", name: { kind: "Name", value: "hops" } },
-                    { kind: "Field", name: { kind: "Name", value: "lastSyncedAt" } }
-                ]
-            }
-        },
-        {
-            kind: "FragmentDefinition",
-            name: { kind: "Name", value: "SyncIMSProjectInfo" },
-            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
-            selectionSet: {
-                kind: "SelectionSet",
-                selections: [
-                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
-                    { kind: "Field", name: { kind: "Name", value: "id" } },
-                    { kind: "Field", name: { kind: "Name", value: "name" } },
-                    {
-                        kind: "Field",
-                        name: { kind: "Name", value: "ims" },
-                        selectionSet: {
-                            kind: "SelectionSet",
-                            selections: [
-                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
-                                { kind: "Field", name: { kind: "Name", value: "id" } },
-                                { kind: "Field", name: { kind: "Name", value: "name" } }
-                            ]
-                        }
-                    }
-                ]
-            }
-        }
-    ]
-} as unknown as DocumentNode<IssueSyncLinkInfoFragment, unknown>;
 export const SyncNotificationInfoFragmentDoc = {
     kind: "Document",
     definitions: [
@@ -36881,6 +37991,450 @@ export const SyncImsUserInfoFragmentDoc = {
         }
     ]
 } as unknown as DocumentNode<SyncImsUserInfoFragment, unknown>;
+export const IssueSyncLinkInfoFragmentDoc = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "IssueSyncLinkInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IssueSyncLink" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "nodeId" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "imsProject" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
+                            ]
+                        }
+                    },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeNumber" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeUrl" } },
+                    { kind: "Field", name: { kind: "Name", value: "origin" } },
+                    { kind: "Field", name: { kind: "Name", value: "state" } },
+                    { kind: "Field", name: { kind: "Name", value: "trust" } },
+                    { kind: "Field", name: { kind: "Name", value: "owned" } },
+                    { kind: "Field", name: { kind: "Name", value: "decision" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } },
+                    { kind: "Field", name: { kind: "Name", value: "lastSyncedAt" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<IssueSyncLinkInfoFragment, unknown>;
+export const IssueSyncLinkCohortInfoFragmentDoc = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "IssueSyncLinkCohortInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IssueSyncLink" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "FragmentSpread", name: { kind: "Name", value: "IssueSyncLinkInfo" } },
+                    { kind: "Field", name: { kind: "Name", value: "retiredFrom" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "IssueSyncLinkInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IssueSyncLink" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "nodeId" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "imsProject" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
+                            ]
+                        }
+                    },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeNumber" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeUrl" } },
+                    { kind: "Field", name: { kind: "Name", value: "origin" } },
+                    { kind: "Field", name: { kind: "Name", value: "state" } },
+                    { kind: "Field", name: { kind: "Name", value: "trust" } },
+                    { kind: "Field", name: { kind: "Name", value: "owned" } },
+                    { kind: "Field", name: { kind: "Name", value: "decision" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } },
+                    { kind: "Field", name: { kind: "Name", value: "lastSyncedAt" } }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<IssueSyncLinkCohortInfoFragment, unknown>;
+export const SyncScopeTrackableInfoFragmentDoc = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncScopeTrackableInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Trackable" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<SyncScopeTrackableInfoFragment, unknown>;
+export const SyncScopeInfoFragmentDoc = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncScopeInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "trackable" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncScopeTrackableInfo" } },
+                                {
+                                    kind: "Field",
+                                    alias: { kind: "Name", value: "manageIMS" },
+                                    name: { kind: "Name", value: "hasPermission" },
+                                    arguments: [
+                                        {
+                                            kind: "Argument",
+                                            name: { kind: "Name", value: "permission" },
+                                            value: { kind: "EnumValue", value: "MANAGE_IMS" }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "syncScope" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "first" },
+                                value: { kind: "IntValue", value: "500" }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "nodes" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            {
+                                                kind: "FragmentSpread",
+                                                name: { kind: "Name", value: "SyncScopeTrackableInfo" }
+                                            },
+                                            {
+                                                kind: "Field",
+                                                alias: { kind: "Name", value: "manageIMS" },
+                                                name: { kind: "Name", value: "hasPermission" },
+                                                arguments: [
+                                                    {
+                                                        kind: "Argument",
+                                                        name: { kind: "Name", value: "permission" },
+                                                        value: { kind: "EnumValue", value: "MANAGE_IMS" }
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                },
+                                { kind: "Field", name: { kind: "Name", value: "totalCount" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "syncScopeCandidates" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncScopeTrackableInfo" } },
+                                {
+                                    kind: "Field",
+                                    alias: { kind: "Name", value: "manageIMS" },
+                                    name: { kind: "Name", value: "hasPermission" },
+                                    arguments: [
+                                        {
+                                            kind: "Argument",
+                                            name: { kind: "Name", value: "permission" },
+                                            value: { kind: "EnumValue", value: "MANAGE_IMS" }
+                                        }
+                                    ]
+                                },
+                                {
+                                    kind: "Field",
+                                    alias: { kind: "Name", value: "exportIssues" },
+                                    name: { kind: "Name", value: "hasPermission" },
+                                    arguments: [
+                                        {
+                                            kind: "Argument",
+                                            name: { kind: "Name", value: "permission" },
+                                            value: { kind: "EnumValue", value: "EXPORT_ISSUES" }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncScopeTrackableInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Trackable" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<SyncScopeInfoFragment, unknown>;
+export const SyncCatalogInfoFragmentDoc = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncCatalogInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncCatalog" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "revision" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "templates" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } },
+                                { kind: "Field", name: { kind: "Name", value: "deprecated" } },
+                                { kind: "Field", name: { kind: "Name", value: "abstract" } },
+                                { kind: "Field", name: { kind: "Name", value: "inUse" } },
+                                { kind: "Field", name: { kind: "Name", value: "fieldSpecs" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "states" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "id" } },
+                                            { kind: "Field", name: { kind: "Name", value: "name" } },
+                                            { kind: "Field", name: { kind: "Name", value: "open" } }
+                                        ]
+                                    }
+                                },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "types" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "id" } },
+                                            { kind: "Field", name: { kind: "Name", value: "name" } }
+                                        ]
+                                    }
+                                },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "priorities" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "id" } },
+                                            { kind: "Field", name: { kind: "Name", value: "name" } },
+                                            { kind: "Field", name: { kind: "Name", value: "value" } }
+                                        ]
+                                    }
+                                },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "assignmentTypes" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "id" } },
+                                            { kind: "Field", name: { kind: "Name", value: "name" } }
+                                        ]
+                                    }
+                                },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "relationTypes" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "id" } },
+                                            { kind: "Field", name: { kind: "Name", value: "name" } },
+                                            { kind: "Field", name: { kind: "Name", value: "inverseName" } }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "trackables" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } },
+                                { kind: "Field", name: { kind: "Name", value: "kind" } },
+                                { kind: "Field", name: { kind: "Name", value: "primary" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "scopeCandidates" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } },
+                                { kind: "Field", name: { kind: "Name", value: "kind" } },
+                                { kind: "Field", name: { kind: "Name", value: "primary" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<SyncCatalogInfoFragment, unknown>;
+export const SyncActionInfoFragmentDoc = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncActionInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncAction" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "issueId" } },
+                    { kind: "Field", name: { kind: "Name", value: "args" } },
+                    { kind: "Field", name: { kind: "Name", value: "requestedById" } },
+                    { kind: "Field", name: { kind: "Name", value: "requestedAt" } },
+                    { kind: "Field", name: { kind: "Name", value: "state" } },
+                    { kind: "Field", name: { kind: "Name", value: "result" } },
+                    { kind: "Field", name: { kind: "Name", value: "completedAt" } }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<SyncActionInfoFragment, unknown>;
 export const AutocompleteTemplateInfoFragmentDoc = {
     kind: "Document",
     definitions: [
@@ -66301,6 +67855,144 @@ export const RemoveIssueStateFromBoardColumnDocument = {
         }
     ]
 } as unknown as DocumentNode<RemoveIssueStateFromBoardColumnMutation, RemoveIssueStateFromBoardColumnMutationVariables>;
+export const GetIssueSyncLinksCohortDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "query",
+            name: { kind: "Name", value: "getIssueSyncLinksCohort" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "node" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "id" },
+                                value: { kind: "Variable", name: { kind: "Name", value: "id" } }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                {
+                                    kind: "InlineFragment",
+                                    typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Issue" } },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            {
+                                                kind: "Field",
+                                                name: { kind: "Name", value: "syncLinks" },
+                                                selectionSet: {
+                                                    kind: "SelectionSet",
+                                                    selections: [
+                                                        { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                                        {
+                                                            kind: "FragmentSpread",
+                                                            name: { kind: "Name", value: "IssueSyncLinkCohortInfo" }
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "IssueSyncLinkInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IssueSyncLink" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "nodeId" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "imsProject" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
+                            ]
+                        }
+                    },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeNumber" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeUrl" } },
+                    { kind: "Field", name: { kind: "Name", value: "origin" } },
+                    { kind: "Field", name: { kind: "Name", value: "state" } },
+                    { kind: "Field", name: { kind: "Name", value: "trust" } },
+                    { kind: "Field", name: { kind: "Name", value: "owned" } },
+                    { kind: "Field", name: { kind: "Name", value: "decision" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } },
+                    { kind: "Field", name: { kind: "Name", value: "lastSyncedAt" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "IssueSyncLinkCohortInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IssueSyncLink" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "FragmentSpread", name: { kind: "Name", value: "IssueSyncLinkInfo" } },
+                    { kind: "Field", name: { kind: "Name", value: "retiredFrom" } }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<GetIssueSyncLinksCohortQuery, GetIssueSyncLinksCohortQueryVariables>;
 export const GetIssueSyncLinksDocument = {
     kind: "Document",
     definitions: [
@@ -67261,6 +68953,1532 @@ export const GetImsProjectLastNotificationDocument = {
         }
     ]
 } as unknown as DocumentNode<GetImsProjectLastNotificationQuery, GetImsProjectLastNotificationQueryVariables>;
+export const GetImsProjectSyncReportDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "query",
+            name: { kind: "Name", value: "getIMSProjectSyncReport" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "node" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "id" },
+                                value: { kind: "Variable", name: { kind: "Name", value: "id" } }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                {
+                                    kind: "InlineFragment",
+                                    typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "syncReport" } }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<GetImsProjectSyncReportQuery, GetImsProjectSyncReportQueryVariables>;
+export const GetImsProjectSyncScopeDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "query",
+            name: { kind: "Name", value: "getIMSProjectSyncScope" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "node" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "id" },
+                                value: { kind: "Variable", name: { kind: "Name", value: "id" } }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                {
+                                    kind: "InlineFragment",
+                                    typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "FragmentSpread", name: { kind: "Name", value: "SyncScopeInfo" } }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncScopeTrackableInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Trackable" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncScopeInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "trackable" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncScopeTrackableInfo" } },
+                                {
+                                    kind: "Field",
+                                    alias: { kind: "Name", value: "manageIMS" },
+                                    name: { kind: "Name", value: "hasPermission" },
+                                    arguments: [
+                                        {
+                                            kind: "Argument",
+                                            name: { kind: "Name", value: "permission" },
+                                            value: { kind: "EnumValue", value: "MANAGE_IMS" }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "syncScope" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "first" },
+                                value: { kind: "IntValue", value: "500" }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "nodes" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            {
+                                                kind: "FragmentSpread",
+                                                name: { kind: "Name", value: "SyncScopeTrackableInfo" }
+                                            },
+                                            {
+                                                kind: "Field",
+                                                alias: { kind: "Name", value: "manageIMS" },
+                                                name: { kind: "Name", value: "hasPermission" },
+                                                arguments: [
+                                                    {
+                                                        kind: "Argument",
+                                                        name: { kind: "Name", value: "permission" },
+                                                        value: { kind: "EnumValue", value: "MANAGE_IMS" }
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                },
+                                { kind: "Field", name: { kind: "Name", value: "totalCount" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "syncScopeCandidates" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncScopeTrackableInfo" } },
+                                {
+                                    kind: "Field",
+                                    alias: { kind: "Name", value: "manageIMS" },
+                                    name: { kind: "Name", value: "hasPermission" },
+                                    arguments: [
+                                        {
+                                            kind: "Argument",
+                                            name: { kind: "Name", value: "permission" },
+                                            value: { kind: "EnumValue", value: "MANAGE_IMS" }
+                                        }
+                                    ]
+                                },
+                                {
+                                    kind: "Field",
+                                    alias: { kind: "Name", value: "exportIssues" },
+                                    name: { kind: "Name", value: "hasPermission" },
+                                    arguments: [
+                                        {
+                                            kind: "Argument",
+                                            name: { kind: "Name", value: "permission" },
+                                            value: { kind: "EnumValue", value: "EXPORT_ISSUES" }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<GetImsProjectSyncScopeQuery, GetImsProjectSyncScopeQueryVariables>;
+export const GetImsProjectSyncCatalogDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "query",
+            name: { kind: "Name", value: "getIMSProjectSyncCatalog" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "node" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "id" },
+                                value: { kind: "Variable", name: { kind: "Name", value: "id" } }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                {
+                                    kind: "InlineFragment",
+                                    typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            {
+                                                kind: "Field",
+                                                name: { kind: "Name", value: "syncCatalog" },
+                                                selectionSet: {
+                                                    kind: "SelectionSet",
+                                                    selections: [
+                                                        { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                                        {
+                                                            kind: "FragmentSpread",
+                                                            name: { kind: "Name", value: "SyncCatalogInfo" }
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncCatalogInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncCatalog" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "revision" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "templates" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } },
+                                { kind: "Field", name: { kind: "Name", value: "deprecated" } },
+                                { kind: "Field", name: { kind: "Name", value: "abstract" } },
+                                { kind: "Field", name: { kind: "Name", value: "inUse" } },
+                                { kind: "Field", name: { kind: "Name", value: "fieldSpecs" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "states" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "id" } },
+                                            { kind: "Field", name: { kind: "Name", value: "name" } },
+                                            { kind: "Field", name: { kind: "Name", value: "open" } }
+                                        ]
+                                    }
+                                },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "types" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "id" } },
+                                            { kind: "Field", name: { kind: "Name", value: "name" } }
+                                        ]
+                                    }
+                                },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "priorities" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "id" } },
+                                            { kind: "Field", name: { kind: "Name", value: "name" } },
+                                            { kind: "Field", name: { kind: "Name", value: "value" } }
+                                        ]
+                                    }
+                                },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "assignmentTypes" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "id" } },
+                                            { kind: "Field", name: { kind: "Name", value: "name" } }
+                                        ]
+                                    }
+                                },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "relationTypes" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "id" } },
+                                            { kind: "Field", name: { kind: "Name", value: "name" } },
+                                            { kind: "Field", name: { kind: "Name", value: "inverseName" } }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "trackables" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } },
+                                { kind: "Field", name: { kind: "Name", value: "kind" } },
+                                { kind: "Field", name: { kind: "Name", value: "primary" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "scopeCandidates" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } },
+                                { kind: "Field", name: { kind: "Name", value: "kind" } },
+                                { kind: "Field", name: { kind: "Name", value: "primary" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<GetImsProjectSyncCatalogQuery, GetImsProjectSyncCatalogQueryVariables>;
+export const GetImsProjectSyncActionsDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "query",
+            name: { kind: "Name", value: "getIMSProjectSyncActions" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                },
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "includeDone" } },
+                    type: { kind: "NamedType", name: { kind: "Name", value: "Boolean" } }
+                },
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "first" } },
+                    type: { kind: "NamedType", name: { kind: "Name", value: "Int" } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "node" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "id" },
+                                value: { kind: "Variable", name: { kind: "Name", value: "id" } }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                {
+                                    kind: "InlineFragment",
+                                    typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            {
+                                                kind: "Field",
+                                                name: { kind: "Name", value: "syncActions" },
+                                                arguments: [
+                                                    {
+                                                        kind: "Argument",
+                                                        name: { kind: "Name", value: "includeDone" },
+                                                        value: {
+                                                            kind: "Variable",
+                                                            name: { kind: "Name", value: "includeDone" }
+                                                        }
+                                                    },
+                                                    {
+                                                        kind: "Argument",
+                                                        name: { kind: "Name", value: "first" },
+                                                        value: {
+                                                            kind: "Variable",
+                                                            name: { kind: "Name", value: "first" }
+                                                        }
+                                                    }
+                                                ],
+                                                selectionSet: {
+                                                    kind: "SelectionSet",
+                                                    selections: [
+                                                        { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                                        {
+                                                            kind: "FragmentSpread",
+                                                            name: { kind: "Name", value: "SyncActionInfo" }
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncActionInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncAction" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "issueId" } },
+                    { kind: "Field", name: { kind: "Name", value: "args" } },
+                    { kind: "Field", name: { kind: "Name", value: "requestedById" } },
+                    { kind: "Field", name: { kind: "Name", value: "requestedAt" } },
+                    { kind: "Field", name: { kind: "Name", value: "state" } },
+                    { kind: "Field", name: { kind: "Name", value: "result" } },
+                    { kind: "Field", name: { kind: "Name", value: "completedAt" } }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<GetImsProjectSyncActionsQuery, GetImsProjectSyncActionsQueryVariables>;
+export const AddTrackableToSyncScopeDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "mutation",
+            name: { kind: "Name", value: "addTrackableToSyncScope" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "imsProject" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                },
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "trackable" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "addTrackableToSyncScope" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "input" },
+                                value: {
+                                    kind: "ObjectValue",
+                                    fields: [
+                                        {
+                                            kind: "ObjectField",
+                                            name: { kind: "Name", value: "imsProject" },
+                                            value: { kind: "Variable", name: { kind: "Name", value: "imsProject" } }
+                                        },
+                                        {
+                                            kind: "ObjectField",
+                                            name: { kind: "Name", value: "trackable" },
+                                            value: { kind: "Variable", name: { kind: "Name", value: "trackable" } }
+                                        }
+                                    ]
+                                }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "imsProject" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "id" } }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<AddTrackableToSyncScopeMutation, AddTrackableToSyncScopeMutationVariables>;
+export const RemoveTrackableFromSyncScopeDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "mutation",
+            name: { kind: "Name", value: "removeTrackableFromSyncScope" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "imsProject" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                },
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "trackable" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "removeTrackableFromSyncScope" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "input" },
+                                value: {
+                                    kind: "ObjectValue",
+                                    fields: [
+                                        {
+                                            kind: "ObjectField",
+                                            name: { kind: "Name", value: "imsProject" },
+                                            value: { kind: "Variable", name: { kind: "Name", value: "imsProject" } }
+                                        },
+                                        {
+                                            kind: "ObjectField",
+                                            name: { kind: "Name", value: "trackable" },
+                                            value: { kind: "Variable", name: { kind: "Name", value: "trackable" } }
+                                        }
+                                    ]
+                                }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "imsProject" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "id" } }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<RemoveTrackableFromSyncScopeMutation, RemoveTrackableFromSyncScopeMutationVariables>;
+export const RequestSyncActionDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "mutation",
+            name: { kind: "Name", value: "requestSyncAction" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "imsProject" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                },
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "kind" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "String" } } }
+                },
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "issue" } },
+                    type: { kind: "NamedType", name: { kind: "Name", value: "ID" } }
+                },
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "args" } },
+                    type: { kind: "NamedType", name: { kind: "Name", value: "JSON" } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "requestSyncAction" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "input" },
+                                value: {
+                                    kind: "ObjectValue",
+                                    fields: [
+                                        {
+                                            kind: "ObjectField",
+                                            name: { kind: "Name", value: "imsProject" },
+                                            value: { kind: "Variable", name: { kind: "Name", value: "imsProject" } }
+                                        },
+                                        {
+                                            kind: "ObjectField",
+                                            name: { kind: "Name", value: "kind" },
+                                            value: { kind: "Variable", name: { kind: "Name", value: "kind" } }
+                                        },
+                                        {
+                                            kind: "ObjectField",
+                                            name: { kind: "Name", value: "issue" },
+                                            value: { kind: "Variable", name: { kind: "Name", value: "issue" } }
+                                        },
+                                        {
+                                            kind: "ObjectField",
+                                            name: { kind: "Name", value: "args" },
+                                            value: { kind: "Variable", name: { kind: "Name", value: "args" } }
+                                        }
+                                    ]
+                                }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "syncAction" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "FragmentSpread", name: { kind: "Name", value: "SyncActionInfo" } }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncActionInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncAction" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "issueId" } },
+                    { kind: "Field", name: { kind: "Name", value: "args" } },
+                    { kind: "Field", name: { kind: "Name", value: "requestedById" } },
+                    { kind: "Field", name: { kind: "Name", value: "requestedAt" } },
+                    { kind: "Field", name: { kind: "Name", value: "state" } },
+                    { kind: "Field", name: { kind: "Name", value: "result" } },
+                    { kind: "Field", name: { kind: "Name", value: "completedAt" } }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<RequestSyncActionMutation, RequestSyncActionMutationVariables>;
+export const CancelSyncActionDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "mutation",
+            name: { kind: "Name", value: "cancelSyncAction" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "String" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "cancelSyncAction" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "input" },
+                                value: {
+                                    kind: "ObjectValue",
+                                    fields: [
+                                        {
+                                            kind: "ObjectField",
+                                            name: { kind: "Name", value: "id" },
+                                            value: { kind: "Variable", name: { kind: "Name", value: "id" } }
+                                        }
+                                    ]
+                                }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "syncAction" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "FragmentSpread", name: { kind: "Name", value: "SyncActionInfo" } }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncActionInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncAction" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "issueId" } },
+                    { kind: "Field", name: { kind: "Name", value: "args" } },
+                    { kind: "Field", name: { kind: "Name", value: "requestedById" } },
+                    { kind: "Field", name: { kind: "Name", value: "requestedAt" } },
+                    { kind: "Field", name: { kind: "Name", value: "state" } },
+                    { kind: "Field", name: { kind: "Name", value: "result" } },
+                    { kind: "Field", name: { kind: "Name", value: "completedAt" } }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<CancelSyncActionMutation, CancelSyncActionMutationVariables>;
+export const GetImsProjectSyncFieldsDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "query",
+            name: { kind: "Name", value: "getIMSProjectSyncFields" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "node" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "id" },
+                                value: { kind: "Variable", name: { kind: "Name", value: "id" } }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                {
+                                    kind: "InlineFragment",
+                                    typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "name" } },
+                                            {
+                                                kind: "Field",
+                                                name: { kind: "Name", value: "templatedFields" },
+                                                arguments: [
+                                                    {
+                                                        kind: "Argument",
+                                                        name: { kind: "Name", value: "names" },
+                                                        value: {
+                                                            kind: "ListValue",
+                                                            values: [
+                                                                {
+                                                                    kind: "StringValue",
+                                                                    value: "sync-mapping",
+                                                                    block: false
+                                                                },
+                                                                {
+                                                                    kind: "StringValue",
+                                                                    value: "sync-policy",
+                                                                    block: false
+                                                                }
+                                                            ]
+                                                        }
+                                                    }
+                                                ],
+                                                selectionSet: {
+                                                    kind: "SelectionSet",
+                                                    selections: [
+                                                        { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                                        { kind: "Field", name: { kind: "Name", value: "name" } },
+                                                        { kind: "Field", name: { kind: "Name", value: "value" } }
+                                                    ]
+                                                }
+                                            },
+                                            {
+                                                kind: "Field",
+                                                name: { kind: "Name", value: "template" },
+                                                selectionSet: {
+                                                    kind: "SelectionSet",
+                                                    selections: [
+                                                        { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                                        {
+                                                            kind: "Field",
+                                                            name: {
+                                                                kind: "Name",
+                                                                value: "templateFieldSpecifications"
+                                                            },
+                                                            selectionSet: {
+                                                                kind: "SelectionSet",
+                                                                selections: [
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: { kind: "Name", value: "__typename" }
+                                                                    },
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: { kind: "Name", value: "name" }
+                                                                    },
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: { kind: "Name", value: "value" }
+                                                                    }
+                                                                ]
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            },
+                                            {
+                                                kind: "Field",
+                                                name: { kind: "Name", value: "ims" },
+                                                selectionSet: {
+                                                    kind: "SelectionSet",
+                                                    selections: [
+                                                        { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                                        { kind: "Field", name: { kind: "Name", value: "id" } },
+                                                        {
+                                                            kind: "Field",
+                                                            alias: { kind: "Name", value: "syncTrackables" },
+                                                            name: { kind: "Name", value: "hasPermission" },
+                                                            arguments: [
+                                                                {
+                                                                    kind: "Argument",
+                                                                    name: { kind: "Name", value: "permission" },
+                                                                    value: {
+                                                                        kind: "EnumValue",
+                                                                        value: "SYNC_TRACKABLES"
+                                                                    }
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            kind: "Field",
+                                                            alias: { kind: "Name", value: "admin" },
+                                                            name: { kind: "Name", value: "hasPermission" },
+                                                            arguments: [
+                                                                {
+                                                                    kind: "Argument",
+                                                                    name: { kind: "Name", value: "permission" },
+                                                                    value: { kind: "EnumValue", value: "ADMIN" }
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            },
+                                            {
+                                                kind: "Field",
+                                                name: { kind: "Name", value: "trackable" },
+                                                selectionSet: {
+                                                    kind: "SelectionSet",
+                                                    selections: [
+                                                        { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                                        { kind: "Field", name: { kind: "Name", value: "id" } },
+                                                        {
+                                                            kind: "Field",
+                                                            alias: { kind: "Name", value: "manageIMS" },
+                                                            name: { kind: "Name", value: "hasPermission" },
+                                                            arguments: [
+                                                                {
+                                                                    kind: "Argument",
+                                                                    name: { kind: "Name", value: "permission" },
+                                                                    value: { kind: "EnumValue", value: "MANAGE_IMS" }
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<GetImsProjectSyncFieldsQuery, GetImsProjectSyncFieldsQueryVariables>;
+export const UpdateImsProjectSyncFieldDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "mutation",
+            name: { kind: "Name", value: "updateIMSProjectSyncField" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                },
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "name" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "String" } } }
+                },
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "value" } },
+                    type: { kind: "NamedType", name: { kind: "Name", value: "JSON" } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "updateIMSProject" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "input" },
+                                value: {
+                                    kind: "ObjectValue",
+                                    fields: [
+                                        {
+                                            kind: "ObjectField",
+                                            name: { kind: "Name", value: "id" },
+                                            value: { kind: "Variable", name: { kind: "Name", value: "id" } }
+                                        },
+                                        {
+                                            kind: "ObjectField",
+                                            name: { kind: "Name", value: "templatedFields" },
+                                            value: {
+                                                kind: "ListValue",
+                                                values: [
+                                                    {
+                                                        kind: "ObjectValue",
+                                                        fields: [
+                                                            {
+                                                                kind: "ObjectField",
+                                                                name: { kind: "Name", value: "name" },
+                                                                value: {
+                                                                    kind: "Variable",
+                                                                    name: { kind: "Name", value: "name" }
+                                                                }
+                                                            },
+                                                            {
+                                                                kind: "ObjectField",
+                                                                name: { kind: "Name", value: "value" },
+                                                                value: {
+                                                                    kind: "Variable",
+                                                                    name: { kind: "Name", value: "value" }
+                                                                }
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "imsProject" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "id" } }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<UpdateImsProjectSyncFieldMutation, UpdateImsProjectSyncFieldMutationVariables>;
+export const GetImsSyncMappingsDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "query",
+            name: { kind: "Name", value: "getIMSSyncMappings" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "node" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "id" },
+                                value: { kind: "Variable", name: { kind: "Name", value: "id" } }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                {
+                                    kind: "InlineFragment",
+                                    typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMS" } },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            {
+                                                kind: "Field",
+                                                name: { kind: "Name", value: "projects" },
+                                                arguments: [
+                                                    {
+                                                        kind: "Argument",
+                                                        name: { kind: "Name", value: "first" },
+                                                        value: { kind: "IntValue", value: "200" }
+                                                    },
+                                                    {
+                                                        kind: "Argument",
+                                                        name: { kind: "Name", value: "orderBy" },
+                                                        value: {
+                                                            kind: "ObjectValue",
+                                                            fields: [
+                                                                {
+                                                                    kind: "ObjectField",
+                                                                    name: { kind: "Name", value: "field" },
+                                                                    value: { kind: "EnumValue", value: "NAME" }
+                                                                }
+                                                            ]
+                                                        }
+                                                    }
+                                                ],
+                                                selectionSet: {
+                                                    kind: "SelectionSet",
+                                                    selections: [
+                                                        { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                                        {
+                                                            kind: "Field",
+                                                            name: { kind: "Name", value: "nodes" },
+                                                            selectionSet: {
+                                                                kind: "SelectionSet",
+                                                                selections: [
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: { kind: "Name", value: "__typename" }
+                                                                    },
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: { kind: "Name", value: "id" }
+                                                                    },
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: { kind: "Name", value: "name" }
+                                                                    },
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: {
+                                                                            kind: "Name",
+                                                                            value: "templatedFields"
+                                                                        },
+                                                                        arguments: [
+                                                                            {
+                                                                                kind: "Argument",
+                                                                                name: { kind: "Name", value: "names" },
+                                                                                value: {
+                                                                                    kind: "ListValue",
+                                                                                    values: [
+                                                                                        {
+                                                                                            kind: "StringValue",
+                                                                                            value: "sync-mapping",
+                                                                                            block: false
+                                                                                        }
+                                                                                    ]
+                                                                                }
+                                                                            }
+                                                                        ],
+                                                                        selectionSet: {
+                                                                            kind: "SelectionSet",
+                                                                            selections: [
+                                                                                {
+                                                                                    kind: "Field",
+                                                                                    name: {
+                                                                                        kind: "Name",
+                                                                                        value: "__typename"
+                                                                                    }
+                                                                                },
+                                                                                {
+                                                                                    kind: "Field",
+                                                                                    name: {
+                                                                                        kind: "Name",
+                                                                                        value: "name"
+                                                                                    }
+                                                                                },
+                                                                                {
+                                                                                    kind: "Field",
+                                                                                    name: {
+                                                                                        kind: "Name",
+                                                                                        value: "value"
+                                                                                    }
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    }
+                                                                ]
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<GetImsSyncMappingsQuery, GetImsSyncMappingsQueryVariables>;
+export const GetSyncIssueRefDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "query",
+            name: { kind: "Name", value: "getSyncIssueRef" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "node" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "id" },
+                                value: { kind: "Variable", name: { kind: "Name", value: "id" } }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                {
+                                    kind: "InlineFragment",
+                                    typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Issue" } },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "title" } },
+                                            {
+                                                kind: "Field",
+                                                name: { kind: "Name", value: "trackables" },
+                                                arguments: [
+                                                    {
+                                                        kind: "Argument",
+                                                        name: { kind: "Name", value: "first" },
+                                                        value: { kind: "IntValue", value: "1" }
+                                                    }
+                                                ],
+                                                selectionSet: {
+                                                    kind: "SelectionSet",
+                                                    selections: [
+                                                        { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                                        {
+                                                            kind: "Field",
+                                                            name: { kind: "Name", value: "nodes" },
+                                                            selectionSet: {
+                                                                kind: "SelectionSet",
+                                                                selections: [
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: { kind: "Name", value: "__typename" }
+                                                                    },
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: { kind: "Name", value: "id" }
+                                                                    }
+                                                                ]
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<GetSyncIssueRefQuery, GetSyncIssueRefQueryVariables>;
+export const GetSyncIssueAssignmentsDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "query",
+            name: { kind: "Name", value: "getSyncIssueAssignments" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "node" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "id" },
+                                value: { kind: "Variable", name: { kind: "Name", value: "id" } }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                {
+                                    kind: "InlineFragment",
+                                    typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Issue" } },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            {
+                                                kind: "Field",
+                                                name: { kind: "Name", value: "assignments" },
+                                                arguments: [
+                                                    {
+                                                        kind: "Argument",
+                                                        name: { kind: "Name", value: "first" },
+                                                        value: { kind: "IntValue", value: "100" }
+                                                    }
+                                                ],
+                                                selectionSet: {
+                                                    kind: "SelectionSet",
+                                                    selections: [
+                                                        { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                                        {
+                                                            kind: "Field",
+                                                            name: { kind: "Name", value: "nodes" },
+                                                            selectionSet: {
+                                                                kind: "SelectionSet",
+                                                                selections: [
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: { kind: "Name", value: "__typename" }
+                                                                    },
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: { kind: "Name", value: "id" }
+                                                                    },
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: { kind: "Name", value: "user" },
+                                                                        selectionSet: {
+                                                                            kind: "SelectionSet",
+                                                                            selections: [
+                                                                                {
+                                                                                    kind: "Field",
+                                                                                    name: {
+                                                                                        kind: "Name",
+                                                                                        value: "__typename"
+                                                                                    }
+                                                                                },
+                                                                                {
+                                                                                    kind: "Field",
+                                                                                    name: { kind: "Name", value: "id" }
+                                                                                },
+                                                                                {
+                                                                                    kind: "Field",
+                                                                                    name: {
+                                                                                        kind: "Name",
+                                                                                        value: "displayName"
+                                                                                    }
+                                                                                },
+                                                                                {
+                                                                                    kind: "Field",
+                                                                                    name: {
+                                                                                        kind: "Name",
+                                                                                        value: "username"
+                                                                                    }
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: { kind: "Name", value: "type" },
+                                                                        selectionSet: {
+                                                                            kind: "SelectionSet",
+                                                                            selections: [
+                                                                                {
+                                                                                    kind: "Field",
+                                                                                    name: {
+                                                                                        kind: "Name",
+                                                                                        value: "__typename"
+                                                                                    }
+                                                                                },
+                                                                                {
+                                                                                    kind: "Field",
+                                                                                    name: { kind: "Name", value: "id" }
+                                                                                },
+                                                                                {
+                                                                                    kind: "Field",
+                                                                                    name: {
+                                                                                        kind: "Name",
+                                                                                        value: "name"
+                                                                                    }
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    }
+                                                                ]
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<GetSyncIssueAssignmentsQuery, GetSyncIssueAssignmentsQueryVariables>;
 export const GetIssueTemplateListDocument = {
     kind: "Document",
     definitions: [
