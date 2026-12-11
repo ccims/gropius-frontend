@@ -10,6 +10,7 @@ import { test } from "node:test";
 import {
     buildPreset,
     effectiveMapping,
+    fillKeyTable,
     labelName,
     mappingLabels,
     mappingPresets,
@@ -22,6 +23,7 @@ import {
     type MappingCatalog,
     type MappingContext
 } from "../syncMapping";
+import { sha256Hex } from "../sha256";
 
 const fixtures = process.env.SYNC_TEST_FIXTURES ?? "src/util/sync/__tests__/fixtures";
 
@@ -234,9 +236,10 @@ test("GitLab Premium variant: weight and scoped labels need the capabilities", (
     assert.ok(labels.some((l) => l.label == "workflow::doing"));
     const free = check(stored, { catalog: cohortCatalog, capabilities: gitlabFree });
     assert.deepEqual(codes(free.errors), [
-        "CAPABILITY_MISSING /templates/policies/tpl-task/enumFields/Effort estimate/native/field"
+        "CARRIER_UNSUPPORTED /templates/policies/tpl-task/enumFields/Effort estimate/native",
+        "CARRIER_UNSUPPORTED /vocabulary/state/labelStyle"
     ]);
-    assert.deepEqual(codes(free.warnings), ["CAPABILITY_MISSING /vocabulary/state/labelStyle"]);
+    assert.deepEqual(codes(free.warnings), []);
 });
 
 test("Gitea multi-repo (§3, expanded) is valid; RELATES-only rules degrade with a warning", () => {
@@ -246,7 +249,8 @@ test("Gitea multi-repo (§3, expanded) is valid; RELATES-only rules degrade with
         capabilities: gitea
     });
     assert.deepEqual(result.errors, []);
-    assert.deepEqual(result.warnings, []);
+    // the bug template is in use but has no policy in §3
+    assert.deepEqual(codes(result.warnings), ["TEMPLATE_UNMAPPED /templates/policies"]);
     const labels = mappingLabels(result.profile, { catalog: cohortCatalog, capabilities: gitea }).map((l) => l.label);
     assert.ok(labels.includes("status/doing"));
     assert.ok(labels.includes("kind/task"));
@@ -254,7 +258,11 @@ test("Gitea multi-repo (§3, expanded) is valid; RELATES-only rules degrade with
     // a path segment "0" on an array replaces the entry like an object key would
     assert.equal(relates.relations.byType[0].native, "RELATES");
     const degraded = check(relates, { catalog: cohortCatalog, capabilities: gitea });
-    assert.deepEqual(codes(degraded.warnings), ["CAPABILITY_MISSING /relations/byType/0/native"]);
+    assert.deepEqual(codes(degraded.warnings), [
+        "TEMPLATE_UNMAPPED /templates/policies",
+        "RELATIONS_DEGRADED /relations/byType/0/native",
+        "RELATION_RULE_INVALID /relations/byType/0/reverse"
+    ]);
 });
 
 test("legacy conversion (§4) is valid with automatic state labels plus a doing bucket", () => {
@@ -277,34 +285,34 @@ test("legacy conversion (§4) is valid with automatic state labels plus a doing 
     // with the full enum of the field the labels do not cover XS, L, XL
     const full = check(example("4-legacy-converted.json"), { catalog: cohortCatalog });
     assert.deepEqual(codes(full.errors), [
-        "ENUM_NOT_COVERED /templates/policies/tpl-task/enumFields/Effort estimate/labels"
+        "ENUM_MAPPING_INCOMPLETE /templates/policies/tpl-task/enumFields/Effort estimate/labels"
     ]);
 });
 
-test("workflow rules: mixed buckets, missing defaults, open/closed defaults", () => {
+test("workflow rules (BUCKET_INVALID): mixed buckets, missing defaults, open/closed defaults", () => {
     const base = example("2-gitlab-monorepo.json");
     const mixed = withMappingValue(base, ["templates", "policies", "tpl-task", "stateBuckets", "st-done"], "doing");
     const mixedResult = check(mixed, { catalog: cohortCatalog });
-    assert.ok(codes(mixedResult.errors).includes("BUCKET_MIXED /templates/policies/tpl-task/stateBuckets"));
+    assert.ok(codes(mixedResult.errors).includes("BUCKET_INVALID /templates/policies/tpl-task/stateBuckets"));
 
     const noDefault = withoutMappingValue(base, ["templates", "policies", "tpl-task", "bucketDefaults", "doing"]);
     assert.ok(
         codes(check(noDefault, { catalog: cohortCatalog }).errors).includes(
-            "BUCKET_DEFAULT_MISSING /templates/policies/tpl-task/bucketDefaults"
+            "BUCKET_INVALID /templates/policies/tpl-task/bucketDefaults"
         )
     );
 
     const unmapped = withoutMappingValue(base, ["templates", "policies", "tpl-task", "stateBuckets", "st-review"]);
     assert.ok(
         codes(check(unmapped, { catalog: cohortCatalog }).errors).includes(
-            "STATE_UNMAPPED /templates/policies/tpl-task/stateBuckets"
+            "BUCKET_INVALID /templates/policies/tpl-task/stateBuckets"
         )
     );
 
     const closedOpen = withMappingValue(base, ["templates", "policies", "tpl-bug", "closedState"], "st-b-open");
     assert.ok(
         codes(check(closedOpen, { catalog: cohortCatalog }).errors).includes(
-            "STATE_OPEN_MISMATCH /templates/policies/tpl-bug/closedState"
+            "BUCKET_INVALID /templates/policies/tpl-bug/closedState"
         )
     );
 });
@@ -315,11 +323,10 @@ test("prefixes, aliases and label limits", () => {
     assert.ok(codes(check(overlap, {}).errors).includes("PREFIX_OVERLAP /vocabulary/type/prefix"));
 
     const duplicate = withMappingValue(base, ["routing", "components", "aliases", "cmp-docs"], "app");
-    assert.ok(
-        codes(check(duplicate, { catalog: cohortCatalog }).errors).includes(
-            "ALIAS_DUPLICATE /routing/components/aliases/cmp-docs"
-        )
-    );
+    assert.deepEqual(codes(check(duplicate, { catalog: cohortCatalog }).errors), [
+        "ALIAS_COLLISION /routing/components/aliases",
+        "LABEL_COLLISION /routing/components/aliases/cmp-docs"
+    ]);
 
     const collision = withMappingValue(base, ["vocabulary", "type", "aliases", "ty-task"], "defect");
     assert.ok(
@@ -339,7 +346,7 @@ test("prefixes, aliases and label limits", () => {
     const comma = withMappingValue(base, ["routing", "components", "aliases", "cmp-app"], "a,b");
     assert.ok(
         codes(check(comma, { catalog: cohortCatalog, capabilities: gitlabFree }).errors).includes(
-            "LABEL_FORBIDDEN_CHAR /routing/components/aliases/cmp-app"
+            "LABEL_INVALID /routing/components/aliases/cmp-app"
         )
     );
 });
@@ -348,11 +355,46 @@ test("label names and keys", () => {
     assert.equal(slugKey("In Progress"), "in-progress");
     assert.equal(slugKey("  Ünit / Tests!! "), "unit-tests");
     assert.equal(slugKey("***"), "x");
+    assert.equal(slugKey("***", "state"), "state");
+    assert.equal(slugKey("a--b"), "a--b");
     assert.equal(slugKey("a".repeat(50)).length, 40);
     assert.equal(labelName("workflow/", "doing"), "workflow/doing");
     assert.equal(labelName("workflow/", "doing", "SCOPED", "DOUBLE_COLON"), "workflow::doing");
+    assert.equal(labelName("workflow::", "doing", "SCOPED", "DOUBLE_COLON"), "workflow::doing");
+    assert.equal(labelName("workflow", "doing", "SCOPED", "DOUBLE_COLON"), "workflow::doing");
     assert.equal(labelName("status/", "doing", "SCOPED", "EXCLUSIVE_FLAG"), "status/doing");
     assert.equal(labelName(null, "x"), "x");
+});
+
+test("collision keys get a hash suffix and fill the preview; without a catalog the profile's own labels are shown", () => {
+    const catalog: MappingCatalog = {
+        trackables: [
+            { id: "prj", name: "Project", primary: true },
+            { id: "cmp-a", name: "Größe", primary: false },
+            { id: "cmp-b", name: "GRÖ-E", primary: false }
+        ],
+        templates: [],
+        scopeCandidates: [{ id: "cmp-0", name: "gro-e" }]
+    };
+    // the scope candidate cmp-0 comes first in id order and takes the plain slug
+    const keys = fillKeyTable(catalog);
+    assert.equal(keys["trackable:cmp-0"], "gro-e");
+    assert.equal(keys["trackable:cmp-a"], `gro-e-${sha256Hex("trackable:cmp-a").slice(0, 6)}`);
+    assert.equal(keys["trackable:cmp-b"], `gro-e-${sha256Hex("trackable:cmp-b").slice(0, 6)}`);
+    const profile = effectiveMapping({
+        version: 1,
+        routing: { components: { carrier: "label", prefix: "component/", aliases: { "cmp-b": "b" } } }
+    })!;
+    assert.deepEqual(
+        mappingLabels(profile, { catalog }).map((label) => `${label.label} ${label.suffixSource}`),
+        [`component/${keys["trackable:cmp-a"]} expected-key`, "component/b alias"]
+    );
+    assert.deepEqual(
+        mappingLabels(profile, {}).map((label) => label.label),
+        ["component/b"]
+    );
+    // an alias spelling of another node's key is taken: the key avoids it
+    assert.equal(fillKeyTable(catalog, {}, { trackable: { "cmp-x": "GRO-E" } })["trackable:cmp-0"].length, 12);
 });
 
 test("editing helpers keep untouched keys and prune empty objects", () => {

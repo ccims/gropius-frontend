@@ -653,10 +653,14 @@ const contextNote = computed(() => {
     return missing.length == 0 ? undefined : `Checked without ${missing.join(" and ")}; the sync checks everything.`;
 });
 
+/** The managed labels (each name once, like the sync) for the preview; all occurrences for the per-entry tables */
 const labels = computed(() => (profile.value == null ? [] : mappingLabels(profile.value, context.value)));
+const allLabels = computed(() =>
+    profile.value == null ? [] : mappingLabels(profile.value, context.value, { distinct: false })
+);
 
 function labelsOf(kind: MappingLabelKind) {
-    return labels.value.filter((label) => label.kind == kind);
+    return allLabels.value.filter((label) => label.kind == kind);
 }
 
 const summary = computed(() => {
