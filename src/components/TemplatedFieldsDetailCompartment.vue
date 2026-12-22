@@ -32,6 +32,13 @@
                 :label="templatedField.name"
                 :readonly="readonly"
             />
+            <ImsUrlInput
+                v-else-if="imsId != undefined && isImsUrlFieldSchema(templatedField.schema)"
+                v-model="modelValue.value"
+                :label="templatedField.name"
+                :nullable="templatedField.schema.nullable"
+                :readonly="readonly"
+            />
             <MetaForm
                 v-else
                 :schema="templatedField.schema"
@@ -46,11 +53,13 @@
 <script lang="ts" setup>
 import { computed, type PropType } from "vue";
 import DetailCompartment from "./DetailCompartment.vue";
+import ImsUrlInput from "./input/ImsUrlInput.vue";
 import InputWrapper from "./input/InputWrapper.vue";
 import MetaForm from "./input/schema/MetaForm.vue";
 import SyncMappingInput from "./input/SyncMappingInput.vue";
 import SyncPolicyInput from "./input/SyncPolicyInput.vue";
 import SyncUserInput from "./input/SyncUserInput.vue";
+import { isImsUrlFieldSchema } from "@/util/sync/imsUrl";
 import { isSyncMappingSchema } from "@/util/sync/syncMapping";
 import { isSyncPolicySchema } from "@/util/sync/syncPolicy";
 import { isImsUserFieldSchema } from "@/util/sync/syncUser";
@@ -69,7 +78,7 @@ const props = defineProps({
     },
     /**
      * Set if the node is an IMS: templated fields that reference an IMSUser (e.g. `sync-user`) then get a picker of
-     * the users of this IMS instead of a text field
+     * the users of this IMS instead of a text field, and its URLs are checked
      */
     imsId: {
         type: String,
