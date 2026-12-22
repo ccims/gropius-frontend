@@ -3,6 +3,8 @@
  * Terminology follows the website docs (docs/sync/identity.md, policies.md).
  */
 
+import { STATE_HOLD_REASON, type ReportStateHold } from "./syncReport";
+
 export interface DisplayInfo {
     label: string;
     color: string;
@@ -128,6 +130,11 @@ export function severityInfo(severity: string): DisplayInfo {
 }
 
 /** Explanations of the notification codes the sync engine emits (sync-core engine) */
+/** A native issue number as its tracker writes it: `#12`, but `SHOP-12` for trackers with keys (Jira) */
+export function nativeNumberText(number: string): string {
+    return /^\d+$/.test(number) ? `#${number}` : number;
+}
+
 const notificationCodes: Record<string, string> = {
     UNTRUSTED_MARKER: "An item carries a sync marker but was not written by a trusted sync account.",
     UNTRUSTED_EDIT: "An untrusted copy was edited. The edit is not imported and not pushed to other projects.",
@@ -198,7 +205,10 @@ const notificationCodes: Record<string, string> = {
         "A Gropius label uses a prefix the sync mapping reserves for its own labels, so it is not exported.",
     RELATION_LINK_SHARED:
         "A native link that stands for several relations was removed; it was restored. Remove single relations in " +
-        "Gropius or in the sync section instead."
+        "Gropius or in the sync section instead.",
+    STATE_TRANSITION_REFUSED:
+        "The state of the issue could not be set in the IMS (e.g. its workflow offers no such step). Only the state " +
+        "waits, everything else is synced. Take over the tracker's state or try again on the Sync page."
 };
 
 export function notificationCodeDescription(code: string): string | undefined {
@@ -272,6 +282,7 @@ const heldReasons: Record<string, string> = {
     LABEL_CHANGED: "A managed label was renamed or deleted",
     CONFIG_CHANGED: "The mapping of this field changed; the Gropius value is written again",
     UNTRUSTED: "Untrusted copy: changes are only reported",
+    TRANSITION_REFUSED: "The state could not be set in the IMS",
     // issues
     TEMPLATE_UNMAPPED: "The template has no policy in the mapping",
     DETACHED: "Detached by an operator",
@@ -291,6 +302,37 @@ const heldReasons: Record<string, string> = {
 /** Explanation of a reason in `report.held` (field holds, held issues, copies, changed labels) */
 export function heldReasonDescription(reason: string): string {
     return heldReasons[reason] ?? reason;
+}
+
+/** What a held state means and what ends the hold */
+export interface StateHoldText {
+    /** Why the state is not set */
+    cause: string;
+    /** When the sync tries again */
+    retry: string;
+    /** False if trying again cannot help before the mapping is changed */
+    canRetry: boolean;
+}
+
+/** Explanation of a state hold (`report.held.fields[].stateHold`), [stateName] = name of the Gropius state if known */
+export function stateHoldText(hold: ReportStateHold, stateName?: string): StateHoldText {
+    const causes: Record<string, string> = {
+        REFUSED: "The tracker offers no step to this status",
+        MISSING_FIELDS: "The tracker asks for values the mapping does not give",
+        UNMAPPED: `The mapping has no status for the state${stateName == undefined ? "" : ` "${stateName}"`}`,
+        LOOP: "The state was set several times and changed back each time",
+        MOVED_ON: "The tracker changed the state right after it was set, and this project only exports"
+    };
+    const unmapped = hold.cause == "UNMAPPED";
+    let retry = "Tried again when the issue changes";
+    if (hold.retry) {
+        retry = "Tried again when the issue changes, and less and less often without a change";
+    } else if (unmapped) {
+        retry = "Written once the mapping has a status for it";
+    } else if (hold.cause == "LOOP" || hold.cause == "MOVED_ON") {
+        retry = "Tried again when the state changes in Gropius";
+    }
+    return { cause: causes[hold.cause] ?? heldReasonDescription(STATE_HOLD_REASON), retry, canRetry: !unmapped };
 }
 
 const planOps: Record<string, string> = {
@@ -341,7 +383,9 @@ const actionKinds: Record<string, { label: string; description: string }> = {
     },
     RESOLVE: {
         label: "Resolve",
-        description: "Release a held field by taking the Gropius value or the native value."
+        description:
+            "Release a held field by taking the Gropius value or the native value. For a held state: try it again, " +
+            "or take over the tracker's state."
     },
     SET_PRIMARY: {
         label: "Set primary assignment",

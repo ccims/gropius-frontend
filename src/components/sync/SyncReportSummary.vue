@@ -79,6 +79,9 @@
                 <template v-for="entry in heldEntries" :key="entry.key">
                     <v-chip v-if="entry.count > 0" size="small" color="warning">
                         {{ entry.count }} {{ entry.label }}
+                        <template v-if="entry.key == 'heldFields' && heldStates > 0">
+                            ({{ heldStates }} {{ heldStates == 1 ? "state" : "states" }} not set in the IMS)
+                        </template>
                     </v-chip>
                 </template>
                 <span v-if="totalHeld == 0" class="text-medium-emphasis">Nothing</span>
@@ -122,6 +125,12 @@ const props = defineProps({
 const modeInfo = computed(() => (props.report?.summary.mode ? syncModeInfo(props.report.summary.mode) : undefined));
 const counts = computed(() => props.report?.summary.counts ?? {});
 const totalHeld = computed(() => (props.report == null ? 0 : heldCount(props.report)));
+
+/** States that wait for the tracker; unknown (0) without the lists or when they are shortened */
+const heldStates = computed(() => {
+    const held = props.report?.held;
+    return held == null || held.truncated ? 0 : held.fields.filter((item) => item.stateHold != null).length;
+});
 
 const heldEntries = computed(() => [
     { key: "heldFields", label: "held fields", count: counts.value.heldFields ?? 0 },

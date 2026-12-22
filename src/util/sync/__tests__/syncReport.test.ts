@@ -6,7 +6,7 @@ import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { validateJsonSchema } from "../jsonSchema";
 import reportSchema from "../schema/sync-report.schema.json";
-import { heldReasonDescription } from "../syncDisplay";
+import { heldReasonDescription, nativeNumberText, notificationCodeDescription, stateHoldText } from "../syncDisplay";
 import { heldCount, readSyncReport, reportKeys } from "../syncReport";
 
 const example = (reportSchema as any).examples[0];
@@ -69,4 +69,66 @@ test("a held issue for a refused write (WRITE_REJECTED) validates and reads", ()
     assert.equal(read.held!.issues[0].status, 412);
     assert.equal(read.held!.issues[0].retry, true);
     assert.equal(heldReasonDescription("WRITE_REJECTED"), "The IMS refused a write");
+});
+
+/** As the engine writes it (sync-core Report.kt, StateHolds.kt) */
+const stateHold = {
+    issueId: "iss-9",
+    nativeId: "10042",
+    nativeNumber: "SHOP-12",
+    field: "state",
+    reason: "TRANSITION_REFUSED",
+    since: "2026-12-22T10:00:00Z",
+    cause: "REFUSED",
+    current: "To Do",
+    wanted: "Done",
+    state: "st-done",
+    reachable: ["In Progress"],
+    missingFields: [],
+    retry: true
+};
+
+test("a held state (TRANSITION_REFUSED) validates and reads", () => {
+    const unmapped = { ...stateHold, cause: "UNMAPPED", wanted: null, reachable: [], retry: false };
+    const report = { ...example, held: { ...example.held, fields: [...example.held.fields, stateHold, unmapped] } };
+    assert.deepEqual(validateJsonSchema(report, reportSchema as any), []);
+    const fields = readSyncReport(report)!.held!.fields;
+    assert.equal(fields[0].stateHold, null);
+    assert.deepEqual(fields[1].stateHold, {
+        cause: "REFUSED",
+        current: "To Do",
+        wanted: "Done",
+        state: "st-done",
+        reachable: ["In Progress"],
+        missingFields: [],
+        retry: true
+    });
+    assert.equal(fields[2].stateHold!.wanted, null);
+    assert.ok(notificationCodeDescription("STATE_TRANSITION_REFUSED"));
+});
+
+test("a held state with missing or unknown details still reads", () => {
+    const report = {
+        schema: 1,
+        held: { fields: [{ field: "state", reason: "TRANSITION_REFUSED", reachable: [1, "A"] }] }
+    };
+    const hold = readSyncReport(report)!.held!.fields[0].stateHold!;
+    assert.deepEqual(hold.reachable, ["A"]);
+    assert.equal(hold.retry, false);
+    assert.equal(stateHoldText({ ...hold, cause: "NEW_CAUSE" }).cause, heldReasonDescription("TRANSITION_REFUSED"));
+});
+
+test("the text of a held state says when it is tried again", () => {
+    const hold = readSyncReport({ schema: 1, held: { fields: [stateHold] } })!.held!.fields[0].stateHold!;
+    assert.equal(stateHoldText(hold).canRetry, true);
+    assert.match(stateHoldText(hold).retry, /without a change/);
+    const unmapped = stateHoldText({ ...hold, cause: "UNMAPPED", wanted: null, retry: false }, "Blocked");
+    assert.equal(unmapped.canRetry, false);
+    assert.match(unmapped.cause, /"Blocked"/);
+    assert.match(stateHoldText({ ...hold, cause: "LOOP", retry: false }).retry, /changes in Gropius/);
+});
+
+test("native numbers: # only before plain numbers", () => {
+    assert.equal(nativeNumberText("12"), "#12");
+    assert.equal(nativeNumberText("SHOP-12"), "SHOP-12");
 });

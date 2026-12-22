@@ -339,7 +339,8 @@
          "SECTION_INVALID",
          "LABEL_CHANGED",
          "CONFIG_CHANGED",
-         "UNTRUSTED"
+         "UNTRUSTED",
+         "TRANSITION_REFUSED"
         ]
        },
        "since": {
@@ -349,6 +350,55 @@
        "candidates": {
         "type": "integer",
         "description": "number of distinct carrier values (CONFLICT)"
+       },
+       "cause": {
+        "enum": [
+         "REFUSED",
+         "MISSING_FIELDS",
+         "UNMAPPED",
+         "LOOP",
+         "MOVED_ON"
+        ],
+        "description": "TRANSITION_REFUSED: why the state is not written"
+       },
+       "current": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "TRANSITION_REFUSED: native status of the issue, or open / closed"
+       },
+       "wanted": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "TRANSITION_REFUSED: wanted native status, or open / closed; null for UNMAPPED"
+       },
+       "state": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "TRANSITION_REFUSED: id of the wanted Gropius state; null if the project syncs open / closed only"
+       },
+       "reachable": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "TRANSITION_REFUSED: native states the tracker offers from the current one"
+       },
+       "missingFields": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "TRANSITION_REFUSED: fields the transition asks for without a value in the mapping"
+       },
+       "retry": {
+        "type": "boolean",
+        "description": "TRANSITION_REFUSED: true = also tried again without a change, with back-off"
        }
       },
       "additionalProperties": false,
