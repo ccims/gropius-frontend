@@ -42,6 +42,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import ConfirmationDialog from "./ConfirmationDialog.vue";
+import { validateAndShowFirstError } from "@/util/scrollToFirstError";
 import { computed } from "vue";
 
 const props = defineProps({
@@ -98,7 +99,7 @@ function next() {
         if (form2Valid.value) {
             emit("confirm");
         } else {
-            form2.value.validate();
+            validateAndShowFirstError(form2.value);
         }
     }
 }
