@@ -223,7 +223,9 @@ const getAssignedUsersQuery = graphql(`
     query getAssignedUsers($trackable: ID!, $filter: String!) {
         node(id: $trackable) {
             ... on Trackable {
-                assignedUsers(filter: { username: { contains: $filter } }) {
+                assignedUsers(
+                    filter: { or: [{ username: { contains: $filter } }, { displayName: { contains: $filter } }] }
+                ) {
                     nodes {
                         ...DefaultUserInfo
                     }
