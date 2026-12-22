@@ -78,6 +78,12 @@ export interface EnumFieldMapping {
     native: NativeFieldMapping | null;
 }
 
+/** A free-text templated field on a native field of type `string` */
+export interface TextFieldMapping {
+    /** Name of the native field */
+    native: string;
+}
+
 export interface NativeAssigneeMapping {
     /** AssignmentType id; null = assignments of any type */
     role: string | null;
@@ -92,10 +98,12 @@ export interface TemplatePolicy {
     autoStates: boolean;
     /** IssueState id -> bucket */
     stateBuckets: Record<string, string>;
-    /** bucket -> IssueState id */
+    /** bucket (native-status: native status) -> IssueState id */
     bucketDefaults: Record<string, string>;
     requiredFields: Record<string, unknown>;
     enumFields: Record<string, EnumFieldMapping>;
+    /** templated field name -> native text field */
+    textFields: Record<string, TextFieldMapping>;
     nativeAssignee: NativeAssigneeMapping;
 }
 
@@ -112,8 +120,19 @@ interface CarrierMapping<C extends string> {
     values: Record<string, string>;
 }
 
+/** How a native status may be reached ([StateMapping.transitions]); without a rule only a direct transition is used */
+export interface TransitionRule {
+    /** Statuses the sync may pass through, in order */
+    via: string[];
+    /** Transition field -> value, e.g. `resolution` -> `Done` */
+    fields: Record<string, unknown>;
+}
+
+/** native-status: several states may share a native value; `bucketDefaults[<value>]` of the policy then picks one */
 export interface StateMapping extends CarrierMapping<StateCarrier> {
     labelStyle: LabelStyle;
+    /** target native status -> rule */
+    transitions: Record<string, TransitionRule>;
 }
 
 export interface TypeMapping extends CarrierMapping<TypeCarrier> {
@@ -402,6 +421,12 @@ function effectivePolicy(value: unknown): TemplatePolicy {
             };
         }
     }
+    const textFields: Record<string, TextFieldMapping> = {};
+    if (isObject(policy.textFields)) {
+        for (const [name, entry] of Object.entries(policy.textFields)) {
+            textFields[name] = { native: (isObject(entry) ? str(entry.native) : null) ?? "" };
+        }
+    }
     const assignee = isObject(policy.nativeAssignee) ? policy.nativeAssignee : {};
     return {
         defaultType: str(policy.defaultType),
@@ -413,8 +438,23 @@ function effectivePolicy(value: unknown): TemplatePolicy {
         bucketDefaults: stringMap(policy.bucketDefaults),
         requiredFields: isObject(policy.requiredFields) ? { ...policy.requiredFields } : {},
         enumFields,
+        textFields,
         nativeAssignee: { role: str(assignee.role), mode: oneOf(nativeAssigneeModes, assignee.mode, "ALL") }
     };
+}
+
+function transitionRules(value: unknown): Record<string, TransitionRule> {
+    const rules: Record<string, TransitionRule> = {};
+    if (isObject(value)) {
+        for (const [target, entry] of Object.entries(value)) {
+            const rule = isObject(entry) ? entry : {};
+            rules[target] = {
+                via: Array.isArray(rule.via) ? rule.via.filter((step: unknown) => typeof step === "string") : [],
+                fields: isObject(rule.fields) ? { ...rule.fields } : {}
+            };
+        }
+    }
+    return rules;
 }
 
 /**
@@ -460,7 +500,8 @@ export function effectiveMapping(stored: StoredSyncMapping): MappingProfile | nu
                 prefix: str(state.prefix),
                 labelStyle: oneOf(labelStyles, state.labelStyle, "PLAIN"),
                 field: str(state.field),
-                values: stringMap(state.values)
+                values: stringMap(state.values),
+                transitions: transitionRules(state.transitions)
             },
             type: {
                 carrier: oneOf(typeCarriers, type.carrier, "none"),
@@ -622,6 +663,16 @@ export interface MappingCatalog {
     scopeCandidates?: CatalogEntry[];
 }
 
+/** A native field the adapter supports (sync-core `NativeFieldDescriptor`) */
+export interface NativeFieldInfo {
+    name: string;
+    type?: string;
+    values?: unknown[] | null;
+    writable?: boolean;
+    /** For a status field: the values that count as closed; null / undefined = unknown */
+    closedValues?: string[] | null;
+}
+
 /** Adapter capabilities as published in the report (`report.capabilities`); all optional */
 export interface MappingCapabilities {
     maxAssignees?: number | null;
@@ -630,7 +681,7 @@ export interface MappingCapabilities {
     exclusiveLabelScopes?: string | null;
     linkKinds?: string[] | null;
     crossProjectLinks?: boolean | null;
-    nativeFields?: { name: string; type?: string; values?: unknown[] | null; writable?: boolean }[] | null;
+    nativeFields?: NativeFieldInfo[] | null;
     structuredCarrier?: string | null;
 }
 
@@ -666,6 +717,141 @@ export function enumFieldValues(schema: unknown): string[] | null {
         return null;
     }
     return new Set(values).size == values.length ? [...(values as string[])] : null;
+}
+
+/**
+ * The text form of a templated field whose JTD is a root `string` / `timestamp` (possibly nullable, with metadata), else
+ * null: only such fields can be mapped in `textFields` (sync-core `TextFields.schema`).
+ */
+export function textFieldSchema(schema: unknown): { nullable: boolean; timestamp: boolean } | null {
+    if (!isObject(schema) || Object.keys(schema).some((key) => !["type", "nullable", "metadata"].includes(key))) {
+        return null;
+    }
+    if (schema.type !== "string" && schema.type !== "timestamp") {
+        return null;
+    }
+    return { nullable: schema.nullable === true, timestamp: schema.type === "timestamp" };
+}
+
+// ------------------------------------------------------------------ native values (editor)
+
+/** What a native field can carry */
+export type NativeValueKind = "state" | "type" | "priority";
+
+/**
+ * The native fields that can carry the state, type or priority, best match first. The capabilities do not say what a
+ * field means, so a state field is one with `closedValues` or a name like "status", and type / priority go by the name
+ * (GitHub `type`, GitLab `issue_type`, Jira `issuetype` / `priority`). Read-only and integer fields never fit.
+ */
+export function suitableNativeFields(
+    capabilities: MappingCapabilities | null | undefined,
+    kind: NativeValueKind
+): NativeFieldInfo[] {
+    const exact: Record<NativeValueKind, string[]> = {
+        state: ["status", "state"],
+        type: ["type", "issuetype", "issue_type"],
+        priority: ["priority"]
+    };
+    const pattern = { state: /status/i, type: /type/i, priority: /priority/i }[kind];
+    const rank = (field: NativeFieldInfo) =>
+        exact[kind].includes(lower(field.name))
+            ? 0
+            : kind == "state" && field.closedValues != undefined
+              ? 1
+              : pattern.test(field.name)
+                ? 2
+                : 3;
+    return (capabilities?.nativeFields ?? [])
+        .filter((field) => field.writable !== false && field.type != "int")
+        .map((field) => ({ field, rank: rank(field) }))
+        .filter((entry) => entry.rank < 3)
+        .sort((a, b) => a.rank - b.rank)
+        .map((entry) => entry.field);
+}
+
+/** The values of native field [name] as text, null if the adapter does not report them (free text then) */
+export function nativeFieldValues(
+    capabilities: MappingCapabilities | null | undefined,
+    name: string | null
+): string[] | null {
+    const values = capabilities?.nativeFields?.find((field) => field.name == name)?.values;
+    return values == undefined ? null : values.map(String);
+}
+
+/**
+ * Pairs entries and native values with equal names (ignoring case and surrounding spaces; the exact spelling wins). Only
+ * entries without a value in [existing] are paired, so nothing is overwritten. With [distinct] (type, priority: a native
+ * value may stand for one entry only) values that are already used are left out. Returns only the new pairs.
+ */
+export function pairByName(
+    entries: readonly CatalogEntry[],
+    nativeValues: readonly string[],
+    existing: Record<string, string>,
+    distinct = false
+): Record<string, string> {
+    const normal = (name: string) => lower(name.trim());
+    const used = new Set(Object.values(existing));
+    const pairs: Record<string, string> = {};
+    for (const entry of entries) {
+        if (own(existing, entry.id) || own(pairs, entry.id)) {
+            continue;
+        }
+        const matches = nativeValues.filter((value) => normal(value) == normal(entry.name));
+        const value = matches.find((match) => match == entry.name) ?? matches[0];
+        if (value != undefined && !(distinct && used.has(value))) {
+            pairs[entry.id] = value;
+            used.add(value);
+        }
+    }
+    return pairs;
+}
+
+/** States whose open flag differs from their native status; empty if the adapter does not say which values are closed */
+export function closedMismatches(
+    states: readonly CatalogState[],
+    values: Record<string, string>,
+    closedValues: readonly string[] | null | undefined
+): CatalogState[] {
+    if (closedValues == undefined) {
+        return [];
+    }
+    return states.filter((state) => {
+        const value = own(values, state.id);
+        return value != undefined && closedValues.includes(value) == state.open;
+    });
+}
+
+/** Native statuses several states of [template] share: status -> states */
+export function sharedStatuses(template: CatalogTemplate, values: Record<string, string>): Map<string, CatalogState[]> {
+    const groups = new Map<string, CatalogState[]>();
+    for (const state of template.states) {
+        const value = own(values, state.id);
+        if (value != undefined) {
+            groups.set(value, [...(groups.get(value) ?? []), state]);
+        }
+    }
+    return new Map([...groups].filter(([, states]) => states.length > 1));
+}
+
+/**
+ * Returns a new stored mapping with state [stateId] on native status [status] (null = none). A `bucketDefaults` entry that
+ * named this state for its previous status would be invalid then and is removed.
+ */
+export function withStateStatus(stored: StoredSyncMapping, stateId: string, status: string | null): StoredSyncMapping {
+    const path = ["vocabulary", "state", "values", stateId];
+    const profile = effectiveMapping(stored);
+    const previous = own(profile?.vocabulary.state.values ?? {}, stateId);
+    let result: StoredSyncMapping =
+        status == null ? withoutMappingValue(stored, path) : withMappingValue(stored, path, status);
+    if (previous != undefined && previous != status) {
+        for (const [templateId, policy] of Object.entries(profile!.templates.policies)) {
+            if (own(policy.bucketDefaults, previous) == stateId) {
+                const entry = ["templates", "policies", templateId, "bucketDefaults", previous];
+                result = withoutMappingValue(result, entry);
+            }
+        }
+    }
+    return result;
 }
 
 // ------------------------------------------------------------------ keys and label names (sync-core KeyTable.kt)
@@ -1425,9 +1611,8 @@ export function validateMapping(profile: MappingProfile, context: MappingContext
         }
     };
 
-    type Descriptor = NonNullable<MappingCapabilities["nativeFields"]>[number];
     /** The native field [name]; null (after reporting why) if unusable, or if the capabilities are unknown */
-    const nativeField = (path: string, name: string | null): Descriptor | null => {
+    const nativeField = (path: string, name: string | null): NativeFieldInfo | null => {
         if (name == null) {
             error(path, "NATIVE_FIELD_INVALID", "a native carrier needs a field");
             return null;
@@ -1499,6 +1684,8 @@ export function validateMapping(profile: MappingProfile, context: MappingContext
         }
     }
     const templateNativeUse = new Map<string, string[]>();
+    /** Native field -> templated field of its first text mapping */
+    const templateTextUse = new Map<string, string>();
     for (const [id, policy] of Object.entries(policies)) {
         const path = `/templates/policies/${escapePointer(id)}`;
         const template = templates.get(id);
@@ -1701,13 +1888,47 @@ export function validateMapping(profile: MappingProfile, context: MappingContext
                 );
             }
         }
+        validateTextFields(path, template, policy);
+    }
+
+    function validateTextFields(path: string, template: CatalogTemplate, policy: TemplatePolicy) {
+        for (const [name, mapping] of Object.entries(policy.textFields)) {
+            const fieldPath = `${path}/textFields/${escapePointer(name)}`;
+            if (own(template.fieldSpecs, name) == undefined) {
+                error(fieldPath, "FIELD_UNKNOWN", `template ${template.name} has no field '${name}'`);
+                continue;
+            }
+            if (textFieldSchema(template.fieldSpecs[name]) == null) {
+                error(fieldPath, "TEXT_FIELD_INVALID", `field '${name}' must have a root string schema without enum`);
+                continue;
+            }
+            // the same field of several templates may share its native field (an issue has one template)
+            const first = templateTextUse.get(mapping.native);
+            if (first == undefined) {
+                templateTextUse.set(mapping.native, name);
+            }
+            if (first != name) {
+                templateNativeUse.set(mapping.native, [
+                    ...(templateNativeUse.get(mapping.native) ?? []),
+                    `${fieldPath}/native`
+                ]);
+            }
+            const descriptor = nativeField(`${fieldPath}/native`, mapping.native);
+            if (descriptor != null && descriptor.type != "string") {
+                error(
+                    `${fieldPath}/native`,
+                    "NATIVE_FIELD_INVALID",
+                    `native field ${descriptor.name} is no text field (${descriptor.type})`
+                );
+            }
+        }
     }
 
     function validateEnumNativeValues(
         path: string,
         native: NativeFieldMapping,
         values: string[],
-        descriptor: Descriptor
+        descriptor: NativeFieldInfo
     ) {
         const mapped = Object.keys(native.values);
         if (new Set(mapped).size != new Set(values).size || !mapped.every((key) => values.includes(key))) {
@@ -1748,6 +1969,9 @@ export function validateMapping(profile: MappingProfile, context: MappingContext
             if (mapping.native != null) {
                 vocabularyNativeUse.set(mapping.native.field, "/templates");
             }
+        }
+        for (const mapping of Object.values(policy.textFields)) {
+            vocabularyNativeUse.set(mapping.native, "/templates");
         }
     }
     const mapped = Object.keys(policies)

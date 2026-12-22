@@ -152,6 +152,13 @@
           },
           "description": "templated field name -> carriers"
         },
+        "textFields": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/TextFieldMapping"
+          },
+          "description": "templated field name (string schema without enum) -> native text field"
+        },
         "nativeAssignee": {
           "$ref": "#/$defs/NativeAssigneeMapping"
         }
@@ -209,6 +216,19 @@
       "required": [
         "field",
         "values"
+      ]
+    },
+    "TextFieldMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "native": {
+          "type": "string",
+          "description": "name of a writable native field of type string"
+        }
+      },
+      "required": [
+        "native"
       ]
     },
     "NativeAssigneeMapping": {

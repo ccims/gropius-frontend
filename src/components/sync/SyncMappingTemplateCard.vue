@@ -126,7 +126,7 @@
 
         <div class="text-subtitle-2 mt-4">Enum fields</div>
         <div v-if="enumFields.length == 0" class="text-body-2 text-medium-emphasis">
-            This template has no string enum fields (only those can be projected).
+            This template has no string enum fields.
         </div>
         <div v-for="field in enumFields" :key="field.name" class="mb-2">
             <v-checkbox
@@ -186,6 +186,47 @@
             </div>
         </div>
 
+        <template v-if="textFields.length > 0">
+            <div class="text-subtitle-2 mt-4">Text fields</div>
+            <div class="text-body-2 text-medium-emphasis mb-2">
+                A text field of the template can be kept in a text field of the IMS. The text is copied as it is, and an
+                empty native field clears it here. Without a native field it stays in Gropius only.
+            </div>
+            <div v-for="field in textFields" :key="field.name" class="state-row">
+                <div class="text-body-2">
+                    {{ field.name }}
+                    <v-chip v-if="field.timestamp" size="x-small" class="ml-1">date and time</v-chip>
+                </div>
+                <v-autocomplete
+                    v-if="context.capabilities != undefined"
+                    :model-value="field.native"
+                    :items="nativeTextItems(field.native)"
+                    label="Native text field"
+                    no-data-text="This IMS has no text field the sync can write"
+                    density="compact"
+                    hide-details="auto"
+                    clearable
+                    :readonly="readonly"
+                    :error-messages="textMessages(field.name)"
+                    @update:model-value="setTextField(field.name, $event)"
+                />
+                <v-text-field
+                    v-else
+                    :model-value="field.native ?? ''"
+                    label="Native text field"
+                    density="compact"
+                    hide-details="auto"
+                    :readonly="readonly"
+                    :error-messages="textMessages(field.name)"
+                    @update:model-value="setTextField(field.name, $event)"
+                />
+                <div v-if="field.timestamp" class="text-caption text-medium-emphasis">
+                    Needs a full date and time, e.g. 2026-12-22T10:00:00Z; other text is held.
+                </div>
+                <div v-else />
+            </div>
+        </template>
+
         <div class="text-subtitle-2 mt-4">Native assignee</div>
         <div class="grid-2">
             <v-select
@@ -221,6 +262,7 @@ import {
     slugKey,
     stateBucket,
     stateKey,
+    textFieldSchema,
     type CatalogState,
     type CatalogTemplate,
     type EnumFieldMapping,
@@ -417,6 +459,45 @@ function setNativeValue(name: string, field: string, value: string, text: unknow
     const number = Number(raw);
     const isInt = descriptor?.type == "int" || field == "weight";
     emit("set", ["enumFields", name, "native", "values", value], isInt && Number.isFinite(number) ? number : raw);
+}
+
+/** The text fields of the template (and mapped ones it does not have, so they can be removed) */
+const textFields = computed(() => {
+    const result: { name: string; timestamp: boolean; native: string | null }[] = [];
+    for (const [name, schema] of Object.entries(props.template?.fieldSpecs ?? {})) {
+        const text = textFieldSchema(schema);
+        if (text != null || name in props.policy.textFields) {
+            const native = props.policy.textFields[name]?.native ?? null;
+            result.push({ name, timestamp: text?.timestamp ?? false, native });
+        }
+    }
+    for (const [name, mapping] of Object.entries(props.policy.textFields)) {
+        if (!result.some((field) => field.name == name)) {
+            result.push({ name, timestamp: false, native: mapping.native });
+        }
+    }
+    return result;
+});
+
+function nativeTextItems(stored: string | null): string[] {
+    const names = (props.context.capabilities?.nativeFields ?? [])
+        .filter((field) => field.writable !== false && field.type == "string")
+        .map((field) => field.name);
+    return stored == null || names.includes(stored) ? names : [...names, stored];
+}
+
+function textMessages(name: string): string[] {
+    const path = `/textFields/${escape(name)}`;
+    return [...messages(path), ...messages(`${path}/native`)];
+}
+
+function setTextField(name: string, value: unknown) {
+    const native = typeof value === "string" ? value.trim() : "";
+    if (native === "") {
+        emit("unset", ["textFields", name]);
+    } else {
+        emit("set", ["textFields", name, "native"], native);
+    }
 }
 
 const assigneeModeItems = [
