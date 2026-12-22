@@ -125,12 +125,16 @@
             <v-alert v-if="findings.errors.length > 0" type="error" variant="tonal" density="compact" class="mb-3">
                 <div class="font-weight-medium">The sync would reject this mapping</div>
                 <ul class="text-body-2 ml-4">
-                    <li v-for="(issue, index) in findings.errors" :key="index">{{ mappingIssueText(issue) }}</li>
+                    <li v-for="(issue, index) in findings.errors" :key="index" :title="issue.path">
+                        {{ mappingFindingText(issue, catalog) }}
+                    </li>
                 </ul>
             </v-alert>
             <v-alert v-if="findings.warnings.length > 0" type="warning" variant="tonal" density="compact" class="mb-3">
                 <ul class="text-body-2 ml-4">
-                    <li v-for="(issue, index) in findings.warnings" :key="index">{{ mappingIssueText(issue) }}</li>
+                    <li v-for="(issue, index) in findings.warnings" :key="index" :title="issue.path">
+                        {{ mappingFindingText(issue, catalog) }}
+                    </li>
                 </ul>
             </v-alert>
             <div v-if="contextNote" class="text-caption text-medium-emphasis mb-3">{{ contextNote }}</div>
@@ -361,6 +365,18 @@
                                     :readonly="readonly"
                                     @set="(id, value) => setOrUnset(['vocabulary', kind, 'values', id], value)"
                                 />
+                                <v-alert
+                                    v-if="kind == 'priority' && unmappedPriorities.length > 0"
+                                    type="warning"
+                                    variant="tonal"
+                                    density="compact"
+                                    class="mb-2 text-body-2"
+                                >
+                                    Not mapped: {{ unmappedPriorities.join(", ") }}. The sync cannot read these: while
+                                    an issue has one of them in the IMS, its priority may be held. The IMS can also set
+                                    a default priority on issues that have none in Gropius (Jira: usually Medium), so
+                                    map at least that one.
+                                </v-alert>
                                 <div
                                     v-for="(message, index) in messages(`/vocabulary/${kind}/values`)"
                                     :key="index"
@@ -638,6 +654,7 @@ import {
     buildPreset,
     cloneJson,
     effectiveMapping,
+    mappingFindingText,
     mappingIssueText,
     mappingLabels,
     mappingPresets,
@@ -653,6 +670,7 @@ import {
     withMappingValue,
     withoutMappingValue,
     withStateCarrier,
+    unmappedNativeValues,
     withStateStatus,
     defaultTemplatePolicy,
     type MappingCapabilities,
@@ -715,6 +733,8 @@ const props = defineProps({
 
 const emit = defineEmits<{
     (event: "applyPolicy", policy: Record<string, unknown>): void;
+    /** Whether the sync would reject the edited mapping (as far as it can be checked here) */
+    (event: "invalid", invalid: boolean): void;
 }>();
 
 const model = defineModel({
@@ -753,6 +773,11 @@ const findings = computed(() =>
     profile.value == null || structureErrors.value.length > 0
         ? { errors: [], warnings: [] }
         : validateMapping(profile.value, context.value)
+);
+watch(
+    () => structureErrors.value.length > 0 || findings.value.errors.length > 0,
+    (invalid) => emit("invalid", invalid),
+    { immediate: true }
 );
 const allIssues = computed(() => [...findings.value.errors, ...findings.value.warnings]);
 
@@ -1049,6 +1074,10 @@ function nativeEntries(kind: "type" | "priority") {
         ...unknownEntries(values, known, (template) => (kind == "type" ? template.types : template.priorities))
     ];
 }
+
+const unmappedPriorities = computed(() =>
+    unmappedNativeValues(nativeValuesOf("priority"), profile.value?.vocabulary.priority.values ?? {})
+);
 
 /** New pairs of equal names; a status may stand for several states, a type or priority value for one entry only */
 function missingPairs(kind: NativeValueKind): Record<string, string> {

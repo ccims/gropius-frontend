@@ -3,8 +3,12 @@
         <template v-if="report == null">
             <div class="text-medium-emphasis">Report</div>
             <div class="text-medium-emphasis">
-                No report yet. A sync service with cohort support writes one every cycle; until then a dry run or pause
-                set in the sync policy may not be in effect.
+                No report yet. The sync writes one every cycle while the project has a sync mapping, is in dry run or
+                has a held state; otherwise only after "Refresh report" on the Preview tab.
+                <template v-if="policyMode == 'DRY_RUN' || policyMode == 'PAUSED'">
+                    Until there is one, the {{ policyMode == "DRY_RUN" ? "dry run" : "pause" }} set in the sync policy
+                    may not be in effect.
+                </template>
             </div>
         </template>
         <template v-else-if="report.schema != SUPPORTED_REPORT_SCHEMA">
@@ -78,7 +82,7 @@
             <div class="d-flex flex-wrap ga-1">
                 <template v-for="entry in heldEntries" :key="entry.key">
                     <v-chip v-if="entry.count > 0" size="small" color="warning">
-                        {{ entry.count }} {{ entry.label }}
+                        {{ entry.count }} {{ entry.count == 1 ? entry.one : entry.many }}
                         <template v-if="entry.key == 'heldFields' && heldStates > 0">
                             ({{ heldStates }} {{ heldStates == 1 ? "state" : "states" }} not set in the IMS)
                         </template>
@@ -133,11 +137,16 @@ const heldStates = computed(() => {
 });
 
 const heldEntries = computed(() => [
-    { key: "heldFields", label: "held fields", count: counts.value.heldFields ?? 0 },
-    { key: "heldIssues", label: "held issues", count: counts.value.heldIssues ?? 0 },
-    { key: "copies", label: "copies", count: counts.value.copies ?? 0 },
-    { key: "unresolvedIntents", label: "unresolved creates", count: counts.value.unresolvedIntents ?? 0 },
-    { key: "changedLabels", label: "changed labels", count: counts.value.changedLabels ?? 0 }
+    { key: "heldFields", one: "held field", many: "held fields", count: counts.value.heldFields ?? 0 },
+    { key: "heldIssues", one: "held issue", many: "held issues", count: counts.value.heldIssues ?? 0 },
+    { key: "copies", one: "copy", many: "copies", count: counts.value.copies ?? 0 },
+    {
+        key: "unresolvedIntents",
+        one: "unresolved create",
+        many: "unresolved creates",
+        count: counts.value.unresolvedIntents ?? 0
+    },
+    { key: "changedLabels", one: "changed label", many: "changed labels", count: counts.value.changedLabels ?? 0 }
 ]);
 
 const budgetPercent = computed(() => {

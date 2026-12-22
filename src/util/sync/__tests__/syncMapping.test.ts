@@ -29,7 +29,10 @@ import {
     withStateStatus,
     type MappingCapabilities,
     type MappingCatalog,
-    type MappingContext
+    type MappingContext,
+    mappingFindingText,
+    mappingIssuePlace,
+    unmappedNativeValues
 } from "../syncMapping";
 import { sha256Hex } from "../sha256";
 
@@ -633,4 +636,48 @@ test("presets produce structurally valid profiles without semantic errors", () =
         mkdirSync(process.env.SYNC_TEST_OUT, { recursive: true });
         writeFileSync(join(process.env.SYNC_TEST_OUT, "presets.json"), JSON.stringify(produced, null, 1));
     }
+});
+
+test("findings say where they are with names instead of ids", () => {
+    const place = (path: string) => mappingIssuePlace(path, taskCatalog);
+    assert.equal(place("/vocabulary/state/values/st-review"), 'State › "In review"');
+    assert.equal(place("/vocabulary/state/carrier"), "State › carrier");
+    assert.equal(place("/vocabulary/state/transitions/Done/via/0"), 'State › way to "Done" › step 1');
+    assert.equal(place("/templates/policies"), "Templates");
+    assert.equal(place("/templates/policies/tpl-task/nativeAssignee/mode"), 'Template "Task" › native assignee › mode');
+    assert.equal(
+        place("/templates/policies/tpl-task/bucketDefaults/In Progress"),
+        'Template "Task" › default state for "In Progress"'
+    );
+    // a name of the user is never taken for a key, and pointers are unescaped
+    assert.equal(
+        place("/templates/policies/tpl-task/enumFields/values~1x/native"),
+        'Template "Task" › field "values/x" › native'
+    );
+    assert.equal(place("/relations/byType/0/native"), "Relations › rule 1 › native");
+    assert.equal(place(""), "");
+    // unknown ids and missing catalogs keep the id
+    assert.equal(place("/vocabulary/state/values/gone"), 'State › "gone"');
+    assert.equal(mappingIssuePlace("/templates/policies/tpl-task"), 'Template "tpl-task"');
+    assert.equal(mappingFindingText({ path: "", message: "broken" }, taskCatalog), "broken");
+    const [task] = taskCatalog.templates;
+    const twice = {
+        ...taskCatalog,
+        templates: [task, { ...task, id: "t2", name: "Bug", states: [{ ...task.states[0], id: "s2" }] }]
+    };
+    assert.equal(mappingIssuePlace("/vocabulary/state/values/s2", twice), `State › "${task.states[0].name} (Bug)"`);
+});
+
+test("values of the IMS without a counterpart in Gropius", () => {
+    assert.deepEqual(unmappedNativeValues(["High", "Medium", "Low"], { a: "High", b: "Low" }), ["Medium"]);
+    assert.deepEqual(unmappedNativeValues(null, { a: "High" }), []);
+});
+
+test("the warning about entries without native value is in the right number", () => {
+    const warnings = (values: Record<string, string>) =>
+        validateMapping(effectiveMapping(jiraMapping({ values }))!, { catalog: taskCatalog, capabilities: jira })
+            .warnings;
+    const { "st-review": _, ...one } = allStatuses;
+    assert.match(warnings(one)[0].message, /^1 state without native value is never written/);
+    assert.match(warnings({ "st-todo": "To Do" })[0].message, /^3 states without native value are never written/);
 });

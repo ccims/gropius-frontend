@@ -375,6 +375,107 @@ export function mappingIssueText(issue: MappingIssue): string {
     return issue.path ? `${issue.path}: ${issue.message}` : issue.message;
 }
 
+/** Keys whose children are named by the user or by node ids */
+const namedChildren = new Set([
+    "values",
+    "aliases",
+    "bucketDefaults",
+    "transitions",
+    "fields",
+    "enumFields",
+    "textFields"
+]);
+
+const placeNames: Record<string, string> = {
+    routing: "Routing",
+    components: "components",
+    state: "State",
+    type: "Type",
+    priority: "Priority",
+    values: "",
+    aliases: "alias of",
+    carrier: "carrier",
+    field: "native field",
+    labelStyle: "label style",
+    transitions: "way to",
+    via: "step",
+    default: "default template",
+    bucketDefaults: "default state for",
+    enumFields: "field",
+    textFields: "text field",
+    defaultType: "default type",
+    initialState: "initial state",
+    reopenState: "reopen state",
+    closedState: "closed state",
+    nativeAssignee: "native assignee",
+    relations: "Relations",
+    byType: "rule",
+    section: "Section",
+    labels: "Labels"
+};
+
+/** Node id -> name; a name that several entries have (e.g. "Open" of two templates) gets the template's name */
+function catalogNames(catalog: MappingCatalog): Map<string, string> {
+    const names = new Map(
+        [...catalog.trackables, ...(catalog.scopeCandidates ?? [])].map((trackable) => [trackable.id, trackable.name])
+    );
+    for (const list of ["states", "types", "priorities", "assignmentTypes", "relationTypes"] as const) {
+        const uses = new Map<string, Set<string>>();
+        for (const template of catalog.templates) {
+            template[list].forEach((entry) => uses.set(entry.name, (uses.get(entry.name) ?? new Set()).add(entry.id)));
+        }
+        for (const template of catalog.templates) {
+            for (const entry of template[list]) {
+                names.set(entry.id, uses.get(entry.name)!.size > 1 ? `${entry.name} (${template.name})` : entry.name);
+            }
+        }
+    }
+    catalog.templates.forEach((template) => names.set(template.id, template.name));
+    return names;
+}
+
+/**
+ * Where a finding is, in the words of the editor: `/vocabulary/state/values/<id>` -> `State › "In review"`. Unknown ids
+ * and keys are shown as they are; empty for a finding about the whole mapping.
+ */
+export function mappingIssuePlace(path: string, catalog?: MappingCatalog | null): string {
+    let segments = path
+        .split("/")
+        .slice(1)
+        .map((segment) => segment.replace(/~1/g, "/").replace(/~0/g, "~"));
+    const names = catalog == undefined ? new Map<string, string>() : catalogNames(catalog);
+    const quoted = (segment: string) => `"${names.get(segment) ?? segment}"`;
+    const place: string[] = [];
+    if (segments[0] == "templates" && (segments.length == 1 || segments[1] == "policies")) {
+        place.push(segments.length > 2 ? `Template ${quoted(segments[2])}` : "Templates");
+        segments = segments.slice(3);
+    } else if (segments.length > 1 && (segments[0] == "vocabulary" || segments[0] == "templates")) {
+        segments = segments.slice(1);
+    }
+    for (let i = 0; i < segments.length; i++) {
+        const segment = segments[i];
+        const name = Object.hasOwn(placeNames, segment) ? placeNames[segment] : segment;
+        const child = segments[i + 1];
+        if (child != undefined && (namedChildren.has(segment) || /^\d+$/.test(child))) {
+            const entry = namedChildren.has(segment) ? quoted(child) : String(Number(child) + 1);
+            place.push(`${name} ${entry}`.trim());
+            i++;
+        } else if (name != "") {
+            place.push(name);
+        }
+    }
+    return place.join(" › ");
+}
+
+/** Display text of a finding of [validateMapping] or the sync, with names instead of the ids in its path */
+export function mappingFindingText(
+    issue: Pick<MappingIssue, "path" | "message">,
+    catalog?: MappingCatalog | null
+): string {
+    const place = mappingIssuePlace(issue.path, catalog);
+    return place ? `${place}: ${issue.message}` : issue.message;
+}
+
 function str(value: unknown): string | null {
     return typeof value === "string" ? value : null;
 }
@@ -767,6 +868,12 @@ export function suitableNativeFields(
         .filter((entry) => entry.rank < 3)
         .sort((a, b) => a.rank - b.rank)
         .map((entry) => entry.field);
+}
+
+/** The values of the IMS that stand for nothing in Gropius ([values]: entry id -> native value), in the IMS's order */
+export function unmappedNativeValues(nativeValues: string[] | null, values: Record<string, string>): string[] {
+    const mapped = new Set(Object.values(values));
+    return (nativeValues ?? []).filter((value) => !mapped.has(value));
 }
 
 /** The values of native field [name] as text, null if the adapter does not report them (free text then) */
@@ -2062,10 +2169,15 @@ export function validateMapping(profile: MappingProfile, context: MappingContext
             warn(
                 `${path}/values`,
                 "NATIVE_VALUE_MISSING",
-                `${missing.length} ${what}s without native value ` +
-                    (states
-                        ? "are never written: the issue keeps its native status and the state is held"
-                        : "stay in the section / labels only")
+                states
+                    ? (missing.length == 1
+                          ? "1 state without native value is never written"
+                          : `${missing.length} states without native value are never written`) +
+                          ": the issue keeps its native status and the state is held"
+                    : missing.length == 1
+                      ? `1 ${what} without native value stays in the section / labels only`
+                      : `${missing.length} ${what == "type" ? "types" : "priorities"} without native value stay in the ` +
+                        "section / labels only"
             );
         }
     };

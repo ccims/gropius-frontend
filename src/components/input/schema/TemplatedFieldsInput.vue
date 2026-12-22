@@ -21,6 +21,12 @@
                 :label="field.name"
                 class="mb-4"
             />
+            <ImsUrlInput
+                v-else-if="imsUserFields && isImsUrlFieldSchema(field.schema.value)"
+                v-model="field.value.value"
+                :label="field.name"
+                :nullable="field.schema.value.nullable"
+            />
             <MetaForm
                 v-else
                 :name="field.name"
@@ -35,10 +41,12 @@
 </template>
 <script setup lang="ts">
 import { type PropType, computed } from "vue";
+import ImsUrlInput from "@/components/input/ImsUrlInput.vue";
 import MetaForm from "@/components/input/schema/MetaForm.vue";
 import SyncMappingInput from "@/components/input/SyncMappingInput.vue";
 import SyncPolicyInput from "@/components/input/SyncPolicyInput.vue";
 import SyncUserInput from "@/components/input/SyncUserInput.vue";
+import { isImsUrlFieldSchema } from "@/util/sync/imsUrl";
 import { isSyncMappingSchema } from "@/util/sync/syncMapping";
 import { isSyncPolicySchema } from "@/util/sync/syncPolicy";
 import { isImsUserFieldSchema } from "@/util/sync/syncUser";
@@ -59,7 +67,7 @@ const props = defineProps({
     },
     /**
      * True for the fields of an IMS: fields that reference an IMSUser (e.g. `sync-user`) get the IMS user picker
-     * (of the IMS [imsId], or an explanation while the IMS is created)
+     * (of the IMS [imsId], or an explanation while the IMS is created), and its URLs are checked
      */
     imsUserFields: {
         type: Boolean,
