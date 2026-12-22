@@ -330,7 +330,7 @@ export function stateHoldText(hold: ReportStateHold, stateName?: string): StateH
     } else if (unmapped) {
         retry = "Written once the mapping has a status for it";
     } else if (hold.cause == "LOOP" || hold.cause == "MOVED_ON") {
-        retry = "Tried again when the state changes in Gropius";
+        retry = "Tried again when the state changes in Gropius, the state mapping changes, or you choose to try again";
     }
     return { cause: causes[hold.cause] ?? heldReasonDescription(STATE_HOLD_REASON), retry, canRetry: !unmapped };
 }
