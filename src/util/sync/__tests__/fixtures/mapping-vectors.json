@@ -409,7 +409,25 @@
         "BLOCKS"
       ]
     },
-    "unknown": {}
+    "unknown": {},
+    "text-fields": {
+      "structuredCarrier": "NONE",
+      "nativeFields": [
+        {
+          "name": "Environment",
+          "type": "string"
+        },
+        {
+          "name": "Locked",
+          "type": "string",
+          "writable": false
+        },
+        {
+          "name": "weight",
+          "type": "int"
+        }
+      ]
+    }
   },
   "slug": [
     {
@@ -1456,6 +1474,388 @@
           [
             "/relations/byType/0/native",
             "RELATIONS_DEGRADED"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "text field on a native string field",
+      "capabilities": "text-fields",
+      "profile": {
+        "version": 1,
+        "templates": {
+          "policies": {
+            "tpl-task": {
+              "defaultType": "ty-task",
+              "initialState": "st-todo",
+              "closedState": "st-done",
+              "reopenState": "st-todo",
+              "textFields": {
+                "Notes": {
+                  "native": "Environment"
+                }
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [],
+        "errors": [],
+        "warnings": [
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "text fields: enum schema, unknown field",
+      "capabilities": "text-fields",
+      "profile": {
+        "version": 1,
+        "templates": {
+          "policies": {
+            "tpl-task": {
+              "defaultType": "ty-task",
+              "initialState": "st-todo",
+              "closedState": "st-done",
+              "reopenState": "st-todo",
+              "textFields": {
+                "Effort estimate": {
+                  "native": "Environment"
+                },
+                "Missing": {
+                  "native": "Environment"
+                }
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [],
+        "errors": [
+          [
+            "/templates/policies/tpl-task/textFields/Effort estimate",
+            "TEXT_FIELD_INVALID"
+          ],
+          [
+            "/templates/policies/tpl-task/textFields/Missing",
+            "FIELD_UNKNOWN"
+          ]
+        ],
+        "warnings": [
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "text field: missing native field",
+      "capabilities": "text-fields",
+      "profile": {
+        "version": 1,
+        "templates": {
+          "policies": {
+            "tpl-task": {
+              "defaultType": "ty-task",
+              "initialState": "st-todo",
+              "closedState": "st-done",
+              "reopenState": "st-todo",
+              "textFields": {
+                "Notes": {
+                  "native": "Nope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [],
+        "errors": [
+          [
+            "/templates/policies/tpl-task/textFields/Notes/native",
+            "CARRIER_UNSUPPORTED"
+          ]
+        ],
+        "warnings": [
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "text field: read-only native field",
+      "capabilities": "text-fields",
+      "profile": {
+        "version": 1,
+        "templates": {
+          "policies": {
+            "tpl-task": {
+              "defaultType": "ty-task",
+              "initialState": "st-todo",
+              "closedState": "st-done",
+              "reopenState": "st-todo",
+              "textFields": {
+                "Notes": {
+                  "native": "Locked"
+                }
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [],
+        "errors": [
+          [
+            "/templates/policies/tpl-task/textFields/Notes/native",
+            "CARRIER_UNSUPPORTED"
+          ]
+        ],
+        "warnings": [
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "text field: native field of another type",
+      "capabilities": "text-fields",
+      "profile": {
+        "version": 1,
+        "templates": {
+          "policies": {
+            "tpl-task": {
+              "defaultType": "ty-task",
+              "initialState": "st-todo",
+              "closedState": "st-done",
+              "reopenState": "st-todo",
+              "textFields": {
+                "Notes": {
+                  "native": "weight"
+                }
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [],
+        "errors": [
+          [
+            "/templates/policies/tpl-task/textFields/Notes/native",
+            "NATIVE_FIELD_INVALID"
+          ]
+        ],
+        "warnings": [
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "text and enum field on one native field",
+      "capabilities": "text-fields",
+      "profile": {
+        "version": 1,
+        "templates": {
+          "policies": {
+            "tpl-task": {
+              "defaultType": "ty-task",
+              "initialState": "st-todo",
+              "closedState": "st-done",
+              "reopenState": "st-todo",
+              "enumFields": {
+                "Effort estimate": {
+                  "native": {
+                    "field": "Environment",
+                    "values": {
+                      "XS": "XS",
+                      "S": "S",
+                      "M": "M",
+                      "L": "L",
+                      "XL": "XL"
+                    }
+                  }
+                }
+              },
+              "textFields": {
+                "Notes": {
+                  "native": "Environment"
+                }
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [],
+        "errors": [
+          [
+            "/templates/policies/tpl-task/textFields/Notes/native",
+            "NATIVE_FIELD_SHARED"
+          ]
+        ],
+        "warnings": [
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
           ]
         ]
       }

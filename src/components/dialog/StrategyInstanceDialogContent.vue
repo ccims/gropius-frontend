@@ -30,7 +30,6 @@
                         :root-schema="strategy.instanceConfigSchema[key]"
                         :name="key"
                         v-model="model.instanceConfig[key]"
-                        @update:model-value="updatedInstanceConfig = true"
                     />
                 </div>
                 <div class="d-grid checkbox-grid px-4">
@@ -141,9 +140,16 @@ const props = defineProps({
     }
 });
 
-const model = ref<StrategyInstance>({ ...props.initialValue });
+// a copy: the form edits nested config values (e.g. imsTemplatedFieldsFilter) in place
+const model = ref<StrategyInstance>({
+    ...props.initialValue,
+    instanceConfig: JSON.parse(JSON.stringify(props.initialValue.instanceConfig))
+});
 const isValid = ref(false);
-const updatedInstanceConfig = ref(false);
+const initialInstanceConfig = ref(JSON.stringify(props.initialValue.instanceConfig));
+const updatedInstanceConfig = computed(
+    () => JSON.stringify(model.value.instanceConfig) !== initialInstanceConfig.value
+);
 
 const canChangeType = computed(() => !props.initialValue.type);
 const isDirty = computed(() => {
@@ -181,6 +187,7 @@ watch(strategy, (value) => {
                 );
             }
         }
+        initialInstanceConfig.value = JSON.stringify(model.value.instanceConfig);
     }
 });
 

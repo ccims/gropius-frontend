@@ -2,11 +2,12 @@
     <span class="sync-issue-ref">
         <router-link v-if="route" :to="route" class="issue-link">{{ text }}</router-link>
         <span v-else>{{ text }}</span>
-        <span v-if="nativeNumber" class="text-medium-emphasis"> (#{{ nativeNumber }})</span>
+        <span v-if="nativeNumber" class="text-medium-emphasis"> ({{ nativeNumberText(nativeNumber) }})</span>
     </span>
 </template>
 <script lang="ts" setup>
 import { resolveSyncIssue } from "@/util/sync/syncApi";
+import { nativeNumberText } from "@/util/sync/syncDisplay";
 import { computedAsync } from "@vueuse/core";
 import { computed } from "vue";
 import type { RouteLocationRaw } from "vue-router";

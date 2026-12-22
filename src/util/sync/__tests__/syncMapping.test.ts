@@ -14,12 +14,19 @@ import {
     labelName,
     mappingLabels,
     mappingPresets,
+    nativeFieldValues,
+    pairByName,
+    sharedStatuses,
     slugKey,
+    suitableNativeFields,
     syncMappingErrors,
     syncMappingTextErrors,
+    textFieldSchema,
     validateMapping,
     withMappingValue,
     withoutMappingValue,
+    withStateCarrier,
+    withStateStatus,
     type MappingCapabilities,
     type MappingCatalog,
     type MappingContext
@@ -396,6 +403,195 @@ test("collision keys get a hash suffix and fill the preview; without a catalog t
     assert.equal(fillKeyTable(catalog, {}, { trackable: { "cmp-x": "GRO-E" } })["trackable:cmp-0"].length, 12);
 });
 
+const jira: MappingCapabilities = {
+    maxAssignees: 1,
+    linkKinds: ["RELATES", "BLOCKS", "PARENT_CHILD"],
+    structuredCarrier: "NONE",
+    nativeFields: [
+        {
+            name: "status",
+            type: "enum",
+            values: ["To Do", "In Progress", "In Review", "Done"],
+            closedValues: ["Done"],
+            writable: true
+        },
+        { name: "issuetype", type: "enum", values: ["Task", "Bug", "Epic"], writable: true },
+        { name: "priority", type: "enum", values: ["High", "Low"], writable: true },
+        { name: "Environment", type: "string", writable: true }
+    ]
+};
+
+/** A Jira mapping of the task template with [state] as `vocabulary.state` (besides carrier and field) */
+function jiraMapping(state: Record<string, unknown>, policy: Record<string, unknown> = {}): Record<string, any> {
+    return {
+        version: 1,
+        templates: {
+            policies: {
+                "tpl-task": {
+                    defaultType: "ty-task",
+                    initialState: "st-todo",
+                    closedState: "st-done",
+                    reopenState: "st-todo",
+                    nativeAssignee: { mode: "PRIMARY" },
+                    ...policy
+                }
+            }
+        },
+        vocabulary: { state: { carrier: "native-status", field: "status", ...state } }
+    };
+}
+
+const taskCatalog: MappingCatalog = { ...cohortCatalog, templates: [cohortCatalog.templates[0]] };
+const allStatuses = {
+    "st-todo": "To Do",
+    "st-progress": "In Progress",
+    "st-review": "In Review",
+    "st-done": "Done"
+};
+
+function jiraCodes(stored: Record<string, any>, capabilities: MappingCapabilities | null = jira): string[] {
+    assert.deepEqual(syncMappingErrors(stored), []);
+    const result = validateMapping(effectiveMapping(stored)!, { catalog: taskCatalog, capabilities });
+    return codes([...result.errors, ...result.warnings]);
+}
+
+test("native status: several states share a status with a default state", () => {
+    assert.deepEqual(jiraCodes(jiraMapping({ values: allStatuses })), []);
+    const shared = { ...allStatuses, "st-review": "In Progress" };
+    assert.deepEqual(jiraCodes(jiraMapping({ values: shared })), [
+        "BUCKET_INVALID /templates/policies/tpl-task/bucketDefaults"
+    ]);
+    const withDefault = (id: string) => jiraMapping({ values: shared }, { bucketDefaults: { "In Progress": id } });
+    assert.deepEqual(jiraCodes(withDefault("st-review")), []);
+    assert.deepEqual(jiraCodes(withDefault("st-done")), [
+        "BUCKET_INVALID /templates/policies/tpl-task/bucketDefaults/In Progress"
+    ]);
+    assert.deepEqual(
+        [...sharedStatuses(taskCatalog.templates[0], shared)].map(([status, states]) => [status, states.length]),
+        [["In Progress", 2]]
+    );
+    // an unmapped state is only a warning (its issues keep the native status)
+    assert.deepEqual(jiraCodes(jiraMapping({ values: { "st-todo": "To Do" } })), [
+        "NATIVE_VALUE_MISSING /vocabulary/state/values"
+    ]);
+});
+
+test("native status: open / closed must match the status", () => {
+    const wrong = { ...allStatuses, "st-review": "Done" };
+    assert.ok(
+        jiraCodes(jiraMapping({ values: wrong })).includes("STATUS_OPEN_MISMATCH /vocabulary/state/values/st-review")
+    );
+    // closed values unknown: only a status with open and closed states is wrong
+    assert.ok(
+        jiraCodes(jiraMapping({ values: wrong }), null).includes("STATUS_OPEN_MISMATCH /vocabulary/state/values")
+    );
+});
+
+test("transition rules: steps, fields, unused rules and other carriers", () => {
+    const rules = (transitions: unknown) => jiraCodes(jiraMapping({ values: allStatuses, transitions }));
+    const path = "/vocabulary/state/transitions";
+    assert.deepEqual(rules({ Done: { via: ["In Progress", "In Review"], fields: { resolution: "Done" } } }), []);
+    assert.deepEqual(rules({ Done: { via: ["Done", "In Review", "In Review", "Nope"] } }), [
+        `TRANSITION_INVALID ${path}/Done/via/0`,
+        `TRANSITION_INVALID ${path}/Done/via/2`,
+        `TRANSITION_INVALID ${path}/Done/via/3`
+    ]);
+    assert.deepEqual(rules({ Done: { fields: { resolution: null } } }), [
+        `TRANSITION_INVALID ${path}/Done/fields/resolution`
+    ]);
+    assert.deepEqual(rules({ Closed: {} }), [`TRANSITION_INVALID ${path}/Closed`]);
+    const label = withMappingValue(
+        jiraMapping({ values: allStatuses, transitions: { Done: {} } }),
+        ["vocabulary", "state", "carrier"],
+        "none"
+    );
+    assert.deepEqual(jiraCodes(label), [`TRANSITION_INVALID ${path}`]);
+});
+
+test("switching the state carrier or a status leaves no invalid leftovers", () => {
+    const stored = jiraMapping(
+        { values: { ...allStatuses, "st-review": "In Progress" }, transitions: { Done: { via: ["In Review"] } } },
+        { bucketDefaults: { "In Progress": "st-review" } }
+    );
+    assert.deepEqual(jiraCodes(withStateCarrier(stored, "none") as any), []);
+    assert.deepEqual(withStateCarrier(stored, "native-status"), stored);
+    // the default state moves away: its default entry goes with it
+    const moved = withStateStatus(stored, "st-review", "In Review") as any;
+    assert.equal(moved.templates.policies["tpl-task"].bucketDefaults, undefined);
+    assert.deepEqual(jiraCodes(moved), []);
+    // another state moves away: the default stays
+    const other = withStateStatus(stored, "st-progress", null) as any;
+    assert.deepEqual(other.templates.policies["tpl-task"].bucketDefaults, { "In Progress": "st-review" });
+});
+
+test("pairing equal names ignores case and never overwrites", () => {
+    const states = taskCatalog.templates[0].states;
+    const statuses = nativeFieldValues(jira, "status")!;
+    assert.deepEqual(pairByName(states, statuses, {}), allStatuses);
+    assert.deepEqual(pairByName(states, statuses, { "st-todo": "Done", "st-done": "Done" }), {
+        "st-progress": "In Progress",
+        "st-review": "In Review"
+    });
+    assert.deepEqual(pairByName([{ id: "a", name: "done" }], ["DONE", "done"], {}), { a: "done" });
+    // a type or priority value stands for one entry only
+    const twice = [
+        { id: "a", name: "Bug" },
+        { id: "b", name: "bug" }
+    ];
+    assert.deepEqual(pairByName(twice, ["Bug"], {}, true), { a: "Bug" });
+    assert.deepEqual(pairByName(twice, ["Bug"], {}), { a: "Bug", b: "Bug" });
+});
+
+test("native fields are offered for the carrier they fit", () => {
+    const names = (capabilities: MappingCapabilities | undefined, kind: "state" | "type" | "priority") =>
+        suitableNativeFields(capabilities, kind).map((field) => field.name);
+    assert.deepEqual(names(jira, "state"), ["status"]);
+    assert.deepEqual(names(jira, "type"), ["issuetype"]);
+    assert.deepEqual(names(jira, "priority"), ["priority"]);
+    assert.deepEqual(names(gitlabPremium, "state"), []);
+    assert.deepEqual(names(gitlabPremium, "type"), ["issue_type"]);
+    assert.deepEqual(names(undefined, "state"), []);
+    const readOnly = { nativeFields: [{ name: "status", type: "enum", writable: false }] };
+    assert.deepEqual(names(readOnly, "state"), []);
+    const odd = { nativeFields: [{ name: "Etat", type: "enum", closedValues: ["Fini"] }] };
+    assert.deepEqual(names(odd, "state"), ["Etat"]);
+});
+
+test("text fields: only root string and timestamp schemas", () => {
+    assert.deepEqual(textFieldSchema({ type: "string" }), { nullable: false, timestamp: false });
+    assert.deepEqual(textFieldSchema({ type: "timestamp", nullable: true, metadata: {} }), {
+        nullable: true,
+        timestamp: true
+    });
+    for (const schema of [{ enum: ["a"] }, { type: "int32" }, { type: "string", definitions: {} }, {}, null]) {
+        assert.equal(textFieldSchema(schema), null, JSON.stringify(schema));
+    }
+});
+
+test("edits keep unknown keys of the raw JSON (they are reported, not dropped)", () => {
+    const stored = jiraMapping(
+        { values: allStatuses, transitions: { Done: { via: ["In Review"], later: 1 } }, future: { a: [1] } },
+        { textFields: { Notes: { native: "Environment", later: true } } }
+    );
+    let edited: any = withStateStatus(stored, "st-review", "In Progress");
+    edited = withMappingValue(edited, ["vocabulary", "state", "transitions", "Done", "fields", "resolution"], "Done");
+    edited = withMappingValue(edited, ["templates", "policies", "tpl-task", "textFields", "Notes", "native"], "Steps");
+    edited = withoutMappingValue(edited, ["vocabulary", "state", "transitions", "Done", "via"]);
+    assert.deepEqual(edited.vocabulary.state.transitions.Done, { later: 1, fields: { resolution: "Done" } });
+    assert.deepEqual(edited.vocabulary.state.future, { a: [1] });
+    assert.deepEqual(edited.templates.policies["tpl-task"].textFields.Notes, { native: "Steps", later: true });
+    assert.deepEqual(
+        syncMappingErrors(edited)
+            .map((issue) => issue.path)
+            .sort(),
+        [
+            "/templates/policies/tpl-task/textFields/Notes/later",
+            "/vocabulary/state/future",
+            "/vocabulary/state/transitions/Done/later"
+        ]
+    );
+});
+
 test("editing helpers keep untouched keys and prune empty objects", () => {
     const base = { version: 1, labels: { ordinary: false } };
     const set = withMappingValue(base, ["vocabulary", "state", "prefix"], "workflow/");
@@ -411,7 +607,8 @@ test("presets produce structurally valid profiles without semantic errors", () =
         ["unknown", {}],
         ["gitlab-free", { catalog: cohortCatalog, capabilities: gitlabFree }],
         ["gitlab-premium", { catalog: cohortCatalog, capabilities: gitlabPremium }],
-        ["gitea", { catalog: cohortCatalog, capabilities: gitea }]
+        ["gitea", { catalog: cohortCatalog, capabilities: gitea }],
+        ["jira", { catalog: cohortCatalog, capabilities: jira }]
     ];
     const produced: Record<string, unknown> = {};
     for (const preset of mappingPresets) {

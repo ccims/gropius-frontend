@@ -46,7 +46,7 @@
             </div>
             <template v-if="currentSchema != undefined">
                 <MetaForm
-                    v-for="property in Object.entries(currentSchema.properties!)"
+                    v-for="property in Object.entries(currentSchema.properties ?? {})"
                     :key="property[0]"
                     :schema="property[1]"
                     :root-schema="rootSchema"

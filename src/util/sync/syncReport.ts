@@ -65,7 +65,16 @@ export interface ReportCapabilities {
     linkKinds?: string[] | null;
     crossProjectLinks?: boolean | null;
     linkChangesListed?: boolean | null;
-    nativeFields?: { name: string; type?: string; values?: unknown[] | null; writable?: boolean }[] | null;
+    nativeFields?:
+        | {
+              name: string;
+              type?: string;
+              values?: unknown[] | null;
+              /** Status values that count as closed */
+              closedValues?: string[] | null;
+              writable?: boolean;
+          }[]
+        | null;
     structuredCarrier?: string | null;
     [key: string]: unknown;
 }
@@ -89,6 +98,23 @@ export interface ReportHeldField extends ReportIssueRef {
     reason: string;
     since: string | null;
     candidates: number | null;
+    /** TRANSITION_REFUSED only: the state is not written, everything else of the issue is synced */
+    stateHold: ReportStateHold | null;
+}
+
+/** Why the native state stays behind the Gropius state, in configured names (statuses, or "open" / "closed") */
+export interface ReportStateHold {
+    /** REFUSED | MISSING_FIELDS | UNMAPPED | LOOP | MOVED_ON */
+    cause: string;
+    current: string | null;
+    /** null if the mapping has no status for the Gropius state (UNMAPPED) */
+    wanted: string | null;
+    /** Id of the wanted Gropius state; null if the project syncs open / closed only */
+    state: string | null;
+    reachable: string[];
+    missingFields: string[];
+    /** True if the engine also tries again without a change of the issue */
+    retry: boolean;
 }
 
 export interface ReportHeldIssue extends ReportIssueRef {
@@ -193,6 +219,27 @@ function counts(value: unknown): Record<string, number> {
         }
     }
     return result;
+}
+
+function strings(value: unknown): string[] {
+    return Array.isArray(value) ? value.filter((entry: unknown): entry is string => typeof entry === "string") : [];
+}
+
+/** Reason of a held field whose native state could not be set (engine `STATE_TRANSITION_REFUSED`) */
+export const STATE_HOLD_REASON = "TRANSITION_REFUSED";
+
+function readStateHold(entry: Record<string, any>): ReportStateHold | null {
+    return entry.reason !== STATE_HOLD_REASON
+        ? null
+        : {
+              cause: str(entry.cause) ?? "",
+              current: str(entry.current),
+              wanted: str(entry.wanted),
+              state: str(entry.state),
+              reachable: strings(entry.reachable),
+              missingFields: strings(entry.missingFields),
+              retry: bool(entry.retry) ?? false
+          };
 }
 
 function issueRef(entry: Record<string, any>): ReportIssueRef {
@@ -300,7 +347,8 @@ export function readSyncReport(value: unknown): SyncReport | null {
                                     field: str(entry.field)!,
                                     reason: str(entry.reason) ?? "",
                                     since: str(entry.since),
-                                    candidates: num(entry.candidates)
+                                    candidates: num(entry.candidates),
+                                    stateHold: readStateHold(entry)
                                 }
                       ),
                       issues: list(held.issues, (entry) => ({

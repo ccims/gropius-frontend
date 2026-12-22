@@ -145,7 +145,13 @@ import { requestThrow } from "@/gql/client";
 import type { IssueSyncInfoFragment, SyncImsProjectInfoFragment } from "@/gql/graphql";
 import { safeHttpUrl } from "@/util/sync/safeUrl";
 import { fetchIssueSyncLinks, type SyncLinkView } from "@/util/sync/syncApi";
-import { hopsDescription, isUntrusted, syncLinkStateInfo, untrustedDescription } from "@/util/sync/syncDisplay";
+import {
+    hopsDescription,
+    isUntrusted,
+    nativeNumberText,
+    syncLinkStateInfo,
+    untrustedDescription
+} from "@/util/sync/syncDisplay";
 import { withErrorMessage } from "@/util/withErrorMessage";
 import { computedAsync } from "@vueuse/core";
 import { computed, ref, type PropType } from "vue";
@@ -203,7 +209,7 @@ const isImported = computed(() => props.issue.provenance.kind == "IMPORTED");
 
 function nativeLabel(link: SyncLinkView): string {
     if (link.nativeNumber) {
-        return `#${link.nativeNumber}`;
+        return nativeNumberText(link.nativeNumber);
     } else if (safeHttpUrl(link.nativeUrl)) {
         return "Open";
     } else if (link.nativeUrl) {

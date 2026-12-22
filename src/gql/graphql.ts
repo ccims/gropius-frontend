@@ -61952,23 +61952,71 @@ export const GetAssignedUsersDocument = {
                                                             fields: [
                                                                 {
                                                                     kind: "ObjectField",
-                                                                    name: { kind: "Name", value: "username" },
+                                                                    name: { kind: "Name", value: "or" },
                                                                     value: {
-                                                                        kind: "ObjectValue",
-                                                                        fields: [
+                                                                        kind: "ListValue",
+                                                                        values: [
                                                                             {
-                                                                                kind: "ObjectField",
-                                                                                name: {
-                                                                                    kind: "Name",
-                                                                                    value: "contains"
-                                                                                },
-                                                                                value: {
-                                                                                    kind: "Variable",
-                                                                                    name: {
-                                                                                        kind: "Name",
-                                                                                        value: "filter"
+                                                                                kind: "ObjectValue",
+                                                                                fields: [
+                                                                                    {
+                                                                                        kind: "ObjectField",
+                                                                                        name: {
+                                                                                            kind: "Name",
+                                                                                            value: "username"
+                                                                                        },
+                                                                                        value: {
+                                                                                            kind: "ObjectValue",
+                                                                                            fields: [
+                                                                                                {
+                                                                                                    kind: "ObjectField",
+                                                                                                    name: {
+                                                                                                        kind: "Name",
+                                                                                                        value: "contains"
+                                                                                                    },
+                                                                                                    value: {
+                                                                                                        kind: "Variable",
+                                                                                                        name: {
+                                                                                                            kind: "Name",
+                                                                                                            value: "filter"
+                                                                                                        }
+                                                                                                    }
+                                                                                                }
+                                                                                            ]
+                                                                                        }
                                                                                     }
-                                                                                }
+                                                                                ]
+                                                                            },
+                                                                            {
+                                                                                kind: "ObjectValue",
+                                                                                fields: [
+                                                                                    {
+                                                                                        kind: "ObjectField",
+                                                                                        name: {
+                                                                                            kind: "Name",
+                                                                                            value: "displayName"
+                                                                                        },
+                                                                                        value: {
+                                                                                            kind: "ObjectValue",
+                                                                                            fields: [
+                                                                                                {
+                                                                                                    kind: "ObjectField",
+                                                                                                    name: {
+                                                                                                        kind: "Name",
+                                                                                                        value: "contains"
+                                                                                                    },
+                                                                                                    value: {
+                                                                                                        kind: "Variable",
+                                                                                                        name: {
+                                                                                                            kind: "Name",
+                                                                                                            value: "filter"
+                                                                                                        }
+                                                                                                    }
+                                                                                                }
+                                                                                            ]
+                                                                                        }
+                                                                                    }
+                                                                                ]
                                                                             }
                                                                         ]
                                                                     }

@@ -20,13 +20,30 @@
                 <template v-else>
                     <div v-if="totalItems == 0" class="text-medium-emphasis">Nothing is held.</div>
 
-                    <template v-if="report.held.fields.length > 0">
-                        <div class="text-subtitle-2 mb-1">Held fields</div>
+                    <template v-if="stateHolds.length > 0">
+                        <div class="text-subtitle-2 mb-1">States not set in the IMS</div>
+                        <div class="text-body-2 text-medium-emphasis mb-2">
+                            Only the state of these issues waits; everything else is synced. A hold ends by itself once
+                            both sides have the same state.
+                        </div>
+                        <SyncStateHoldRow
+                            v-for="(item, index) in stateHolds"
+                            :key="`s${index}`"
+                            :item="item"
+                            :state-name="stateName(item.stateHold?.state)"
+                            :disabled="busy"
+                            class="mb-2"
+                            @resolve="request('RESOLVE', item.issueId, { field: item.field, side: $event })"
+                        />
+                    </template>
+
+                    <template v-if="heldFields.length > 0">
+                        <div class="text-subtitle-2 mt-3 mb-1">Held fields</div>
                         <div class="text-body-2 text-medium-emphasis mb-2">
                             The labels, native fields or section of a native issue disagree; the field is neither
                             imported nor written until it is resolved.
                         </div>
-                        <div v-for="(item, index) in report.held.fields" :key="`f${index}`" class="held-row">
+                        <div v-for="(item, index) in heldFields" :key="`f${index}`" class="held-row">
                             <div>
                                 <SyncIssueRef
                                     :issue-id="item.issueId ?? undefined"
@@ -304,9 +321,11 @@
 import DetailCompartment from "@/components/DetailCompartment.vue";
 import RelativeTimeWrapper from "@/components/RelativeTimeWrapper.vue";
 import SyncIssueRef from "@/components/sync/SyncIssueRef.vue";
+import SyncStateHoldRow from "@/components/sync/SyncStateHoldRow.vue";
 import {
     cancelSyncAction,
     fetchProjectSyncActions,
+    fetchProjectSyncCatalog,
     fetchSyncIssueAssignments,
     requestSyncAction,
     syncErrorMessage
@@ -351,6 +370,29 @@ const totalItems = computed(() => {
         ? 0
         : held.fields.length + held.issues.length + held.copies.length + held.intents.length + held.labels.length;
 });
+
+const stateHolds = computed(() => (props.report?.held?.fields ?? []).filter((item) => item.stateHold != null));
+const heldFields = computed(() => (props.report?.held?.fields ?? []).filter((item) => item.stateHold == null));
+
+/** Names of the Gropius states, only loaded when a held state needs one */
+const stateNames = computedAsync(async () => {
+    const names = new Map<string, string>();
+    if (props.canManage && stateHolds.value.some((item) => item.stateHold?.state != null)) {
+        const imsProjectId = props.imsProjectId;
+        const catalog = await fetchProjectSyncCatalog(imsProjectId).catch((error) => {
+            console.warn(error);
+            return undefined;
+        });
+        for (const template of (catalog?.available ? catalog.value?.templates : undefined) ?? []) {
+            template.states.forEach((state) => names.set(state.id, state.name));
+        }
+    }
+    return names;
+}, new Map<string, string>());
+
+function stateName(id: string | null | undefined): string | undefined {
+    return id == null ? undefined : stateNames.value.get(id);
+}
 
 const actions = computedAsync(
     async () => {

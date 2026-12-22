@@ -78,6 +78,12 @@ export interface EnumFieldMapping {
     native: NativeFieldMapping | null;
 }
 
+/** A free-text templated field on a native field of type `string` */
+export interface TextFieldMapping {
+    /** Name of the native field */
+    native: string;
+}
+
 export interface NativeAssigneeMapping {
     /** AssignmentType id; null = assignments of any type */
     role: string | null;
@@ -92,10 +98,12 @@ export interface TemplatePolicy {
     autoStates: boolean;
     /** IssueState id -> bucket */
     stateBuckets: Record<string, string>;
-    /** bucket -> IssueState id */
+    /** bucket (native-status: native status) -> IssueState id */
     bucketDefaults: Record<string, string>;
     requiredFields: Record<string, unknown>;
     enumFields: Record<string, EnumFieldMapping>;
+    /** templated field name -> native text field */
+    textFields: Record<string, TextFieldMapping>;
     nativeAssignee: NativeAssigneeMapping;
 }
 
@@ -112,8 +120,19 @@ interface CarrierMapping<C extends string> {
     values: Record<string, string>;
 }
 
+/** How a native status may be reached ([StateMapping.transitions]); without a rule only a direct transition is used */
+export interface TransitionRule {
+    /** Statuses the sync may pass through, in order */
+    via: string[];
+    /** Transition field -> value, e.g. `resolution` -> `Done` */
+    fields: Record<string, unknown>;
+}
+
+/** native-status: several states may share a native value; `bucketDefaults[<value>]` of the policy then picks one */
 export interface StateMapping extends CarrierMapping<StateCarrier> {
     labelStyle: LabelStyle;
+    /** target native status -> rule */
+    transitions: Record<string, TransitionRule>;
 }
 
 export interface TypeMapping extends CarrierMapping<TypeCarrier> {
@@ -402,6 +421,12 @@ function effectivePolicy(value: unknown): TemplatePolicy {
             };
         }
     }
+    const textFields: Record<string, TextFieldMapping> = {};
+    if (isObject(policy.textFields)) {
+        for (const [name, entry] of Object.entries(policy.textFields)) {
+            textFields[name] = { native: (isObject(entry) ? str(entry.native) : null) ?? "" };
+        }
+    }
     const assignee = isObject(policy.nativeAssignee) ? policy.nativeAssignee : {};
     return {
         defaultType: str(policy.defaultType),
@@ -413,8 +438,23 @@ function effectivePolicy(value: unknown): TemplatePolicy {
         bucketDefaults: stringMap(policy.bucketDefaults),
         requiredFields: isObject(policy.requiredFields) ? { ...policy.requiredFields } : {},
         enumFields,
+        textFields,
         nativeAssignee: { role: str(assignee.role), mode: oneOf(nativeAssigneeModes, assignee.mode, "ALL") }
     };
+}
+
+function transitionRules(value: unknown): Record<string, TransitionRule> {
+    const rules: Record<string, TransitionRule> = {};
+    if (isObject(value)) {
+        for (const [target, entry] of Object.entries(value)) {
+            const rule = isObject(entry) ? entry : {};
+            rules[target] = {
+                via: Array.isArray(rule.via) ? rule.via.filter((step: unknown) => typeof step === "string") : [],
+                fields: isObject(rule.fields) ? { ...rule.fields } : {}
+            };
+        }
+    }
+    return rules;
 }
 
 /**
@@ -460,7 +500,8 @@ export function effectiveMapping(stored: StoredSyncMapping): MappingProfile | nu
                 prefix: str(state.prefix),
                 labelStyle: oneOf(labelStyles, state.labelStyle, "PLAIN"),
                 field: str(state.field),
-                values: stringMap(state.values)
+                values: stringMap(state.values),
+                transitions: transitionRules(state.transitions)
             },
             type: {
                 carrier: oneOf(typeCarriers, type.carrier, "none"),
@@ -622,6 +663,16 @@ export interface MappingCatalog {
     scopeCandidates?: CatalogEntry[];
 }
 
+/** A native field the adapter supports (sync-core `NativeFieldDescriptor`) */
+export interface NativeFieldInfo {
+    name: string;
+    type?: string;
+    values?: unknown[] | null;
+    writable?: boolean;
+    /** For a status field: the values that count as closed; null / undefined = unknown */
+    closedValues?: string[] | null;
+}
+
 /** Adapter capabilities as published in the report (`report.capabilities`); all optional */
 export interface MappingCapabilities {
     maxAssignees?: number | null;
@@ -630,7 +681,7 @@ export interface MappingCapabilities {
     exclusiveLabelScopes?: string | null;
     linkKinds?: string[] | null;
     crossProjectLinks?: boolean | null;
-    nativeFields?: { name: string; type?: string; values?: unknown[] | null; writable?: boolean }[] | null;
+    nativeFields?: NativeFieldInfo[] | null;
     structuredCarrier?: string | null;
 }
 
@@ -666,6 +717,149 @@ export function enumFieldValues(schema: unknown): string[] | null {
         return null;
     }
     return new Set(values).size == values.length ? [...(values as string[])] : null;
+}
+
+/**
+ * The text form of a templated field whose JTD is a root `string` / `timestamp` (possibly nullable, with metadata), else
+ * null: only such fields can be mapped in `textFields` (sync-core `TextFields.schema`).
+ */
+export function textFieldSchema(schema: unknown): { nullable: boolean; timestamp: boolean } | null {
+    if (!isObject(schema) || Object.keys(schema).some((key) => !["type", "nullable", "metadata"].includes(key))) {
+        return null;
+    }
+    if (schema.type !== "string" && schema.type !== "timestamp") {
+        return null;
+    }
+    return { nullable: schema.nullable === true, timestamp: schema.type === "timestamp" };
+}
+
+// ------------------------------------------------------------------ native values (editor)
+
+/** What a native field can carry */
+export type NativeValueKind = "state" | "type" | "priority";
+
+/**
+ * The native fields that can carry the state, type or priority, best match first. The capabilities do not say what a
+ * field means, so a state field is one with `closedValues` or a name like "status", and type / priority go by the name
+ * (GitHub `type`, GitLab `issue_type`, Jira `issuetype` / `priority`). Read-only and integer fields never fit.
+ */
+export function suitableNativeFields(
+    capabilities: MappingCapabilities | null | undefined,
+    kind: NativeValueKind
+): NativeFieldInfo[] {
+    const exact: Record<NativeValueKind, string[]> = {
+        state: ["status", "state"],
+        type: ["type", "issuetype", "issue_type"],
+        priority: ["priority"]
+    };
+    const pattern = { state: /status/i, type: /type/i, priority: /priority/i }[kind];
+    const rank = (field: NativeFieldInfo) =>
+        exact[kind].includes(lower(field.name))
+            ? 0
+            : kind == "state" && field.closedValues != undefined
+              ? 1
+              : pattern.test(field.name)
+                ? 2
+                : 3;
+    return (capabilities?.nativeFields ?? [])
+        .filter((field) => field.writable !== false && field.type != "int")
+        .map((field) => ({ field, rank: rank(field) }))
+        .filter((entry) => entry.rank < 3)
+        .sort((a, b) => a.rank - b.rank)
+        .map((entry) => entry.field);
+}
+
+/** The values of native field [name] as text, null if the adapter does not report them (free text then) */
+export function nativeFieldValues(
+    capabilities: MappingCapabilities | null | undefined,
+    name: string | null
+): string[] | null {
+    const values = capabilities?.nativeFields?.find((field) => field.name == name)?.values;
+    return values == undefined ? null : values.map(String);
+}
+
+/**
+ * Pairs entries and native values with equal names (ignoring case and surrounding spaces; the exact spelling wins). Only
+ * entries without a value in [existing] are paired, so nothing is overwritten. With [distinct] (type, priority: a native
+ * value may stand for one entry only) values that are already used are left out. Returns only the new pairs.
+ */
+export function pairByName(
+    entries: readonly CatalogEntry[],
+    nativeValues: readonly string[],
+    existing: Record<string, string>,
+    distinct = false
+): Record<string, string> {
+    const normal = (name: string) => lower(name.trim());
+    const used = new Set(Object.values(existing));
+    const pairs: Record<string, string> = {};
+    for (const entry of entries) {
+        if (own(existing, entry.id) || own(pairs, entry.id)) {
+            continue;
+        }
+        const matches = nativeValues.filter((value) => normal(value) == normal(entry.name));
+        const value = matches.find((match) => match == entry.name) ?? matches[0];
+        if (value != undefined && !(distinct && used.has(value))) {
+            pairs[entry.id] = value;
+            used.add(value);
+        }
+    }
+    return pairs;
+}
+
+/** Native statuses several states of [template] share: status -> states */
+export function sharedStatuses(template: CatalogTemplate, values: Record<string, string>): Map<string, CatalogState[]> {
+    const groups = new Map<string, CatalogState[]>();
+    for (const state of template.states) {
+        const value = own(values, state.id);
+        if (value != undefined) {
+            groups.set(value, [...(groups.get(value) ?? []), state]);
+        }
+    }
+    return new Map([...groups].filter(([, states]) => states.length > 1));
+}
+
+/**
+ * Returns a new stored mapping with state [stateId] on native status [status] (null = none). A `bucketDefaults` entry that
+ * named this state for its previous status would be invalid then and is removed.
+ */
+export function withStateStatus(stored: StoredSyncMapping, stateId: string, status: string | null): StoredSyncMapping {
+    const path = ["vocabulary", "state", "values", stateId];
+    const profile = effectiveMapping(stored);
+    const previous = own(profile?.vocabulary.state.values ?? {}, stateId);
+    let result: StoredSyncMapping =
+        status == null ? withoutMappingValue(stored, path) : withMappingValue(stored, path, status);
+    if (previous != undefined && previous != status) {
+        for (const [templateId, policy] of Object.entries(profile!.templates.policies)) {
+            if (own(policy.bucketDefaults, previous) == stateId) {
+                const entry = ["templates", "policies", templateId, "bucketDefaults", previous];
+                result = withoutMappingValue(result, entry);
+            }
+        }
+    }
+    return result;
+}
+
+/**
+ * Returns a new stored mapping with another state carrier. What only the native-status carrier may have (transition
+ * rules, default states of statuses) is an error with the other carriers and removed when it is switched off.
+ */
+export function withStateCarrier(stored: StoredSyncMapping, carrier: StateCarrier): StoredSyncMapping {
+    const profile = effectiveMapping(stored);
+    let result: StoredSyncMapping = withMappingValue(stored, ["vocabulary", "state", "carrier"], carrier);
+    if (profile?.vocabulary.state.carrier != "native-status" || carrier == "native-status") {
+        return result;
+    }
+    result = withoutMappingValue(result, ["vocabulary", "state", "transitions"]);
+    const statuses = new Set(Object.values(profile.vocabulary.state.values));
+    for (const [templateId, policy] of Object.entries(profile.templates.policies)) {
+        const buckets = Object.values(policy.stateBuckets);
+        for (const status of Object.keys(policy.bucketDefaults)) {
+            if (statuses.has(status) && !buckets.includes(status)) {
+                result = withoutMappingValue(result, ["templates", "policies", templateId, "bucketDefaults", status]);
+            }
+        }
+    }
+    return result;
 }
 
 // ------------------------------------------------------------------ keys and label names (sync-core KeyTable.kt)
@@ -987,12 +1181,16 @@ function workflowDefaultState(
     return workflowBucket(state, policy, keys) == bucket ? state : null;
 }
 
-/** Findings of sync-core `Workflow.validate` with their codes; paths relative to the policy (not escaped, as there) */
+/**
+ * Findings of sync-core `Workflow.validate` with their codes; paths relative to the policy (not escaped, as there).
+ * [statuses]: state id -> native status with the native-status carrier (a status is the bucket of its states), else null
+ */
 function workflowFindings(
     policy: TemplatePolicy,
     template: CatalogTemplate,
     keys: KeyIndex,
-    labelCarrier: boolean
+    labelCarrier: boolean,
+    statuses: Record<string, string> | null
 ): [string, string, string][] {
     const findings: [string, string, string][] = [];
     const states = new Map(template.states.map((state) => [state.id, state]));
@@ -1016,14 +1214,37 @@ function workflowFindings(
         }
     }
     const explicit = Object.values(policy.stateBuckets);
+    const byStatus = new Map<string, CatalogState[]>();
+    for (const state of template.states) {
+        const status = own(statuses ?? {}, state.id);
+        if (status != undefined) {
+            byStatus.set(status, [...(byStatus.get(status) ?? []), state]);
+        }
+    }
     for (const [bucket, id] of Object.entries(policy.bucketDefaults)) {
         const path = `/bucketDefaults/${bucket}`;
-        if (!explicit.includes(bucket) && !(policy.autoStates && keys.node("state", bucket) != null)) {
+        if (byStatus.has(bucket)) {
+            if (!states.has(id)) {
+                findings.push([path, "UNKNOWN_ID", notAState(id)]);
+            } else if (own(statuses ?? {}, id) != bucket) {
+                findings.push([path, "BUCKET_INVALID", "default state belongs to another status"]);
+            }
+        } else if (!explicit.includes(bucket) && !(policy.autoStates && keys.node("state", bucket) != null)) {
             findings.push([path, "BUCKET_INVALID", `bucket ${bucket} is not used`]);
         } else if (!states.has(id)) {
             findings.push([path, "UNKNOWN_ID", notAState(id)]);
         } else if (workflowBucket(id, policy, keys) != bucket) {
             findings.push([path, "BUCKET_INVALID", "default state belongs to another bucket"]);
+        }
+    }
+    for (const [status, group] of byStatus) {
+        if (group.length > 1 && own(policy.bucketDefaults, status) == undefined) {
+            const names = group.map((state) => state.name).join(", ");
+            findings.push([
+                "/bucketDefaults",
+                "BUCKET_INVALID",
+                `choose a default state for status ${status} (${names})`
+            ]);
         }
     }
     if (!labelCarrier) {
@@ -1425,9 +1646,8 @@ export function validateMapping(profile: MappingProfile, context: MappingContext
         }
     };
 
-    type Descriptor = NonNullable<MappingCapabilities["nativeFields"]>[number];
     /** The native field [name]; null (after reporting why) if unusable, or if the capabilities are unknown */
-    const nativeField = (path: string, name: string | null): Descriptor | null => {
+    const nativeField = (path: string, name: string | null): NativeFieldInfo | null => {
         if (name == null) {
             error(path, "NATIVE_FIELD_INVALID", "a native carrier needs a field");
             return null;
@@ -1499,6 +1719,8 @@ export function validateMapping(profile: MappingProfile, context: MappingContext
         }
     }
     const templateNativeUse = new Map<string, string[]>();
+    /** Native field -> templated field of its first text mapping */
+    const templateTextUse = new Map<string, string>();
     for (const [id, policy] of Object.entries(policies)) {
         const path = `/templates/policies/${escapePointer(id)}`;
         const template = templates.get(id);
@@ -1545,7 +1767,8 @@ export function validateMapping(profile: MappingProfile, context: MappingContext
             );
         }
         const labelCarrier = v.state.carrier == "label";
-        for (const [sub, code, message] of workflowFindings(policy, template, keys, labelCarrier)) {
+        const statuses = v.state.carrier == "native-status" ? v.state.values : null;
+        for (const [sub, code, message] of workflowFindings(policy, template, keys, labelCarrier, statuses)) {
             error(path + sub, code, message);
         }
         for (const bucket of new Set(Object.values(policy.stateBuckets))) {
@@ -1701,13 +1924,47 @@ export function validateMapping(profile: MappingProfile, context: MappingContext
                 );
             }
         }
+        validateTextFields(path, template, policy);
+    }
+
+    function validateTextFields(path: string, template: CatalogTemplate, policy: TemplatePolicy) {
+        for (const [name, mapping] of Object.entries(policy.textFields)) {
+            const fieldPath = `${path}/textFields/${escapePointer(name)}`;
+            if (own(template.fieldSpecs, name) == undefined) {
+                error(fieldPath, "FIELD_UNKNOWN", `template ${template.name} has no field '${name}'`);
+                continue;
+            }
+            if (textFieldSchema(template.fieldSpecs[name]) == null) {
+                error(fieldPath, "TEXT_FIELD_INVALID", `field '${name}' must have a root string schema without enum`);
+                continue;
+            }
+            // the same field of several templates may share its native field (an issue has one template)
+            const first = templateTextUse.get(mapping.native);
+            if (first == undefined) {
+                templateTextUse.set(mapping.native, name);
+            }
+            if (first != name) {
+                templateNativeUse.set(mapping.native, [
+                    ...(templateNativeUse.get(mapping.native) ?? []),
+                    `${fieldPath}/native`
+                ]);
+            }
+            const descriptor = nativeField(`${fieldPath}/native`, mapping.native);
+            if (descriptor != null && descriptor.type != "string") {
+                error(
+                    `${fieldPath}/native`,
+                    "NATIVE_FIELD_INVALID",
+                    `native field ${descriptor.name} is no text field (${descriptor.type})`
+                );
+            }
+        }
     }
 
     function validateEnumNativeValues(
         path: string,
         native: NativeFieldMapping,
         values: string[],
-        descriptor: Descriptor
+        descriptor: NativeFieldInfo
     ) {
         const mapped = Object.keys(native.values);
         if (new Set(mapped).size != new Set(values).size || !mapped.every((key) => values.includes(key))) {
@@ -1749,6 +2006,9 @@ export function validateMapping(profile: MappingProfile, context: MappingContext
                 vocabularyNativeUse.set(mapping.native.field, "/templates");
             }
         }
+        for (const mapping of Object.values(policy.textFields)) {
+            vocabularyNativeUse.set(mapping.native, "/templates");
+        }
     }
     const mapped = Object.keys(policies)
         .map((id) => templates.get(id))
@@ -1788,10 +2048,12 @@ export function validateMapping(profile: MappingProfile, context: MappingContext
                 );
             }
         }
+        // states may share a status, see workflowFindings and validateStatuses
+        const states = what == "state";
         const count = new Map<string, number>();
         Object.values(values).forEach((value) => count.set(value, (count.get(value) ?? 0) + 1));
         for (const [value, n] of count) {
-            if (n > 1) {
+            if (n > 1 && !states) {
                 error(`${path}/values`, "NATIVE_FIELD_INVALID", `native value '${value}' is used twice`);
             }
         }
@@ -1800,8 +2062,74 @@ export function validateMapping(profile: MappingProfile, context: MappingContext
             warn(
                 `${path}/values`,
                 "NATIVE_VALUE_MISSING",
-                `${missing.length} ${what}s without native value stay in the section / labels only`
+                `${missing.length} ${what}s without native value ` +
+                    (states
+                        ? "are never written: the issue keeps its native status and the state is held"
+                        : "stay in the section / labels only")
             );
+        }
+    };
+    /** Open / closed against the native statuses, and the transition rules (native-status carrier) */
+    const validateStatuses = () => {
+        const s = v.state;
+        const descriptor = (caps?.nativeFields ?? []).find((field) => field.name == s.field);
+        const known = (status: string) =>
+            descriptor?.values == undefined || descriptor.values.map(String).includes(status);
+        const states = new Map(mapped.flatMap((template) => template.states.map((state) => [state.id, state])));
+        const used = new Map<string, CatalogState[]>();
+        for (const state of states.values()) {
+            const status = own(s.values, state.id);
+            if (status != undefined) {
+                used.set(status, [...(used.get(status) ?? []), state]);
+            }
+        }
+        for (const [status, group] of used) {
+            const closed = descriptor?.closedValues?.includes(status);
+            if (closed != undefined) {
+                for (const state of group.filter((entry) => entry.open == closed)) {
+                    error(
+                        `/vocabulary/state/values/${escapePointer(state.id)}`,
+                        "STATUS_OPEN_MISMATCH",
+                        `state ${state.name} is ${state.open ? "open" : "closed"}, but status '${status}' counts as ${closed ? "closed" : "open"}`
+                    );
+                }
+            } else if (new Set(group.map((state) => state.open)).size > 1) {
+                error(
+                    "/vocabulary/state/values",
+                    "STATUS_OPEN_MISMATCH",
+                    `status '${status}' mixes open and closed states (${group.map((state) => state.name).join(", ")})`
+                );
+            }
+        }
+        for (const [target, rule] of Object.entries(s.transitions)) {
+            const path = `/vocabulary/state/transitions/${escapePointer(target)}`;
+            if (!known(target)) {
+                error(path, "TRANSITION_INVALID", `'${target}' is not a status of native field ${s.field}`);
+            } else if (knownCatalog && !used.has(target)) {
+                warn(path, "TRANSITION_INVALID", `no state is mapped to status '${target}': the rule is not used`);
+            }
+            rule.via.forEach((step, index) => {
+                const problem =
+                    step == target
+                        ? `the way to '${target}' must not lead through '${target}'`
+                        : rule.via.indexOf(step) < index
+                          ? `the way to '${target}' leads through '${step}' twice`
+                          : kotlinTrim(step).length == 0 || !known(step)
+                            ? `'${step}' is not a status of native field ${s.field}`
+                            : null;
+                if (problem != null) {
+                    error(`${path}/via/${index}`, "TRANSITION_INVALID", problem);
+                }
+            });
+            for (const [name, value] of Object.entries(rule.fields)) {
+                if (kotlinTrim(name).length == 0 || value === null) {
+                    error(
+                        `${path}/fields/${escapePointer(name)}`,
+                        "TRANSITION_INVALID",
+                        "a transition field needs a name and a value"
+                    );
+                }
+            }
         }
     };
     const idsOf = (list: (template: CatalogTemplate) => CatalogEntry[]) =>
@@ -1835,6 +2163,10 @@ export function validateMapping(profile: MappingProfile, context: MappingContext
             idsOf((t) => t.states),
             "state"
         );
+        validateStatuses();
+    }
+    if (v.state.carrier != "native-status" && Object.keys(v.state.transitions).length > 0) {
+        error("/vocabulary/state/transitions", "TRANSITION_INVALID", "transition rules need the native-status carrier");
     }
     // type
     const typeIds = new Set(catalog.templates.flatMap((template) => template.types.map((entry) => entry.id)));
@@ -2055,6 +2387,11 @@ export interface MappingPreset {
     notes?: string;
 }
 
+/** Trackers with a workflow of their own (Jira) keep state, type and priority in fields, which presets do not guess */
+const nativeFieldsNote =
+    "Trackers with their own status, type and priority fields (e.g. Jira): after applying, set the carriers " +
+    'to "Native status", "Native issue type" and "Native priority", then pair the equal names.';
+
 export const mappingPresets: readonly MappingPreset[] = [
     {
         id: "plain",
@@ -2074,7 +2411,8 @@ export const mappingPresets: readonly MappingPreset[] = [
         proposedPolicy: { mode: "DRY_RUN", editForeignIssues: "ALL", foreignCommentEdits: "CORRECTION_NOTE" },
         notes:
             "Add the project's components to the sync scope. Start with a dry run, check the preview, then switch the " +
-            "policy to live."
+            "policy to live. " +
+            nativeFieldsNote
     },
     {
         id: "component-repo",
@@ -2083,7 +2421,8 @@ export const mappingPresets: readonly MappingPreset[] = [
             "One repository per component: no routing; state, type and priority as labels, the description section, " +
             "relations as native links where the IMS has them. Use the same preset (or copy the mapping) on the other " +
             "repositories so they share the vocabulary.",
-        proposedPolicy: { mode: "DRY_RUN" }
+        proposedPolicy: { mode: "DRY_RUN" },
+        notes: nativeFieldsNote
     },
     {
         id: "mixed-component-repo",

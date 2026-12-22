@@ -192,7 +192,8 @@
                                 hint="Open/closed is always synced"
                                 persistent-hint
                                 :readonly="readonly"
-                                @update:model-value="setCarrier(['vocabulary', 'state'], $event, 'workflow/')"
+                                :error-messages="messages('/vocabulary/state/carrier')"
+                                @update:model-value="setCarrier(['vocabulary', 'state'], $event, 'workflow/', 'state')"
                             />
                             <v-text-field
                                 v-if="profile.vocabulary.state.carrier == 'label'"
@@ -211,9 +212,96 @@
                                 :error-messages="messages('/vocabulary/state/labelStyle')"
                                 @update:model-value="set(['vocabulary', 'state', 'labelStyle'], $event)"
                             />
+                            <v-select
+                                v-if="profile.vocabulary.state.carrier == 'native-status'"
+                                :model-value="profile.vocabulary.state.field"
+                                :items="nativeFieldItems('state')"
+                                label="Native status field"
+                                :readonly="readonly"
+                                :error-messages="messages('/vocabulary/state/field')"
+                                @update:model-value="set(['vocabulary', 'state', 'field'], $event)"
+                            />
                         </div>
-                        <div class="text-body-2 text-medium-emphasis mb-3">
+                        <div
+                            v-if="profile.vocabulary.state.carrier == 'label'"
+                            class="text-body-2 text-medium-emphasis mb-3"
+                        >
                             State buckets and defaults are set per template below.
+                        </div>
+                        <div v-if="profile.vocabulary.state.carrier == 'native-status'" class="mb-6">
+                            <div class="text-body-2 text-medium-emphasis mb-2">
+                                The native status each Gropius state stands for. Several states may share one status:
+                                moving between them changes nothing in the IMS, and an issue that gets the status in the
+                                IMS takes the default state. If the IMS does not allow a status change, only the state
+                                is held; everything else is still synced.
+                            </div>
+                            <SyncPairButton
+                                v-if="!readonly"
+                                :native-values="nativeValuesOf('state')"
+                                :pairs="missingPairs('state')"
+                                what="states and statuses"
+                                @apply="applyPairs('state')"
+                            />
+                            <div v-if="stateGroups.length == 0" class="text-body-2 text-medium-emphasis">
+                                No states yet: add a template policy below first.
+                            </div>
+                            <div v-for="group in stateGroups" :key="group.id" class="mb-4">
+                                <div class="text-subtitle-2 mb-2">{{ group.name }}</div>
+                                <SyncNativeValueTable
+                                    :entries="group.states"
+                                    :values="profile.vocabulary.state.values"
+                                    :native-values="nativeValuesOf('state')"
+                                    :closed-values="closedValues"
+                                    field-label="Native status"
+                                    :issues="allIssues"
+                                    base-path="/vocabulary/state/values"
+                                    :readonly="readonly"
+                                    @set="setStateStatus"
+                                />
+                                <div v-for="shared in group.shared" :key="shared.status" class="shared-row">
+                                    <div class="text-body-2">Default state for "{{ shared.status }}"</div>
+                                    <v-select
+                                        :model-value="shared.defaultState"
+                                        :items="shared.states"
+                                        item-title="name"
+                                        item-value="id"
+                                        density="compact"
+                                        hide-details="auto"
+                                        clearable
+                                        :readonly="readonly"
+                                        :error-messages="shared.messages"
+                                        @update:model-value="setOrUnset(shared.path, $event)"
+                                    />
+                                    <div class="text-caption text-medium-emphasis">
+                                        shared by {{ shared.states.map((state) => state.name).join(", ") }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div
+                                v-for="(message, index) in messages('/vocabulary/state/values')"
+                                :key="index"
+                                class="text-caption text-warning"
+                            >
+                                {{ message }}
+                            </div>
+                            <v-expansion-panels variant="accordion" class="mt-2">
+                                <v-expansion-panel title="Advanced: how a status is reached">
+                                    <v-expansion-panel-text>
+                                        <SyncTransitionRules
+                                            :rules="profile.vocabulary.state.transitions"
+                                            :statuses="mappedStatuses"
+                                            :native-values="nativeValuesOf('state')"
+                                            :issues="allIssues"
+                                            :readonly="readonly"
+                                            @set="
+                                                (path, value) =>
+                                                    set(['vocabulary', 'state', 'transitions', ...path], value)
+                                            "
+                                            @unset="(path) => unset(['vocabulary', 'state', 'transitions', ...path])"
+                                        />
+                                    </v-expansion-panel-text>
+                                </v-expansion-panel>
+                            </v-expansion-panels>
                         </div>
                         <template v-for="kind in ['type', 'priority'] as const" :key="kind">
                             <div class="grid-3">
@@ -222,7 +310,7 @@
                                     :items="carrierItems(kind)"
                                     :label="kind == 'type' ? 'Type carrier' : 'Priority carrier'"
                                     :readonly="readonly"
-                                    @update:model-value="setCarrier(['vocabulary', kind], $event, `${kind}/`)"
+                                    @update:model-value="setCarrier(['vocabulary', kind], $event, `${kind}/`, kind)"
                                 />
                                 <v-text-field
                                     v-if="profile.vocabulary[kind].carrier == 'label'"
@@ -235,7 +323,7 @@
                                 <v-select
                                     v-if="profile.vocabulary[kind].carrier.startsWith('native-')"
                                     :model-value="profile.vocabulary[kind].field"
-                                    :items="nativeFieldNames"
+                                    :items="nativeFieldItems(kind)"
                                     label="Native field"
                                     :readonly="readonly"
                                     :error-messages="messages(`/vocabulary/${kind}/field`)"
@@ -254,13 +342,32 @@
                                 class="mb-4"
                                 @set="(id, alias) => setAlias(['vocabulary', kind, 'aliases'], id, alias)"
                             />
-                            <div
-                                v-if="profile.vocabulary[kind].carrier.startsWith('native-')"
-                                class="text-body-2 text-medium-emphasis mb-4"
-                            >
-                                Native values per {{ kind }} are edited as JSON (<code
-                                    >vocabulary.{{ kind }}.values</code
-                                >).
+                            <div v-if="profile.vocabulary[kind].carrier.startsWith('native-')" class="mb-6">
+                                <SyncPairButton
+                                    v-if="!readonly"
+                                    :native-values="nativeValuesOf(kind)"
+                                    :pairs="missingPairs(kind)"
+                                    :what="kind == 'type' ? 'types' : 'priorities'"
+                                    @apply="applyPairs(kind)"
+                                />
+                                <SyncNativeValueTable
+                                    :entries="nativeEntries(kind)"
+                                    :values="profile.vocabulary[kind].values"
+                                    :native-values="nativeValuesOf(kind)"
+                                    :field-label="kind == 'type' ? 'Native type' : 'Native priority'"
+                                    :issues="allIssues"
+                                    :base-path="`/vocabulary/${kind}/values`"
+                                    :empty-text="`No ${kind == 'type' ? 'types' : 'priorities'} in the mapped templates.`"
+                                    :readonly="readonly"
+                                    @set="(id, value) => setOrUnset(['vocabulary', kind, 'values', id], value)"
+                                />
+                                <div
+                                    v-for="(message, index) in messages(`/vocabulary/${kind}/values`)"
+                                    :key="index"
+                                    class="text-caption text-warning"
+                                >
+                                    {{ message }}
+                                </div>
                             </div>
                         </template>
                     </v-expansion-panel-text>
@@ -523,6 +630,9 @@
 import SyncAliasTable from "@/components/sync/SyncAliasTable.vue";
 import SyncJsonEditor from "@/components/sync/SyncJsonEditor.vue";
 import SyncMappingTemplateCard from "@/components/sync/SyncMappingTemplateCard.vue";
+import SyncNativeValueTable from "@/components/sync/SyncNativeValueTable.vue";
+import SyncPairButton from "@/components/sync/SyncPairButton.vue";
+import SyncTransitionRules from "@/components/sync/SyncTransitionRules.vue";
 import { fetchImsSyncMappings } from "@/util/sync/syncApi";
 import {
     buildPreset,
@@ -532,18 +642,26 @@ import {
     mappingLabels,
     mappingPresets,
     mapsVocabulary,
+    nativeFieldValues,
     nativeLinkKinds,
+    pairByName,
+    sharedStatuses,
+    suitableNativeFields,
     syncMappingErrors,
     syncMappingTextErrors,
     validateMapping,
     withMappingValue,
     withoutMappingValue,
+    withStateCarrier,
+    withStateStatus,
     defaultTemplatePolicy,
     type MappingCapabilities,
     type MappingCatalog,
     type MappingContext,
     type MappingLabelKind,
     type MappingPreset,
+    type NativeValueKind,
+    type StateCarrier,
     type StoredSyncMapping
 } from "@/util/sync/syncMapping";
 import { computed, ref, watch, type PropType } from "vue";
@@ -713,17 +831,35 @@ function setOrUnset(path: string[], value: unknown) {
     }
 }
 
-/** Sets a carrier; a label carrier without a prefix gets [defaultPrefix] */
-function setCarrier(base: string[], carrier: string, defaultPrefix: string) {
+/**
+ * Sets a carrier; a label carrier without a prefix gets [defaultPrefix], a native carrier without a field the best native
+ * field for [kind]
+ */
+function setCarrier(base: string[], carrier: string, defaultPrefix: string, kind?: NativeValueKind) {
     if (props.readonly) {
         return;
     }
-    let value = withMappingValue(current.value, [...base, "carrier"], carrier);
+    let value: StoredSyncMapping =
+        kind == "state"
+            ? withStateCarrier(current.value, carrier as StateCarrier)
+            : withMappingValue(current.value, [...base, "carrier"], carrier);
     const node = base.reduce((entry: any, segment) => entry?.[segment], value);
     if (carrier == "label" && !node?.prefix) {
         value = withMappingValue(value, [...base, "prefix"], defaultPrefix);
     }
+    if (kind != undefined && carrier.startsWith("native-") && !node?.field) {
+        const field = suitableNativeFields(props.capabilities, kind)[0]?.name;
+        if (field != undefined) {
+            value = withMappingValue(value, [...base, "field"], field);
+        }
+    }
     update(value);
+}
+
+function setStateStatus(stateId: string, status: string | null) {
+    if (!props.readonly) {
+        update(withStateStatus(current.value, stateId, status) ?? { version: 1 });
+    }
 }
 
 function setText(path: string[], value: unknown) {
@@ -814,16 +950,125 @@ const routingItems = [
     { title: "Native components (not supported yet)", value: "native-component", props: { disabled: true } }
 ];
 
-function carrierItems(kind: "state" | "type" | "priority") {
-    const native =
-        kind == "state"
-            ? { title: "Native status (not supported yet)", value: "native-status", props: { disabled: true } }
-            : {
-                  title: kind == "type" ? "Native issue type" : "Native priority (not supported yet)",
-                  value: `native-${kind}`,
-                  props: { disabled: kind == "priority" || nativeFieldNames.value.length == 0 }
-              };
-    return [{ title: "Labels", value: "label" }, native, { title: "None", value: "none" }];
+const nativeCarriers = {
+    state: { title: "Native status", value: "native-status", what: "status" },
+    type: { title: "Native issue type", value: "native-type", what: "issue type" },
+    priority: { title: "Native priority", value: "native-priority", what: "priority" }
+};
+
+/** The carriers; the native one is disabled, with the reason, unless the IMS reports a field for it */
+function carrierItems(kind: NativeValueKind) {
+    const { title, value, what } = nativeCarriers[kind];
+    const reason =
+        props.capabilities == undefined
+            ? "Available once the sync has reported what the IMS supports (first report)"
+            : suitableNativeFields(props.capabilities, kind).length == 0
+              ? `This IMS has no ${what} field the sync can write`
+              : undefined;
+    return [
+        { title: "Labels", value: "label" },
+        { title, value, props: reason == undefined ? {} : { disabled: true, subtitle: reason } },
+        { title: "None", value: "none" }
+    ];
+}
+
+/** Native fields for a carrier: the suitable ones and the one that is set */
+function nativeFieldItems(kind: NativeValueKind): string[] {
+    const stored = profile.value?.vocabulary[kind].field;
+    const names = suitableNativeFields(props.capabilities, kind).map((field) => field.name);
+    return stored == undefined || names.includes(stored) ? names : [...names, stored];
+}
+
+/** The values of the field chosen for [kind], null if unknown */
+function nativeValuesOf(kind: NativeValueKind): string[] | null {
+    return nativeFieldValues(props.capabilities, profile.value?.vocabulary[kind].field ?? null);
+}
+
+const closedValues = computed(
+    () =>
+        props.capabilities?.nativeFields?.find((field) => field.name == profile.value?.vocabulary.state.field)
+            ?.closedValues
+);
+
+const mappedStatuses = computed(() => [...new Set(Object.values(profile.value?.vocabulary.state.values ?? {}))]);
+
+const mappedTemplates = computed(() =>
+    (props.catalog?.templates ?? []).filter((template) => template.id in (profile.value?.templates.policies ?? {}))
+);
+
+/** The states per mapped template with the statuses they share, then mapped states no such template has */
+const stateGroups = computed(() => {
+    const p = profile.value;
+    if (p == null) {
+        return [];
+    }
+    const values = p.vocabulary.state.values;
+    const groups = mappedTemplates.value.map((template) => ({
+        id: template.id,
+        name: template.name,
+        states: template.states as { id: string; name: string; open?: boolean }[],
+        shared: [...sharedStatuses(template, values)].map(([status, states]) => {
+            const path = ["templates", "policies", template.id, "bucketDefaults", status];
+            return {
+                status,
+                states,
+                path,
+                defaultState: p.templates.policies[template.id].bucketDefaults[status] ?? null,
+                messages: messages(
+                    `/${path.map((segment) => segment.replace(/~/g, "~0").replace(/\//g, "~1")).join("/")}`
+                )
+            };
+        })
+    }));
+    const known = new Set(mappedTemplates.value.flatMap((template) => template.states.map((state) => state.id)));
+    const others = unknownEntries(values, known, (template) => template.states);
+    return others.length == 0
+        ? groups
+        : [...groups, { id: "", name: "Not in a mapped template", states: others, shared: [] }];
+});
+
+/** Entries with a value that [known] does not have, named if any catalog template has them */
+function unknownEntries(
+    values: Record<string, string>,
+    known: Set<string>,
+    list: (template: MappingCatalog["templates"][number]) => { id: string; name: string }[]
+) {
+    const named = new Map((props.catalog?.templates ?? []).flatMap(list).map((entry) => [entry.id, entry]));
+    return Object.keys(values)
+        .filter((id) => !known.has(id))
+        .map((id) => named.get(id) ?? { id, name: `${id} (unknown)` });
+}
+
+/** The types or priorities of the mapped templates, then mapped ones no such template has */
+function nativeEntries(kind: "type" | "priority") {
+    const entries = vocabularyEntries(kind);
+    const known = new Set(entries.map((entry) => entry.id));
+    const values = profile.value?.vocabulary[kind].values ?? {};
+    return [
+        ...entries,
+        ...unknownEntries(values, known, (template) => (kind == "type" ? template.types : template.priorities))
+    ];
+}
+
+/** New pairs of equal names; a status may stand for several states, a type or priority value for one entry only */
+function missingPairs(kind: NativeValueKind): Record<string, string> {
+    const p = profile.value;
+    if (p == null) {
+        return {};
+    }
+    const entries = kind == "state" ? mappedTemplates.value.flatMap((t) => t.states) : vocabularyEntries(kind);
+    return pairByName(entries, nativeValuesOf(kind) ?? [], p.vocabulary[kind].values, kind != "state");
+}
+
+function applyPairs(kind: NativeValueKind) {
+    if (props.readonly) {
+        return;
+    }
+    let value: StoredSyncMapping = current.value;
+    for (const [id, nativeValue] of Object.entries(missingPairs(kind))) {
+        value = withMappingValue(value, ["vocabulary", kind, "values", id], nativeValue);
+    }
+    update(value);
 }
 
 const labelStyleItems = computed(() => {
@@ -841,8 +1086,6 @@ const labelStyleItems = computed(() => {
         }
     ];
 });
-
-const nativeFieldNames = computed(() => (props.capabilities?.nativeFields ?? []).map((field) => field.name));
 
 const scopeTrackables = computed(() => (props.catalog?.trackables ?? []).filter((trackable) => !trackable.primary));
 
@@ -961,6 +1204,14 @@ const sectionItems = [
     display: grid;
     grid-template-columns: 2fr 1fr auto auto;
     gap: 12px;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.shared-row {
+    display: grid;
+    grid-template-columns: minmax(140px, 1fr) minmax(160px, 1.2fr) minmax(140px, 1fr);
+    column-gap: 12px;
     align-items: center;
     margin-bottom: 8px;
 }
