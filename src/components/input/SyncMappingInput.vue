@@ -652,6 +652,7 @@ import {
     validateMapping,
     withMappingValue,
     withoutMappingValue,
+    withStateCarrier,
     withStateStatus,
     defaultTemplatePolicy,
     type MappingCapabilities,
@@ -660,6 +661,7 @@ import {
     type MappingLabelKind,
     type MappingPreset,
     type NativeValueKind,
+    type StateCarrier,
     type StoredSyncMapping
 } from "@/util/sync/syncMapping";
 import { computed, ref, watch, type PropType } from "vue";
@@ -837,7 +839,10 @@ function setCarrier(base: string[], carrier: string, defaultPrefix: string, kind
     if (props.readonly) {
         return;
     }
-    let value = withMappingValue(current.value, [...base, "carrier"], carrier);
+    let value: StoredSyncMapping =
+        kind == "state"
+            ? withStateCarrier(current.value, carrier as StateCarrier)
+            : withMappingValue(current.value, [...base, "carrier"], carrier);
     const node = base.reduce((entry: any, segment) => entry?.[segment], value);
     if (carrier == "label" && !node?.prefix) {
         value = withMappingValue(value, [...base, "prefix"], defaultPrefix);

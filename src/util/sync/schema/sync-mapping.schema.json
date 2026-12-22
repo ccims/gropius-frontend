@@ -303,7 +303,31 @@
           "additionalProperties": {
             "type": "string"
           },
-          "description": "IssueState id -> native value"
+          "description": "native-status: IssueState id -> status. Several states of a template may share a status; bucketDefaults[<status>] then names the state picked on the way in."
+        },
+        "transitions": {
+          "type": "object",
+          "description": "native-status: status (target) -> how it is reached; without a rule only a direct transition is used.",
+          "additionalProperties": {
+            "$ref": "#/$defs/TransitionRule"
+          }
+        }
+      }
+    },
+    "TransitionRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "via": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Statuses the sync may pass through, in order."
+        },
+        "fields": {
+          "type": "object",
+          "description": "Transition screen field -> value, e.g. \"resolution\": \"Done\"."
         }
       }
     },

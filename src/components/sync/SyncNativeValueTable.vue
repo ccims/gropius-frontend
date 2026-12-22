@@ -36,11 +36,13 @@
                 @update:model-value="emit('set', row.id, String($event ?? '').trim() || null)"
             />
             <div class="text-caption">
-                <span v-if="row.mismatch" class="text-warning">
+                <span v-if="row.mismatch" class="text-error">
                     <v-icon icon="mdi-alert" size="small" />
-                    {{ row.open ? "This status counts as closed in the IMS" : "This status counts as open in the IMS" }}
+                    {{ row.valueClosed ? "closed" : "open" }} in the IMS
                 </span>
-                <span v-else-if="row.value == undefined" class="text-medium-emphasis">Not mapped</span>
+                <span v-else-if="row.value == undefined" class="text-medium-emphasis">
+                    {{ row.open == undefined ? "Not mapped" : "Not mapped: this state is held" }}
+                </span>
                 <span v-else-if="row.valueClosed != undefined" class="text-medium-emphasis">
                     {{ row.valueClosed ? "closed" : "open" }} in the IMS
                 </span>

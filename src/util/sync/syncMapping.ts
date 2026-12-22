@@ -806,21 +806,6 @@ export function pairByName(
     return pairs;
 }
 
-/** States whose open flag differs from their native status; empty if the adapter does not say which values are closed */
-export function closedMismatches(
-    states: readonly CatalogState[],
-    values: Record<string, string>,
-    closedValues: readonly string[] | null | undefined
-): CatalogState[] {
-    if (closedValues == undefined) {
-        return [];
-    }
-    return states.filter((state) => {
-        const value = own(values, state.id);
-        return value != undefined && closedValues.includes(value) == state.open;
-    });
-}
-
 /** Native statuses several states of [template] share: status -> states */
 export function sharedStatuses(template: CatalogTemplate, values: Record<string, string>): Map<string, CatalogState[]> {
     const groups = new Map<string, CatalogState[]>();
@@ -848,6 +833,29 @@ export function withStateStatus(stored: StoredSyncMapping, stateId: string, stat
             if (own(policy.bucketDefaults, previous) == stateId) {
                 const entry = ["templates", "policies", templateId, "bucketDefaults", previous];
                 result = withoutMappingValue(result, entry);
+            }
+        }
+    }
+    return result;
+}
+
+/**
+ * Returns a new stored mapping with another state carrier. What only the native-status carrier may have (transition
+ * rules, default states of statuses) is an error with the other carriers and removed when it is switched off.
+ */
+export function withStateCarrier(stored: StoredSyncMapping, carrier: StateCarrier): StoredSyncMapping {
+    const profile = effectiveMapping(stored);
+    let result: StoredSyncMapping = withMappingValue(stored, ["vocabulary", "state", "carrier"], carrier);
+    if (profile?.vocabulary.state.carrier != "native-status" || carrier == "native-status") {
+        return result;
+    }
+    result = withoutMappingValue(result, ["vocabulary", "state", "transitions"]);
+    const statuses = new Set(Object.values(profile.vocabulary.state.values));
+    for (const [templateId, policy] of Object.entries(profile.templates.policies)) {
+        const buckets = Object.values(policy.stateBuckets);
+        for (const status of Object.keys(policy.bucketDefaults)) {
+            if (statuses.has(status) && !buckets.includes(status)) {
+                result = withoutMappingValue(result, ["templates", "policies", templateId, "bucketDefaults", status]);
             }
         }
     }
@@ -1173,12 +1181,16 @@ function workflowDefaultState(
     return workflowBucket(state, policy, keys) == bucket ? state : null;
 }
 
-/** Findings of sync-core `Workflow.validate` with their codes; paths relative to the policy (not escaped, as there) */
+/**
+ * Findings of sync-core `Workflow.validate` with their codes; paths relative to the policy (not escaped, as there).
+ * [statuses]: state id -> native status with the native-status carrier (a status is the bucket of its states), else null
+ */
 function workflowFindings(
     policy: TemplatePolicy,
     template: CatalogTemplate,
     keys: KeyIndex,
-    labelCarrier: boolean
+    labelCarrier: boolean,
+    statuses: Record<string, string> | null
 ): [string, string, string][] {
     const findings: [string, string, string][] = [];
     const states = new Map(template.states.map((state) => [state.id, state]));
@@ -1202,14 +1214,37 @@ function workflowFindings(
         }
     }
     const explicit = Object.values(policy.stateBuckets);
+    const byStatus = new Map<string, CatalogState[]>();
+    for (const state of template.states) {
+        const status = own(statuses ?? {}, state.id);
+        if (status != undefined) {
+            byStatus.set(status, [...(byStatus.get(status) ?? []), state]);
+        }
+    }
     for (const [bucket, id] of Object.entries(policy.bucketDefaults)) {
         const path = `/bucketDefaults/${bucket}`;
-        if (!explicit.includes(bucket) && !(policy.autoStates && keys.node("state", bucket) != null)) {
+        if (byStatus.has(bucket)) {
+            if (!states.has(id)) {
+                findings.push([path, "UNKNOWN_ID", notAState(id)]);
+            } else if (own(statuses ?? {}, id) != bucket) {
+                findings.push([path, "BUCKET_INVALID", "default state belongs to another status"]);
+            }
+        } else if (!explicit.includes(bucket) && !(policy.autoStates && keys.node("state", bucket) != null)) {
             findings.push([path, "BUCKET_INVALID", `bucket ${bucket} is not used`]);
         } else if (!states.has(id)) {
             findings.push([path, "UNKNOWN_ID", notAState(id)]);
         } else if (workflowBucket(id, policy, keys) != bucket) {
             findings.push([path, "BUCKET_INVALID", "default state belongs to another bucket"]);
+        }
+    }
+    for (const [status, group] of byStatus) {
+        if (group.length > 1 && own(policy.bucketDefaults, status) == undefined) {
+            const names = group.map((state) => state.name).join(", ");
+            findings.push([
+                "/bucketDefaults",
+                "BUCKET_INVALID",
+                `choose a default state for status ${status} (${names})`
+            ]);
         }
     }
     if (!labelCarrier) {
@@ -1732,7 +1767,8 @@ export function validateMapping(profile: MappingProfile, context: MappingContext
             );
         }
         const labelCarrier = v.state.carrier == "label";
-        for (const [sub, code, message] of workflowFindings(policy, template, keys, labelCarrier)) {
+        const statuses = v.state.carrier == "native-status" ? v.state.values : null;
+        for (const [sub, code, message] of workflowFindings(policy, template, keys, labelCarrier, statuses)) {
             error(path + sub, code, message);
         }
         for (const bucket of new Set(Object.values(policy.stateBuckets))) {
@@ -2012,10 +2048,12 @@ export function validateMapping(profile: MappingProfile, context: MappingContext
                 );
             }
         }
+        // states may share a status, see workflowFindings and validateStatuses
+        const states = what == "state";
         const count = new Map<string, number>();
         Object.values(values).forEach((value) => count.set(value, (count.get(value) ?? 0) + 1));
         for (const [value, n] of count) {
-            if (n > 1) {
+            if (n > 1 && !states) {
                 error(`${path}/values`, "NATIVE_FIELD_INVALID", `native value '${value}' is used twice`);
             }
         }
@@ -2024,8 +2062,74 @@ export function validateMapping(profile: MappingProfile, context: MappingContext
             warn(
                 `${path}/values`,
                 "NATIVE_VALUE_MISSING",
-                `${missing.length} ${what}s without native value stay in the section / labels only`
+                `${missing.length} ${what}s without native value ` +
+                    (states
+                        ? "are never written: the issue keeps its native status and the state is held"
+                        : "stay in the section / labels only")
             );
+        }
+    };
+    /** Open / closed against the native statuses, and the transition rules (native-status carrier) */
+    const validateStatuses = () => {
+        const s = v.state;
+        const descriptor = (caps?.nativeFields ?? []).find((field) => field.name == s.field);
+        const known = (status: string) =>
+            descriptor?.values == undefined || descriptor.values.map(String).includes(status);
+        const states = new Map(mapped.flatMap((template) => template.states.map((state) => [state.id, state])));
+        const used = new Map<string, CatalogState[]>();
+        for (const state of states.values()) {
+            const status = own(s.values, state.id);
+            if (status != undefined) {
+                used.set(status, [...(used.get(status) ?? []), state]);
+            }
+        }
+        for (const [status, group] of used) {
+            const closed = descriptor?.closedValues?.includes(status);
+            if (closed != undefined) {
+                for (const state of group.filter((entry) => entry.open == closed)) {
+                    error(
+                        `/vocabulary/state/values/${escapePointer(state.id)}`,
+                        "STATUS_OPEN_MISMATCH",
+                        `state ${state.name} is ${state.open ? "open" : "closed"}, but status '${status}' counts as ${closed ? "closed" : "open"}`
+                    );
+                }
+            } else if (new Set(group.map((state) => state.open)).size > 1) {
+                error(
+                    "/vocabulary/state/values",
+                    "STATUS_OPEN_MISMATCH",
+                    `status '${status}' mixes open and closed states (${group.map((state) => state.name).join(", ")})`
+                );
+            }
+        }
+        for (const [target, rule] of Object.entries(s.transitions)) {
+            const path = `/vocabulary/state/transitions/${escapePointer(target)}`;
+            if (!known(target)) {
+                error(path, "TRANSITION_INVALID", `'${target}' is not a status of native field ${s.field}`);
+            } else if (knownCatalog && !used.has(target)) {
+                warn(path, "TRANSITION_INVALID", `no state is mapped to status '${target}': the rule is not used`);
+            }
+            rule.via.forEach((step, index) => {
+                const problem =
+                    step == target
+                        ? `the way to '${target}' must not lead through '${target}'`
+                        : rule.via.indexOf(step) < index
+                          ? `the way to '${target}' leads through '${step}' twice`
+                          : kotlinTrim(step).length == 0 || !known(step)
+                            ? `'${step}' is not a status of native field ${s.field}`
+                            : null;
+                if (problem != null) {
+                    error(`${path}/via/${index}`, "TRANSITION_INVALID", problem);
+                }
+            });
+            for (const [name, value] of Object.entries(rule.fields)) {
+                if (kotlinTrim(name).length == 0 || value === null) {
+                    error(
+                        `${path}/fields/${escapePointer(name)}`,
+                        "TRANSITION_INVALID",
+                        "a transition field needs a name and a value"
+                    );
+                }
+            }
         }
     };
     const idsOf = (list: (template: CatalogTemplate) => CatalogEntry[]) =>
@@ -2059,6 +2163,10 @@ export function validateMapping(profile: MappingProfile, context: MappingContext
             idsOf((t) => t.states),
             "state"
         );
+        validateStatuses();
+    }
+    if (v.state.carrier != "native-status" && Object.keys(v.state.transitions).length > 0) {
+        error("/vocabulary/state/transitions", "TRANSITION_INVALID", "transition rules need the native-status carrier");
     }
     // type
     const typeIds = new Set(catalog.templates.flatMap((template) => template.types.map((entry) => entry.id)));
