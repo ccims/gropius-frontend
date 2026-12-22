@@ -2387,6 +2387,11 @@ export interface MappingPreset {
     notes?: string;
 }
 
+/** Trackers with a workflow of their own (Jira) keep state, type and priority in fields, which presets do not guess */
+const nativeFieldsNote =
+    "Trackers with their own status, type and priority fields (e.g. Jira): after applying, set the carriers " +
+    'to "Native status", "Native issue type" and "Native priority", then pair the equal names.';
+
 export const mappingPresets: readonly MappingPreset[] = [
     {
         id: "plain",
@@ -2406,7 +2411,8 @@ export const mappingPresets: readonly MappingPreset[] = [
         proposedPolicy: { mode: "DRY_RUN", editForeignIssues: "ALL", foreignCommentEdits: "CORRECTION_NOTE" },
         notes:
             "Add the project's components to the sync scope. Start with a dry run, check the preview, then switch the " +
-            "policy to live."
+            "policy to live. " +
+            nativeFieldsNote
     },
     {
         id: "component-repo",
@@ -2415,7 +2421,8 @@ export const mappingPresets: readonly MappingPreset[] = [
             "One repository per component: no routing; state, type and priority as labels, the description section, " +
             "relations as native links where the IMS has them. Use the same preset (or copy the mapping) on the other " +
             "repositories so they share the vocabulary.",
-        proposedPolicy: { mode: "DRY_RUN" }
+        proposedPolicy: { mode: "DRY_RUN" },
+        notes: nativeFieldsNote
     },
     {
         id: "mixed-component-repo",
