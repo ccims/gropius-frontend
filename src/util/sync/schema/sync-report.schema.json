@@ -399,6 +399,13 @@
        "retry": {
         "type": "boolean",
         "description": "TRANSITION_REFUSED: true = also tried again without a change, with back-off"
+       },
+       "waiting": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "TRANSITION_REFUSED: other changes of the issue that wait with the state (title, body, section, labels, assignees, fields, comment); absent if everything else is written"
        }
       },
       "additionalProperties": false,

@@ -89,7 +89,7 @@ const stateHold = {
 };
 
 test("a held state (TRANSITION_REFUSED) validates and reads", () => {
-    const unmapped = { ...stateHold, cause: "UNMAPPED", wanted: null, reachable: [], retry: false };
+    const unmapped = { ...stateHold, cause: "UNMAPPED", wanted: null, reachable: [], retry: false, waiting: ["title"] };
     const report = { ...example, held: { ...example.held, fields: [...example.held.fields, stateHold, unmapped] } };
     assert.deepEqual(validateJsonSchema(report, reportSchema as any), []);
     const fields = readSyncReport(report)!.held!.fields;
@@ -101,8 +101,10 @@ test("a held state (TRANSITION_REFUSED) validates and reads", () => {
         state: "st-done",
         reachable: ["In Progress"],
         missingFields: [],
-        retry: true
+        retry: true,
+        waiting: []
     });
+    assert.deepEqual(fields[2].stateHold!.waiting, ["title"]);
     assert.equal(fields[2].stateHold!.wanted, null);
     assert.ok(notificationCodeDescription("STATE_TRANSITION_REFUSED"));
 });

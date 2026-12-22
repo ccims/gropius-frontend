@@ -115,6 +115,8 @@ export interface ReportStateHold {
     missingFields: string[];
     /** True if the engine also tries again without a change of the issue */
     retry: boolean;
+    /** Other changes that wait with the state because the issue is read-only in its status ("title", "comment", ...) */
+    waiting: string[];
 }
 
 export interface ReportHeldIssue extends ReportIssueRef {
@@ -238,7 +240,8 @@ function readStateHold(entry: Record<string, any>): ReportStateHold | null {
               state: str(entry.state),
               reachable: strings(entry.reachable),
               missingFields: strings(entry.missingFields),
-              retry: bool(entry.retry) ?? false
+              retry: bool(entry.retry) ?? false,
+              waiting: strings(entry.waiting)
           };
 }
 

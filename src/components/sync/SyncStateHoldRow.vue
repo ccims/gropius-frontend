@@ -24,6 +24,9 @@
                         : "The tracker offers no other status from here"
                 }}
             </div>
+            <div v-if="hold.waiting.length > 0" class="text-caption">
+                The tracker does not allow edits in this status. Also waiting: {{ hold.waiting.join(", ") }}
+            </div>
         </div>
         <div class="d-flex flex-wrap ga-1 justify-end">
             <DefaultButton
