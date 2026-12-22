@@ -373,7 +373,7 @@
          "string",
          "null"
         ],
-        "description": "TRANSITION_REFUSED: wanted native status, or open / closed; null for UNMAPPED"
+        "description": "TRANSITION_REFUSED: wanted native status, or open / closed; null for UNMAPPED unless only open / closed is known"
        },
        "state": {
         "type": [
