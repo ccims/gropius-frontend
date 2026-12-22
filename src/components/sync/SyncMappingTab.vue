@@ -10,15 +10,15 @@
             <v-alert v-if="engineFindings.length > 0" type="error" variant="tonal" density="compact" class="mb-4">
                 <div class="font-weight-medium">The sync reported these problems with the saved mapping</div>
                 <ul class="text-body-2 ml-4">
-                    <li v-for="(issue, index) in engineFindings" :key="index">
-                        <code>{{ issue.path }}</code> {{ issue.code }}: {{ issue.message }}
+                    <li v-for="(issue, index) in engineFindings" :key="index" :title="`${issue.code} ${issue.path}`">
+                        {{ mappingFindingText(issue, catalog) }}
                     </li>
                 </ul>
             </v-alert>
             <v-alert v-if="engineWarnings.length > 0" type="warning" variant="tonal" density="compact" class="mb-4">
                 <ul class="text-body-2 ml-4">
-                    <li v-for="(issue, index) in engineWarnings" :key="index">
-                        <code>{{ issue.path }}</code> {{ issue.code }}: {{ issue.message }}
+                    <li v-for="(issue, index) in engineWarnings" :key="index" :title="`${issue.code} ${issue.path}`">
+                        {{ mappingFindingText(issue, catalog) }}
                     </li>
                 </ul>
             </v-alert>
@@ -35,6 +35,7 @@
                 :ims-id="fields.imsId ?? undefined"
                 :can-apply-policy="fields.canEdit && fields.policy.schema != null"
                 @apply-policy="applyPolicy"
+                @invalid="invalid = $event"
             />
             <div v-if="fields.canEdit" class="d-flex align-center ga-2 mt-4 save-row">
                 <span v-if="dirty" class="text-caption text-medium-emphasis">Unsaved changes</span>
@@ -42,12 +43,22 @@
                 <DefaultButton variant="text" color="" :disabled="!dirty || saving" @click="discard">
                     Discard
                 </DefaultButton>
-                <DefaultButton :disabled="!dirty || saving" :loading="saving" @click="save">Save mapping</DefaultButton>
+                <DefaultButton :disabled="!dirty || saving" :loading="saving" @click="!invalid && save()">
+                    Save mapping
+                    <ConfirmationDialog
+                        v-if="invalid"
+                        title="Save an invalid mapping?"
+                        message="The sync would reject this mapping and not sync this IMS project until it is fixed."
+                        confirm-text="Save anyway"
+                        @confirm="save"
+                    />
+                </DefaultButton>
             </div>
         </template>
     </div>
 </template>
 <script lang="ts" setup>
+import ConfirmationDialog from "@/components/dialog/ConfirmationDialog.vue";
 import SyncMappingInput from "@/components/input/SyncMappingInput.vue";
 import {
     fetchProjectSyncCatalog,
@@ -56,7 +67,7 @@ import {
     syncErrorMessage,
     type SyncFieldsView
 } from "@/util/sync/syncApi";
-import { cloneJson, SYNC_MAPPING_FIELD } from "@/util/sync/syncMapping";
+import { cloneJson, mappingFindingText, SYNC_MAPPING_FIELD } from "@/util/sync/syncMapping";
 import { SYNC_POLICY_FIELD, syncPolicyWideningKeys } from "@/util/sync/syncPolicy";
 import { reportKeys, type SyncReport } from "@/util/sync/syncReport";
 import { pushErrorMessage, withErrorMessage } from "@/util/withErrorMessage";
@@ -82,6 +93,8 @@ const emit = defineEmits<{
 
 const reloadDependency = ref(0);
 const saving = ref(false);
+/** The sync would reject the edited mapping */
+const invalid = ref(false);
 
 const fields = computedAsync<SyncFieldsView | null | undefined>(
     async () => {
