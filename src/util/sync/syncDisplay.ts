@@ -207,8 +207,13 @@ const notificationCodes: Record<string, string> = {
         "A native link that stands for several relations was removed; it was restored. Remove single relations in " +
         "Gropius or in the sync section instead.",
     STATE_TRANSITION_REFUSED:
-        "The state of the issue could not be set in the IMS (e.g. its workflow offers no such step). Only the state " +
-        "waits, everything else is synced. Take over the tracker's state or try again on the Sync page."
+        "The state of the issue could not be set in the IMS (e.g. its workflow offers no such step). The state waits, " +
+        "and so do other changes if the IMS allows no edits in this status. Take over the tracker's state or try " +
+        "again on the Sync page.",
+    CREATE_UNRESOLVED:
+        "The answer to a create was lost, and the sync cannot tell whether the issue or comment exists in the IMS. " +
+        "It is not created again, to avoid a duplicate. Check the IMS; if it is missing there, use " +
+        '"Retry create" on the Sync page.'
 };
 
 export function notificationCodeDescription(code: string): string | undefined {
