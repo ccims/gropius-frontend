@@ -107,7 +107,7 @@ export interface ReportStateHold {
     /** REFUSED | MISSING_FIELDS | UNMAPPED | LOOP | MOVED_ON */
     cause: string;
     current: string | null;
-    /** null if the mapping has no status for the Gropius state (UNMAPPED) */
+    /** UNMAPPED: null if the mapping has no status for the state, open / closed if the tracker has several for it */
     wanted: string | null;
     /** Id of the wanted Gropius state; null if the project syncs open / closed only */
     state: string | null;

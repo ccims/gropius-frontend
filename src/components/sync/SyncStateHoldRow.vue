@@ -17,13 +17,7 @@
                 Missing values: {{ hold.missingFields.join(", ") }}. Add them to the rules for "{{ hold.wanted }}" on
                 the Mapping tab.
             </div>
-            <div v-else-if="hold.cause == 'REFUSED'" class="text-caption">
-                {{
-                    hold.reachable.length > 0
-                        ? `Reachable from here: ${hold.reachable.join(", ")}`
-                        : "The tracker offers no other status from here"
-                }}
-            </div>
+            <div v-else-if="statuses != undefined" class="text-caption">{{ statuses }}</div>
             <div v-if="hold.waiting.length > 0" class="text-caption">
                 The tracker does not allow edits in this status. Also waiting: {{ hold.waiting.join(", ") }}
             </div>
@@ -52,7 +46,7 @@
 <script lang="ts" setup>
 import RelativeTimeWrapper from "@/components/RelativeTimeWrapper.vue";
 import SyncIssueRef from "@/components/sync/SyncIssueRef.vue";
-import { stateHoldText } from "@/util/sync/syncDisplay";
+import { stateHoldStatuses, stateHoldText } from "@/util/sync/syncDisplay";
 import type { ReportHeldField, ReportStateHold } from "@/util/sync/syncReport";
 import { computed, type PropType } from "vue";
 
@@ -68,6 +62,11 @@ const props = defineProps({
         type: String,
         required: false
     },
+    /** Native statuses that count as closed, if the tracker reports them */
+    closedValues: {
+        type: Array as PropType<string[] | null>,
+        required: false
+    },
     disabled: {
         type: Boolean,
         default: false
@@ -81,6 +80,7 @@ const emit = defineEmits<{
 
 const hold = computed<ReportStateHold>(() => props.item.stateHold!);
 const text = computed(() => stateHoldText(hold.value, props.stateName));
+const statuses = computed(() => stateHoldStatuses(hold.value, props.closedValues));
 const showStateName = computed(
     () =>
         props.stateName != undefined &&
