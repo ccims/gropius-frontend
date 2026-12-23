@@ -59,6 +59,7 @@ import type { StrategyInstance as StrategyInstanceDetails } from "@/components/d
 import { useAppStore } from "@/store/app";
 import { withErrorMessage } from "@/util/withErrorMessage";
 import { computedAsync } from "@vueuse/core";
+import { withLoginServiceReason } from "@/util/loginServiceError";
 import axios from "axios";
 import { ref } from "vue";
 import { useRoute } from "vue-router";
@@ -95,7 +96,7 @@ const strategyInstances = computedAsync(async () => {
         return new Map<string, boolean>(
             res.data.map((strategy: Strategy) => [strategy.typeName, strategy.needsRedirectFlow])
         );
-    }, "Error loading strategies");
+    }, withLoginServiceReason("Error loading strategies"));
     return withErrorMessage(async () => {
         const res = await axios.get("/auth/api/login/strategy-instance");
         const instances = res.data as StrategyInstance[];
@@ -103,7 +104,7 @@ const strategyInstances = computedAsync(async () => {
             instance.callbackUrl = needsRedirectFlow.get(instance.type) ? instance.callbackUrl : undefined;
             return instance;
         });
-    }, "Error loading strategy instances");
+    }, withLoginServiceReason("Error loading strategy instances"));
 }, []);
 
 async function updateStrategyInstance(strategyInstanceId: string) {
@@ -114,7 +115,7 @@ async function updateStrategyInstance(strategyInstanceId: string) {
             }
         });
         return res.data as StrategyInstanceDetails & IdObject;
-    }, "Error loading strategy instance");
+    }, withLoginServiceReason("Error loading strategy instance"));
 }
 
 async function deleteStrategyInstance(strategyInstanceId: string) {
@@ -124,7 +125,7 @@ async function deleteStrategyInstance(strategyInstanceId: string) {
                 Authorization: `Bearer ${await store.getAccessToken()}`
             }
         });
-    }, "Error deleting strategy instance");
+    }, withLoginServiceReason("Error deleting strategy instance"));
     updateCounter.value++;
 }
 </script>

@@ -308,7 +308,7 @@ export function heldReasonDescription(reason: string): string {
 export interface StateHoldText {
     /** Why the state is not set */
     cause: string;
-    /** When the sync tries again */
+    /** When the sync tries again, or what to do so that it can */
     retry: string;
     /** False if trying again cannot help before the mapping is changed */
     canRetry: boolean;
@@ -316,10 +316,14 @@ export interface StateHoldText {
 
 /** Explanation of a state hold (`report.held.fields[].stateHold`), [stateName] = name of the Gropius state if known */
 export function stateHoldText(hold: ReportStateHold, stateName?: string): StateHoldText {
+    // open / closed only (the state is not mapped to statuses), and the tracker has several statuses for it
+    const ambiguous = hold.cause == "UNMAPPED" && hold.wanted != null;
     const causes: Record<string, string> = {
         REFUSED: "The tracker offers no step to this status",
         MISSING_FIELDS: "The tracker asks for values the mapping does not give",
-        UNMAPPED: `The mapping has no status for the state${stateName == undefined ? "" : ` "${stateName}"`}`,
+        UNMAPPED: ambiguous
+            ? `The tracker has several statuses for "${hold.wanted}", and the sync does not choose one`
+            : `The mapping has no status for the state${stateName == undefined ? "" : ` "${stateName}"`}`,
         LOOP: "The state was set several times and changed back each time",
         MOVED_ON: "The tracker changed the state right after it was set, and this project only exports"
     };
@@ -327,12 +331,35 @@ export function stateHoldText(hold: ReportStateHold, stateName?: string): StateH
     let retry = "Tried again when the issue changes";
     if (hold.retry) {
         retry = "Tried again when the issue changes, and less and less often without a change";
+    } else if (ambiguous) {
+        retry =
+            'Map the states to statuses on the Mapping tab (state carrier "Native status"), or set the status in the ' +
+            "tracker";
     } else if (unmapped) {
         retry = "Written once the mapping has a status for it";
     } else if (hold.cause == "LOOP" || hold.cause == "MOVED_ON") {
         retry = "Tried again when the state changes in Gropius, the state mapping changes, or you choose to try again";
     }
     return { cause: causes[hold.cause] ?? heldReasonDescription(STATE_HOLD_REASON), retry, canRetry: !unmapped };
+}
+
+/**
+ * The statuses the tracker offers for a held issue, as a sentence; undefined if they do not matter for the hold.
+ * `reachable` has every status the issue can go to; for a state without a mapping, [closedValues] (native statuses that
+ * count as closed, from the capabilities) picks those that stand for the wanted open / closed.
+ */
+export function stateHoldStatuses(hold: ReportStateHold, closedValues?: unknown[] | null): string | undefined {
+    const reachable = hold.reachable.join(", ");
+    if (hold.cause == "UNMAPPED" && hold.wanted != null && reachable) {
+        const closed = hold.wanted == "closed";
+        const possible =
+            closedValues == undefined ? [] : hold.reachable.filter((s) => closedValues.includes(s) == closed);
+        return possible.length > 0 ? `Possible statuses: ${possible.join(", ")}` : `Reachable from here: ${reachable}`;
+    }
+    if (hold.cause == "REFUSED") {
+        return reachable ? `Reachable from here: ${reachable}` : "The tracker offers no other status from here";
+    }
+    return undefined;
 }
 
 const planOps: Record<string, string> = {

@@ -18,6 +18,7 @@ import { computed, type PropType, ref } from "vue";
 import { useBlockingWithErrorMessage } from "@/util/withErrorMessage";
 import AuthClientDialogContent, { type AuthClientInput, type AuthClientOutput } from "./AuthClientDialogContent.vue";
 import type { IdObject } from "@/util/types";
+import { withLoginServiceReason } from "@/util/loginServiceError";
 import axios from "axios";
 import { useAppStore } from "@/store/app";
 import { useCachedRef } from "@/util/useCachedRef";
@@ -52,7 +53,7 @@ async function updateAuthClient(state: AuthClientOutput) {
             }
         });
         return res.data as IdObject;
-    }, "Error updating auth client");
+    }, withLoginServiceReason("Error updating auth client"));
     updateAuthClientDialog.value = false;
     emit("updated-auth-client", authClient);
 }

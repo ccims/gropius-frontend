@@ -31,6 +31,7 @@
                             :key="`s${index}`"
                             :item="item"
                             :state-name="stateName(item.stateHold?.state)"
+                            :closed-values="closedValues"
                             :disabled="busy"
                             class="mb-2"
                             @resolve="request('RESOLVE', item.issueId, { field: item.field, side: $event })"
@@ -372,6 +373,10 @@ const totalItems = computed(() => {
 });
 
 const stateHolds = computed(() => (props.report?.held?.fields ?? []).filter((item) => item.stateHold != null));
+/** Native statuses that count as closed; only a status field has them */
+const closedValues = computed(
+    () => props.report?.capabilities?.nativeFields?.find((field) => field.closedValues != undefined)?.closedValues
+);
 const heldFields = computed(() => (props.report?.held?.fields ?? []).filter((item) => item.stateHold == null));
 
 /** Names of the Gropius states, only loaded when a held state needs one */

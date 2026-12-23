@@ -6,7 +6,13 @@ import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { validateJsonSchema } from "../jsonSchema";
 import reportSchema from "../schema/sync-report.schema.json";
-import { heldReasonDescription, nativeNumberText, notificationCodeDescription, stateHoldText } from "../syncDisplay";
+import {
+    heldReasonDescription,
+    nativeNumberText,
+    notificationCodeDescription,
+    stateHoldStatuses,
+    stateHoldText
+} from "../syncDisplay";
 import { heldCount, readSyncReport, reportKeys } from "../syncReport";
 
 const example = (reportSchema as any).examples[0];
@@ -133,4 +139,23 @@ test("the text of a held state says when it is tried again", () => {
 test("native numbers: # only before plain numbers", () => {
     assert.equal(nativeNumberText("12"), "#12");
     assert.equal(nativeNumberText("SHOP-12"), "SHOP-12");
+});
+
+test("a held open / closed without a state mapping names the possible statuses and what to do", () => {
+    const entry = { ...stateHold, cause: "UNMAPPED", current: "open", wanted: "closed", state: null, retry: false };
+    const reachable = ["Closed", "In Progress", "Resolved"];
+    const report = { ...example, held: { ...example.held, fields: [{ ...entry, reachable }] } };
+    assert.deepEqual(validateJsonSchema(report, reportSchema as any), []);
+    const hold = readSyncReport(report)!.held!.fields[0].stateHold!;
+    const text = stateHoldText(hold);
+    assert.match(text.cause, /several statuses for "closed"/);
+    assert.match(text.retry, /Map the states to statuses.*or set the status in the tracker/);
+    assert.equal(text.canRetry, false);
+    const closed = ["Closed", "Resolved", "Done"];
+    assert.equal(stateHoldStatuses(hold, closed), "Possible statuses: Closed, Resolved");
+    assert.equal(stateHoldStatuses({ ...hold, wanted: "open" }, closed), "Possible statuses: In Progress");
+    // which ones count as closed is not known: all, but not as the possible ones
+    assert.equal(stateHoldStatuses(hold, null), "Reachable from here: Closed, In Progress, Resolved");
+    // a mapping without a status for the state: the tracker was not asked
+    assert.equal(stateHoldStatuses({ ...hold, wanted: null, reachable: [] }, closed), undefined);
 });
