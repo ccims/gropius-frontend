@@ -18,6 +18,7 @@ import { ref } from "vue";
 import { useBlockingWithErrorMessage } from "@/util/withErrorMessage";
 import AuthClientDialogContent, { type AuthClientInput, type AuthClientOutput } from "./AuthClientDialogContent.vue";
 import type { IdObject } from "@/util/types";
+import { withLoginServiceReason } from "@/util/loginServiceError";
 import axios from "axios";
 import { useAppStore } from "@/store/app";
 
@@ -49,7 +50,7 @@ async function createAuthClient(state: AuthClientOutput) {
             }
         });
         return res.data as IdObject;
-    }, "Error creating auth client");
+    }, withLoginServiceReason("Error creating auth client"));
     createAuthClientDialog.value = false;
     emit("created-auth-client", authClient);
 }

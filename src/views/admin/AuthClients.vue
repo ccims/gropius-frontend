@@ -65,6 +65,7 @@ import { TokenScope } from "@/util/oauth";
 import type { IdObject } from "@/util/types";
 import { withErrorMessage } from "@/util/withErrorMessage";
 import { computedAsync } from "@vueuse/core";
+import { withLoginServiceReason } from "@/util/loginServiceError";
 import axios from "axios";
 import { ref } from "vue";
 
@@ -105,7 +106,7 @@ const authClients = computedAsync(async () => {
             }
         });
         return (res.data as AuthClient[]).filter((client) => !client.isInternal);
-    }, "Error loading auth clients");
+    }, withLoginServiceReason("Error loading auth clients"));
 }, []);
 
 async function updateAuthClient(authClientId: string) {
@@ -126,7 +127,7 @@ async function updateAuthClient(authClientId: string) {
             ...authClient,
             clientCredentialFlowUser: user
         };
-    }, "Error loading auth client");
+    }, withLoginServiceReason("Error loading auth client"));
 }
 
 async function showSecrets(authClientId: string) {
@@ -137,7 +138,7 @@ async function showSecrets(authClientId: string) {
             }
         });
         return res.data as AuthClientWithSecrets;
-    }, "Error loading auth client secrets");
+    }, withLoginServiceReason("Error loading auth client secrets"));
 }
 
 async function deleteAuthClient(authClientId: string) {
@@ -147,7 +148,7 @@ async function deleteAuthClient(authClientId: string) {
                 Authorization: `Bearer ${await store.getAccessToken()}`
             }
         });
-    }, "Error deleting auth client");
+    }, withLoginServiceReason("Error deleting auth client"));
     updateCounter.value++;
 }
 </script>

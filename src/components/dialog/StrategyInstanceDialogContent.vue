@@ -83,6 +83,7 @@ import { computedAsync } from "@vueuse/core";
 import ConfirmationDialog from "./ConfirmationDialog.vue";
 import { type PropType, computed, ref, watch } from "vue";
 import type { Schema } from "jtd";
+import { withLoginServiceReason } from "@/util/loginServiceError";
 import axios from "axios";
 import { withErrorMessage } from "@/util/withErrorMessage";
 import MetaForm from "../input/schema/MetaForm.vue";
@@ -169,7 +170,7 @@ const strategies = computedAsync(async () => {
     return withErrorMessage(async () => {
         const res = await axios.get("/auth/api/login/strategy");
         return res.data as Strategy[];
-    }, "Error loading strategies");
+    }, withLoginServiceReason("Error loading strategies"));
 }, []);
 
 const strategy = computed(() => {
