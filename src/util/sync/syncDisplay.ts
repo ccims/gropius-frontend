@@ -211,7 +211,7 @@ const notificationCodes: Record<string, string> = {
         "and so do other changes if the IMS allows no edits in this status. Take over the tracker's state or try " +
         "again on the Sync page.",
     CREATE_UNRESOLVED:
-        "The answer to a create was lost, and the sync cannot tell whether the issue or comment exists in the IMS. " +
+        "The answer to a create was lost, and the sync cannot tell whether the issue exists in the IMS. " +
         "It is not created again, to avoid a duplicate. Check the IMS; if it is missing there, use " +
         '"Retry create" on the Sync page.'
 };
