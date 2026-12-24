@@ -136,16 +136,9 @@ const { scan } = JSON.parse(readFileSync(join(process.env.SYNC_TEST_FIXTURES!, "
 
 /**
  * Cases in which the sync finds an image that is not shown: Markdown takes a line that starts with a comment as HTML to its
- * end, and indented text as code
+ * end
  */
-const notShown = new Set([
-    "HTML comment",
-    "comment without end",
-    "empty comments",
-    "indented code is found: in doubt an image"
-]);
-/** The other way round: shown, but not found by the sync */
-const notFound = new Set(["reference style is not found"]);
+const notShown = new Set(["HTML comment", "comment without end", "empty comments"]);
 
 test("shown are the images and links that the sync finds, with known exceptions", () => {
     for (const { name, text, found } of scan) {
@@ -160,7 +153,7 @@ test("shown are the images and links that the sync finds, with known exceptions"
         if (notShown.has(name)) {
             assert.deepEqual(images, [], name);
         } else {
-            assert.deepEqual(images, notFound.has(name) ? [id] : expected(false), name);
+            assert.deepEqual(images, expected(false), name);
         }
         assert.deepEqual(shown(/href="\/attachments\/([^"]*)"/g), expected(true), name);
     }
