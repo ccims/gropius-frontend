@@ -22,6 +22,7 @@ test("the code of the body decides, without one the status", () => {
         [429, "TOO_MANY_UPLOADS"],
         [503, "STORAGE_UNAVAILABLE"],
         [502, "NETWORK"],
+        [507, "QUOTA"],
         [500, "UNKNOWN"]
     ];
     for (const [status, code] of byStatus) {
@@ -44,6 +45,7 @@ test("messages for failed uploads", () => {
     );
     assert.match(message("TOO_MANY_UPLOADS", { retryAfterSeconds: 61 }), /Try again in 2 minutes\.$/);
     assert.match(message("TOO_MANY_UPLOADS"), /Try again later\.$/);
+    assert.match(message("QUOTA"), /storage of this server is full/);
     assert.match(message("UNAUTHENTICATED"), /no longer logged in/);
     assert.match(uploadErrorMessage(["a", "b"], new AttachmentError("NETWORK"), null), /^2 files were not uploaded: /);
 });
@@ -53,6 +55,7 @@ test("what is shown for images that cannot be loaded", () => {
     // the server does not say which of the two it is
     assert.match(problem("NOT_FOUND").text, /does not exist, or you may not see it/);
     assert.equal(problem("NOT_FOUND").retry, false);
+    assert.equal(problem("TOO_MANY_UPLOADS").retry, true);
     assert.deepEqual(problem("NO_CONTENT", { state: "PENDING" }), {
         text: "Image is not available yet",
         retry: true,

@@ -61,10 +61,43 @@ async function withToken<T>(request: (authorization: string) => Promise<T>): Pro
     }
 }
 
+/** How long a request waits in total while there are too many at the same time. Limits per hour take longer */
+const maxBusyMs = 60_000;
+
+/** Runs a request again after a short `Retry-After` */
+async function whenNotBusy<T>(request: () => Promise<T>, signal?: AbortSignal): Promise<T> {
+    const giveUpAt = Date.now() + maxBusyMs;
+    for (;;) {
+        try {
+            return await request();
+        } catch (error) {
+            const seconds =
+                error instanceof AttachmentError && error.code === "TOO_MANY_UPLOADS"
+                    ? error.details.retryAfterSeconds
+                    : undefined;
+            // not all at the same moment again
+            const delay = seconds != undefined ? Math.max(seconds, 1) * 1000 * (1 + Math.random()) : Infinity;
+            if (Date.now() + delay > giveUpAt || signal?.aborted) {
+                throw error;
+            }
+            await new Promise<void>((resolve) => {
+                const done = () => {
+                    clearTimeout(timer);
+                    signal?.removeEventListener("abort", done);
+                    resolve();
+                };
+                const timer = setTimeout(done, delay);
+                signal?.addEventListener("abort", done);
+            });
+            signal?.throwIfAborted();
+        }
+    }
+}
+
 /** The bytes of an image. Fails with an `AttachmentError` */
 export async function downloadAttachment(id: string): Promise<Blob> {
     const url = endpoint(id);
-    return await withToken(async (authorization) => {
+    const load = async (authorization: string) => {
         let response: Response;
         try {
             // no redirects: the token must not get anywhere else
@@ -86,7 +119,8 @@ export async function downloadAttachment(id: string): Promise<Blob> {
         } catch {
             throw new AttachmentError("NETWORK");
         }
-    });
+    };
+    return await whenNotBusy(() => withToken(load));
 }
 
 /**
@@ -101,7 +135,7 @@ export async function uploadAttachment(
     signal: AbortSignal
 ): Promise<string | null> {
     try {
-        return await withToken(async (authorization) => {
+        const send = async (authorization: string) => {
             const form = new FormData();
             form.append("file", file, file.name);
             // not fetch, which does not report the progress of an upload
@@ -119,7 +153,8 @@ export async function uploadAttachment(
                 throw new AttachmentError("UNKNOWN");
             }
             return id;
-        });
+        };
+        return await whenNotBusy(() => withToken(send), signal);
     } catch (error) {
         if (signal.aborted) {
             return null;

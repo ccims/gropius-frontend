@@ -7,7 +7,10 @@ export type AttachmentErrorCode =
     | "INVALID_UPLOAD"
     | "TOO_LARGE"
     | "TYPE_NOT_ALLOWED"
+    /** Also for downloads */
     | "TOO_MANY_UPLOADS"
+    /** The storage is full */
+    | "QUOTA"
     | "STORAGE_UNAVAILABLE"
     /** No answer at all */
     | "NETWORK"
@@ -24,7 +27,8 @@ const codeByStatus: Record<number, AttachmentErrorCode> = {
     429: "TOO_MANY_UPLOADS",
     502: "NETWORK",
     503: "STORAGE_UNAVAILABLE",
-    504: "NETWORK"
+    504: "NETWORK",
+    507: "QUOTA"
 };
 const knownCodes = new Set<string>(Object.values(codeByStatus).filter((code) => code !== "NETWORK"));
 
@@ -106,6 +110,8 @@ export function uploadErrorMessage(names: string[], error: AttachmentError, limi
             const when = minutes > 0 ? `in ${minutes} ${minutes == 1 ? "minute" : "minutes"}` : "later";
             return `${what}you uploaded too many images. Try again ${when}.`;
         }
+        case "QUOTA":
+            return what + "the image storage of this server is full. Tell an administrator.";
         case "STORAGE_UNAVAILABLE":
             return what + "the image storage is not available. Try again later.";
         case "NETWORK":
@@ -155,6 +161,8 @@ export function displayProblem(error: AttachmentError): DisplayProblem {
             return { text: "Log in again to see this image", retry: true };
         case "NETWORK":
             return { text: "Image could not be loaded, the server did not answer", retry: true };
+        case "TOO_MANY_UPLOADS":
+            return { text: "Image could not be loaded, too many requests at the moment", retry: true };
         case "STORAGE_UNAVAILABLE":
             return { text: "Image storage is not available at the moment", retry: true };
         default:
