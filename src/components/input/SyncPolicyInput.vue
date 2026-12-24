@@ -131,6 +131,52 @@
             class="mb-4"
             @update:model-value="set('forwardImported', !!$event)"
         />
+        <template v-if="showAttachmentKeys">
+            <v-select
+                :model-value="policy.importAttachments"
+                :items="importAttachmentsOptions"
+                item-title="title"
+                item-value="value"
+                label="Images from this project"
+                :readonly="readonly"
+                :hint="
+                    (selectedImportAttachments?.description ?? '') +
+                    ' ' +
+                    defaultHint('importAttachments') +
+                    wideningHint('importAttachments')
+                "
+                persistent-hint
+                :error-messages="keyErrors('importAttachments')"
+                class="mb-4"
+                @update:model-value="set('importAttachments', $event)"
+            >
+                <template #item="{ props: itemProps, item }">
+                    <v-list-item v-bind="itemProps" :subtitle="item.description" lines="three" />
+                </template>
+            </v-select>
+            <v-select
+                :model-value="policy.exportAttachments"
+                :items="exportAttachmentsOptions"
+                item-title="title"
+                item-value="value"
+                label="Images from Gropius"
+                :readonly="readonly"
+                :hint="
+                    (selectedExportAttachments?.description ?? '') +
+                    ' ' +
+                    defaultHint('exportAttachments') +
+                    wideningHint('exportAttachments')
+                "
+                persistent-hint
+                :error-messages="keyErrors('exportAttachments')"
+                class="mb-4"
+                @update:model-value="set('exportAttachments', $event)"
+            >
+                <template #item="{ props: itemProps, item }">
+                    <v-list-item v-bind="itemProps" :subtitle="item.description" lines="three" />
+                </template>
+            </v-select>
+        </template>
         <v-checkbox
             :model-value="policy.identityPreserving"
             :readonly="readonly"
@@ -301,14 +347,18 @@
 <script lang="ts" setup>
 import { fetchProjectSyncReport } from "@/util/sync/syncApi";
 import {
+    attachmentPolicyKeys,
     brakeFields,
     cohortPolicyKeys,
     defaultSyncPolicy,
     directionOptions,
     effectiveSyncPolicy,
+    exportAttachmentsOptions,
     exportPolicyOptions,
     foreignCommentEditsOptions,
     foreignIssueEditsOptions,
+    importAttachmentsOptions,
+    isAttachmentPolicySchema,
     isCohortPolicySchema,
     isPolicyKeySet,
     originModeOptions,
@@ -337,7 +387,7 @@ const props = defineProps({
         type: Boolean,
         default: false
     },
-    /** JTD schema of the field: the cohort keys are offered only if it admits them (else saving them fails) */
+    /** JTD schema of the field: the cohort keys and those for images are offered only if it admits them (else saving them fails) */
     schema: {
         required: false
     },
@@ -398,6 +448,18 @@ const selectedForeignIssueEdits = computed(() =>
 );
 const selectedForeignCommentEdits = computed(() =>
     foreignCommentEditsOptions.find((option) => option.value == policy.value.foreignCommentEdits)
+);
+
+const selectedImportAttachments = computed(() =>
+    importAttachmentsOptions.find((option) => option.value == policy.value.importAttachments)
+);
+const selectedExportAttachments = computed(() =>
+    exportAttachmentsOptions.find((option) => option.value == policy.value.exportAttachments)
+);
+
+/** Offered under the same condition as the cohort keys below */
+const showAttachmentKeys = computed(
+    () => isAttachmentPolicySchema(props.schema) || attachmentPolicyKeys.some((key) => isPolicyKeySet(model.value, key))
 );
 
 /**

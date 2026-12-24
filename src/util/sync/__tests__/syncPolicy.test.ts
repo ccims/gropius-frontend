@@ -1,7 +1,7 @@
 /**
  * Cohort keys of the sync policy: validation like `SyncPolicy.parse` and the widening rule, checked against the shared
  * vectors (fixtures/policy-widening-vectors.json, copy of gropius-sync
- * sync-core/src/test/resources/cohort-sync/policy-widening-vectors.json @ 8f4b907).
+ * sync-core/src/test/resources/cohort-sync/policy-widening-vectors.json @ 5245bba).
  */
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import {
     effectiveSyncPolicy,
+    isAttachmentPolicySchema,
     isCohortPolicySchema,
     parseForeignIssueEdits,
     syncPolicyErrors,
@@ -62,6 +63,24 @@ test("editForeignIssues levels: read from every form, written as false / true / 
     assert.equal(effectiveSyncPolicy(null).mode, "LIVE");
     assert.equal(effectiveSyncPolicy(null).maxWritesPerCycle, 200);
     assert.equal(effectiveSyncPolicy({ maxWritesPerCycle: -3 }).maxWritesPerCycle, 200);
+});
+
+test("keys for images: validation, defaults and schema detection", () => {
+    assert.deepEqual(syncPolicyErrors({ importAttachments: "off", exportAttachments: "LINK" }), []);
+    assert.deepEqual(
+        syncPolicyErrors({ importAttachments: "ALL", exportAttachments: false }).map((e) => e.key),
+        ["importAttachments", "exportAttachments"]
+    );
+    const policy = effectiveSyncPolicy({ importAttachments: "off" });
+    assert.equal(policy.importAttachments, "OFF");
+    assert.equal(policy.exportAttachments, "UPLOAD");
+    assert.equal(effectiveSyncPolicy(null).importAttachments, "IMAGES");
+    // templates with the cohort keys only reject them on save
+    const cohort = { mode: { enum: ["LIVE"] }, exportPolicy: { enum: ["ALL"] } };
+    const images = { importAttachments: { enum: ["IMAGES", "OFF"] }, exportAttachments: { enum: ["UPLOAD", "LINK"] } };
+    assert.equal(isAttachmentPolicySchema({ optionalProperties: cohort }), false);
+    assert.equal(isAttachmentPolicySchema({ optionalProperties: { ...cohort, ...images } }), true);
+    assert.equal(isAttachmentPolicySchema(null), false);
 });
 
 test("cohort policy schema detection", () => {

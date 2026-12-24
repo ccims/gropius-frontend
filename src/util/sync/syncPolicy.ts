@@ -36,6 +36,14 @@ export type ForeignIssueEdits = (typeof foreignIssueEditLevels)[number];
 export const foreignCommentEditsModes = ["IGNORE", "CORRECTION_NOTE"] as const;
 export type ForeignCommentEdits = (typeof foreignCommentEditsModes)[number];
 
+/** Images of the IMS project: taken over into Gropius, or their addresses stay as they are */
+export const importAttachmentsModes = ["IMAGES", "OFF"] as const;
+export type ImportAttachments = (typeof importAttachmentsModes)[number];
+
+/** Images of Gropius: uploaded to the IMS project where possible, or copies only link to them */
+export const exportAttachmentsModes = ["UPLOAD", "LINK"] as const;
+export type ExportAttachments = (typeof exportAttachmentsModes)[number];
+
 export interface SyncPolicy {
     direction: SyncDirection;
     exportPolicy: ExportPolicy;
@@ -56,6 +64,8 @@ export interface SyncPolicy {
     mode: SyncMode;
     maxWritesPerCycle: number;
     foreignCommentEdits: ForeignCommentEdits;
+    importAttachments: ImportAttachments;
+    exportAttachments: ExportAttachments;
 }
 
 export type SyncPolicyKey = keyof SyncPolicy;
@@ -84,7 +94,9 @@ export const defaultSyncPolicy: Readonly<SyncPolicy> = Object.freeze({
     untrustedComments: "HOLD",
     mode: "LIVE",
     maxWritesPerCycle: 200,
-    foreignCommentEdits: "IGNORE"
+    foreignCommentEdits: "IGNORE",
+    importAttachments: "IMAGES",
+    exportAttachments: "UPLOAD"
 });
 
 export const syncPolicyKeys = Object.keys(defaultSyncPolicy) as SyncPolicyKey[];
@@ -95,13 +107,18 @@ export const syncPolicyKeys = Object.keys(defaultSyncPolicy) as SyncPolicyKey[];
  */
 export const cohortPolicyKeys: readonly SyncPolicyKey[] = ["mode", "maxWritesPerCycle", "foreignCommentEdits"];
 
+/** Keys added with images. A template from before rejects them on save, see [isAttachmentPolicySchema] */
+export const attachmentPolicyKeys: readonly SyncPolicyKey[] = ["importAttachments", "exportAttachments"];
+
 const enumKeys: Partial<Record<SyncPolicyKey, readonly string[]>> = {
     direction: syncDirections,
     exportPolicy: exportPolicies,
     originMode: originModes,
     untrustedComments: untrustedCommentsModes,
     mode: syncModes,
-    foreignCommentEdits: foreignCommentEditsModes
+    foreignCommentEdits: foreignCommentEditsModes,
+    importAttachments: importAttachmentsModes,
+    exportAttachments: exportAttachmentsModes
 };
 
 /** Integer keys that must not be negative (the other integer keys accept any int32) */
@@ -326,11 +343,20 @@ export function isSyncPolicySchema(name: string, schema: any): boolean {
  * so the editor offers them only with this schema (and shows stored values anyway).
  */
 export function isCohortPolicySchema(schema: any): boolean {
+    return admitsKeys(schema, ["mode"]);
+}
+
+/** The same for `importAttachments` and `exportAttachments`, which were added to that schema later */
+export function isAttachmentPolicySchema(schema: any): boolean {
+    return admitsKeys(schema, attachmentPolicyKeys);
+}
+
+function admitsKeys(schema: any, keys: readonly string[]): boolean {
     if (schema == undefined || typeof schema !== "object") {
         return false;
     }
     const properties = { ...(schema.properties ?? {}), ...(schema.optionalProperties ?? {}) };
-    return "mode" in properties;
+    return keys.every((key) => key in properties);
 }
 
 function rank<T extends string>(values: readonly T[], value: T): number {
@@ -372,6 +398,8 @@ export function syncPolicyWideningKeys(next: StoredSyncPolicy, previous: StoredS
     if (a.foreignCommentEdits == "CORRECTION_NOTE" && b.foreignCommentEdits != "CORRECTION_NOTE") {
         keys.push("foreignCommentEdits");
     }
+    if (a.importAttachments != "OFF" && b.importAttachments == "OFF") keys.push("importAttachments");
+    if (a.exportAttachments == "UPLOAD" && b.exportAttachments != "UPLOAD") keys.push("exportAttachments");
     return keys;
 }
 
@@ -492,6 +520,41 @@ export const foreignCommentEditsOptions: PolicyOption<ForeignCommentEdits>[] = [
         description:
             'Post one note "Correction to <link>:" with the new text, and update that note on later edits. More ' +
             "content leaves Gropius."
+    }
+];
+
+export const importAttachmentsOptions: PolicyOption<ImportAttachments>[] = [
+    {
+        value: "IMAGES",
+        title: "Copy (default)",
+        description:
+            "Images in the issues and comments of this project are copied to Gropius. Whoever may read the issue in " +
+            "Gropius sees them there, also without access to this project."
+    },
+    {
+        value: "OFF",
+        title: "Leave alone",
+        description:
+            "Images are not copied. New texts keep the address of the image in this project, so Gropius only shows it " +
+            "if it is public. Images copied before stay."
+    }
+];
+
+export const exportAttachmentsOptions: PolicyOption<ExportAttachments>[] = [
+    {
+        value: "UPLOAD",
+        title: "Copy where possible (default)",
+        description:
+            "If the issue tracker can take images from the sync, they are uploaded to this project, and it may be " +
+            "impossible to delete them there. If it cannot take images, the issue gets a link to the image in Gropius " +
+            "instead, which opens only for users who may see it there."
+    },
+    {
+        value: "LINK",
+        title: "Link only",
+        description:
+            "No images are uploaded. The issue gets a link to the image in Gropius, which opens only for users who may " +
+            "see it there. Images uploaded before stay."
     }
 ];
 
