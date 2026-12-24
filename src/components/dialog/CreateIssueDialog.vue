@@ -6,7 +6,8 @@
             :form-meta="meta"
             :form-validate="validate"
             color="surface-elevated-3"
-            :submit-disabled="submitDisabled"
+            :submit-disabled="submitDisabled || uploading"
+            :next-disabled="uploading"
             @cancel="cancelCreateIssue"
             @confirm="createIssue"
         >
@@ -48,7 +49,14 @@
                     />
                 </div>
                 <SimpleField v-model="body" v-bind="bodyProps" label="Body" class="markdown-field">
-                    <Markdown v-model="body" v-bind="bodyProps" edit-mode editable class="w-100 ma-2 markdown" />
+                    <Markdown
+                        v-model="body"
+                        v-bind="bodyProps"
+                        v-model:uploading="uploading"
+                        edit-mode
+                        editable
+                        class="w-100 ma-2 markdown"
+                    />
                 </SimpleField>
             </template>
             <template #templatedFields>
@@ -85,6 +93,7 @@ import { generateDefaultData } from "../input/schema/generateDefaultData";
 import type { IdObject } from "@/util/types";
 
 const createIssueDialog = ref(false);
+const uploading = ref(false);
 const typePath = ref<string | undefined>(undefined);
 const isOpen = ref<boolean | undefined>(undefined);
 const [blockWithErrorMessage, submitDisabled] = useBlockingWithErrorMessage();

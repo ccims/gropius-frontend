@@ -18,7 +18,7 @@
                     />
                 </div>
                 <SimpleField v-model="text" v-bind="textProps" label="Text" class="markdown-field">
-                    <Markdown v-model="text" edit-mode editable class="w-100 ma-2 markdown" />
+                    <Markdown v-model="text" edit-mode editable :allow-upload="false" class="w-100 ma-2 markdown" />
                 </SimpleField>
             </div>
             <v-card-actions>

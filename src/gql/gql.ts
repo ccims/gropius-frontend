@@ -14,6 +14,8 @@ import type { TypedDocumentNode as DocumentNode } from "@graphql-typed-document-
  * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
  */
 type Documents = {
+    "\n    query attachmentLimits {\n        attachmentLimits {\n            maxBytes\n            contentTypes\n        }\n    }\n": typeof types.AttachmentLimitsDocument;
+    "\n    query getAttachment($id: ID!) {\n        node(id: $id) {\n            __typename\n            ... on Attachment {\n                id\n                name\n                size\n                width\n                height\n                issues(first: 20) {\n                    nodes {\n                        id\n                        title\n                        trackables(first: 1) {\n                            nodes {\n                                __typename\n                                id\n                            }\n                        }\n                    }\n                }\n            }\n        }\n    }\n": typeof types.GetAttachmentDocument;
     "\n    query searchGropiusUsersForPermissionList($query: String!, $count: Int!) {\n        searchGropiusUsers(query: $query, first: $count) {\n            id\n            username\n        }\n    }\n": typeof types.SearchGropiusUsersForPermissionListDocument;
     "\n    query getIssueListForProjectSidebar(\n        $orderBy: [IssueOrder!]!\n        $count: Int!\n        $skip: Int!\n        $filter: IssueFilterInput\n        $trackable: ID!\n    ) {\n        node(id: $trackable) {\n            __typename\n            ... on Trackable {\n                issues(filter: $filter, orderBy: $orderBy, first: $count, skip: $skip) {\n                    nodes {\n                        ...IssueListItemInfo\n                    }\n                    totalCount\n                }\n            }\n        }\n    }\n": typeof types.GetIssueListForProjectSidebarDocument;
     "\n    query getIssueListOnAggregatedIssue(\n        $orderBy: [IssueOrder!]!\n        $count: Int!\n        $skip: Int!\n        $filter: IssueFilterInput\n        $aggregatedIssue: ID!\n    ) {\n        node(id: $aggregatedIssue) {\n            ... on AggregatedIssue {\n                issues(filter: $filter, orderBy: $orderBy, first: $count, skip: $skip) {\n                    nodes {\n                        ...IssueListItemInfo\n                    }\n                    totalCount\n                }\n            }\n        }\n    }\n": typeof types.GetIssueListOnAggregatedIssueDocument;
@@ -389,6 +391,10 @@ type Documents = {
     "\n    mutation removeLabelFromTrackable($trackable: ID!, $label: ID!) {\n        removeLabelFromTrackable(input: { label: $label, trackable: $trackable }) {\n            __typename\n        }\n    }\n": typeof types.RemoveLabelFromTrackableDocument;
 };
 const documents: Documents = {
+    "\n    query attachmentLimits {\n        attachmentLimits {\n            maxBytes\n            contentTypes\n        }\n    }\n":
+        types.AttachmentLimitsDocument,
+    "\n    query getAttachment($id: ID!) {\n        node(id: $id) {\n            __typename\n            ... on Attachment {\n                id\n                name\n                size\n                width\n                height\n                issues(first: 20) {\n                    nodes {\n                        id\n                        title\n                        trackables(first: 1) {\n                            nodes {\n                                __typename\n                                id\n                            }\n                        }\n                    }\n                }\n            }\n        }\n    }\n":
+        types.GetAttachmentDocument,
     "\n    query searchGropiusUsersForPermissionList($query: String!, $count: Int!) {\n        searchGropiusUsers(query: $query, first: $count) {\n            id\n            username\n        }\n    }\n":
         types.SearchGropiusUsersForPermissionListDocument,
     "\n    query getIssueListForProjectSidebar(\n        $orderBy: [IssueOrder!]!\n        $count: Int!\n        $skip: Int!\n        $filter: IssueFilterInput\n        $trackable: ID!\n    ) {\n        node(id: $trackable) {\n            __typename\n            ... on Trackable {\n                issues(filter: $filter, orderBy: $orderBy, first: $count, skip: $skip) {\n                    nodes {\n                        ...IssueListItemInfo\n                    }\n                    totalCount\n                }\n            }\n        }\n    }\n":
@@ -1149,6 +1155,19 @@ const documents: Documents = {
  * Please regenerate the types.
  */
 export function graphql(source: string): unknown;
+
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+    source: "\n    query attachmentLimits {\n        attachmentLimits {\n            maxBytes\n            contentTypes\n        }\n    }\n"
+): (typeof documents)["\n    query attachmentLimits {\n        attachmentLimits {\n            maxBytes\n            contentTypes\n        }\n    }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+    source: "\n    query getAttachment($id: ID!) {\n        node(id: $id) {\n            __typename\n            ... on Attachment {\n                id\n                name\n                size\n                width\n                height\n                issues(first: 20) {\n                    nodes {\n                        id\n                        title\n                        trackables(first: 1) {\n                            nodes {\n                                __typename\n                                id\n                            }\n                        }\n                    }\n                }\n            }\n        }\n    }\n"
+): (typeof documents)["\n    query getAttachment($id: ID!) {\n        node(id: $id) {\n            __typename\n            ... on Attachment {\n                id\n                name\n                size\n                width\n                height\n                issues(first: 20) {\n                    nodes {\n                        id\n                        title\n                        trackables(first: 1) {\n                            nodes {\n                                __typename\n                                id\n                            }\n                        }\n                    }\n                }\n            }\n        }\n    }\n"];
 
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.

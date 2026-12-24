@@ -151,6 +151,7 @@
                         <Markdown
                             v-if="!isDeleted && (!!itemBody || editMode)"
                             v-model="itemBody"
+                            v-model:uploading="uploading"
                             :edit-mode="editMode"
                             :editable="canCurrentlyModify"
                             class="mt-2"
@@ -180,7 +181,7 @@
                                     <DefaultButton
                                         color="primary"
                                         class="mx-3"
-                                        :disabled="submitDisabled"
+                                        :disabled="submitDisabled || uploading"
                                         @click="saveComment(itemBody)"
                                         >Save</DefaultButton
                                     >
@@ -189,7 +190,7 @@
                                     v-else
                                     color="primary"
                                     class="mx-3"
-                                    :disabled="submitDisabled"
+                                    :disabled="submitDisabled || uploading"
                                     @click="createComment"
                                 >
                                     Comment
@@ -311,6 +312,7 @@ const menuOpen = ref(false);
 const editMode = ref(props.newComment);
 const itemBody = ref(props.item.body);
 const hasChanged = ref(false);
+const uploading = ref(false);
 const router = useRouter();
 const [blockWithErrorMessage, submitDisabled] = useBlockingWithErrorMessage();
 

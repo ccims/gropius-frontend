@@ -28,7 +28,6 @@ try {
         platform: "node",
         format: "esm",
         target: "node22",
-        packages: "external",
         alias: { "@": join(root, "src") },
         logLevel: "warning"
     });

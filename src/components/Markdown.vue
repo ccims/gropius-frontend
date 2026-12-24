@@ -6,9 +6,10 @@
             @task-lists-move="handleTaskListsMove($event.detail)"
             @task-lists-check="handleTaskListsCheck($event.detail)"
         >
-            <div ref="mdEditorContainer">
+            <div ref="mdEditorContainer" @dragover="onDragOver" @drop.capture="onDrop">
                 <MdEditor
                     v-if="editMode"
+                    :key="offerUpload ? 'upload' : 'no-upload'"
                     ref="mdEditorRef"
                     class="editor"
                     v-model="model"
@@ -18,6 +19,7 @@
                     :data-code-theme="theme.current.value.dark ? 'dark' : 'light'"
                     :code-foldable="false"
                     :toolbars="toolbars"
+                    :no-upload-img="!offerUpload"
                     @update:model-value="handleModelUpdate"
                     @onUploadImg="onUploadImg"
                 />
@@ -32,15 +34,37 @@
                 />
             </div>
         </task-lists>
+        <div v-for="upload in uploads.values()" :key="upload.id" class="attachment-upload" role="status">
+            <span class="text-ellipsis">Uploading {{ upload.name }}</span>
+            <v-progress-linear
+                :model-value="upload.progress * 100"
+                :indeterminate="upload.progress >= 1"
+                color="primary"
+                rounded
+                :aria-label="`Uploading ${upload.name}`"
+            />
+            <v-btn
+                icon="mdi-close"
+                variant="text"
+                size="x-small"
+                :aria-label="`Cancel uploading ${upload.name}`"
+                @click="upload.cancel()"
+            />
+        </div>
     </div>
 </template>
 <script setup lang="ts">
 import { MdEditor, MdPreview, type ToolbarNames } from "md-editor-v3";
 import { computed, nextTick, ref, watch } from "vue";
+import type { EditorView } from "@codemirror/view";
 import "@github/task-lists-element";
 import { useTheme } from "vuetify";
 import { useAppStore } from "@/store/app";
 import { useResizeObserver } from "@vueuse/core";
+import { pushErrorMessage } from "@/util/withErrorMessage";
+import { attachmentLimits, loadAttachmentLimits } from "@/util/attachments/attachmentApi";
+import { useAttachmentImages } from "@/util/attachments/attachmentImages";
+import { useAttachmentUploads } from "@/util/attachments/attachmentUploads";
 
 type ListItemPos = [number, number];
 
@@ -57,7 +81,10 @@ const model = defineModel({
     default: ""
 });
 
-defineProps({
+/** True while images are being uploaded. The text must not be saved then, their references are not in it yet */
+const uploading = defineModel<boolean>("uploading", { default: false });
+
+const props = defineProps({
     editMode: {
         type: Boolean,
         required: true
@@ -65,6 +92,11 @@ defineProps({
     editable: {
         type: Boolean,
         required: true
+    },
+    /** False for texts that do not belong to an issue: nobody else could see an image uploaded there */
+    allowUpload: {
+        type: Boolean,
+        default: true
     }
 });
 
@@ -78,6 +110,28 @@ useResizeObserver(mdEditorContainer, (entries) => {
     const entry = entries[0];
     if (entry) {
         containerWidth.value = entry.contentRect.width;
+    }
+});
+
+useAttachmentImages(mdEditorContainer);
+const { uploads, uploading: hasUploads, upload } = useAttachmentUploads();
+watch(hasUploads, (value) => (uploading.value = value), { flush: "sync" });
+
+const offerUpload = computed(() => props.allowUpload && attachmentLimits.value !== null);
+watch(
+    () => props.editMode && props.allowUpload,
+    (needed) => {
+        if (needed) {
+            loadAttachmentLimits();
+        }
+    },
+    { immediate: true }
+);
+
+// an editor that appears later has to be adapted to the width as well
+watch(mdEditorRef, (editor) => {
+    if (editor && containerWidth.value > 0 && containerWidth.value < 500) {
+        editor.togglePreview(false);
     }
 });
 
@@ -112,6 +166,8 @@ const toolbars = computed<ToolbarNames[]>(() => {
 
     if (containerWidth.value >= 710) {
         items.push("-", "codeRow", "code", "link", "image", "table", "mermaid", "katex");
+    } else {
+        items.push("image");
     }
 
     if (containerWidth.value >= 500) {
@@ -138,30 +194,59 @@ async function handleModelUpdate() {
     }
 }
 
-async function onUploadImg(files: File[], callback: (urls: string[]) => void) {
-    try {
-        const dataUrls = await Promise.all(
-            files.map((file) => {
-                return new Promise<string>((resolve, reject) => {
-                    const reader = new FileReader();
-                    reader.onload = (e) => {
-                        if (e.target?.result) {
-                            resolve(e.target.result as string);
-                        } else {
-                            reject(new Error("Failed to read file"));
-                        }
-                    };
-                    reader.onerror = () => reject(new Error("FileReader error"));
-                    reader.readAsDataURL(file);
-                });
-            })
-        );
+/** Paste, the file picker and the crop dialog end here, dropped files in `onDrop` */
+function onUploadImg(files: (File | null)[]) {
+    // The dialog closes itself only when it gets addresses, and inserting these would replace what is selected.
+    // It is not inside this component, but there is only one open at a time
+    document
+        .querySelectorAll<HTMLElement>(".md-editor-modal-clip .md-editor-modal-close")
+        .forEach((button) => button.click());
+    uploadFiles(files.filter((file) => file != null));
+}
 
-        callback(dataUrls);
-    } catch (error) {
-        console.error("Failed to upload images:", error);
-        callback([]);
+function uploadFiles(files: File[], position?: number) {
+    const view: EditorView | undefined = mdEditorRef.value?.getEditorView();
+    if (view == undefined) {
+        return;
     }
+    if (files.length == 0) {
+        pushErrorMessage("Only images can be added to the text.");
+    } else if (!props.allowUpload) {
+        pushErrorMessage("Images cannot be uploaded here. Use the address of an image instead.");
+    } else if (attachmentLimits.value === null) {
+        pushErrorMessage("Images cannot be uploaded, this Gropius installation has no storage for them.");
+    } else {
+        upload(view, files, position ?? view.state.selection.main.to);
+    }
+}
+
+function hasFiles(event: DragEvent): boolean {
+    return props.editMode && (event.dataTransfer?.types.includes("Files") ?? false);
+}
+
+/** Without this the browser would open a file that is dropped next to the text, and leave the page */
+function onDragOver(event: DragEvent) {
+    if (hasFiles(event)) {
+        event.preventDefault();
+    }
+}
+
+/** Runs before the editor itself sees the event */
+function onDrop(event: DragEvent) {
+    const view: EditorView | undefined = mdEditorRef.value?.getEditorView();
+    if (!hasFiles(event) || view == undefined) {
+        return;
+    }
+    const inText = view.contentDOM.contains(event.target as Node);
+    const files = Array.from(event.dataTransfer!.files);
+    const images = files.filter((file) => file.type.startsWith("image/"));
+    if (inText && images.length == 0 && files.some((file) => file.type.startsWith("text/"))) {
+        // the editor inserts the content of text files
+        return;
+    }
+    event.preventDefault();
+    const position = inText ? view.posAtCoords({ x: event.clientX, y: event.clientY }, false) : undefined;
+    uploadFiles(images, position);
 }
 
 const lines = computed(() => {
@@ -421,8 +506,53 @@ function getSourceRange(listItemPos: ListItemPos, source: string[]): SourceRange
     width: unset !important;
 }
 
+.attachment-upload {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 12px;
+}
+
+.attachment-upload-place {
+    margin: 0 2px;
+    padding: 0 6px;
+    border-radius: 4px;
+    color: rgb(var(--v-theme-on-secondary-container));
+    background: rgb(var(--v-theme-secondary-container));
+}
+
 .md-editor-preview {
     font-family: "Roboto", sans-serif !important;
+
+    img[data-attachment-state="loading"] {
+        min-width: 120px;
+        min-height: 80px;
+        border-radius: 8px;
+        color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+        background: rgba(var(--v-theme-on-surface), 0.08);
+        // there is nothing to enlarge yet
+        pointer-events: none;
+    }
+
+    .attachment-problem {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 8px;
+        padding: 8px 12px;
+        border: 1px dashed rgb(var(--v-theme-outline));
+        border-radius: 8px;
+        color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+
+        button {
+            padding: 0;
+            border: none;
+            background: none;
+            color: rgb(var(--v-theme-primary));
+            text-decoration: underline;
+        }
+    }
 
     h1 {
         font-weight: 400 !important;

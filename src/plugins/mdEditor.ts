@@ -20,6 +20,9 @@ import mdit from "markdown-it";
 
 import type { App } from "vue";
 
+import { uploadPlaces } from "@/util/attachments/attachmentEditor";
+import { attachmentMarkdownPlugin, attachmentXssOptions } from "@/util/attachments/attachmentMarkdown";
+
 const initLineEndNumber = (md: mdit) => {
     md.core.ruler.push("init-line-end-number", (state) => {
         state.tokens.forEach((token) => {
@@ -58,6 +61,9 @@ export default {
                     instance: mermaid
                 }
             },
+            codeMirrorExtensions(extensions) {
+                return [...extensions, { type: "uploadPlaces", extension: uploadPlaces }];
+            },
             markdownItConfig(md) {
                 initLineEndNumber(md);
             },
@@ -67,6 +73,11 @@ export default {
                     {
                         type: "xss",
                         plugin: XSSPlugin,
+                        options: attachmentXssOptions
+                    },
+                    {
+                        type: "attachment",
+                        plugin: attachmentMarkdownPlugin,
                         options: {}
                     }
                 ];

@@ -527,6 +527,11 @@ const routes: RouteRecordRaw[] = [
         beforeEnter: onLoginEnter
     },
     {
+        path: "/attachments/:attachment",
+        name: "attachment",
+        component: () => import("../views/Attachment.vue")
+    },
+    {
         path: "/legal-information/:legalInformation",
         name: "legal-information",
         component: () => import("../views/LegalInformation.vue")

@@ -33,7 +33,12 @@
                     @confirm="$emit('cancel')"
                 />
             </DefaultButton>
-            <DefaultButton variant="text" color="primary" @click="next" :disabled="submitDisabled && step == 2">
+            <DefaultButton
+                variant="text"
+                color="primary"
+                @click="next"
+                :disabled="step == 1 ? nextDisabled : submitDisabled"
+            >
                 {{ step == 1 ? "Next" : confirmationMessage }}
             </DefaultButton>
         </v-card-actions>
@@ -67,6 +72,12 @@ const props = defineProps({
         required: true
     },
     submitDisabled: {
+        type: Boolean,
+        required: false,
+        default: false
+    },
+    /** Keeps the user on the first page, e.g. because something on it is not finished */
+    nextDisabled: {
         type: Boolean,
         required: false,
         default: false
