@@ -213,6 +213,33 @@
                 </template>
             </DetailCompartment>
 
+            <DetailCompartment v-if="images.length > 0" name="Images not uploaded" class="mb-4">
+                <div class="text-body-2 text-medium-emphasis mb-2">
+                    The IMS did not take images of these issues; their copies link to the images in Gropius instead.
+                    Correct the cause first, e.g. the rights of the sync account. A retry is a full compare of the
+                    issue. To leave it at the link, dismiss the notification on the Status tab.
+                </div>
+                <div v-for="item in images" :key="item.issueId" class="held-row">
+                    <div>
+                        <SyncIssueRef :issue-id="item.issueId" />
+                        <div class="text-caption text-medium-emphasis">
+                            {{ item.message }}
+                            <RelativeTimeWrapper v-if="item.createdAt" :time="item.createdAt" />
+                        </div>
+                    </div>
+                    <div class="d-flex justify-end">
+                        <DefaultButton
+                            size="small"
+                            variant="tonal"
+                            :disabled="busy || resyncPending.has(item.issueId)"
+                            @click="request('RESYNC', item.issueId)"
+                        >
+                            {{ resyncPending.has(item.issueId) ? "Retry requested" : "Retry images" }}
+                        </DefaultButton>
+                    </div>
+                </div>
+            </DetailCompartment>
+
             <DetailCompartment name="Requested actions">
                 <div class="d-flex align-center mb-2">
                     <v-switch v-model="includeDone" label="Show completed" hide-details density="compact" />
@@ -327,11 +354,18 @@ import {
     cancelSyncAction,
     fetchProjectSyncActions,
     fetchProjectSyncCatalog,
+    fetchProjectSyncNotifications,
     fetchSyncIssueAssignments,
     requestSyncAction,
     syncErrorMessage
 } from "@/util/sync/syncApi";
-import { actionKindInfo, actionStateInfo, heldReasonDescription, projectionFieldLabel } from "@/util/sync/syncDisplay";
+import {
+    actionKindInfo,
+    actionStateInfo,
+    heldReasonDescription,
+    imagesNotUploaded,
+    projectionFieldLabel
+} from "@/util/sync/syncDisplay";
 import type { SyncReport } from "@/util/sync/syncReport";
 import { pushErrorMessage } from "@/util/withErrorMessage";
 import { computedAsync } from "@vueuse/core";
@@ -416,6 +450,32 @@ const actions = computedAsync(
     },
     undefined,
     { shallow: false }
+);
+
+/** Issues with images the IMS did not take. They are not in the report, only in the notifications */
+const images = computedAsync(async () => {
+    reloadDependency.value;
+    if (!props.canManage) {
+        return [];
+    }
+    try {
+        // the most the backend returns, there may be many others
+        const result = await fetchProjectSyncNotifications(props.imsProjectId, false, 1000);
+        return result.available ? imagesNotUploaded(result.value) : [];
+    } catch (error) {
+        console.error(error);
+        pushErrorMessage(`Error loading the images not uploaded: ${syncErrorMessage(error)}`);
+        return [];
+    }
+}, []);
+
+const resyncPending = computed(
+    () =>
+        new Set(
+            (actions.value ?? [])
+                .filter((action) => action.kind == "RESYNC" && action.state == "PENDING")
+                .map((action) => action.issueId)
+        )
 );
 
 function reload() {

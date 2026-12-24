@@ -213,8 +213,30 @@ const notificationCodes: Record<string, string> = {
     CREATE_UNRESOLVED:
         "The answer to a create was lost, and the sync cannot tell whether the issue exists in the IMS. " +
         "It is not created again, to avoid a duplicate. Check the IMS; if it is missing there, use " +
-        '"Retry create" on the Sync page.'
+        '"Retry create" on the Sync page.',
+    ATTACHMENT_NOT_EXPORTED:
+        "The IMS did not take an image of this issue, so the copy has a link to the image in Gropius instead. " +
+        "Usually the sync account may not upload files there, or the image is too large or of a type the IMS does not " +
+        "allow. Correct that in the IMS, or replace the image in Gropius. The same image is not sent again by itself: " +
+        'use "Retry images" on the Sync page, under Actions.'
 };
+
+/**
+ * The issues with images the IMS did not take, from the open notifications of the IMS project. The sync closes them when
+ * it tries again, and opens a new one if that fails
+ */
+export function imagesNotUploaded<T extends { code: string; issueId: string | null; acknowledgedAt: string | null }>(
+    notifications: T[]
+): (T & { issueId: string })[] {
+    const issues = new Map<string, T & { issueId: string }>();
+    for (const notification of notifications) {
+        const { code, issueId, acknowledgedAt } = notification;
+        if (code == "ATTACHMENT_NOT_EXPORTED" && issueId != null && acknowledgedAt == null && !issues.has(issueId)) {
+            issues.set(issueId, { ...notification, issueId });
+        }
+    }
+    return [...issues.values()];
+}
 
 export function notificationCodeDescription(code: string): string | undefined {
     return notificationCodes[code];
@@ -423,7 +445,11 @@ const actionKinds: Record<string, { label: string; description: string }> = {
         label: "Set primary assignment",
         description: "Choose which assignment becomes the native assignee (or automatic / none)."
     },
-    RESYNC: { label: "Full compare", description: "Compare every field of this issue on the next cycle." },
+    RESYNC: {
+        label: "Full compare",
+        description:
+            "Compare every field of this issue on the next cycle, and send images again that the IMS did not take."
+    },
     REFRESH: {
         label: "Refresh report",
         description: "Run discovery and write the report now (also in dry run)."

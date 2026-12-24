@@ -9,6 +9,7 @@ import reportSchema from "../schema/sync-report.schema.json";
 import {
     heldReasonDescription,
     nativeNumberText,
+    imagesNotUploaded,
     notificationCodeDescription,
     stateHoldStatuses,
     stateHoldText
@@ -158,4 +159,29 @@ test("a held open / closed without a state mapping names the possible statuses a
     assert.equal(stateHoldStatuses(hold, null), "Reachable from here: Closed, In Progress, Resolved");
     // a mapping without a status for the state: the tracker was not asked
     assert.equal(stateHoldStatuses({ ...hold, wanted: null, reachable: [] }, closed), undefined);
+});
+
+test("issues with images the IMS did not take", () => {
+    assert.match(notificationCodeDescription("ATTACHMENT_NOT_EXPORTED")!, /"Retry images" on the Sync page/);
+    const notification = (id: string, issueId: string | null, code = "ATTACHMENT_NOT_EXPORTED", at?: string) => ({
+        id,
+        code,
+        issueId,
+        acknowledgedAt: at ?? null
+    });
+    const found = imagesNotUploaded([
+        notification("1", "a"),
+        notification("2", "b", "HOP_LIMIT"),
+        notification("3", "a"),
+        notification("4", null),
+        notification("5", "c", undefined, "2026-12-24T00:00:00Z"),
+        notification("6", "d")
+    ]);
+    assert.deepEqual(
+        found.map(({ id, issueId }) => [id, issueId]),
+        [
+            ["1", "a"],
+            ["6", "d"]
+        ]
+    );
 });
