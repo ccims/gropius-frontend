@@ -5669,6 +5669,7 @@ export type GetIssueListForProjectSidebarQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | {
               __typename: "Component";
@@ -6080,6 +6081,7 @@ export type GetIssueListOnAggregatedIssueQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | { __typename: "Component" }
         | { __typename: "ComponentPermission" }
@@ -6269,6 +6271,7 @@ export type GetTemplateDeprecationStatusQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -6381,6 +6384,7 @@ export type GetInterfaceSpecificationVisibilityInfoQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | { __typename: "Component" }
         | { __typename: "ComponentPermission" }
@@ -6546,6 +6550,7 @@ export type FirstIssuesForBoardQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | {
               __typename: "Component";
@@ -6784,6 +6789,7 @@ export type GetComponentTemplateForDialogQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -6915,6 +6921,7 @@ export type GetComponentVersionTemplateForDialogQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | {
               __typename: "Component";
@@ -7030,6 +7037,7 @@ export type GetImsTemplateForDialogQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -7135,6 +7143,7 @@ export type GetImsProjectTemplateForDialogQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -7247,6 +7256,7 @@ export type GetInterfaceSpecificationTemplateForDialogQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -7378,6 +7388,7 @@ export type GetInterfaceSpecificationVersionTemplateForDialogQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -7524,6 +7535,7 @@ export type GetIssueTemplateForDialogQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -7607,7 +7619,14 @@ export type CreateIssueFromDialogMutationVariables = Exact<{
 
 export type CreateIssueFromDialogMutation = {
     __typename: "Mutation";
-    createIssue: { __typename: "CreateIssuePayload"; issue: { __typename: "Issue"; id: string } };
+    createIssue: {
+        __typename: "CreateIssuePayload";
+        issue: {
+            __typename: "Issue";
+            id: string;
+            body: { __typename: "Body"; body: string; unavailableAttachments: Array<string> };
+        };
+    };
 };
 
 export type GetIssueTemplateFieldsQueryVariables = Exact<{
@@ -7629,6 +7648,7 @@ export type GetIssueTemplateFieldsQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | { __typename: "Component" }
         | { __typename: "ComponentPermission" }
@@ -7824,6 +7844,7 @@ export type GetExtendedTemplateQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -8000,6 +8021,7 @@ export type GetPermissionUserListQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | { __typename: "Component" }
         | {
@@ -8162,6 +8184,7 @@ export type GetIssuePublishTargetsQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -8563,6 +8586,7 @@ export type FirstComponentVersionsForAutocompleteQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | {
               __typename: "Component";
@@ -8667,6 +8691,7 @@ export type FirstProjectAffectedEntitiesQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | { __typename: "Component" }
         | { __typename: "ComponentPermission" }
@@ -8810,6 +8835,7 @@ export type FirstAssignmentTypesQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | { __typename: "Component" }
         | { __typename: "ComponentPermission" }
@@ -8959,6 +8985,7 @@ export type FirstComponentVersionsQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | {
               __typename: "Component";
@@ -9111,6 +9138,7 @@ export type FirstComponentPermissionsQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | {
               __typename: "Component";
@@ -9267,6 +9295,7 @@ export type FirstImsPermissionsQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | { __typename: "Component" }
         | { __typename: "ComponentPermission" }
@@ -9414,6 +9443,7 @@ export type FirstIssuesForExternalAutocompleteQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | {
               __typename: "Component";
@@ -9588,6 +9618,7 @@ export type FirstTrackableLabelsForExternalQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | {
               __typename: "Component";
@@ -9716,6 +9747,7 @@ export type FirstProjectPermissionsQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | { __typename: "Component" }
         | { __typename: "ComponentPermission" }
@@ -9940,6 +9972,7 @@ export type FirstInterfaceSpecificationsQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | {
               __typename: "Component";
@@ -10091,6 +10124,7 @@ export type FirstInterfaceSpecificationVersionsForAutocompleteQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | { __typename: "Component" }
         | { __typename: "ComponentPermission" }
@@ -10215,6 +10249,7 @@ export type FirstInterfaceSpecificationsForAutocompleteQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | {
               __typename: "Component";
@@ -10330,6 +10365,7 @@ export type FirstInterfaceSpecificationVersionsForModelQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | { __typename: "Component" }
         | { __typename: "ComponentPermission" }
@@ -10438,6 +10474,7 @@ export type GetUsedIssueTemplatesQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | {
               __typename: "Component";
@@ -10555,6 +10592,7 @@ export type GetUsedLabelsQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | {
               __typename: "Component";
@@ -10686,6 +10724,7 @@ export type FirstTrackableLabelsForFilterQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | {
               __typename: "Component";
@@ -10817,6 +10856,7 @@ export type GetUsedIssuePrioritiesQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | {
               __typename: "Component";
@@ -10936,6 +10976,7 @@ export type GetUsedIssueTypesQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | {
               __typename: "Component";
@@ -11053,6 +11094,7 @@ export type GetAssignedUsersQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | {
               __typename: "Component";
@@ -11190,6 +11232,7 @@ export type GetUsedIssueStatesQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | {
               __typename: "Component";
@@ -11308,6 +11351,7 @@ export type FirstAffectedByIssuesForFilterQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | {
               __typename: "Component";
@@ -11736,6 +11780,7 @@ export type FirstIssuePrioritiesQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | { __typename: "Component" }
         | { __typename: "ComponentPermission" }
@@ -11853,6 +11898,7 @@ export type FirstIssueRelationTypesQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | { __typename: "Component" }
         | { __typename: "ComponentPermission" }
@@ -11969,6 +12015,7 @@ export type FirstIssueStatesQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | { __typename: "Component" }
         | { __typename: "ComponentPermission" }
@@ -12166,6 +12213,7 @@ export type FirstIssueTypesQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | { __typename: "Component" }
         | { __typename: "ComponentPermission" }
@@ -12282,6 +12330,7 @@ export type FirstLabelsForAutocompleteQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -12432,6 +12481,7 @@ export type GetSyncPermissionTargetForSwitchQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -12561,6 +12611,7 @@ export type ListImsUsersForSyncUserQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -12673,6 +12724,7 @@ export type GetImsUserForSyncUserQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -12829,6 +12881,7 @@ export type FirstViewsQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | { __typename: "Component" }
         | { __typename: "ComponentPermission" }
@@ -12955,6 +13008,7 @@ export type UpdateBodyForTimelineMutation = {
             __typename: "Body";
             id: string;
             body: string;
+            unavailableAttachments: Array<string>;
             bodyLastEditedAt: any;
             bodyLastEditedBy:
                 | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
@@ -12996,6 +13050,7 @@ export type UpdateIssueCommentForTimelineMutation = {
             __typename: "IssueComment";
             id: string;
             body: string;
+            unavailableAttachments: Array<string>;
             bodyLastEditedAt: any;
             bodyLastEditedBy:
                 | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
@@ -13036,6 +13091,7 @@ export type CreateIssueCommentForTimelineMutation = {
         __typename: "CreateIssueCommentPayload";
         issueComment: {
             __typename: "IssueComment";
+            unavailableAttachments: Array<string>;
             isDeleted: boolean;
             id: string;
             createdAt: any;
@@ -19484,6 +19540,13 @@ export type LegalInformationQuery = {
     };
 };
 
+export type AttachmentLimitsQueryVariables = Exact<{ [key: string]: never }>;
+
+export type AttachmentLimitsQuery = {
+    __typename: "Query";
+    attachmentLimits: { __typename: "AttachmentLimits"; maxBytes: number; contentTypes: Array<string> } | null;
+};
+
 export type AddIssueStateToBoardColumnMutationVariables = Exact<{
     column: string;
     state: string;
@@ -19523,6 +19586,7 @@ export type GetIssueSyncLinksCohortQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -19641,6 +19705,7 @@ export type GetIssueSyncLinksQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -19760,6 +19825,7 @@ export type GetIssueSyncNotificationsQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -19869,6 +19935,7 @@ export type GetImsProjectSyncNotificationsQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -19976,6 +20043,7 @@ export type GetImsProjectSyncStatusQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -20084,6 +20152,7 @@ export type GetImsProjectSyncStatusBaseQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -20212,6 +20281,7 @@ export type GetSyncNotificationProjectQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -20304,6 +20374,7 @@ export type GetIssueImsIssuesForSyncQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -20413,6 +20484,7 @@ export type GetImsProjectLastNotificationQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -20505,6 +20577,7 @@ export type GetImsProjectSyncReportQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -20597,6 +20670,7 @@ export type GetImsProjectSyncScopeQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -20710,6 +20784,7 @@ export type GetImsProjectSyncCatalogQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -20845,6 +20920,7 @@ export type GetImsProjectSyncActionsQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -21030,6 +21106,7 @@ export type GetImsProjectSyncFieldsQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -21146,6 +21223,7 @@ export type GetImsSyncMappingsQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -21250,6 +21328,7 @@ export type GetSyncIssueRefQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -21350,6 +21429,7 @@ export type GetSyncIssueAssignmentsQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -21722,6 +21802,118 @@ export type ArtefactTemplatesForListQuery = {
     };
 };
 
+export type GetAttachmentQueryVariables = Exact<{
+    id: string;
+}>;
+
+export type GetAttachmentQuery = {
+    __typename: "Query";
+    node:
+        | { __typename: "AddedAffectedEntityEvent" }
+        | { __typename: "AddedArtefactEvent" }
+        | { __typename: "AddedLabelEvent" }
+        | { __typename: "AddedToPinnedIssuesEvent" }
+        | { __typename: "AddedToTrackableEvent" }
+        | { __typename: "AggregatedIssue" }
+        | { __typename: "AggregatedIssueRelation" }
+        | { __typename: "Artefact" }
+        | { __typename: "ArtefactTemplate" }
+        | { __typename: "Assignment" }
+        | { __typename: "AssignmentType" }
+        | { __typename: "AssignmentTypeChangedEvent" }
+        | {
+              __typename: "Attachment";
+              id: string;
+              name: string;
+              size: number | null;
+              width: number | null;
+              height: number | null;
+              issues: {
+                  __typename: "IssueConnection";
+                  nodes: Array<{
+                      __typename: "Issue";
+                      id: string;
+                      title: string;
+                      trackables: {
+                          __typename: "TrackableConnection";
+                          nodes: Array<{ __typename: "Component"; id: string } | { __typename: "Project"; id: string }>;
+                      };
+                  }>;
+              };
+          }
+        | { __typename: "Body" }
+        | { __typename: "Component" }
+        | { __typename: "ComponentPermission" }
+        | { __typename: "ComponentTemplate" }
+        | { __typename: "ComponentVersion" }
+        | { __typename: "ComponentVersionTemplate" }
+        | { __typename: "FillStyle" }
+        | { __typename: "GlobalPermission" }
+        | { __typename: "GropiusUser" }
+        | { __typename: "IMS" }
+        | { __typename: "IMSIssue" }
+        | { __typename: "IMSIssueTemplate" }
+        | { __typename: "IMSPermission" }
+        | { __typename: "IMSProject" }
+        | { __typename: "IMSProjectTemplate" }
+        | { __typename: "IMSTemplate" }
+        | { __typename: "IMSUser" }
+        | { __typename: "IMSUserTemplate" }
+        | { __typename: "IncomingRelationTypeChangedEvent" }
+        | { __typename: "Interface" }
+        | { __typename: "InterfaceDefinition" }
+        | { __typename: "InterfacePart" }
+        | { __typename: "InterfacePartTemplate" }
+        | { __typename: "InterfaceSpecification" }
+        | { __typename: "InterfaceSpecificationDerivationCondition" }
+        | { __typename: "InterfaceSpecificationTemplate" }
+        | { __typename: "InterfaceSpecificationVersion" }
+        | { __typename: "InterfaceSpecificationVersionTemplate" }
+        | { __typename: "IntraComponentDependencyParticipant" }
+        | { __typename: "IntraComponentDependencySpecification" }
+        | { __typename: "IntraComponentDependencySpecificationType" }
+        | { __typename: "Issue" }
+        | { __typename: "IssueBoard" }
+        | { __typename: "IssueBoardColumn" }
+        | { __typename: "IssueBoardItem" }
+        | { __typename: "IssueComment" }
+        | { __typename: "IssuePriority" }
+        | { __typename: "IssueRelation" }
+        | { __typename: "IssueRelationType" }
+        | { __typename: "IssueState" }
+        | { __typename: "IssueTemplate" }
+        | { __typename: "IssueType" }
+        | { __typename: "Label" }
+        | { __typename: "LegalInformation" }
+        | { __typename: "OutgoingRelationTypeChangedEvent" }
+        | { __typename: "PriorityChangedEvent" }
+        | { __typename: "Project" }
+        | { __typename: "ProjectPermission" }
+        | { __typename: "RelatedByIssueEvent" }
+        | { __typename: "Relation" }
+        | { __typename: "RelationCondition" }
+        | { __typename: "RelationLayout" }
+        | { __typename: "RelationPartnerLayout" }
+        | { __typename: "RelationTemplate" }
+        | { __typename: "RemovedAffectedEntityEvent" }
+        | { __typename: "RemovedArtefactEvent" }
+        | { __typename: "RemovedAssignmentEvent" }
+        | { __typename: "RemovedFromPinnedIssuesEvent" }
+        | { __typename: "RemovedFromTrackableEvent" }
+        | { __typename: "RemovedIncomingRelationEvent" }
+        | { __typename: "RemovedLabelEvent" }
+        | { __typename: "RemovedOutgoingRelationEvent" }
+        | { __typename: "RemovedTemplatedFieldEvent" }
+        | { __typename: "StateChangedEvent" }
+        | { __typename: "StrokeStyle" }
+        | { __typename: "TemplateChangedEvent" }
+        | { __typename: "TemplatedFieldChangedEvent" }
+        | { __typename: "TitleChangedEvent" }
+        | { __typename: "TypeChangedEvent" }
+        | { __typename: "View" }
+        | null;
+};
+
 export type GetLegalInformationQueryVariables = Exact<{
     id: string;
 }>;
@@ -21741,6 +21933,7 @@ export type GetLegalInformationQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | { __typename: "Component" }
         | { __typename: "ComponentPermission" }
@@ -21833,6 +22026,7 @@ export type GetUserQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | { __typename: "Component" }
         | { __typename: "ComponentPermission" }
@@ -22059,6 +22253,7 @@ export type GetComponentDetailsQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | {
               __typename: "Component";
@@ -22360,6 +22555,7 @@ export type GetComponentQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | {
               __typename: "Component";
@@ -22464,6 +22660,7 @@ export type GetVersionedNodeQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -22556,6 +22753,7 @@ export type GetNamedNodeComponentQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; name: string; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; name: string; id: string }
         | { __typename: "ComponentPermission"; name: string; id: string }
@@ -22654,6 +22852,7 @@ export type GetComponentGeneralDetailsQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | {
               __typename: "Component";
@@ -22767,6 +22966,7 @@ export type GetComponentTemplateDetailsQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string; template: { __typename: "ComponentTemplate"; id: string } }
         | { __typename: "ComponentPermission"; id: string }
@@ -22863,6 +23063,7 @@ export type GetInterfaceSpecificationListQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | {
               __typename: "Component";
@@ -23009,6 +23210,7 @@ export type GetComponentPermissionListQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | {
               __typename: "Component";
@@ -23183,6 +23385,7 @@ export type GetInterfaceSpecificationGeneralDetailsQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -23306,6 +23509,7 @@ export type GetInterfaceSpecificationVersionGeneralDetailsQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -23423,6 +23627,7 @@ export type GetInterfaceSpecificationVersionListQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | { __typename: "Component" }
         | { __typename: "ComponentPermission" }
@@ -23552,6 +23757,7 @@ export type GetComponentVersionGeneralDetailsQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -23670,6 +23876,7 @@ export type GetInterfaceDefinitionListQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | { __typename: "Component" }
         | { __typename: "ComponentPermission" }
@@ -23876,6 +24083,7 @@ export type GetComponentVersionListQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | {
               __typename: "Component";
@@ -24363,6 +24571,7 @@ export type GetComponentVersionTemplateQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -24465,6 +24674,7 @@ export type GetInterfaceSpecificationVersionTemplateQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -24567,6 +24777,7 @@ export type GetInterfacePartTemplateQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -24709,6 +24920,7 @@ export type GetTemplateFieldSpecificationsQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -24845,6 +25057,7 @@ export type GetTemplateGeneralDetailsQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -25025,6 +25238,7 @@ export type GetTemplateNameQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -25117,6 +25331,7 @@ export type GetComponentTemplateDependencyTypesQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -25222,6 +25437,7 @@ export type GetComponentTemplateInterfaceSpecificationsQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -25335,6 +25551,7 @@ export type GetInterfaceSpecificationTemplateComponentsQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -25438,6 +25655,7 @@ export type GetIssueTemplateIssueAttributesQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -25567,6 +25785,7 @@ export type GetIssueTemplateLinkageAttributesQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -25683,6 +25902,7 @@ export type GetRelationTemplateConditionsQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -25831,6 +26051,7 @@ export type GetImsQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | { __typename: "Component" }
         | { __typename: "ComponentPermission" }
@@ -25923,6 +26144,7 @@ export type GetNamedNodeQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; name: string; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; name: string; id: string }
         | { __typename: "ComponentPermission"; name: string; id: string }
@@ -26021,6 +26243,7 @@ export type GetImsGeneralDetailsQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -26137,6 +26360,7 @@ export type GetImsPermissionListQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | { __typename: "Component" }
         | { __typename: "ComponentPermission" }
@@ -26311,6 +26535,7 @@ export type GetImsProjectGeneralDetailsQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -26428,6 +26653,7 @@ export type GetImsProjectListFromImsQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | { __typename: "Component" }
         | { __typename: "ComponentPermission" }
@@ -26564,6 +26790,7 @@ export type GetImsProjectSyncPermissionsQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -26662,6 +26889,7 @@ export type GetIssueQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | { __typename: "Component" }
         | { __typename: "ComponentPermission" }
@@ -29938,6 +30166,7 @@ export type GetIssueListQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | {
               __typename: "Component";
@@ -30341,6 +30570,7 @@ export type GetComponentIssueListQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | { __typename: "Component" }
         | { __typename: "ComponentPermission" }
@@ -30652,6 +30882,7 @@ export type GetViewQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -30835,6 +31066,7 @@ export type GetProjectGraphQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | { __typename: "Component" }
         | { __typename: "ComponentPermission" }
@@ -31104,6 +31336,7 @@ export type GetProjectQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -31210,6 +31443,7 @@ export type GetIssueBoardNameProjectQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; name: string; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; name: string; id: string }
         | { __typename: "ComponentPermission"; name: string; id: string }
@@ -31308,6 +31542,7 @@ export type GetProjectGeneralDetailsQuery = {
         | { __typename: "Assignment"; id: string }
         | { __typename: "AssignmentType"; id: string }
         | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
         | { __typename: "Body"; id: string }
         | { __typename: "Component"; id: string }
         | { __typename: "ComponentPermission"; id: string }
@@ -31412,6 +31647,7 @@ export type GetProjectPermissionListQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | { __typename: "Component" }
         | { __typename: "ComponentPermission" }
@@ -31581,6 +31817,7 @@ export type GetViewListQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | { __typename: "Component" }
         | { __typename: "ComponentPermission" }
@@ -31724,6 +31961,7 @@ export type GetProjectComponentTemplatesQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | { __typename: "Component" }
         | { __typename: "ComponentPermission" }
@@ -31838,6 +32076,7 @@ export type GetImsProjectListFromTrackableQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | {
               __typename: "Component";
@@ -31970,6 +32209,7 @@ export type GetIssueBoardQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | { __typename: "Component" }
         | { __typename: "ComponentPermission" }
@@ -32211,6 +32451,7 @@ export type GetIssueBoardListQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | {
               __typename: "Component";
@@ -32352,6 +32593,7 @@ export type GetLabelListQuery = {
         | { __typename: "Assignment" }
         | { __typename: "AssignmentType" }
         | { __typename: "AssignmentTypeChangedEvent" }
+        | { __typename: "Attachment" }
         | { __typename: "Body" }
         | {
               __typename: "Component";
@@ -32458,125 +32700,6 @@ export type RemoveLabelFromTrackableMutationVariables = Exact<{
 export type RemoveLabelFromTrackableMutation = {
     __typename: "Mutation";
     removeLabelFromTrackable: { __typename: "RemoveLabelFromTrackablePayload" };
-};
-
-export type AttachmentLimitsQueryVariables = Exact<{ [key: string]: never }>;
-
-export type AttachmentLimitsQuery = {
-    __typename: "Query";
-    attachmentLimits: { __typename: "AttachmentLimits"; maxBytes: any; contentTypes: Array<string> } | null;
-};
-
-export type GetAttachmentQueryVariables = Exact<{
-    id: string;
-}>;
-
-export type GetAttachmentQuery = {
-    __typename: "Query";
-    node:
-        | { __typename: "AddedAffectedEntityEvent" }
-        | { __typename: "AddedArtefactEvent" }
-        | { __typename: "AddedLabelEvent" }
-        | { __typename: "AddedToPinnedIssuesEvent" }
-        | { __typename: "AddedToTrackableEvent" }
-        | { __typename: "AggregatedIssue" }
-        | { __typename: "AggregatedIssueRelation" }
-        | { __typename: "Artefact" }
-        | { __typename: "ArtefactTemplate" }
-        | { __typename: "Assignment" }
-        | { __typename: "AssignmentType" }
-        | { __typename: "AssignmentTypeChangedEvent" }
-        | {
-              __typename: "Attachment";
-              id: string;
-              name: string;
-              size: any;
-              width: number | null;
-              height: number | null;
-              issues: {
-                  __typename: "IssueConnection";
-                  nodes: Array<{
-                      __typename: "Issue";
-                      id: string;
-                      title: string;
-                      trackables: {
-                          __typename: "TrackableConnection";
-                          nodes: Array<{ __typename: "Component"; id: string } | { __typename: "Project"; id: string }>;
-                      };
-                  }>;
-              };
-          }
-        | { __typename: "Body" }
-        | { __typename: "Component" }
-        | { __typename: "ComponentPermission" }
-        | { __typename: "ComponentTemplate" }
-        | { __typename: "ComponentVersion" }
-        | { __typename: "ComponentVersionTemplate" }
-        | { __typename: "FillStyle" }
-        | { __typename: "GlobalPermission" }
-        | { __typename: "GropiusUser" }
-        | { __typename: "IMS" }
-        | { __typename: "IMSIssue" }
-        | { __typename: "IMSIssueTemplate" }
-        | { __typename: "IMSPermission" }
-        | { __typename: "IMSProject" }
-        | { __typename: "IMSProjectTemplate" }
-        | { __typename: "IMSTemplate" }
-        | { __typename: "IMSUser" }
-        | { __typename: "IMSUserTemplate" }
-        | { __typename: "IncomingRelationTypeChangedEvent" }
-        | { __typename: "Interface" }
-        | { __typename: "InterfaceDefinition" }
-        | { __typename: "InterfacePart" }
-        | { __typename: "InterfacePartTemplate" }
-        | { __typename: "InterfaceSpecification" }
-        | { __typename: "InterfaceSpecificationDerivationCondition" }
-        | { __typename: "InterfaceSpecificationTemplate" }
-        | { __typename: "InterfaceSpecificationVersion" }
-        | { __typename: "InterfaceSpecificationVersionTemplate" }
-        | { __typename: "IntraComponentDependencyParticipant" }
-        | { __typename: "IntraComponentDependencySpecification" }
-        | { __typename: "IntraComponentDependencySpecificationType" }
-        | { __typename: "Issue" }
-        | { __typename: "IssueBoard" }
-        | { __typename: "IssueBoardColumn" }
-        | { __typename: "IssueBoardItem" }
-        | { __typename: "IssueComment" }
-        | { __typename: "IssuePriority" }
-        | { __typename: "IssueRelation" }
-        | { __typename: "IssueRelationType" }
-        | { __typename: "IssueState" }
-        | { __typename: "IssueTemplate" }
-        | { __typename: "IssueType" }
-        | { __typename: "Label" }
-        | { __typename: "LegalInformation" }
-        | { __typename: "OutgoingRelationTypeChangedEvent" }
-        | { __typename: "PriorityChangedEvent" }
-        | { __typename: "Project" }
-        | { __typename: "ProjectPermission" }
-        | { __typename: "RelatedByIssueEvent" }
-        | { __typename: "Relation" }
-        | { __typename: "RelationCondition" }
-        | { __typename: "RelationLayout" }
-        | { __typename: "RelationPartnerLayout" }
-        | { __typename: "RelationTemplate" }
-        | { __typename: "RemovedAffectedEntityEvent" }
-        | { __typename: "RemovedArtefactEvent" }
-        | { __typename: "RemovedAssignmentEvent" }
-        | { __typename: "RemovedFromPinnedIssuesEvent" }
-        | { __typename: "RemovedFromTrackableEvent" }
-        | { __typename: "RemovedIncomingRelationEvent" }
-        | { __typename: "RemovedLabelEvent" }
-        | { __typename: "RemovedOutgoingRelationEvent" }
-        | { __typename: "RemovedTemplatedFieldEvent" }
-        | { __typename: "StateChangedEvent" }
-        | { __typename: "StrokeStyle" }
-        | { __typename: "TemplateChangedEvent" }
-        | { __typename: "TemplatedFieldChangedEvent" }
-        | { __typename: "TitleChangedEvent" }
-        | { __typename: "TypeChangedEvent" }
-        | { __typename: "View" }
-        | null;
 };
 
 export const DefaultAffectedByIssueInfoFragmentDoc = {
@@ -53204,7 +53327,22 @@ export const CreateIssueFromDialogDocument = {
                                         kind: "SelectionSet",
                                         selections: [
                                             { kind: "Field", name: { kind: "Name", value: "__typename" } },
-                                            { kind: "Field", name: { kind: "Name", value: "id" } }
+                                            { kind: "Field", name: { kind: "Name", value: "id" } },
+                                            {
+                                                kind: "Field",
+                                                name: { kind: "Name", value: "body" },
+                                                selectionSet: {
+                                                    kind: "SelectionSet",
+                                                    selections: [
+                                                        { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                                        { kind: "Field", name: { kind: "Name", value: "body" } },
+                                                        {
+                                                            kind: "Field",
+                                                            name: { kind: "Name", value: "unavailableAttachments" }
+                                                        }
+                                                    ]
+                                                }
+                                            }
                                         ]
                                     }
                                 }
@@ -66879,6 +67017,7 @@ export const UpdateBodyForTimelineDocument = {
                                             { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                             { kind: "Field", name: { kind: "Name", value: "id" } },
                                             { kind: "Field", name: { kind: "Name", value: "body" } },
+                                            { kind: "Field", name: { kind: "Name", value: "unavailableAttachments" } },
                                             { kind: "Field", name: { kind: "Name", value: "bodyLastEditedAt" } },
                                             {
                                                 kind: "Field",
@@ -67033,6 +67172,7 @@ export const UpdateIssueCommentForTimelineDocument = {
                                             { kind: "Field", name: { kind: "Name", value: "__typename" } },
                                             { kind: "Field", name: { kind: "Name", value: "id" } },
                                             { kind: "Field", name: { kind: "Name", value: "body" } },
+                                            { kind: "Field", name: { kind: "Name", value: "unavailableAttachments" } },
                                             { kind: "Field", name: { kind: "Name", value: "bodyLastEditedAt" } },
                                             {
                                                 kind: "Field",
@@ -67198,7 +67338,8 @@ export const CreateIssueCommentForTimelineDocument = {
                                             {
                                                 kind: "FragmentSpread",
                                                 name: { kind: "Name", value: "IssueCommentTimelineInfo" }
-                                            }
+                                            },
+                                            { kind: "Field", name: { kind: "Name", value: "unavailableAttachments" } }
                                         ]
                                     }
                                 }
@@ -67914,6 +68055,34 @@ export const LegalInformationDocument = {
         }
     ]
 } as unknown as DocumentNode<LegalInformationQuery, LegalInformationQueryVariables>;
+export const AttachmentLimitsDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "query",
+            name: { kind: "Name", value: "attachmentLimits" },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "attachmentLimits" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "maxBytes" } },
+                                { kind: "Field", name: { kind: "Name", value: "contentTypes" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<AttachmentLimitsQuery, AttachmentLimitsQueryVariables>;
 export const AddIssueStateToBoardColumnDocument = {
     kind: "Document",
     definitions: [
@@ -72747,6 +72916,148 @@ export const ArtefactTemplatesForListDocument = {
         }
     ]
 } as unknown as DocumentNode<ArtefactTemplatesForListQuery, ArtefactTemplatesForListQueryVariables>;
+export const GetAttachmentDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "query",
+            name: { kind: "Name", value: "getAttachment" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "node" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "id" },
+                                value: { kind: "Variable", name: { kind: "Name", value: "id" } }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                {
+                                    kind: "InlineFragment",
+                                    typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Attachment" } },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "id" } },
+                                            { kind: "Field", name: { kind: "Name", value: "name" } },
+                                            { kind: "Field", name: { kind: "Name", value: "size" } },
+                                            { kind: "Field", name: { kind: "Name", value: "width" } },
+                                            { kind: "Field", name: { kind: "Name", value: "height" } },
+                                            {
+                                                kind: "Field",
+                                                name: { kind: "Name", value: "issues" },
+                                                arguments: [
+                                                    {
+                                                        kind: "Argument",
+                                                        name: { kind: "Name", value: "first" },
+                                                        value: { kind: "IntValue", value: "20" }
+                                                    }
+                                                ],
+                                                selectionSet: {
+                                                    kind: "SelectionSet",
+                                                    selections: [
+                                                        { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                                        {
+                                                            kind: "Field",
+                                                            name: { kind: "Name", value: "nodes" },
+                                                            selectionSet: {
+                                                                kind: "SelectionSet",
+                                                                selections: [
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: { kind: "Name", value: "__typename" }
+                                                                    },
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: { kind: "Name", value: "id" }
+                                                                    },
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: { kind: "Name", value: "title" }
+                                                                    },
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: { kind: "Name", value: "trackables" },
+                                                                        arguments: [
+                                                                            {
+                                                                                kind: "Argument",
+                                                                                name: { kind: "Name", value: "first" },
+                                                                                value: { kind: "IntValue", value: "1" }
+                                                                            }
+                                                                        ],
+                                                                        selectionSet: {
+                                                                            kind: "SelectionSet",
+                                                                            selections: [
+                                                                                {
+                                                                                    kind: "Field",
+                                                                                    name: {
+                                                                                        kind: "Name",
+                                                                                        value: "__typename"
+                                                                                    }
+                                                                                },
+                                                                                {
+                                                                                    kind: "Field",
+                                                                                    name: {
+                                                                                        kind: "Name",
+                                                                                        value: "nodes"
+                                                                                    },
+                                                                                    selectionSet: {
+                                                                                        kind: "SelectionSet",
+                                                                                        selections: [
+                                                                                            {
+                                                                                                kind: "Field",
+                                                                                                name: {
+                                                                                                    kind: "Name",
+                                                                                                    value: "__typename"
+                                                                                                }
+                                                                                            },
+                                                                                            {
+                                                                                                kind: "Field",
+                                                                                                name: {
+                                                                                                    kind: "Name",
+                                                                                                    value: "id"
+                                                                                                }
+                                                                                            }
+                                                                                        ]
+                                                                                    }
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    }
+                                                                ]
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<GetAttachmentQuery, GetAttachmentQueryVariables>;
 export const GetLegalInformationDocument = {
     kind: "Document",
     definitions: [
@@ -96709,174 +97020,3 @@ export const RemoveLabelFromTrackableDocument = {
         }
     ]
 } as unknown as DocumentNode<RemoveLabelFromTrackableMutation, RemoveLabelFromTrackableMutationVariables>;
-
-export const AttachmentLimitsDocument = {
-    kind: "Document",
-    definitions: [
-        {
-            kind: "OperationDefinition",
-            operation: "query",
-            name: { kind: "Name", value: "attachmentLimits" },
-            selectionSet: {
-                kind: "SelectionSet",
-                selections: [
-                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
-                    {
-                        kind: "Field",
-                        name: { kind: "Name", value: "attachmentLimits" },
-                        selectionSet: {
-                            kind: "SelectionSet",
-                            selections: [
-                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
-                                { kind: "Field", name: { kind: "Name", value: "maxBytes" } },
-                                { kind: "Field", name: { kind: "Name", value: "contentTypes" } }
-                            ]
-                        }
-                    }
-                ]
-            }
-        }
-    ]
-} as unknown as DocumentNode<AttachmentLimitsQuery, AttachmentLimitsQueryVariables>;
-export const GetAttachmentDocument = {
-    kind: "Document",
-    definitions: [
-        {
-            kind: "OperationDefinition",
-            operation: "query",
-            name: { kind: "Name", value: "getAttachment" },
-            variableDefinitions: [
-                {
-                    kind: "VariableDefinition",
-                    variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
-                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
-                }
-            ],
-            selectionSet: {
-                kind: "SelectionSet",
-                selections: [
-                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
-                    {
-                        kind: "Field",
-                        name: { kind: "Name", value: "node" },
-                        arguments: [
-                            {
-                                kind: "Argument",
-                                name: { kind: "Name", value: "id" },
-                                value: { kind: "Variable", name: { kind: "Name", value: "id" } }
-                            }
-                        ],
-                        selectionSet: {
-                            kind: "SelectionSet",
-                            selections: [
-                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
-                                {
-                                    kind: "InlineFragment",
-                                    typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Attachment" } },
-                                    selectionSet: {
-                                        kind: "SelectionSet",
-                                        selections: [
-                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
-                                            { kind: "Field", name: { kind: "Name", value: "id" } },
-                                            { kind: "Field", name: { kind: "Name", value: "name" } },
-                                            { kind: "Field", name: { kind: "Name", value: "size" } },
-                                            { kind: "Field", name: { kind: "Name", value: "width" } },
-                                            { kind: "Field", name: { kind: "Name", value: "height" } },
-                                            {
-                                                kind: "Field",
-                                                name: { kind: "Name", value: "issues" },
-                                                arguments: [
-                                                    {
-                                                        kind: "Argument",
-                                                        name: { kind: "Name", value: "first" },
-                                                        value: { kind: "IntValue", value: "20" }
-                                                    }
-                                                ],
-                                                selectionSet: {
-                                                    kind: "SelectionSet",
-                                                    selections: [
-                                                        { kind: "Field", name: { kind: "Name", value: "__typename" } },
-                                                        {
-                                                            kind: "Field",
-                                                            name: { kind: "Name", value: "nodes" },
-                                                            selectionSet: {
-                                                                kind: "SelectionSet",
-                                                                selections: [
-                                                                    {
-                                                                        kind: "Field",
-                                                                        name: { kind: "Name", value: "__typename" }
-                                                                    },
-                                                                    {
-                                                                        kind: "Field",
-                                                                        name: { kind: "Name", value: "id" }
-                                                                    },
-                                                                    {
-                                                                        kind: "Field",
-                                                                        name: { kind: "Name", value: "title" }
-                                                                    },
-                                                                    {
-                                                                        kind: "Field",
-                                                                        name: { kind: "Name", value: "trackables" },
-                                                                        arguments: [
-                                                                            {
-                                                                                kind: "Argument",
-                                                                                name: { kind: "Name", value: "first" },
-                                                                                value: { kind: "IntValue", value: "1" }
-                                                                            }
-                                                                        ],
-                                                                        selectionSet: {
-                                                                            kind: "SelectionSet",
-                                                                            selections: [
-                                                                                {
-                                                                                    kind: "Field",
-                                                                                    name: {
-                                                                                        kind: "Name",
-                                                                                        value: "__typename"
-                                                                                    }
-                                                                                },
-                                                                                {
-                                                                                    kind: "Field",
-                                                                                    name: {
-                                                                                        kind: "Name",
-                                                                                        value: "nodes"
-                                                                                    },
-                                                                                    selectionSet: {
-                                                                                        kind: "SelectionSet",
-                                                                                        selections: [
-                                                                                            {
-                                                                                                kind: "Field",
-                                                                                                name: {
-                                                                                                    kind: "Name",
-                                                                                                    value: "__typename"
-                                                                                                }
-                                                                                            },
-                                                                                            {
-                                                                                                kind: "Field",
-                                                                                                name: {
-                                                                                                    kind: "Name",
-                                                                                                    value: "id"
-                                                                                                }
-                                                                                            }
-                                                                                        ]
-                                                                                    }
-                                                                                }
-                                                                            ]
-                                                                        }
-                                                                    }
-                                                                ]
-                                                            }
-                                                        }
-                                                    ]
-                                                }
-                                            }
-                                        ]
-                                    }
-                                }
-                            ]
-                        }
-                    }
-                ]
-            }
-        }
-    ]
-} as unknown as DocumentNode<GetAttachmentQuery, GetAttachmentQueryVariables>;

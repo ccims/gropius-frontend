@@ -136,3 +136,27 @@ test("few loads at the same time, none for images nobody waits for", async () =>
         mock.timers.reset();
     }
 });
+
+test("an image the server lost is not shown from memory", async () => {
+    const { cache, loads, live } = setup();
+    let changes = 0;
+    const a = cache.acquire("1", () => changes++);
+    cache.fail("1", new AttachmentError("NOT_FOUND"));
+    assert.equal(changes, 0, "still loading, the server will say it itself");
+    await loads[0].resolve(1);
+    cache.fail("1", new AttachmentError("NOT_FOUND"));
+    cache.fail("1", new AttachmentError("NOT_FOUND"));
+    assert.equal(a.image.error?.code, "NOT_FOUND");
+    assert.equal(changes, 2);
+    assert.equal(live.size, 0);
+    a.release();
+    // nobody shows it: asked again next time
+    cache.acquire("2", () => {}).release();
+    const b = cache.acquire("2", () => {});
+    await loads[1].resolve(1);
+    b.release();
+    cache.fail("2", new AttachmentError("NOT_FOUND"));
+    cache.fail("unknown", new AttachmentError("NOT_FOUND"));
+    assert.equal(cache.has("2"), false);
+    assert.equal(live.size, 0);
+});

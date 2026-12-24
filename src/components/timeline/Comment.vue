@@ -213,6 +213,7 @@ import RelativeTimeWrapper from "../RelativeTimeWrapper.vue";
 import Markdown from "@/components/Markdown.vue";
 import { useBlockingWithErrorMessage } from "@/util/withErrorMessage";
 import ConfirmationDialog from "@/components/dialog/ConfirmationDialog.vue";
+import { reportUnavailableAttachments } from "@/util/attachments/attachmentUnavailable";
 import { markdownToText } from "@/util/markdownToText";
 import { useRouter } from "vue-router";
 import { issueKey } from "@/util/keys";
@@ -227,6 +228,7 @@ const updateBodyMutation = graphql(`
             body {
                 id
                 body
+                unavailableAttachments
                 bodyLastEditedAt
                 bodyLastEditedBy {
                     ...DefaultUserInfo
@@ -245,6 +247,7 @@ const updateIssueCommentMutation = graphql(`
             issueComment {
                 id
                 body
+                unavailableAttachments
                 bodyLastEditedAt
                 bodyLastEditedBy {
                     ...DefaultUserInfo
@@ -262,6 +265,7 @@ const createIssueCommentMutation = graphql(`
         createIssueComment(input: { issue: $issue, body: $body, answers: $answers }) {
             issueComment {
                 ...IssueCommentTimelineInfo
+                unavailableAttachments
             }
         }
     }
@@ -395,7 +399,7 @@ async function updatedItemBody(value: string) {
 }
 
 async function saveComment(newContent: string) {
-    let newItem: CommentTimelineInfoFragment;
+    let newItem: CommentTimelineInfoFragment & { unavailableAttachments: string[] };
     if (props.item.__typename === "Body") {
         const newBody = await blockWithErrorMessage(async () => {
             return await requestThrow(updateBodyMutation, { id: props.item.id, body: newContent });
@@ -411,6 +415,10 @@ async function saveComment(newContent: string) {
     props.item.bodyLastEditedBy = newItem.bodyLastEditedBy;
     props.item.body = newItem.body;
     props.item.bodyProvenance = newItem.bodyProvenance;
+    if (editMode.value) {
+        // not after ticking a task, which has nothing to do with the images
+        reportUnavailableAttachments(newItem.body, newItem.unavailableAttachments);
+    }
     editMode.value = false;
     hasChanged.value = false;
 }
@@ -427,7 +435,9 @@ async function createComment() {
             answers: answersId.value
         });
     }, "Error creating comment");
-    emit("addItem", newComment.createIssueComment.issueComment!);
+    const { unavailableAttachments, ...item } = newComment.createIssueComment.issueComment!;
+    reportUnavailableAttachments(item.body, unavailableAttachments);
+    emit("addItem", item);
     itemBody.value = "";
 }
 

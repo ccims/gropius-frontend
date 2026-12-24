@@ -158,6 +158,25 @@ export const AssignmentTypeOrderField = {
 } as const;
 
 export type AssignmentTypeOrderField = (typeof AssignmentTypeOrderField)[keyof typeof AssignmentTypeOrderField];
+export const AttachmentReason = {
+    NotFound: "NOT_FOUND",
+    NoAccess: "NO_ACCESS",
+    Quota: "QUOTA",
+    TooLarge: "TOO_LARGE",
+    TypeNotAllowed: "TYPE_NOT_ALLOWED",
+    Unavailable: "UNAVAILABLE",
+    Unsupported: "UNSUPPORTED"
+} as const;
+
+export type AttachmentReason = (typeof AttachmentReason)[keyof typeof AttachmentReason];
+export const AttachmentState = {
+    Missing: "MISSING",
+    Pending: "PENDING",
+    Removed: "REMOVED",
+    Stored: "STORED"
+} as const;
+
+export type AttachmentState = (typeof AttachmentState)[keyof typeof AttachmentState];
 /** Fields a list of AuditedNode can be sorted by */
 export const AuditedNodeOrderField = {
     /** Order by createdAt */

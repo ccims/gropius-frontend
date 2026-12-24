@@ -80,6 +80,7 @@ import IssueStateAutocomplete from "../input/IssueStateAutocomplete.vue";
 import * as yup from "yup";
 import { useForm } from "vee-validate";
 import { fieldConfig } from "@/util/vuetifyFormConfig";
+import { reportUnavailableAttachments } from "@/util/attachments/attachmentUnavailable";
 import { useBlockingWithErrorMessage, withErrorMessage } from "@/util/withErrorMessage";
 import { queryNodeThrow, requestThrow } from "@/gql/client";
 import { graphql } from "@/gql";
@@ -117,6 +118,10 @@ const createIssueFromDialogMutation = graphql(`
         createIssue(input: $input) {
             issue {
                 id
+                body {
+                    body
+                    unavailableAttachments
+                }
             }
         }
     }
@@ -227,6 +232,7 @@ const createIssue = handleSubmit(async (state) => {
         return res.createIssue.issue;
     }, "Error creating issue");
     createIssueDialog.value = false;
+    reportUnavailableAttachments(issue.body.body, issue.body.unavailableAttachments);
     emit("created-issue", issue);
 });
 

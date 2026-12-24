@@ -1,5 +1,7 @@
 /** Tests of how attachments get through Markdown rendering and the XSS filter, with the real plugins of the editor */
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 import MarkdownIt from "markdown-it";
 // @ts-expect-error has no types
@@ -10,6 +12,7 @@ import {
     attachmentMarkdownPlugin,
     attachmentXssOptions
 } from "../../attachments/attachmentMarkdown";
+import { attachmentIdOf } from "../../attachments/attachmentReference";
 
 const id = "3f0c8a52-6f0e-4c39-9a55-0c3f2b1d7e11";
 const ref = `gropius-attachment:${id}`;
@@ -125,4 +128,40 @@ test("text for an uploaded image", () => {
     assert.equal(attachmentImageMarkdown(id, ""), `![image](${ref})`);
     const long = attachmentImageMarkdown(id, `${"𝒳".repeat(200)}.png`);
     assert.equal(long, `![${"𝒳".repeat(60)}](${ref})`);
+});
+
+const { scan } = JSON.parse(readFileSync(join(process.env.SYNC_TEST_FIXTURES!, "attachment-vectors.json"), "utf8")) as {
+    scan: { name: string; text: string; found: { kind: string; address: string }[] }[];
+};
+
+/**
+ * Cases in which the sync finds an image that is not shown: Markdown takes a line that starts with a comment as HTML to its
+ * end, and indented text as code
+ */
+const notShown = new Set([
+    "HTML comment",
+    "comment without end",
+    "empty comments",
+    "indented code is found: in doubt an image"
+]);
+/** The other way round: shown, but not found by the sync */
+const notFound = new Set(["reference style is not found"]);
+
+test("shown are the images and links that the sync finds, with known exceptions", () => {
+    for (const { name, text, found } of scan) {
+        const html = render(text);
+        const shown = (pattern: RegExp) => [...new Set([...html.matchAll(pattern)].map((match) => match[1]))];
+        const expected = (link: boolean) =>
+            found
+                .filter((entry) => entry.kind.startsWith("LINK") === link)
+                .map((entry) => attachmentIdOf(entry.address))
+                .filter((other) => other != null);
+        const images = shown(/data-attachment="([^"]*)"/g);
+        if (notShown.has(name)) {
+            assert.deepEqual(images, [], name);
+        } else {
+            assert.deepEqual(images, notFound.has(name) ? [id] : expected(false), name);
+        }
+        assert.deepEqual(shown(/href="\/attachments\/([^"]*)"/g), expected(true), name);
+    }
 });

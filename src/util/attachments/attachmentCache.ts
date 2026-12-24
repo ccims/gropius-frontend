@@ -90,6 +90,22 @@ export class AttachmentCache {
         };
     }
 
+    /** Replaces an image that was loaded: the server does not have it any more */
+    fail(id: string, error: AttachmentError): void {
+        const entry = this.entries.get(id);
+        const url = entry?.image.url;
+        if (entry == undefined || url == undefined) {
+            return;
+        }
+        if (entry.users.size == 0) {
+            this.drop(entry);
+            return;
+        }
+        entry.bytes = 0;
+        this.change(entry, { error });
+        this.revokeUrl(url);
+    }
+
     private keepIdle(entry: Entry): void {
         const position = this.waiting.indexOf(entry);
         if (position >= 0) {
