@@ -1,8 +1,0 @@
-# Sourced by the entrypoint of the nginx image before it fills in nginx.conf (20-envsubst-on-templates.sh).
-# The attachments are at the same api-public as GraphQL unless API_PUBLIC_ATTACHMENTS_ENDPOINT says otherwise. nginx does
-# not start with a variable that is not set or a host that does not exist, so the default follows API_PUBLIC_ENDPOINT.
-if [ -z "${API_PUBLIC_ATTACHMENTS_ENDPOINT:-}" ]; then
-    API_PUBLIC_ATTACHMENTS_ENDPOINT="${API_PUBLIC_ENDPOINT%/}"
-    API_PUBLIC_ATTACHMENTS_ENDPOINT="${API_PUBLIC_ATTACHMENTS_ENDPOINT%/graphql}/attachments"
-fi
-export API_PUBLIC_ATTACHMENTS_ENDPOINT
