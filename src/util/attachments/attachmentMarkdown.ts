@@ -5,15 +5,37 @@
  * The XSS filter only sees raw HTML. Markdown images never pass it, markdown-it checks their addresses itself. Hence two
  * places: `attachmentXssOptions` for raw `<img>`, `attachmentMarkdownPlugin` for `![]()`.
  * Both put nothing but a valid id into the page, and every other address is treated as before.
+ *
+ * An address that only becomes a reference by reading Markdown or HTML, e.g. with `&#58;` for the colon, is not one. The
+ * backend does not find it in the text: nobody but the uploader could see the image, and it would be deleted some day.
  */
 import type MarkdownIt from "markdown-it";
-import { attachmentIdOf, attachmentReference } from "./attachmentReference";
+import { attachmentIdOf, attachmentIdsIn, attachmentReference } from "./attachmentReference";
 
-/** Options for the `XSSPlugin` of md-editor-v3. White list and rules stay the default ones, this is called before them */
+/** The text that the XSS filter is working on. Rendering is synchronous, so there is only one */
+let filteredSource = "";
+let searched: { source: string; ids: Set<string> } | undefined;
+
+/** The id if the address refers to an attachment and the text has the reference literally. Searches each text once */
+function literalIdOf(address: string, source: string): string | null {
+    const id = attachmentIdOf(address);
+    if (id == null) {
+        return null;
+    }
+    if (searched?.source !== source) {
+        searched = { source, ids: attachmentIdsIn(source) };
+    }
+    return searched.ids.has(id) ? id : null;
+}
+
+/**
+ * Options for the `XSSPlugin` of md-editor-v3. White list and rules stay the default ones, this is called before them.
+ * Needs `attachmentMarkdownPlugin`, too, without it no attachment is shown
+ */
 export const attachmentXssOptions = {
     xss: {
         onTagAttr(tag: string, name: string, value: string): string | undefined {
-            const id = tag === "img" && name === "src" ? attachmentIdOf(value) : null;
+            const id = tag === "img" && name === "src" ? literalIdOf(value, filteredSource) : null;
             return id != null ? `data-attachment="${id}"` : undefined;
         }
     }
@@ -24,12 +46,16 @@ export function attachmentPagePath(id: string): string {
     return `/attachments/${id}`;
 }
 
+/** Has to be used after the `XSSPlugin` */
 export function attachmentMarkdownPlugin(md: MarkdownIt): void {
+    md.core.ruler.before("xss", "attachment-source", (state) => {
+        filteredSource = state.src;
+    });
     md.core.ruler.push("attachment", (state) => {
         for (const token of state.tokens) {
             for (const child of token.children ?? []) {
                 const name = child.type === "image" ? "src" : child.type === "link_open" ? "href" : null;
-                const id = name != null ? attachmentIdOf(child.attrGet(name) ?? "") : null;
+                const id = name != null ? literalIdOf(child.attrGet(name) ?? "", state.src) : null;
                 if (id == null) {
                     continue;
                 }

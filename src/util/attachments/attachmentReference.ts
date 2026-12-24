@@ -4,7 +4,9 @@
  */
 export const ATTACHMENT_SCHEME = "gropius-attachment:";
 
-const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const ID_PATTERN = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+const ID = new RegExp(`^${ID_PATTERN}$`);
+const REFERENCE = new RegExp(`${ATTACHMENT_SCHEME}(${ID_PATTERN})`, "g");
 
 /** True for the id of an attachment (a UUID in lower case) */
 export function isAttachmentId(id: string): boolean {
@@ -26,4 +28,12 @@ export function attachmentIdOf(address: string): string | null {
     }
     const id = address.substring(ATTACHMENT_SCHEME.length);
     return isAttachmentId(id) ? id : null;
+}
+
+/**
+ * The ids of all references that are in the text literally, wherever they are. The backend decides by them who may see an
+ * image and whether it is still used, without reading Markdown. Same as `AttachmentReference.findIn` there.
+ */
+export function attachmentIdsIn(text: string): Set<string> {
+    return new Set(Array.from(text.matchAll(REFERENCE), (match) => match[1]));
 }

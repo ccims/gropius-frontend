@@ -12,7 +12,7 @@ import {
     attachmentMarkdownPlugin,
     attachmentXssOptions
 } from "../../attachments/attachmentMarkdown";
-import { attachmentIdOf } from "../../attachments/attachmentReference";
+import { attachmentIdOf, attachmentIdsIn } from "../../attachments/attachmentReference";
 
 const id = "3f0c8a52-6f0e-4c39-9a55-0c3f2b1d7e11";
 const ref = `gropius-attachment:${id}`;
@@ -156,5 +156,83 @@ test("shown are the images and links that the sync finds, with known exceptions"
             assert.deepEqual(images, expected(false), name);
         }
         assert.deepEqual(shown(/href="\/attachments\/([^"]*)"/g), expected(true), name);
+    }
+});
+
+test("a reference counts only if it is in the text literally", () => {
+    const upper = id.toUpperCase();
+    const written = [
+        `gropius-attachment&#58;${id}`,
+        `gropius-attachment&#x3a;${id}`,
+        `gropius-attachment&colon;${id}`,
+        `gropius\\-attachment:${id}`,
+        `gropius-attachment\\:${id}`,
+        `&#103;ropius-attachment:${id}`,
+        // in the id
+        `gropius-attachment:&#51;${id.slice(1)}`,
+        `gropius-attachment:${id.replace("-", "\\-")}`,
+        `gropius-attachment:${id.replace("-", "&#45;")}`,
+        `gropius-attachment:${id.slice(0, -1)}&#49;`,
+        // percent encoding, upper case
+        `gropius-attachment%3A${id}`,
+        `gropius%2Dattachment:${id}`,
+        `gropius-attachment:%33${id.slice(1)}`,
+        `gropius-attachment:${id.replace("-", "%2D")}`,
+        `gropius-attachment:${upper}`,
+        `Gropius-Attachment:${id}`,
+        `GROPIUS-ATTACHMENT&#58;${upper}`,
+        `gropius-attachment&#58;${id.replace("-", "%2d")}`
+    ];
+    for (const address of written) {
+        for (const text of [
+            `![a](${address})`,
+            `![a](<${address}> "t")`,
+            `![a][1]\n\n[1]: ${address}`,
+            `[a](${address})`,
+            `[![a](${address})](https://example.org)`,
+            `<img src="${address}">`,
+            `text <img src=${address}> text`,
+            `<div>\n<img src='${address}'>\n</div>`
+        ]) {
+            const html = render(text);
+            assert.ok(!html.includes("data-attachment") && !html.includes("/attachments/"), `${text}\n${html}`);
+            assert.equal(html, before(text), text);
+        }
+        // the backend finds the other one, and only that
+        const other = "a1b2c3d4-0000-4000-8000-00000000000b";
+        const mixed = render(`![a](${address}) ![b](gropius-attachment:${other}) <img src="${address}">`);
+        assert.deepEqual(
+            [...mixed.matchAll(/data-attachment="([^"]*)"/g)].map((match) => match[1]),
+            [other]
+        );
+        // it is in the text, so the backend knows it
+        assert.ok(render(`![a](${ref}) \`${address}\``).includes(`data-attachment="${id}"`));
+    }
+    assert.ok(render(`![a](gropius-attachment&#58;${id})\n\n\`${ref}\``).includes(`data-attachment="${id}"`));
+    // a text does not count for the next one
+    render(`![a](${ref}) <img src="${ref}">`);
+    assert.ok(!render(`![a](gropius-attachment&#58;${id})`).includes("data-attachment"));
+});
+
+test("long texts with many images are searched once", () => {
+    const ids = Array.from({ length: 5000 }, (_, i) => `3f0c8a52-6f0e-4c39-9a55-${i.toString(16).padStart(12, "0")}`);
+    const text = ids
+        .map((other) => `![a](gropius-attachment:${other}) <img src="gropius-attachment:${other}">`)
+        .join("\n\n");
+    const time = (run: () => string) => {
+        const start = performance.now();
+        const html = run();
+        return { html, ms: performance.now() - start };
+    };
+    const plain = time(() => before(text));
+    const { html, ms } = time(() => render(text));
+    assert.equal(html.match(/data-attachment=/g)?.length, 10000);
+    // a search for each image would take minutes
+    assert.ok(ms < 5 * plain.ms + 1000, `${ms} ms, without attachments ${plain.ms} ms`);
+    // parts of references
+    for (const part of ["gropius-attachment:", "gropius-attachment:3f0c8a52-", "gropius-"]) {
+        const search = time(() => String(attachmentIdsIn(part.repeat(100_000)).size));
+        assert.equal(search.html, "0");
+        assert.ok(search.ms < 1000, `${part}: ${search.ms} ms`);
     }
 });
