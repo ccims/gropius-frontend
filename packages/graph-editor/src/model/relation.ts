@@ -1,10 +1,10 @@
 import { Point } from "sprotty-protocol";
-import type { RelationStyle } from "../gropiusModel.js";
+import type { Highlightable, RelationStyle } from "../gropiusModel.js";
 import { SegmentLayout } from "../line/model/segmentLayout.js";
 import type { Element } from "./element.js";
 import type { Selectable } from "./selectable.js";
 
-export interface Relation extends Selectable {
+export interface Relation extends Selectable, Highlightable {
     type: typeof Relation.TYPE;
     start: string;
     end?: string | Point;

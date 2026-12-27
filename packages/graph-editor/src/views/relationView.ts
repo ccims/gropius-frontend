@@ -6,6 +6,7 @@ import { Math2D } from "../line/math.js";
 import { StrokeStyle } from "../gropiusModel.js";
 import { MarkerGenerator } from "../marker/markerGenerator.js";
 import { SLabel } from "../smodel/sLabel.js";
+import { highlightPath } from "./util.js";
 
 @injectable()
 export class RelationView implements IView {
@@ -103,6 +104,9 @@ export class RelationView implements IView {
         };
         if (model.style.stroke?.dash != undefined) {
             pathAttributes["stroke-dasharray"] = model.style.stroke.dash.join(" ");
+        }
+        if (model.highlight != undefined) {
+            children.push(highlightPath(pathPath, model.highlight));
         }
         const path = svg("path", {
             attrs: pathAttributes

@@ -1,4 +1,4 @@
-import type { RelationStyle } from "../gropiusModel.js";
+import type { Highlight, RelationStyle } from "../gropiusModel.js";
 import { Relation } from "../model/relation.js";
 import { SSelectable } from "./sSelectable.js";
 import { Point } from "sprotty-protocol";
@@ -10,6 +10,7 @@ export class SRelation extends SSelectable implements Relation {
     end?: string | Point;
     points!: Point[];
     style!: RelationStyle;
+    highlight?: Highlight;
     selected = false;
     path!: RelationPath | null;
     /**
