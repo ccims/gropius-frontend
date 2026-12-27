@@ -22,6 +22,11 @@ html,
     overflow: hidden !important;
 }
 
+/* the part of the screen that is left next to the address bar of a mobile browser */
+#app {
+    height: 100dvh;
+}
+
 ::-webkit-scrollbar {
     width: 9px !important;
     height: 9px !important;

@@ -28,8 +28,22 @@ defineProps({
     }
 });
 </script>
-<style scoped>
+<style scoped lang="scss">
+@use "@/styles/breakpoints";
+
 .content-wrapper {
     line-height: 2;
+}
+
+@media #{breakpoints.$mobile} {
+    .content-wrapper {
+        min-width: 0;
+        padding-block: 6px;
+        overflow-wrap: anywhere;
+    }
+
+    .content-wrapper :deep(.sync-via-marker) {
+        white-space: normal;
+    }
 }
 </style>

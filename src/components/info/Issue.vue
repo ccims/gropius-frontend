@@ -1,7 +1,7 @@
 <template>
     <div class="d-flex align-center">
         <IssueIcon :issue="issue" class="issue-icon mr-1 flex-0-0" />
-        <span class="flex-1-1-0 text-ellipsis">
+        <span class="flex-1-1-0 text-ellipsis issue-text">
             <CustomRouterLink :to="issueLocation" :text="issue.title" class="text-high-emphasis" />
             <br />
             <span class="text-medium-emphasis text-body-2">
@@ -41,6 +41,7 @@ const issueLocation = computed<RouteLocationRaw>(() => {
 </script>
 <style scoped lang="scss">
 @use "@/styles/settings.scss";
+@use "@/styles/breakpoints";
 @use "sass:map";
 
 .issue-wrapper {
@@ -54,5 +55,12 @@ $icon-size: 2.25em;
     display: inline;
     width: $icon-size;
     height: $icon-size;
+}
+
+@media #{breakpoints.$mobile} {
+    .issue-text {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
 }
 </style>

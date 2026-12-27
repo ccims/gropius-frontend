@@ -1,7 +1,7 @@
 <template>
     <TimelineItemBase>
         <div class="mb-5 main-wrapper">
-            <div class="d-flex align-center">
+            <div class="d-flex align-center header">
                 <div class="mr-2 pa-1 rounded-circle timeline-icon-wrapper flex-0-0">
                     <v-icon class="timeline-icon" size="large" :icon="icon" />
                 </div>
@@ -24,7 +24,7 @@ defineProps({
 });
 </script>
 <style scoped lang="scss">
-@use "@/styles/settings.scss";
+@use "@/styles/breakpoints";
 
 $icon-container-size: 36px;
 
@@ -46,10 +46,21 @@ $icon-container-size: 36px;
 }
 
 .main-wrapper {
-    margin-left: calc(settings.$timeline-offset - $icon-container-size / 2);
+    margin-left: calc(var(--timeline-offset) - $icon-container-size / 2);
 }
 
 .content-wrapper {
     margin-left: calc($icon-container-size + 2 * 4px);
+}
+
+// next to a text of many lines the icon belongs to the first one
+@media #{breakpoints.$mobile} {
+    .header {
+        align-items: flex-start !important;
+    }
+
+    .timeline-icon-wrapper {
+        margin-top: 4px;
+    }
 }
 </style>

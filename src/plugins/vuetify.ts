@@ -30,6 +30,10 @@ export default createVuetify({
         variations: false
     },
     blueprint: md3,
+    display: {
+        // phones and tablets, the same limit as $mobile in styles/_breakpoints.scss
+        mobileBreakpoint: "md"
+    },
     aliases: {
         FAB: VBtn,
         SmallFAB: VBtn,

@@ -7,14 +7,27 @@
         :initial-name="initialLabelName"
         @created-label="addLabel"
     />
-    <div v-if="issue" class="pl-3 pt-3 h-100 d-flex flex-column">
+    <div
+        v-if="issue"
+        ref="page"
+        class="pl-3 pt-3 h-100 d-flex flex-column"
+        :class="{ 'issue-page--single-column': singleColumn }"
+    >
         <div class="mb-5">
-            <div class="d-flex">
+            <div class="d-flex issue-header">
                 <IssueIcon :issue="issue" height="50px" class="mr-3"></IssueIcon>
                 <div class="flex-1-1-0">
-                    <div class="d-flex align-center">
-                        <v-text-field v-if="editTitle" v-model="editTitleText" hide-details autofocus class="mr-3" />
-                        <div v-else class="text-h4 mr-3">{{ issue.title }}</div>
+                    <div class="d-flex align-center" :class="{ 'flex-wrap ga-2': mobile && editTitle }">
+                        <v-text-field
+                            v-if="editTitle"
+                            v-model="editTitleText"
+                            hide-details
+                            autofocus
+                            class="mr-3 title-field"
+                        />
+                        <div v-else class="mr-3" :class="singleColumn ? 'text-h6' : mobile ? 'text-h5' : 'text-h4'">
+                            {{ issue.title }}
+                        </div>
                         <IconButton v-if="!!issue.manageIssues && !editTitle" @click="startEditTitle">
                             <v-icon icon="mdi-pencil" />
                             <v-tooltip activator="parent"> Edit title </v-tooltip>
@@ -34,7 +47,9 @@
                     </div>
                 </div>
                 <v-btn-toggle
-                    class="segmented-button mr-3 ml-10"
+                    v-show="!singleColumn || !showDetails"
+                    class="segmented-button mr-3 ml-10 timeline-filter"
+                    :class="{ 'w-100': xs }"
                     multiple
                     mandatory
                     v-model="store.visibleTimelineItems"
@@ -48,8 +63,14 @@
                 </v-btn-toggle>
             </div>
         </div>
-        <div class="overflow-auto position-relative d-flex flex-fill">
-            <div class="timeline">
+        <div v-if="singleColumn" class="view-switch">
+            <v-btn-toggle v-model="showDetails" class="segmented-button w-100" mandatory>
+                <v-btn :value="false" prepend-icon="mdi-timeline-text-outline">Timeline</v-btn>
+                <v-btn :value="true" prepend-icon="mdi-card-text-outline">Details</v-btn>
+            </v-btn-toggle>
+        </div>
+        <div class="overflow-auto position-relative d-flex flex-fill columns">
+            <div v-show="!singleColumn || !showDetails" class="timeline">
                 <IssueSyncNotifications :issue="issue.id" :reload-dependency="issueReloadDependency" />
                 <TimelineItem
                     v-for="item in filteredTimeline"
@@ -75,7 +96,13 @@
                 />
                 <div class="pt-3" />
             </div>
-            <v-sheet class="sidebar ml-8 mr-3 mb-3 pa-2" color="surface-container" rounded="xl">
+            <v-sheet
+                v-show="!singleColumn || showDetails"
+                class="sidebar mr-3 mb-3 pa-2"
+                :class="{ 'ml-8': !mobile, 'ml-3': mobile && !singleColumn }"
+                color="surface-container"
+                rounded="xl"
+            >
                 <EditableCompartment
                     name="Type"
                     :editable="!!issue.manageIssues"
@@ -439,8 +466,9 @@
     </div>
 </template>
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, ref, useTemplateRef, watch } from "vue";
 import { useRoute } from "vue-router";
+import { useDisplay } from "vuetify";
 import { computedAsync } from "@vueuse/core";
 import TimelineItem from "@/components/timeline/TimelineItem";
 import IssueIcon from "@/components/IssueIcon.vue";
@@ -749,6 +777,23 @@ const route = useRoute();
 const store = useAppStore();
 const issueId = computed(() => route.params.issue as string);
 const selectedItem = computed(() => route.query.item as string | undefined);
+
+/**
+ * On phones (portrait or landscape) there is no room for the details next to the timeline, so one of the two is shown.
+ * The switch stays visible while scrolling, each of them keeps its scroll position.
+ */
+const { mobile, xs, height } = useDisplay();
+const singleColumn = computed(() => xs.value || (mobile.value && height.value < 480));
+const showDetails = ref(false);
+const page = useTemplateRef("page");
+let otherScrollPosition = 0;
+
+watch(showDetails, async () => {
+    const position = page.value?.scrollTop ?? 0;
+    await nextTick();
+    page.value?.scrollTo(0, otherScrollPosition);
+    otherScrollPosition = position;
+});
 const trackable = inject(trackableKey);
 const eventBus = inject(eventBusKey);
 
@@ -833,6 +878,8 @@ function resetAnswers() {
 function registerItemElement(id: string, element: any) {
     itemElementLookup.set(id, element);
 }
+
+watch(selectedItem, () => (showDetails.value = false));
 
 watch([isReady, selectedItem], async ([newIsReady], [oldIsReady]) => {
     await nextTick();
@@ -1204,6 +1251,7 @@ async function removeFromTrackable(trackableId: string) {
 </script>
 <style scoped lang="scss">
 @use "@/styles/settings.scss";
+@use "@/styles/breakpoints";
 @use "sass:map";
 
 .type-icon {
@@ -1224,5 +1272,55 @@ async function removeFromTrackable(trackableId: string) {
     max-height: calc(100% - 12px);
     height: fit-content;
     overflow-y: auto;
+}
+
+@media #{breakpoints.$mobile} {
+    // the buttons move below the field
+    .title-field {
+        flex: 1 0 100%;
+        margin-inline-end: 0 !important;
+    }
+}
+
+.issue-page--single-column {
+    // everything scrolls, a fixed header would leave hardly any room
+    overflow-y: auto;
+    padding-inline: 12px !important;
+
+    .issue-header {
+        flex-wrap: wrap;
+        gap: 8px 0;
+        overflow-wrap: anywhere;
+    }
+
+    .timeline-filter {
+        margin-inline: 0 !important;
+    }
+
+    .view-switch {
+        position: sticky;
+        top: -12px;
+        z-index: 2;
+        flex: 0 0 auto;
+        margin-inline: -12px;
+        padding: 8px 12px;
+        background: rgb(var(--v-theme-surface));
+    }
+
+    .columns {
+        flex: 0 0 auto !important;
+        overflow: visible !important;
+    }
+
+    .timeline > :deep(*) {
+        scroll-margin-block: 64px 12px;
+    }
+
+    .sidebar {
+        position: static;
+        width: 100%;
+        max-height: none;
+        margin-inline-end: 0 !important;
+    }
 }
 </style>
