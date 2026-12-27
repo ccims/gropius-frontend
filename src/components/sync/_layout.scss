@@ -40,7 +40,8 @@ $narrow: map.get(settings.$display-breakpoints, "xs");
 /// A table whose rows become cards, every cell shows the name of its column from the attribute `data-label`
 @mixin card-table {
     @media #{breakpoints.$mobile} {
-        td {
+        // names may be long, the short words of the other columns stay in one piece
+        td[data-label]:not([data-label="Kind"], [data-label="Operation"], [data-label=""]) {
             overflow-wrap: anywhere;
         }
     }
