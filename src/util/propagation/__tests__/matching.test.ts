@@ -75,6 +75,86 @@ test("an issue with the same content and relation is the proposal, along the cha
     assert.deepEqual((await match([c], issues, { [b.id]: "b-1" })).same, { [c.id]: "c-1" });
 });
 
+/** The sources of the relations that were found, by id of the issue */
+async function relationsOf(proposals: ProposalToMatch[], issues: ExistingIssue[]) {
+    const running = { now: 0, most: 0, calls: [] as string[] };
+    const { same } = await findMatches(
+        proposals,
+        "source",
+        {},
+        {
+            async loadRelatedIssues(source) {
+                running.calls.push(source);
+                running.most = Math.max(running.most, ++running.now);
+                await new Promise((resolve) => setTimeout(resolve));
+                running.now--;
+                return issues.flatMap((issue) => {
+                    const relations = issue.relations.filter((relation) => relation.source == source);
+                    return relations.length > 0 ? [{ ...issue, relations }] : [];
+                });
+            },
+            findIssuesLike: async () => []
+        }
+    );
+    const found = Object.values(same).map(({ id, relations }) => [id, relations.map(({ source }) => source).sort()]);
+    return { found: Object.fromEntries(found), ...running };
+}
+
+/** A proposal, and the issue `name-1` that is exactly this proposal */
+function pair(name: string, ...sources: string[]): [ProposalToMatch, ExistingIssue] {
+    const proposals = sources.map((source) => (source == "source" ? source : `["${source}"]`));
+    const issues = sources.map((source) => (source == "source" ? source : `${source}-1`));
+    return [
+        proposal(name, "source", { sources: proposals, relations: proposals.map((source) => to(source)) }),
+        existing(`${name}-1`, name, undefined, { relations: issues.map((source) => to(source)) })
+    ];
+}
+
+test("all relations are known in a chain where everything is related to the original issue", async () => {
+    const pairs = [pair("b", "source"), pair("c", "source", "b"), pair("d", "source", "c")];
+    const { found, calls } = await relationsOf(
+        pairs.map(([it]) => it),
+        pairs.map(([, it]) => it)
+    );
+    assert.deepEqual(found, { "b-1": ["source"], "c-1": ["b-1", "source"], "d-1": ["c-1", "source"] });
+    // nothing follows from the last one
+    assert.deepEqual(calls, ["source", "b-1", "c-1"]);
+});
+
+test("all relations are known in a diamond, also with sides of different lengths", async () => {
+    const diamonds = [
+        [pair("b", "source"), pair("c", "source"), pair("d", "source", "b", "c")],
+        [pair("b", "source"), pair("x", "source"), pair("c", "x"), pair("d", "b", "c")]
+    ];
+    for (const pairs of diamonds) {
+        const issues = pairs.map(([, issue]) => issue);
+        const { found } = await relationsOf(
+            pairs.map(([it]) => it),
+            issues
+        );
+        const expected = issues.map(({ id, relations }) => [id, relations.map(({ source }) => source).sort()]);
+        assert.deepEqual(found, Object.fromEntries(expected));
+    }
+});
+
+test("a relation that is really missing stays missing", async () => {
+    const [[b, b1], [c, c1], [d, d1]] = [pair("b", "source"), pair("c", "source"), pair("d", "source", "b", "c")];
+    d1.relations = [to("source"), to("b-1")];
+    assert.deepEqual((await relationsOf([b, c, d], [b1, c1, d1])).found["d-1"], ["b-1", "source"]);
+});
+
+test("related issues are loaded once, and only a few at the same time", async () => {
+    const names = Array.from({ length: 200 }, (_, index) => `n${index}`);
+    const pairs = [...names.map((name) => pair(name, "source")), pair("last", "source", ...names)];
+    const { found, calls, most } = await relationsOf(
+        pairs.map(([it]) => it),
+        pairs.map(([, it]) => it)
+    );
+    assert.equal(found["last-1"].length, 201);
+    assert.equal(calls.length, 201);
+    assert.ok(most <= 8, `${most} at the same time`);
+});
+
 test("a related issue with another title, type, template or relation is only possible", async () => {
     const b = proposal("b", "source");
     const others: Partial<ExistingIssue>[] = [

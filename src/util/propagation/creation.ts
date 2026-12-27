@@ -99,6 +99,13 @@ export function relationKey({ source, type, direction }: PlannedRelation): strin
     return JSON.stringify([source, type, direction]);
 }
 
+/** Forgets the relations to the issue of a proposal, as they were deleted together with it */
+export function forgetRelationsTo(proposal: string, record: CreationRecord): void {
+    const isOther = (key: string) => JSON.parse(key)[0] != proposal;
+    record.relations = record.relations.filter(isOther);
+    record.requestedRelations = record.requestedRelations.filter(isOther);
+}
+
 export interface OpenSteps {
     issue: boolean;
     affected: string[];
@@ -215,25 +222,39 @@ async function createRelations(draft: IssueDraft, records: CreationRecords, api:
 }
 
 /**
- * After a failed request the issue can exist nevertheless, e.g. if only the answer was lost: look before trying again.
+ * After a failed request the issue can exist nevertheless, e.g. if only the answer was lost
+ *
+ * @param others ids of issues that are not this one
+ */
+export async function findRequestedIssue(
+    { requests }: CreationRecord,
+    others: Set<string | undefined>,
+    api: CreationApi
+): Promise<{ issue: string; sent: IssueDraft } | undefined> {
+    for (const { draft, at } of requests) {
+        const issue = (await api.findCreatedIssues(draft, at)).find((id) => !others.has(id));
+        if (issue != undefined) {
+            return { issue, sent: draft };
+        }
+    }
+    return undefined;
+}
+
+/**
+ * Looks for the issue of an earlier request before trying again.
  * It has the content that was sent then, the draft can be another one by now.
  */
 async function createIssue(draft: IssueDraft, records: CreationRecords, api: CreationApi): Promise<void> {
     const record = records[draft.id];
     const others = new Set([...Object.values(records).map(({ issueId }) => issueId), ...record.rejected]);
-    for (const request of record.requests) {
-        const found = (await api.findCreatedIssues(request.draft, request.at)).find((issue) => !others.has(issue));
-        if (found != undefined) {
-            record.issueId = found;
-            // only the issue itself was created then, the rest is still to be done as the user wants it now
-            record.createdAs = {
-                ...request.draft,
-                affected: draft.affected,
-                relations: relationsWith(request.draft, draft)
-            };
-            record.changesLost = contentOf(request.draft) != contentOf(draft);
-            return;
-        }
+    const found = await findRequestedIssue(record, others, api);
+    if (found != undefined) {
+        const { issue, sent } = found;
+        record.issueId = issue;
+        // only the issue itself was created then, the rest is still to be done as the user wants it now
+        record.createdAs = { ...sent, affected: draft.affected, relations: relationsWith(sent, draft) };
+        record.changesLost = contentOf(sent) != contentOf(draft);
+        return;
     }
     record.requests.push({ draft, at: new Date() });
     record.issueId = await api.createIssue(draft);

@@ -212,6 +212,8 @@ type Documents = {
     "\n    mutation createPropagatedIssueRelation($input: CreateIssueRelationInput!) {\n        createIssueRelation(input: $input) {\n            __typename\n        }\n    }\n": typeof types.CreatePropagatedIssueRelationDocument;
     "\n    query findPropagatedIssues($component: ID!, $filter: IssueFilterInput!) {\n        currentUser {\n            id\n        }\n        node(id: $component) {\n            __typename\n            ... on Component {\n                issues(filter: $filter, orderBy: [{ field: CREATED_AT, direction: ASC }]) {\n                    nodes {\n                        id\n                        createdBy {\n                            id\n                        }\n                    }\n                }\n            }\n        }\n    }\n": typeof types.FindPropagatedIssuesDocument;
     "\n    query findIssuesLikeProposals($components: [ID!]!, $titles: [String!]!, $templates: [ID!]!, $types: [ID!]!) {\n        components(filter: { id: { in: $components } }) {\n            nodes {\n                id\n                issues(\n                    filter: {\n                        title: { in: $titles }\n                        template: { id: { in: $templates } }\n                        type: { id: { in: $types } }\n                    }\n                ) {\n                    nodes {\n                        ...PropagationRelatedIssue\n                    }\n                }\n            }\n        }\n    }\n": typeof types.FindIssuesLikeProposalsDocument;
+    "\n    query findKnownIssues($components: [ID!]!, $issues: [ID!]!) {\n        components(filter: { id: { in: $components } }) {\n            nodes {\n                id\n                issues(filter: { id: { in: $issues } }) {\n                    nodes {\n                        id\n                    }\n                }\n            }\n        }\n    }\n": typeof types.FindKnownIssuesDocument;
+    "\n    query findKnownIssue($issue: ID!) {\n        node(id: $issue) {\n            id\n        }\n    }\n": typeof types.FindKnownIssueDocument;
     "\n    query getPropagationConfig($project: ID!) {\n        node(id: $project) {\n            __typename\n            ... on Project {\n                propagationConfig\n            }\n        }\n    }\n": typeof types.GetPropagationConfigDocument;
     "\n    mutation updatePropagationConfig($input: UpdateProjectInput!) {\n        updateProject(input: $input) {\n            project {\n                id\n                propagationConfig\n            }\n        }\n    }\n": typeof types.UpdatePropagationConfigDocument;
     "\n    query getIssueSyncLinksCohort($id: ID!) {\n        node(id: $id) {\n            id\n            ... on Issue {\n                syncLinks {\n                    ...IssueSyncLinkCohortInfo\n                }\n            }\n        }\n    }\n": typeof types.GetIssueSyncLinksCohortDocument;
@@ -800,6 +802,10 @@ const documents: Documents = {
         types.FindPropagatedIssuesDocument,
     "\n    query findIssuesLikeProposals($components: [ID!]!, $titles: [String!]!, $templates: [ID!]!, $types: [ID!]!) {\n        components(filter: { id: { in: $components } }) {\n            nodes {\n                id\n                issues(\n                    filter: {\n                        title: { in: $titles }\n                        template: { id: { in: $templates } }\n                        type: { id: { in: $types } }\n                    }\n                ) {\n                    nodes {\n                        ...PropagationRelatedIssue\n                    }\n                }\n            }\n        }\n    }\n":
         types.FindIssuesLikeProposalsDocument,
+    "\n    query findKnownIssues($components: [ID!]!, $issues: [ID!]!) {\n        components(filter: { id: { in: $components } }) {\n            nodes {\n                id\n                issues(filter: { id: { in: $issues } }) {\n                    nodes {\n                        id\n                    }\n                }\n            }\n        }\n    }\n":
+        types.FindKnownIssuesDocument,
+    "\n    query findKnownIssue($issue: ID!) {\n        node(id: $issue) {\n            id\n        }\n    }\n":
+        types.FindKnownIssueDocument,
     "\n    query getPropagationConfig($project: ID!) {\n        node(id: $project) {\n            __typename\n            ... on Project {\n                propagationConfig\n            }\n        }\n    }\n":
         types.GetPropagationConfigDocument,
     "\n    mutation updatePropagationConfig($input: UpdateProjectInput!) {\n        updateProject(input: $input) {\n            project {\n                id\n                propagationConfig\n            }\n        }\n    }\n":
@@ -2386,6 +2392,18 @@ export function graphql(
 export function graphql(
     source: "\n    query findIssuesLikeProposals($components: [ID!]!, $titles: [String!]!, $templates: [ID!]!, $types: [ID!]!) {\n        components(filter: { id: { in: $components } }) {\n            nodes {\n                id\n                issues(\n                    filter: {\n                        title: { in: $titles }\n                        template: { id: { in: $templates } }\n                        type: { id: { in: $types } }\n                    }\n                ) {\n                    nodes {\n                        ...PropagationRelatedIssue\n                    }\n                }\n            }\n        }\n    }\n"
 ): (typeof documents)["\n    query findIssuesLikeProposals($components: [ID!]!, $titles: [String!]!, $templates: [ID!]!, $types: [ID!]!) {\n        components(filter: { id: { in: $components } }) {\n            nodes {\n                id\n                issues(\n                    filter: {\n                        title: { in: $titles }\n                        template: { id: { in: $templates } }\n                        type: { id: { in: $types } }\n                    }\n                ) {\n                    nodes {\n                        ...PropagationRelatedIssue\n                    }\n                }\n            }\n        }\n    }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+    source: "\n    query findKnownIssues($components: [ID!]!, $issues: [ID!]!) {\n        components(filter: { id: { in: $components } }) {\n            nodes {\n                id\n                issues(filter: { id: { in: $issues } }) {\n                    nodes {\n                        id\n                    }\n                }\n            }\n        }\n    }\n"
+): (typeof documents)["\n    query findKnownIssues($components: [ID!]!, $issues: [ID!]!) {\n        components(filter: { id: { in: $components } }) {\n            nodes {\n                id\n                issues(filter: { id: { in: $issues } }) {\n                    nodes {\n                        id\n                    }\n                }\n            }\n        }\n    }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+    source: "\n    query findKnownIssue($issue: ID!) {\n        node(id: $issue) {\n            id\n        }\n    }\n"
+): (typeof documents)["\n    query findKnownIssue($issue: ID!) {\n        node(id: $issue) {\n            id\n        }\n    }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

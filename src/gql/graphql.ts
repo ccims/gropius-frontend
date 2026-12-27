@@ -20774,6 +20774,116 @@ export type FindIssuesLikeProposalsQuery = {
     };
 };
 
+export type FindKnownIssuesQueryVariables = Exact<{
+    components: Array<string> | string;
+    issues: Array<string> | string;
+}>;
+
+export type FindKnownIssuesQuery = {
+    __typename: "Query";
+    components: {
+        __typename: "ComponentConnection";
+        nodes: Array<{
+            __typename: "Component";
+            id: string;
+            issues: { __typename: "IssueConnection"; nodes: Array<{ __typename: "Issue"; id: string }> };
+        }>;
+    };
+};
+
+export type FindKnownIssueQueryVariables = Exact<{
+    issue: string;
+}>;
+
+export type FindKnownIssueQuery = {
+    __typename: "Query";
+    node:
+        | { __typename: "AddedAffectedEntityEvent"; id: string }
+        | { __typename: "AddedArtefactEvent"; id: string }
+        | { __typename: "AddedLabelEvent"; id: string }
+        | { __typename: "AddedToPinnedIssuesEvent"; id: string }
+        | { __typename: "AddedToTrackableEvent"; id: string }
+        | { __typename: "AggregatedIssue"; id: string }
+        | { __typename: "AggregatedIssueRelation"; id: string }
+        | { __typename: "Artefact"; id: string }
+        | { __typename: "ArtefactTemplate"; id: string }
+        | { __typename: "Assignment"; id: string }
+        | { __typename: "AssignmentType"; id: string }
+        | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
+        | { __typename: "Body"; id: string }
+        | { __typename: "Component"; id: string }
+        | { __typename: "ComponentPermission"; id: string }
+        | { __typename: "ComponentTemplate"; id: string }
+        | { __typename: "ComponentVersion"; id: string }
+        | { __typename: "ComponentVersionTemplate"; id: string }
+        | { __typename: "FillStyle"; id: string }
+        | { __typename: "GlobalPermission"; id: string }
+        | { __typename: "GropiusUser"; id: string }
+        | { __typename: "IMS"; id: string }
+        | { __typename: "IMSIssue"; id: string }
+        | { __typename: "IMSIssueTemplate"; id: string }
+        | { __typename: "IMSPermission"; id: string }
+        | { __typename: "IMSProject"; id: string }
+        | { __typename: "IMSProjectTemplate"; id: string }
+        | { __typename: "IMSTemplate"; id: string }
+        | { __typename: "IMSUser"; id: string }
+        | { __typename: "IMSUserTemplate"; id: string }
+        | { __typename: "IncomingRelationTypeChangedEvent"; id: string }
+        | { __typename: "Interface"; id: string }
+        | { __typename: "InterfaceDefinition"; id: string }
+        | { __typename: "InterfacePart"; id: string }
+        | { __typename: "InterfacePartTemplate"; id: string }
+        | { __typename: "InterfaceSpecification"; id: string }
+        | { __typename: "InterfaceSpecificationDerivationCondition"; id: string }
+        | { __typename: "InterfaceSpecificationTemplate"; id: string }
+        | { __typename: "InterfaceSpecificationVersion"; id: string }
+        | { __typename: "InterfaceSpecificationVersionTemplate"; id: string }
+        | { __typename: "IntraComponentDependencyParticipant"; id: string }
+        | { __typename: "IntraComponentDependencySpecification"; id: string }
+        | { __typename: "IntraComponentDependencySpecificationType"; id: string }
+        | { __typename: "Issue"; id: string }
+        | { __typename: "IssueBoard"; id: string }
+        | { __typename: "IssueBoardColumn"; id: string }
+        | { __typename: "IssueBoardItem"; id: string }
+        | { __typename: "IssueComment"; id: string }
+        | { __typename: "IssuePriority"; id: string }
+        | { __typename: "IssueRelation"; id: string }
+        | { __typename: "IssueRelationType"; id: string }
+        | { __typename: "IssueState"; id: string }
+        | { __typename: "IssueTemplate"; id: string }
+        | { __typename: "IssueType"; id: string }
+        | { __typename: "Label"; id: string }
+        | { __typename: "LegalInformation"; id: string }
+        | { __typename: "OutgoingRelationTypeChangedEvent"; id: string }
+        | { __typename: "PriorityChangedEvent"; id: string }
+        | { __typename: "Project"; id: string }
+        | { __typename: "ProjectPermission"; id: string }
+        | { __typename: "RelatedByIssueEvent"; id: string }
+        | { __typename: "Relation"; id: string }
+        | { __typename: "RelationCondition"; id: string }
+        | { __typename: "RelationLayout"; id: string }
+        | { __typename: "RelationPartnerLayout"; id: string }
+        | { __typename: "RelationTemplate"; id: string }
+        | { __typename: "RemovedAffectedEntityEvent"; id: string }
+        | { __typename: "RemovedArtefactEvent"; id: string }
+        | { __typename: "RemovedAssignmentEvent"; id: string }
+        | { __typename: "RemovedFromPinnedIssuesEvent"; id: string }
+        | { __typename: "RemovedFromTrackableEvent"; id: string }
+        | { __typename: "RemovedIncomingRelationEvent"; id: string }
+        | { __typename: "RemovedLabelEvent"; id: string }
+        | { __typename: "RemovedOutgoingRelationEvent"; id: string }
+        | { __typename: "RemovedTemplatedFieldEvent"; id: string }
+        | { __typename: "StateChangedEvent"; id: string }
+        | { __typename: "StrokeStyle"; id: string }
+        | { __typename: "TemplateChangedEvent"; id: string }
+        | { __typename: "TemplatedFieldChangedEvent"; id: string }
+        | { __typename: "TitleChangedEvent"; id: string }
+        | { __typename: "TypeChangedEvent"; id: string }
+        | { __typename: "View"; id: string }
+        | null;
+};
+
 export type GetPropagationConfigQueryVariables = Exact<{
     project: string;
 }>;
@@ -73628,6 +73738,200 @@ export const FindIssuesLikeProposalsDocument = {
         }
     ]
 } as unknown as DocumentNode<FindIssuesLikeProposalsQuery, FindIssuesLikeProposalsQueryVariables>;
+export const FindKnownIssuesDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "query",
+            name: { kind: "Name", value: "findKnownIssues" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "components" } },
+                    type: {
+                        kind: "NonNullType",
+                        type: {
+                            kind: "ListType",
+                            type: {
+                                kind: "NonNullType",
+                                type: { kind: "NamedType", name: { kind: "Name", value: "ID" } }
+                            }
+                        }
+                    }
+                },
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "issues" } },
+                    type: {
+                        kind: "NonNullType",
+                        type: {
+                            kind: "ListType",
+                            type: {
+                                kind: "NonNullType",
+                                type: { kind: "NamedType", name: { kind: "Name", value: "ID" } }
+                            }
+                        }
+                    }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "components" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "filter" },
+                                value: {
+                                    kind: "ObjectValue",
+                                    fields: [
+                                        {
+                                            kind: "ObjectField",
+                                            name: { kind: "Name", value: "id" },
+                                            value: {
+                                                kind: "ObjectValue",
+                                                fields: [
+                                                    {
+                                                        kind: "ObjectField",
+                                                        name: { kind: "Name", value: "in" },
+                                                        value: {
+                                                            kind: "Variable",
+                                                            name: { kind: "Name", value: "components" }
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "nodes" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "id" } },
+                                            {
+                                                kind: "Field",
+                                                name: { kind: "Name", value: "issues" },
+                                                arguments: [
+                                                    {
+                                                        kind: "Argument",
+                                                        name: { kind: "Name", value: "filter" },
+                                                        value: {
+                                                            kind: "ObjectValue",
+                                                            fields: [
+                                                                {
+                                                                    kind: "ObjectField",
+                                                                    name: { kind: "Name", value: "id" },
+                                                                    value: {
+                                                                        kind: "ObjectValue",
+                                                                        fields: [
+                                                                            {
+                                                                                kind: "ObjectField",
+                                                                                name: { kind: "Name", value: "in" },
+                                                                                value: {
+                                                                                    kind: "Variable",
+                                                                                    name: {
+                                                                                        kind: "Name",
+                                                                                        value: "issues"
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        ]
+                                                                    }
+                                                                }
+                                                            ]
+                                                        }
+                                                    }
+                                                ],
+                                                selectionSet: {
+                                                    kind: "SelectionSet",
+                                                    selections: [
+                                                        { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                                        {
+                                                            kind: "Field",
+                                                            name: { kind: "Name", value: "nodes" },
+                                                            selectionSet: {
+                                                                kind: "SelectionSet",
+                                                                selections: [
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: { kind: "Name", value: "__typename" }
+                                                                    },
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: { kind: "Name", value: "id" }
+                                                                    }
+                                                                ]
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<FindKnownIssuesQuery, FindKnownIssuesQueryVariables>;
+export const FindKnownIssueDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "query",
+            name: { kind: "Name", value: "findKnownIssue" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "issue" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "node" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "id" },
+                                value: { kind: "Variable", name: { kind: "Name", value: "issue" } }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<FindKnownIssueQuery, FindKnownIssueQueryVariables>;
 export const GetPropagationConfigDocument = {
     kind: "Document",
     definitions: [

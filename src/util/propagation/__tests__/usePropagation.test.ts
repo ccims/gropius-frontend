@@ -1,6 +1,8 @@
 import { type ProposalView, usePropagation } from "@/components/propagation/usePropagation";
+import { useAppStore } from "@/store/app";
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
+import { createPinia, setActivePinia } from "pinia";
 import { effectScope, ref } from "vue";
 import { runLogoutActions } from "../../onLogout";
 import type { PropagationConfig } from "../config";
@@ -20,9 +22,9 @@ const template = (id: string, relationTypes: string[]) => ({
     templateFieldSpecifications: []
 });
 
-/** C depends on B, and B on A */
-function projectWith(propagationConfig: unknown) {
-    const version = (id: string, end?: string) => ({
+/** C depends on B, and B on A. With `isTriangle`, C also depends on A. */
+function projectWith(propagationConfig: unknown, isTriangle = false) {
+    const version = (id: string, ...ends: string[]) => ({
         id,
         version: "1",
         templatedFields: [],
@@ -37,16 +39,12 @@ function projectWith(propagationConfig: unknown) {
             syncsTo: nodes()
         },
         outgoingRelations: nodes(
-            ...(end != undefined
-                ? [
-                      {
-                          id: `${id}->${end}`,
-                          template: { id: "uses", name: "uses" },
-                          templatedFields: [],
-                          end: { id: end }
-                      }
-                  ]
-                : [])
+            ...ends.map((end) => ({
+                id: `${id}->${end}`,
+                template: { id: "uses", name: "uses" },
+                templatedFields: [],
+                end: { id: end }
+            }))
         ),
         interfaceDefinitions: nodes(),
         intraComponentDependencySpecifications: nodes()
@@ -55,7 +53,7 @@ function projectWith(propagationConfig: unknown) {
         id: "project",
         propagationConfig,
         syncsTo: nodes(),
-        components: nodes(version("A"), version("B", "A"), version("C", "B"))
+        components: nodes(version("A"), version("B", "A"), version("C", "B", ...(isTriangle ? ["A"] : [])))
     };
 }
 
@@ -72,6 +70,7 @@ function rules(relationType: string | false = "follows"): PropagationConfig {
 
 const page = new EventTarget();
 (globalThis as any).window = page;
+setActivePinia(createPinia());
 
 /** Nothing is left of what the page has kept */
 const reloadPage = runLogoutActions;
@@ -83,6 +82,7 @@ const asksBeforeUnload = () => !page.dispatchEvent(new Event("beforeunload", { c
 class FakeServer {
     projects: Record<string, unknown> = { project: projectWith(rules()) };
     issues: ExistingIssue[] = [];
+    deleted = 0;
     log: string[] = [];
     /** Called before a step has an effect */
     before: (step: string) => unknown = () => undefined;
@@ -96,6 +96,12 @@ class FakeServer {
     private async step(name: string) {
         await this.before(name);
         this.log.push(name);
+    }
+
+    delete(id: string) {
+        this.issues = this.issues.filter((issue) => issue.id != id);
+        this.issues.forEach((issue) => (issue.relations = issue.relations.filter(({ source }) => source != id)));
+        this.deleted++;
     }
 
     private issue(id: string): ExistingIssue {
@@ -121,6 +127,10 @@ class FakeServer {
         loadIssueTemplates: async (ids: string[]) => {
             await this.before(`templates ${ids.join()}`);
             return ids.map((id) => template(id, ["other"]));
+        },
+        findDeletedIssues: async (issues: { id: string }[]) => {
+            await this.before("deleted");
+            return issues.map(({ id }) => id).filter((id) => this.issue(id) == undefined);
         },
         loadPropagationNames: async (ids: string[]) => {
             await this.before(`names of ${ids.join()}`);
@@ -151,7 +161,7 @@ class FakeServer {
             createIssue: async (draft: IssueDraft) => {
                 await this.step(`create ${draft.title} on ${draft.componentId}`);
                 const { title, type, componentId } = draft;
-                const id = `new-${this.issues.length + 1}`;
+                const id = `new-${this.issues.length + this.deleted + 1}`;
                 this.issues.push({
                     id,
                     title,
@@ -167,7 +177,9 @@ class FakeServer {
             findCreatedIssues: async ({ title, componentId }: IssueDraft) =>
                 this.issues
                     .filter((issue) => issue.title == title && issue.componentIds.includes(componentId))
-                    .map(({ id }) => id),
+                    .map(({ id }) => id)
+                    // the others are of somebody else
+                    .filter((id) => id.startsWith("new-")),
             addAffectedEntity: async (issue: string, entity: string) => {
                 await this.step(`affect ${issue} ${entity}`);
                 this.issue(issue).affected.push(entity);
@@ -479,13 +491,13 @@ test("point 5: only characteristics that a rule asks for can be chosen", async (
     assert.deepEqual(propagation.source.value!.characteristics, ["asked"]);
 });
 
-/** Lets the creations of issues wait until the function that is returned is called, once for each */
+/** Lets the creations of issues wait until the function that is returned is called, at least once for each */
 function holdCreations(server: FakeServer): () => Promise<unknown> {
     const waiting: (() => void)[] = [];
     server.before = (step) =>
         step.startsWith("create") ? new Promise<void>((resolve) => waiting.push(resolve)) : undefined;
     return () => {
-        waiting.shift()!();
+        waiting.shift()?.();
         return settle();
     };
 }
@@ -543,7 +555,7 @@ test("switching the project while creating: nothing is created twice", async () 
     await settle();
     await show();
     // the same issue, but another project
-    assert.equal(propagation.creating.value, false);
+    assert.equal(propagation.creating.value, true);
     assert.deepEqual(statuses(), ["open", "open"]);
     await next();
     project.value = "project";
@@ -556,6 +568,29 @@ test("switching the project while creating: nothing is created twice", async () 
     assert.deepEqual(statuses(), ["created", "created"]);
     assert.equal(server.issues.length, 2);
     assert.equal(created(), 1);
+});
+
+test("the same issue in another project: waits for the creation, and finds what it created", async () => {
+    const server = new FakeServer();
+    server.projects.other = projectWith(rules());
+    const { project, propagation, statuses, show, createAll } = propagationOn(server);
+    await show();
+    const next = holdCreations(server);
+    const creation = createAll();
+    await settle();
+    project.value = "other";
+    await settle();
+    await show();
+    const second = createAll();
+    await settle();
+    // more often than needed, for the case that both create something
+    for (let i = 0; i < 4; i++) {
+        await next();
+    }
+    await Promise.all([creation, second]);
+    assert.equal(server.issues.length, 2);
+    assert.equal(propagation.creating.value, false);
+    assert.deepEqual(statuses(), ["existing", "existing"]);
 });
 
 test("on return the templates of what the user did are loaded again", async () => {
@@ -675,4 +710,155 @@ test("after a lost answer, what was deselected in the meantime is not added", as
     await propagation.create([id]);
     assert.deepEqual([view(0).status, view(0).changesLost], ["created", false]);
     assert.deepEqual(server.log, ["create Source issue on B-component", "relate new-1 issue follows"]);
+});
+
+test("after a refused creation it is noticed that somebody else created the issue", async () => {
+    const server = new FakeServer();
+    const first = propagationOn(server);
+    await first.show();
+    server.before = (step) => step.startsWith("create") && refuse();
+    await first.createAll();
+    assert.deepEqual(first.statuses(), ["open", "open"]);
+    first.leavePage();
+    server.before = () => undefined;
+    server.issues.push(existingOnB());
+    server.issues.push(existingOnB({ id: "similar", componentIds: ["C-component"], affected: [], relations: [] }));
+    const { statuses, view, show, createAll, propagation } = propagationOn(server);
+    await show();
+    assert.deepEqual(statuses(), ["existing", "undecided"]);
+    assert.deepEqual([view(0).errors, view(1).canPropose], [[], true]);
+    await createAll();
+    assert.deepEqual(server.log, []);
+    // the decision counts for the next attempt
+    propagation.chooseNew(view(1).id);
+    await settle();
+    await createAll();
+    assert.deepEqual(statuses(), ["existing", "created"]);
+    assert.deepEqual(server.log, [
+        "create Source issue on C-component",
+        "relate new-3 before follows",
+        "affect new-3 C"
+    ]);
+});
+
+test("after a lost answer the user is not asked about the own issue", async () => {
+    const server = new FakeServer();
+    const { propagation, statuses, view, show } = propagationOn(server);
+    await show();
+    server.after = () => refuse();
+    await propagation.create([view(0).id]);
+    server.after = () => undefined;
+    await show();
+    assert.deepEqual(statuses(), ["open", "open"]);
+    await propagation.create([view(0).id]);
+    assert.deepEqual(statuses(), ["created", "open"]);
+    assert.equal(server.issues.length, 1);
+});
+
+test("the proposal of a deleted issue can be created again, with its relations", async () => {
+    const server = new FakeServer();
+    const first = propagationOn(server);
+    await first.show();
+    await first.createAll();
+    assert.deepEqual(first.statuses(), ["created", "created"]);
+    first.leavePage();
+    server.delete("new-1");
+    const { statuses, view, show, createAll } = propagationOn(server);
+    await show();
+    assert.deepEqual(statuses(), ["open", "created"]);
+    assert.ok(view(0).canPropose);
+    server.log = [];
+    await createAll();
+    assert.deepEqual(statuses(), ["created", "created"]);
+    assert.deepEqual(server.log, [
+        "create Source issue on B-component",
+        "relate new-3 issue follows",
+        "affect new-3 B",
+        "relate new-2 new-3 follows"
+    ]);
+});
+
+test("the choice of a deleted issue is taken back", async () => {
+    const server = new FakeServer();
+    server.issues.push(existingOnB({ title: "Something else" }));
+    const { propagation, statuses, view, show } = propagationOn(server);
+    await show();
+    await propagation.chooseIssue(view(0).id, view(0).matches[0]);
+    await settle();
+    assert.deepEqual(statuses(), ["existing", "open"]);
+    server.delete("before");
+    await show();
+    assert.deepEqual(statuses(), ["open", "open"]);
+});
+
+test("a created issue is kept if it could not be checked whether it was deleted", async ({ mock }) => {
+    mock.method(console, "error", () => {});
+    const server = new FakeServer();
+    const { statuses, show, createAll } = propagationOn(server);
+    await show();
+    await createAll();
+    server.before = (step) => step == "deleted" && refuse();
+    await show();
+    assert.deepEqual(statuses(), ["created", "created"]);
+});
+
+const existingOnC = (...sources: string[]) =>
+    existingOnB({
+        id: "before-c",
+        componentIds: ["C-component"],
+        affected: ["C"],
+        relations: sources.map((source) => ({ source, type: "follows", direction: "outgoing" }))
+    });
+
+test("an issue with relations to several proposals is complete after a reload, unless one is missing", async () => {
+    const server = new FakeServer();
+    server.projects.project = projectWith(rules(), true);
+    server.issues = [existingOnB(), existingOnC("issue", "before")];
+    const { propagation, statuses, view, show } = propagationOn(server);
+    await show();
+    assert.equal(view(1).draft.relations.length, 2);
+    assert.deepEqual(statuses(), ["existing", "existing"]);
+    // one is enough to recognise it
+    server.issues = [existingOnB(), existingOnC("issue")];
+    await show();
+    assert.deepEqual(statuses(), ["existing", "partial"]);
+    await propagation.create([view(1).id]);
+    assert.deepEqual(server.log, ["relate before-c before follows"]);
+    assert.deepEqual(statuses(), ["existing", "existing"]);
+});
+
+test("a chosen issue is complete if it is related to an issue that is chosen later", async () => {
+    const server = new FakeServer();
+    server.projects.project = projectWith(rules(), true);
+    const title = "Something else";
+    server.issues = [
+        { ...existingOnB(), title },
+        { ...existingOnC("issue", "before"), title }
+    ];
+    const { propagation, statuses, view, show } = propagationOn(server);
+    await show();
+    assert.deepEqual(statuses(), ["undecided", "undecided"]);
+    for (const index of [1, 0]) {
+        await propagation.chooseIssue(view(index).id, view(index).matches[0]);
+        await settle();
+    }
+    assert.deepEqual(statuses(), ["existing", "existing"]);
+});
+
+test("it is said that nothing was created, also if the user has left the page", async ({ mock }) => {
+    mock.method(console, "error", () => {});
+    setActivePinia(createPinia());
+    const server = new FakeServer();
+    const { propagation, view, show, leavePage } = propagationOn(server);
+    await show();
+    const { id, fields } = view(0);
+    server.before = (step) => step == "like" && refuse();
+    propagation.setFields(id, { ...fields, title: "Mine" });
+    const creation = propagation.create([id]);
+    leavePage();
+    await creation;
+    assert.deepEqual(server.log, []);
+    assert.deepEqual(useAppStore().errors, [
+        "Nothing was created: it could not be checked whether some of the issues exist already"
+    ]);
 });

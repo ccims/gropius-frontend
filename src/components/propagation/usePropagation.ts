@@ -6,6 +6,8 @@ import {
     type CreationRecords,
     type IssueDraft,
     createDrafts,
+    findRequestedIssue,
+    forgetRelationsTo,
     isFinished,
     newRecord
 } from "@/util/propagation/creation";
@@ -34,14 +36,14 @@ import {
 } from "@/util/propagation/matching";
 import type { PropagationResult, ProposedIssue, SourceIssue } from "@/util/propagation/model";
 import { dependentsPreset } from "@/util/propagation/presets";
-import { type PropagationApi, propagationApi } from "@/util/propagation/propagationApi";
+import { type KnownIssue, type PropagationApi, propagationApi } from "@/util/propagation/propagationApi";
 import { parsePropagationConfig } from "@/util/propagation/validate";
 import { onLogout } from "@/util/onLogout";
 import { requestErrorMessage } from "@/util/requestError";
 import { withUnloadWarning } from "@/util/unloadWarning";
-import { withErrorMessage } from "@/util/withErrorMessage";
+import { pushErrorMessage, withErrorMessage } from "@/util/withErrorMessage";
 import type { Graph, Highlight } from "@gropius/graph-editor";
-import { type Ref, computed, onScopeDispose, reactive, ref, shallowRef, watch } from "vue";
+import { type Ref, computed, onScopeDispose, reactive, ref, shallowReactive, shallowRef, watch } from "vue";
 
 /**
  * - `open`: can be created
@@ -91,7 +93,7 @@ interface ProposalState {
     fields?: DraftFields;
     /** The decision about issues that exist already: one of them, or a new one instead of these */
     choice?: { use: ExistingIssue } | { rejected: string[] };
-    /** Once the user started to create it, or to complete an existing issue */
+    /** Once the user started to create it, or to complete an existing issue. Without an `issueId` that failed. */
     record?: CreationRecord;
 }
 
@@ -105,11 +107,11 @@ interface SourceState {
     disabledRelations: Set<string>;
     /** By id of the proposal. A proposal can disappear and come back when a relation is switched. */
     proposals: Record<string, ProposalState>;
-    /** Existing issues for the proposals without a choice and without a record */
+    /** Existing issues for the proposals without a choice and without an issue */
     matches: Matches;
     matchingFailed: boolean;
     creating: boolean;
-    /** Counts how often everything was loaded, as the existing issues are looked up again after that */
+    /** Counts the reasons to look up the existing issues again, e.g. that everything was loaded */
     loads: number;
 }
 
@@ -132,11 +134,16 @@ function newSourceState(project: string, issue: string, node: string): SourceSta
  * By project and issue. Not a part of the page: a creation goes on when the user leaves it, and what was created is
  * known when the user comes back, so nothing is created twice.
  */
-const states = new Map<string, SourceState>();
+const states = shallowReactive(new Map<string, SourceState>());
 onLogout(() => states.clear());
 
-/** Called with the project after something was created there, as the page may be another one than at the start */
-const creationListeners = new Set<(project: string) => void>();
+/** Also in another project: the issue can lead to the same components there, so everything would be created twice */
+function isCreating(current: SourceState): boolean {
+    return current.creating || [...states.values()].some(({ issue, creating }) => creating && issue == current.issue);
+}
+
+/** Called after something was created for an issue in a project, as the page may be another one than at the start */
+const creationListeners = new Set<(project: string, issue: string) => void>();
 
 /**
  * The propagation of an issue through the architecture graph of a project: what is propagated, what it leads to, and
@@ -247,11 +254,15 @@ export function usePropagation(
     /** The issue that existed before for a proposal, as long as nothing was done with it here */
     function existingIssueOf({ proposals, matches }: SourceState, id: string): ExistingIssue | undefined {
         const { choice, record } = proposals[id] ?? {};
-        if (record != undefined) {
+        if (record?.issueId != undefined) {
             return undefined;
         }
         if (choice != undefined) {
-            return "use" in choice ? choice.use : undefined;
+            if (!("use" in choice)) {
+                return undefined;
+            }
+            // with the relations to issues that were not known at the time of the choice
+            return matches.same[id]?.id == choice.use.id ? matches.same[id] : choice.use;
         }
         return matches.same[id];
     }
@@ -303,11 +314,12 @@ export function usePropagation(
                 component,
                 issueId: records[id]?.issueId,
                 matches: [],
-                ownIssue: record != undefined || choice != undefined,
-                canPropose: record == undefined,
-                rejectedMatches: record == undefined && choice != undefined && "rejected" in choice,
+                ownIssue: record?.issueId != undefined || choice != undefined,
+                canPropose: record?.issueId == undefined,
+                rejectedMatches: record?.issueId == undefined && choice != undefined && "rejected" in choice,
                 changesLost: record?.changesLost ?? false,
-                errors: record?.errors ?? []
+                // that it was not created does not matter any more once there is another issue
+                errors: existing == undefined ? (record?.errors ?? []) : []
             };
             if (record?.issueId != undefined) {
                 const complete = record.existedBefore ? "existing" : "created";
@@ -319,7 +331,7 @@ export function usePropagation(
                 return { ...view, status: canComplete ? "partial" : "existing" };
             }
             const matches = current.matches.possible[id] ?? [];
-            return choice == undefined && record == undefined && matches.length > 0
+            return choice == undefined && matches.length > 0
                 ? { ...view, status: "undecided", matches }
                 : { ...view, status: "open" };
         });
@@ -450,9 +462,10 @@ export function usePropagation(
         loading.value = true;
         loadError.value = undefined;
         try {
-            const [loadedProject, issue] = await Promise.all([
+            const [loadedProject, issue, deleted] = await Promise.all([
                 api.loadPropagationProject(current.project),
-                api.loadSourceIssue(current.issue)
+                api.loadSourceIssue(current.issue),
+                findDeletedIssues(current)
             ]);
             const templateIds = new Set(templatesOf(current));
             templateIds.delete(issue.template.id);
@@ -463,6 +476,7 @@ export function usePropagation(
             if (!isCurrent()) {
                 return;
             }
+            forgetIssues(current, deleted);
             knownIssues.clear();
             current.loads++;
             data.value = mapProject(loadedProject);
@@ -477,6 +491,43 @@ export function usePropagation(
         } finally {
             if (isCurrent()) {
                 loading.value = false;
+            }
+        }
+    }
+
+    /** Which of the issues that were created or chosen here do not exist any more */
+    async function findDeletedIssues({ proposals }: SourceState): Promise<Set<string>> {
+        const issues = Object.values(proposals).flatMap<KnownIssue>(({ choice, record }) => {
+            if (record?.issueId != undefined) {
+                return [{ id: record.issueId, componentIds: [record.createdAs!.componentId] }];
+            }
+            return choice != undefined && "use" in choice ? [choice.use] : [];
+        });
+        try {
+            return new Set(issues.length > 0 ? await api.findDeletedIssues(issues) : []);
+        } catch (error) {
+            // not known, so they count as existing
+            console.error(error);
+            return new Set();
+        }
+    }
+
+    /** The proposals of the issues can be created again */
+    function forgetIssues(current: SourceState, issues: Set<string>): void {
+        for (const [id, { choice, record }] of Object.entries(current.proposals)) {
+            const isChosen = choice != undefined && "use" in choice && issues.has(choice.use.id);
+            const isRecorded = record?.issueId != undefined && issues.has(record.issueId);
+            if (issues.has(current.matches.same[id]?.id)) {
+                delete current.matches.same[id];
+            }
+            if (!isChosen && !isRecorded) {
+                continue;
+            }
+            change(id, { choice: isChosen ? undefined : choice, record: isRecorded ? undefined : record }, current);
+            for (const other of Object.values(current.proposals)) {
+                if (other.record != undefined) {
+                    forgetRelationsTo(id, other.record);
+                }
             }
         }
     }
@@ -624,17 +675,31 @@ export function usePropagation(
     async function findExistingIssues(current: SourceState): Promise<Matches | undefined> {
         const wanted = proposalsToMatch.value.filter(({ id }) => {
             const { choice, record } = current.proposals[id] ?? {};
-            return choice == undefined && record == undefined;
+            return record?.issueId == undefined && (choice == undefined || "use" in choice);
         });
         const issueIds: Record<string, string> = {};
+        const chosen: Record<string, ExistingIssue> = {};
         for (const [id, { choice, record }] of Object.entries(current.proposals)) {
-            const issueId = record?.issueId ?? (choice != undefined && "use" in choice ? choice.use.id : undefined);
-            if (issueId != undefined) {
-                issueIds[id] = issueId;
+            if (record?.issueId != undefined) {
+                issueIds[id] = record.issueId;
+            } else if (choice != undefined && "use" in choice) {
+                chosen[id] = choice.use;
             }
         }
         try {
-            return await findMatches(wanted, current.issue, issueIds, rememberingApi);
+            const matches = await findMatches(wanted, current.issue, issueIds, rememberingApi, chosen);
+            const others = new Set([
+                ...Object.values(issueIds),
+                ...Object.values(matches.same).map((issue) => issue.id)
+            ]);
+            for (const id of Object.keys(matches.possible)) {
+                const record = current.proposals[id]?.record;
+                // if only the answer was lost, the next attempt continues with that issue: there is nothing to decide
+                if (record != undefined && (await findRequestedIssue(record, others, api.creation)) != undefined) {
+                    delete matches.possible[id];
+                }
+            }
+            return matches;
         } catch (error) {
             console.error(error);
             return undefined;
@@ -648,12 +713,12 @@ export function usePropagation(
     }
 
     /**
-     * Creates the proposals, or what is still missing of them. Does nothing if it is already running.
+     * Creates the proposals, or what is still missing of them. Does nothing if it is already running for the issue.
      * As soon as the existing issues are looked up it does not need the page any more, so the user can leave it.
      */
     async function create(ids: string[]): Promise<void> {
         const current = state.value;
-        if (current == undefined || current.creating) {
+        if (current == undefined || isCreating(current)) {
             return;
         }
         current.creating = true;
@@ -668,7 +733,10 @@ export function usePropagation(
             const shown = views.value;
             setMatches(current, await findExistingIssues(current));
             if (current.matchingFailed && !knewOfFailure) {
-                // the user has not seen the warning yet
+                // the user has not seen the warning yet, and can have left the page
+                pushErrorMessage(
+                    "Nothing was created: it could not be checked whether some of the issues exist already"
+                );
                 return;
             }
             const chosen = proposalsOf(current, shown).filter(
@@ -684,9 +752,9 @@ export function usePropagation(
                 const existing = existingIssueOf(current, id);
                 if (existing != undefined) {
                     change(id, { record: recordOfExistingIssue(existing, draft, issueIdOf) }, current);
-                } else if (record == undefined) {
+                } else if (record?.issueId == undefined) {
                     const rejected = choice != undefined && "rejected" in choice ? choice.rejected : [];
-                    change(id, { record: { ...newRecord(), rejected } }, current);
+                    change(id, { record: { ...(record ?? newRecord()), rejected } }, current);
                 }
             }
             // the ones created before can wait for a relation to a new one
@@ -701,14 +769,18 @@ export function usePropagation(
         } finally {
             current.creating = false;
             if (started) {
-                creationListeners.forEach((listener) => listener(current.project));
+                creationListeners.forEach((listener) => listener(current.project, current.issue));
             }
         }
     }
 
-    const creationListener = (changed: string) => {
+    const creationListener = (changed: string, issue: string) => {
         if (changed == project.value) {
             onCreated?.();
+        } else if (state.value?.issue == issue) {
+            // what was created there can be what is proposed here
+            knownIssues.clear();
+            state.value.loads++;
         }
     };
     creationListeners.add(creationListener);
@@ -736,7 +808,7 @@ export function usePropagation(
         highlightedNodes,
         matchingFailed: computed(() => state.value?.matchingFailed ?? false),
         matching,
-        creating: computed(() => state.value?.creating ?? false),
+        creating: computed(() => state.value != undefined && isCreating(state.value)),
         show,
         close,
         load,
