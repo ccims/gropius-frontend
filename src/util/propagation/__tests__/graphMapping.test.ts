@@ -139,3 +139,26 @@ test("an issue starts at everything it affects, or else where it was selected", 
     assert.deepEqual(start({ id: "api" }), ["b-api"]);
     assert.deepEqual(start({ id: "part", partOf: { id: "api-1" } }, { id: "a-2" }), ["a-2", "b-api"]);
 });
+
+test("the names of interfaces say the component only if they would be equal otherwise", () => {
+    const offered = (id: string, name: string) => ({
+        visibleInterface: { id, outgoingRelations: nodes() },
+        interfaceSpecificationVersion: {
+            id: `${name}-1`,
+            version: "1",
+            templatedFields: [],
+            interfaceSpecification: { id: name, name, template: { id: "rest" }, templatedFields: [] }
+        }
+    });
+    const { nodes: mapped } = mapProject({
+        ...project,
+        components: nodes(
+            version("Payment", "1", { interfaceDefinitions: nodes(offered("i1", "API"), offered("i2", "Events")) }),
+            version("Payment", "2", { interfaceDefinitions: nodes(offered("i3", "API")) })
+        )
+    });
+    assert.deepEqual(
+        ["i1", "i2", "i3", "Payment-1"].map((id) => mapped.get(id)!.name),
+        ["API (1) of Payment (1)", "Events (1)", "API (1) of Payment (2)", "Payment (1)"]
+    );
+});

@@ -152,7 +152,16 @@ export function mapProject(project: PropagationProjectFragment): PropagationData
             addRelations(visibleInterface);
         }
     }
+    distinguishInterfaces(nodes);
     return { graph, nodes, components, relations };
+}
+
+/** Several versions of a component can have the same version of an interface */
+function distinguishInterfaces(nodes: Map<string, NodeInfo>): void {
+    const counts = new Map<string, number>();
+    nodes.forEach(({ name }) => counts.set(name, (counts.get(name) ?? 0) + 1));
+    const equal = [...nodes.values()].filter(({ kind, name }) => kind == "interface" && counts.get(name)! > 1);
+    equal.forEach((node) => (node.name = `${node.name} of ${nodes.get(node.componentVersion)!.name}`));
 }
 
 /** The IMS projects of the component, and the ones of the project that also sync the component */
