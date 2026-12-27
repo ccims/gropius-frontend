@@ -16,10 +16,10 @@
 <script lang="ts" setup>
 import DetailCompartment from "@/components/DetailCompartment.vue";
 import ConfirmationDialog from "@/components/dialog/ConfirmationDialog.vue";
-import { computed } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { useRouter } from "vue-router";
 import { graphql } from "@/gql";
 import { request } from "@/gql/client";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const deleteComponentMutation = graphql(`
     mutation deleteComponent($id: ID!) {
@@ -29,9 +29,8 @@ const deleteComponentMutation = graphql(`
     }
 `);
 
-const route = useRoute();
 const router = useRouter();
-const componentId = computed(() => route.params.trackable as string);
+const componentId = useRouteParam("trackable");
 
 async function deleteComponent() {
     const res = await request(deleteComponentMutation, { id: componentId.value });

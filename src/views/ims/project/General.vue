@@ -37,8 +37,8 @@ import type { UpdateImsProjectInput } from "@/gql/graphql";
 import { eventBusKey } from "@/util/keys";
 import { computedAsync } from "@vueuse/core";
 import { computed, inject } from "vue";
-import { useRoute } from "vue-router";
 import { withErrorMessage } from "@/util/withErrorMessage";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const getIMSProjectGeneralDetailsQuery = graphql(`
     query getIMSProjectGeneralDetails($id: ID!) {
@@ -79,9 +79,8 @@ const updateIMSProjectMutation = graphql(`
     }
 `);
 
-const route = useRoute();
 const eventBus = inject(eventBusKey);
-const imsProjectId = computed(() => route.params.project as string);
+const imsProjectId = useRouteParam("project");
 
 const imsProject = computedAsync(
     async () => {

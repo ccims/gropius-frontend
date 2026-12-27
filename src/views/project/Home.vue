@@ -218,7 +218,7 @@ import {
     StrokeStyle
 } from "@gropius/graph-editor";
 import { computed, inject, ref, useTemplateRef, watch } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { useRouter } from "vue-router";
 import { onEvent } from "@/util/eventBus";
 import FilterChip from "@/components/input/FilterChip.vue";
 import ComponentVersionAutocomplete from "@/components/input/ComponentVersionAutocomplete.vue";
@@ -238,6 +238,7 @@ import { withErrorMessage } from "@/util/withErrorMessage";
 import PropagationPanel from "@/components/propagation/PropagationPanel.vue";
 import { usePropagation } from "@/components/propagation/usePropagation";
 import { useDisplay } from "vuetify";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const getViewQuery = graphql(`
     query getView($id: ID!) {
@@ -385,7 +386,6 @@ const getProjectGraphQuery = graphql(`
 type ProjectGraph = NodeReturnType<GetProjectGraphQuery, "Project">;
 type GraphLayoutSource = Pick<ProjectGraph, "relationLayouts" | "relationPartnerLayouts">;
 
-const route = useRoute();
 const router = useRouter();
 const eventBus = inject(eventBusKey);
 const trackable = inject(trackableKey);
@@ -395,7 +395,7 @@ const { mobile } = useDisplay();
 const [DefineTemplateChips, TemplateChips] = createReusableTemplate();
 const [DefineIssueChips, IssueChips] = createReusableTemplate();
 
-const trackableId = computed(() => route.params.trackable as string);
+const trackableId = useRouteParam("trackable");
 const graphVersionCounter = ref(0);
 
 const view = ref<string | null>();

@@ -24,13 +24,13 @@
 import PaginatedList from "@/components/PaginatedList.vue";
 import { queryNode, request } from "@/gql/client";
 import { graphql } from "@/gql";
-import { type RouteLocationRaw, useRoute, useRouter } from "vue-router";
+import { type RouteLocationRaw, useRouter } from "vue-router";
 import ListItem from "@/components/ListItem.vue";
 import type { IdObject } from "@/util/types";
 import { type DefaultImsProjectInfoFragment, type ImsProjectOrder, type ImsProjectOrderField } from "@/gql/graphql";
-import { computed } from "vue";
 import CreateIMSProjectDialog from "@/components/dialog/CreateIMSProjectDialog.vue";
 import { ItemManager } from "@/util/itemManager";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const getIMSProjectListFromIMSQuery = graphql(`
     query getIMSProjectListFromIMS($orderBy: [IMSProjectOrder!]!, $count: Int!, $skip: Int!, $ims: ID!) {
@@ -59,9 +59,8 @@ const getFilteredIMSProjectListQuery = graphql(`
 type IMSProject = DefaultImsProjectInfoFragment;
 
 const router = useRouter();
-const route = useRoute();
 
-const ims = computed(() => route.params.ims as string);
+const ims = useRouteParam("ims");
 
 const sortFields: Record<string, ImsProjectOrderField | ImsProjectOrderField[]> = {
     Name: "NAME",

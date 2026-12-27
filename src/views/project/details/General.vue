@@ -51,10 +51,10 @@ import type { UpdateProjectInput } from "@/gql/graphql";
 import { eventBusKey } from "@/util/keys";
 import { computedAsync } from "@vueuse/core";
 import { computed, inject } from "vue";
-import { useRoute } from "vue-router";
 import { graphql } from "@/gql";
 import { queryNodeThrow, request } from "@/gql/client";
 import { withErrorMessage } from "@/util/withErrorMessage";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const getProjectGeneralDetailsQuery = graphql(`
     query getProjectGeneralDetails($id: ID!) {
@@ -83,9 +83,8 @@ const updateProjectMutation = graphql(`
     }
 `);
 
-const route = useRoute();
 const eventBus = inject(eventBusKey);
-const projectId = computed(() => route.params.trackable as string);
+const projectId = useRouteParam("trackable");
 
 const project = computedAsync(
     async () => {

@@ -30,10 +30,10 @@ import { queryNodeThrow, request } from "@/gql/client";
 import { graphql } from "@/gql";
 // the getIMS query of Root.vue (not declared twice: operation names must be unique for codegen)
 import { GetImsDocument } from "@/gql/graphql";
-import { computed } from "vue";
 import { computedAsync } from "@vueuse/core";
 import { withErrorMessage } from "@/util/withErrorMessage";
-import { useRoute, useRouter } from "vue-router";
+import { useRouter } from "vue-router";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const deleteIMSMutation = graphql(`
     mutation deleteIMS($id: ID!) {
@@ -43,9 +43,8 @@ const deleteIMSMutation = graphql(`
     }
 `);
 
-const route = useRoute();
 const router = useRouter();
-const imsId = computed(() => route.params.ims as string);
+const imsId = useRouteParam("ims");
 
 // the consent switch is for every user who can read the IMS (the owner of its sync account is usually no admin),
 // deleting the IMS needs ADMIN

@@ -63,6 +63,7 @@ import { inject } from "vue";
 import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
 import { withErrorMessage } from "@/util/withErrorMessage";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const getLabelListQuery = graphql(`
     query getLabelList($orderBy: [LabelOrder!]!, $count: Int!, $skip: Int!, $trackable: ID!) {
@@ -100,7 +101,7 @@ type Label = DefaultLabelInfoFragment;
 
 const route = useRoute();
 
-const trackableId = computed(() => route.params.trackable as string);
+const trackableId = useRouteParam("trackable");
 const trackable = inject(trackableKey);
 const modifiedLabels = ref<string[]>([]);
 const labelToUpdate = ref<Label | undefined>();

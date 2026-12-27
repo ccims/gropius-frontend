@@ -15,8 +15,8 @@ import { graphql } from "@/gql";
 import { queryNodeThrow } from "@/gql/client";
 import { withErrorMessage } from "@/util/withErrorMessage";
 import { computedAsync } from "@vueuse/core";
-import { computed, shallowRef, watch } from "vue";
-import { useRoute } from "vue-router";
+import { shallowRef, watch } from "vue";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const getProjectPropagationDetailsQuery = graphql(`
     query getProjectPropagationDetails($id: ID!) {
@@ -35,8 +35,7 @@ const getProjectPropagationDetailsQuery = graphql(`
     }
 `);
 
-const route = useRoute();
-const projectId = computed(() => route.params.trackable as string);
+const projectId = useRouteParam("trackable");
 const config = shallowRef<unknown>(null);
 
 const project = computedAsync(

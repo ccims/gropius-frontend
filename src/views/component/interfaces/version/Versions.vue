@@ -48,12 +48,12 @@ import {
     type InterfaceSpecificationVersionOrderField,
     type InterfaceSpecificationVersionListItemInfoFragment
 } from "@/gql/graphql";
-import { type RouteLocationRaw, useRoute, useRouter } from "vue-router";
+import { type RouteLocationRaw, useRouter } from "vue-router";
 import ListItem from "@/components/ListItem.vue";
-import { computed } from "vue";
 import CreateInterfaceSpecificationVersionDialog from "@/components/dialog/CreateInterfaceSpecificationVersionDialog.vue";
 import type { IdObject } from "@/util/types";
 import { ItemManager } from "@/util/itemManager";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 type InterfaceSpecificationVersion = InterfaceSpecificationVersionListItemInfoFragment;
 
@@ -90,8 +90,7 @@ const getFilteredInterfaceSpecificationVersionListQuery = graphql(`
 `);
 
 const router = useRouter();
-const route = useRoute();
-const interfaceSpecificationId = computed(() => route.params.interfaceSpecification as string);
+const interfaceSpecificationId = useRouteParam("interfaceSpecification");
 
 const sortFields: Record<string, InterfaceSpecificationVersionOrderField | InterfaceSpecificationVersionOrderField[]> =
     {

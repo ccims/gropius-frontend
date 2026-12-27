@@ -23,6 +23,7 @@ import { eventBusKey, trackableKey } from "@/util/keys";
 import { onEvent } from "@/util/eventBus";
 import BaseLayoutWithError from "@/components/BaseLayoutWithError.vue";
 import { withErrorMessage } from "@/util/withErrorMessage";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const getProjectQuery = graphql(`
     query getProject($id: ID!) {
@@ -59,8 +60,8 @@ const getIssueBoardNameQuery = graphql(`
 `);
 
 const route = useRoute();
-const projectId = computed(() => route.params.trackable as string);
-const issueBoardId = computed(() => route.params.board as string | undefined);
+const projectId = useRouteParam("trackable");
+const issueBoardId = useRouteParam<string | undefined>("board");
 const eventBus = inject(eventBusKey);
 
 const titleSegmentDependency = ref(0);

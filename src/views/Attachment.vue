@@ -42,9 +42,10 @@ import { queryNodeThrow } from "@/gql/client";
 import { formatBytes } from "@/util/attachments/attachmentError";
 import { attachmentImageMarkdown } from "@/util/attachments/attachmentMarkdown";
 import { isAttachmentId } from "@/util/attachments/attachmentReference";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const route = useRoute();
-const attachmentId = computed(() => route.params.attachment as string);
+const attachmentId = useRouteParam("attachment");
 
 const getAttachmentQuery = graphql(`
     query getAttachment($id: ID!) {

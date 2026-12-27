@@ -44,6 +44,7 @@ import { ItemManager } from "@/util/itemManager";
 import { computed, ref } from "vue";
 import { type RouteLocationRaw, useRoute } from "vue-router";
 import type { IdObject } from "@/util/types";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const getIssueBoardListQuery = graphql(`
     query getIssueBoardList($orderBy: [IssueBoardOrder!]!, $count: Int!, $skip: Int!, $trackable: ID!) {
@@ -72,7 +73,7 @@ const getFilteredIssueBoardListQuery = graphql(`
 type IssueBoard = DefaultIssueBoardInfoFragment;
 
 const route = useRoute();
-const trackableId = computed(() => route.params.trackable as string);
+const trackableId = useRouteParam("trackable");
 const modifiedBoards = ref<string[]>([]);
 
 const sortFields: Record<string, IssueBoardOrderField> = {

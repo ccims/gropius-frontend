@@ -16,10 +16,10 @@
 <script lang="ts" setup>
 import DetailCompartment from "@/components/DetailCompartment.vue";
 import ConfirmationDialog from "@/components/dialog/ConfirmationDialog.vue";
-import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { graphql } from "@/gql";
 import { request } from "@/gql/client";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const deleteComponentVersionMutation = graphql(`
     mutation deleteComponentVersion($id: ID!) {
@@ -31,7 +31,7 @@ const deleteComponentVersionMutation = graphql(`
 
 const route = useRoute();
 const router = useRouter();
-const componentVersionId = computed(() => route.params.version as string);
+const componentVersionId = useRouteParam("version");
 
 async function deleteComponentVersion() {
     const res = await request(deleteComponentVersionMutation, { id: componentVersionId.value });

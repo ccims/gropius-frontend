@@ -23,6 +23,7 @@ import { eventBusKey } from "@/util/keys";
 import { onEvent } from "@/util/eventBus";
 import BaseLayoutWithError from "@/components/BaseLayoutWithError.vue";
 import { withErrorMessage } from "@/util/withErrorMessage";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const getIMSQuery = graphql(`
     query getIMS($id: ID!) {
@@ -51,8 +52,8 @@ const getNamedNodeQuery = graphql(`
 `);
 
 const route = useRoute();
-const imsId = computed(() => route.params.ims as string);
-const imsProjectId = computed(() => route.params.project as string | undefined);
+const imsId = useRouteParam("ims");
+const imsProjectId = useRouteParam<string | undefined>("project");
 const eventBus = inject(eventBusKey);
 
 const titleSegmentDependency = ref(0);

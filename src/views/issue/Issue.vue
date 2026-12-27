@@ -522,6 +522,7 @@ import { request, queryNodeThrow, requestThrow } from "@/gql/client";
 import { useBlockingWithErrorMessage, withErrorMessage } from "@/util/withErrorMessage";
 import IssueSyncCompartment from "@/components/sync/IssueSyncCompartment.vue";
 import IssueSyncNotifications from "@/components/sync/IssueSyncNotifications.vue";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const getIssueQuery = graphql(`
     query getIssue($id: ID!) {
@@ -777,7 +778,7 @@ const removeIssueFromTrackableMutation = graphql(`
 
 const route = useRoute();
 const store = useAppStore();
-const issueId = computed(() => route.params.issue as string);
+const issueId = useRouteParam("issue");
 const selectedItem = computed(() => route.query.item as string | undefined);
 
 /**

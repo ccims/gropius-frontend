@@ -23,6 +23,7 @@ import BaseLayoutWithError from "@/components/BaseLayoutWithError.vue";
 import { graphql } from "@/gql";
 import { queryNodeThrow } from "@/gql/client";
 import { withErrorMessage } from "@/util/withErrorMessage";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const getComponentQuery = graphql(`
     query getComponent($id: ID!) {
@@ -67,13 +68,11 @@ const getNamedNodeQuery = graphql(`
 `);
 
 const route = useRoute();
-const componentId = computed(() => route.params.trackable as string);
-const componentVersionId = computed(() => route.params.version as string | undefined);
-const interfaceSpecificationId = computed(() => route.params.interfaceSpecification as string | undefined);
-const interfaceSpecificationVersionId = computed(
-    () => route.params.interfaceSpecificationVersion as string | undefined
-);
-const issueBoardId = computed(() => route.params.board as string | undefined);
+const componentId = useRouteParam("trackable");
+const componentVersionId = useRouteParam<string | undefined>("version");
+const interfaceSpecificationId = useRouteParam<string | undefined>("interfaceSpecification");
+const interfaceSpecificationVersionId = useRouteParam<string | undefined>("interfaceSpecificationVersion");
+const issueBoardId = useRouteParam<string | undefined>("board");
 const eventBus = inject(eventBusKey);
 
 const titleSegmentDependency = ref(0);

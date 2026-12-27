@@ -47,14 +47,14 @@ import {
     type ComponentVersionOrderField,
     type ComponentVersionListItemInfoFragment
 } from "@/gql/graphql";
-import { type RouteLocationRaw, useRoute, useRouter } from "vue-router";
+import { type RouteLocationRaw, useRouter } from "vue-router";
 import ListItem from "@/components/ListItem.vue";
-import { computed } from "vue";
 import CreateComponentVersionDialog from "@/components/dialog/CreateComponentVersionDialog.vue";
 import type { IdObject } from "@/util/types";
 import { ItemManager } from "@/util/itemManager";
 import { queryNode, request } from "@/gql/client";
 import { graphql } from "@/gql";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 type ComponentVersion = ComponentVersionListItemInfoFragment;
 
@@ -82,8 +82,7 @@ const getFilteredComponentVersionListQuery = graphql(`
 `);
 
 const router = useRouter();
-const route = useRoute();
-const trackableId = computed(() => route.params.trackable as string);
+const trackableId = useRouteParam("trackable");
 
 const sortFields: Record<string, ComponentVersionOrderField | ComponentVersionOrderField[]> = {
     Version: "VERSION",

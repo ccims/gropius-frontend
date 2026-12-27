@@ -43,7 +43,7 @@ import {
     type InterfaceSpecificationOrder,
     type InterfaceSpecificationOrderField
 } from "@/gql/graphql";
-import { type RouteLocationRaw, useRoute, useRouter } from "vue-router";
+import { type RouteLocationRaw, useRouter } from "vue-router";
 import ListItem from "@/components/ListItem.vue";
 import CreateInterfaceSpecificationDialog from "@/components/dialog/CreateInterfaceSpecificationDialog.vue";
 import type { IdObject } from "@/util/types";
@@ -53,6 +53,7 @@ import { withErrorMessage } from "@/util/withErrorMessage";
 import { ItemManager } from "@/util/itemManager";
 import { useFilterOption } from "@/util/useFilterOption";
 import FilterDropdown from "@/components/input/FilterDropdown.vue";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 type InterfaceSpecification = InterfaceSpecificationListItemInfoFragment;
 
@@ -113,8 +114,7 @@ const searchInterfaceSpecificationTemplatesQuery = graphql(`
 `);
 
 const router = useRouter();
-const route = useRoute();
-const trackableId = computed(() => route.params.trackable as string);
+const trackableId = useRouteParam("trackable");
 
 const componentTemplateInfo = computedAsync(
     async () => {

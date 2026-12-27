@@ -18,8 +18,8 @@ import DetailCompartment from "@/components/DetailCompartment.vue";
 import ConfirmationDialog from "@/components/dialog/ConfirmationDialog.vue";
 import { request } from "@/gql/client";
 import { graphql } from "@/gql";
-import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const deleteIMSProjectMutation = graphql(`
     mutation deleteIMSProject($id: ID!) {
@@ -31,7 +31,7 @@ const deleteIMSProjectMutation = graphql(`
 
 const route = useRoute();
 const router = useRouter();
-const imsProjectId = computed(() => route.params.project as string);
+const imsProjectId = useRouteParam("project");
 
 async function deleteIMSProject() {
     const res = await request(deleteIMSProjectMutation, { id: imsProjectId.value });

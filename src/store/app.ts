@@ -147,7 +147,9 @@ export const useAppStore = defineStore("app", {
                     if (isRefusal(error)) {
                         this.accessToken = "";
                         this.refreshToken = "";
-                        pushErrorMessage("Could not refresh access token.");
+                        pushErrorMessage(
+                            "You are logged out because the login could not be renewed. Please log in again."
+                        );
                     } else {
                         // without the tokens the user would have to log in, and would lose what is not saved
                         this.nextTokenRefresh = Date.now() + TOKEN_REFRESH_PAUSE_MS;

@@ -55,10 +55,11 @@ import IssueListItem from "@/components/IssueListItem.vue";
 import type { IdObject } from "@/util/types";
 import { computedAsync } from "@vueuse/core";
 import { computed } from "vue";
-import { type RouteLocationRaw, useRoute } from "vue-router";
+import { type RouteLocationRaw } from "vue-router";
 import { graphql } from "@/gql";
 import { queryNodeThrow } from "@/gql/client";
 import { withErrorMessage } from "@/util/withErrorMessage";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const getComponentDetailsQuery = graphql(`
     query getComponentDetails($id: ID!) {
@@ -82,8 +83,7 @@ const getComponentDetailsQuery = graphql(`
     }
 `);
 
-const route = useRoute();
-const componentId = computed(() => route.params.trackable as string);
+const componentId = useRouteParam("trackable");
 
 const component = computedAsync(
     async () => {

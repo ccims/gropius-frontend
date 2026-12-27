@@ -93,6 +93,7 @@ import type { IdObject } from "@/util/types";
 import { onEvent } from "@/util/eventBus";
 import { useCanHover } from "@/util/useCanHover";
 import { useDisplay } from "vuetify";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const getIssueBoardQuery = graphql(`
     query getIssueBoard($id: ID!) {
@@ -179,8 +180,8 @@ const route = useRoute();
 const router = useRouter();
 const trackable = inject(trackableKey);
 
-const trackableId = computed(() => route.params.trackable as string);
-const boardId = computed(() => route.params.board as string);
+const trackableId = useRouteParam("trackable");
+const boardId = useRouteParam("board");
 const canManageBoard = computed(() => trackable?.value?.manageIssueBoards ?? false);
 const canManageIssues = computed(() => trackable?.value?.manageIssues ?? false);
 

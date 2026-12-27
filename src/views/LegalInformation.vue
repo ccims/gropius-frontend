@@ -19,13 +19,11 @@ import NotFound from "@/components/NotFound.vue";
 import { queryNodeThrow } from "@/gql/client";
 import { graphql } from "@/gql";
 import { computedAsync } from "@vueuse/core";
-import { computed, ref } from "vue";
-import { useRoute } from "vue-router";
+import { ref } from "vue";
 import { withErrorMessage } from "@/util/withErrorMessage";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
-const route = useRoute();
-
-const legalInformationId = computed(() => route.params.legalInformation as string);
+const legalInformationId = useRouteParam("legalInformation");
 
 const getLegalInformationQuery = graphql(`
     query getLegalInformation($id: ID!) {

@@ -33,11 +33,11 @@ import TemplatedFieldsDetailCompartment from "@/components/TemplatedFieldsDetail
 import type { UpdateInterfaceSpecificationInput } from "@/gql/graphql";
 import { eventBusKey, trackableKey } from "@/util/keys";
 import { computedAsync } from "@vueuse/core";
-import { computed, inject } from "vue";
-import { useRoute } from "vue-router";
+import { inject } from "vue";
 import { graphql } from "@/gql";
 import { queryNodeThrow, requestThrow } from "@/gql/client";
 import { withErrorMessage } from "@/util/withErrorMessage";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const getInterfaceSpecificationGeneralDetailsQuery = graphql(`
     query getInterfaceSpecificationGeneralDetails($id: ID!) {
@@ -71,9 +71,8 @@ const updateInterfaceSpecificationMutation = graphql(`
     }
 `);
 
-const route = useRoute();
 const eventBus = inject(eventBusKey);
-const interfaceSpecificationId = computed(() => route.params.interfaceSpecification as string);
+const interfaceSpecificationId = useRouteParam("interfaceSpecification");
 
 const component = inject(trackableKey);
 

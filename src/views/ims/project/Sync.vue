@@ -197,6 +197,7 @@ import { pushErrorMessage, useBlockingWithErrorMessage, withErrorMessage } from 
 import { computedAsync } from "@vueuse/core";
 import { computed, ref } from "vue";
 import { useRoute, useRouter, type RouteLocationRaw } from "vue-router";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const getIMSProjectSyncPermissionsQuery = graphql(`
     query getIMSProjectSyncPermissions($id: ID!) {
@@ -215,7 +216,7 @@ const getIMSProjectSyncPermissionsQuery = graphql(`
 
 const route = useRoute();
 const router = useRouter();
-const imsProjectId = computed(() => route.params.project as string);
+const imsProjectId = useRouteParam("project");
 
 const tabs = ["status", "mapping", "preview", "actions"];
 /** The tab, kept in the query (`?tab=mapping`) so it can be linked */

@@ -43,6 +43,7 @@ import { issueSortFields } from "@/util/issueSortFields";
 import { ItemManager } from "@/util/itemManager";
 import IssueFilterDropdowns from "@/components/input/IssueFilterDropdowns.vue";
 import { useTemplateRef } from "vue";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const getComponentIssueListQuery = graphql(`
     query getComponentIssueList(
@@ -104,7 +105,7 @@ const issueStateIndices = computed({
         router.replace({ query: { ...route.query, state } });
     }
 });
-const trackableId = computed(() => route.params.trackable as string);
+const trackableId = useRouteParam("trackable");
 
 class IssueItemManager extends ItemManager<Issue, IssueOrderField> {
     protected async fetchItems(

@@ -36,7 +36,7 @@
 import PaginatedList from "@/components/PaginatedList.vue";
 import { queryNode, request, requestThrow } from "@/gql/client";
 import { graphql } from "@/gql";
-import { type RouteLocationRaw, useRoute, useRouter } from "vue-router";
+import { type RouteLocationRaw, useRouter } from "vue-router";
 import ListItem from "@/components/ListItem.vue";
 import type { IdObject } from "@/util/types";
 import {
@@ -50,6 +50,7 @@ import CreateIMSProjectDialog from "@/components/dialog/CreateIMSProjectDialog.v
 import { ItemManager } from "@/util/itemManager";
 import { useFilterOption } from "@/util/useFilterOption";
 import FilterDropdown from "@/components/input/FilterDropdown.vue";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const getIMSProjectListFromTrackableQuery = graphql(`
     query getIMSProjectListFromTrackable(
@@ -93,9 +94,8 @@ const searchIMSTemplatesQuery = graphql(`
 type IMSProject = DefaultImsProjectInfoFragment;
 
 const router = useRouter();
-const route = useRoute();
 
-const trackable = computed(() => route.params.trackable as string);
+const trackable = useRouteParam("trackable");
 
 const sortFields: Record<string, ImsProjectOrderField | ImsProjectOrderField[]> = {
     Name: "NAME",

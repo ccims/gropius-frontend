@@ -41,11 +41,11 @@ import TemplatedFieldsDetailCompartment from "@/components/TemplatedFieldsDetail
 import type { UpdateComponentInput } from "@/gql/graphql";
 import { eventBusKey } from "@/util/keys";
 import { computedAsync } from "@vueuse/core";
-import { computed, inject } from "vue";
-import { useRoute } from "vue-router";
+import { inject } from "vue";
 import { graphql } from "@/gql";
 import { queryNodeThrow, requestThrow } from "@/gql/client";
 import { withErrorMessage } from "@/util/withErrorMessage";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const getComponentGeneralDetailsQuery = graphql(`
     query getComponentGeneralDetails($id: ID!) {
@@ -81,9 +81,8 @@ const updateComponentMutation = graphql(`
     }
 `);
 
-const route = useRoute();
 const eventBus = inject(eventBusKey);
-const componentId = computed(() => route.params.trackable as string);
+const componentId = useRouteParam("trackable");
 
 const component = computedAsync(
     async () => {
