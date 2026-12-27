@@ -9,6 +9,13 @@ export const MAX_RULES = 200;
 export const MAX_SCHEMAS = 100;
 /** How many `and`, `or` and `not` may be nested in each other */
 export const MAX_FILTER_DEPTH = 10;
+/**
+ * How many parts the filters of all rules may have together, as each of them is work for the browser of everybody who
+ * uses the rules: each filter object, each condition on a field, and each entry of a list in them
+ */
+export const MAX_FILTER_PARTS = 2000;
+/** Length of a text with wildcards */
+export const MAX_PATTERN_LENGTH = 200;
 /** How deep objects and arrays may be nested at all */
 export const MAX_NESTING = 64;
 
@@ -64,6 +71,7 @@ export function parsePropagationConfig(document: unknown): PropagationConfig | u
 
 class Validator {
     readonly problems: ConfigProblem[] = [];
+    private filterParts = 0;
 
     validate(root: unknown) {
         if (isNestedTooDeep(root)) {
@@ -103,6 +111,13 @@ class Validator {
         this.problems.push({ path, message });
     }
 
+    private countFilterPart(path: string) {
+        this.filterParts++;
+        if (this.filterParts == MAX_FILTER_PARTS + 1) {
+            this.fail(path, `more than ${MAX_FILTER_PARTS} filter parts in the document`);
+        }
+    }
+
     private object(value: unknown, path: string, message = "must be an object"): value is JsonObject {
         if (!isObject(value)) {
             this.fail(path, message);
@@ -139,6 +154,14 @@ class Validator {
         });
     }
 
+    private pattern(value: JsonObject, path: string, key: string) {
+        this.string(value, path, key);
+        const pattern = Object.hasOwn(value, key) ? value[key] : undefined;
+        if (typeof pattern == "string" && pattern.length > MAX_PATTERN_LENGTH) {
+            this.fail(at(path, key), `longer than ${MAX_PATTERN_LENGTH} characters`);
+        }
+    }
+
     private oneOf(value: JsonObject, path: string, key: string, allowed: string[]) {
         this.with(value, path, key, (entry, entryPath) => {
             if (typeof entry != "string" || !allowed.includes(entry)) {
@@ -159,11 +182,13 @@ class Validator {
         return entries;
     }
 
-    private strings(value: JsonObject, path: string, key: string) {
+    private strings(value: JsonObject, path: string, key: string, check: (path: string) => void = () => {}) {
         this.array(value, path, key).forEach((entry, index) => {
+            const entryPath = at(at(path, key), index);
             if (typeof entry != "string") {
-                this.fail(at(at(path, key), index), "must be a string");
+                this.fail(entryPath, "must be a string");
             }
+            check(entryPath);
         });
     }
 
@@ -242,7 +267,7 @@ class Validator {
             directions = ["component-interface", "interface-component", "both"];
         } else if (rule.kind == "interface-interface") {
             this.keys(rule, path, [...required, "filterIncoming", "filterOutgoing"], ["filterDependencyName"]);
-            this.string(rule, path, "filterDependencyName");
+            this.pattern(rule, path, "filterDependencyName");
             this.filterOf(rule, path, "filterIncoming", NODE_FILTER);
             this.filterOf(rule, path, "filterOutgoing", NODE_FILTER);
         } else {
@@ -267,6 +292,7 @@ class Validator {
         if (!this.object(filter, path)) {
             return;
         }
+        this.countFilterPart(path);
         const combination = ["and", "or", "not"].find((key) => Object.hasOwn(filter, key));
         if (combination == undefined) {
             this.condition(filter, path, keys, depth);
@@ -284,6 +310,7 @@ class Validator {
     }
 
     private fieldCondition(condition: JsonObject, path: string) {
+        this.countFilterPart(path);
         this.keys(condition, path, ["op"], ["value"]);
         this.oneOf(condition, path, "op", OPERATORS);
         const { op, value } = condition;
@@ -297,8 +324,8 @@ class Validator {
             }
         } else if (!Object.hasOwn(condition, "value")) {
             this.fail(valuePath, "is missing");
-        } else if (op == "in" && !Array.isArray(value)) {
-            this.fail(valuePath, "must be an array");
+        } else if (op == "in") {
+            this.array(condition, path, "value").forEach((_, index) => this.countFilterPart(at(valuePath, index)));
         } else if (["less", "greater"].includes(op) && typeof value != "number" && typeof value != "string") {
             this.fail(valuePath, "must be a number or a string");
         }
@@ -307,10 +334,10 @@ class Validator {
     private condition(filter: JsonObject, path: string, keys: string[], depth: number) {
         this.keys(filter, path, [], keys);
         for (const key of ["template", "type", "state", "characteristics"].filter((entry) => keys.includes(entry))) {
-            this.strings(filter, path, key);
+            this.strings(filter, path, key, (entryPath) => this.countFilterPart(entryPath));
         }
         if (keys.includes("name")) {
-            this.string(filter, path, "name");
+            this.pattern(filter, path, "name");
         }
         if (keys.includes("kind")) {
             this.oneOf(filter, path, "kind", ["component", "interface"]);

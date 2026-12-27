@@ -8,7 +8,8 @@ import type {
 } from "@/gql/graphql";
 import { syncErrorMessage } from "@/util/sync/syncApi";
 import type { PropagationConfig } from "./config";
-import type { CreationApi, IssueDraft, RelatedIssue } from "./creation";
+import type { CreationApi, IssueDraft } from "./creation";
+import type { ExistingIssue, MatchingApi, ProposalToMatch } from "./matching";
 
 /** The clocks of the server and of the user can differ */
 const CLOCK_TOLERANCE = 10 * 60 * 1000;
@@ -155,6 +156,38 @@ const findPropagatedIssuesQuery = graphql(`
     }
 `);
 
+const findIssuesLikeProposalsQuery = graphql(`
+    query findIssuesLikeProposals($components: [ID!]!, $titles: [String!]!, $templates: [ID!]!, $types: [ID!]!) {
+        components(filter: { id: { in: $components } }) {
+            nodes {
+                id
+                issues(
+                    filter: {
+                        title: { in: $titles }
+                        template: { id: { in: $templates } }
+                        type: { id: { in: $types } }
+                    }
+                ) {
+                    nodes {
+                        ...PropagationRelatedIssue
+                    }
+                }
+            }
+        }
+    }
+`);
+
+const getPropagationConfigQuery = graphql(`
+    query getPropagationConfig($project: ID!) {
+        node(id: $project) {
+            __typename
+            ... on Project {
+                propagationConfig
+            }
+        }
+    }
+`);
+
 const updatePropagationConfigMutation = graphql(`
     mutation updatePropagationConfig($input: UpdateProjectInput!) {
         updateProject(input: $input) {
@@ -179,38 +212,50 @@ export async function loadIssueTemplates(ids: string[]): Promise<PropagationIssu
     return res.issueTemplates.nodes;
 }
 
+function mapExistingIssue(issue: PropagationRelatedIssueFragment): ExistingIssue {
+    return {
+        id: issue.id,
+        title: issue.title,
+        template: issue.template.id,
+        type: issue.type.id,
+        componentIds: issue.trackables.nodes.map(({ id }) => id),
+        affected: issue.affects.nodes.map(({ id }) => id),
+        relations: []
+    };
+}
+
 /** The issues that are related to the issue, in any direction */
-export async function loadRelatedIssues(issue: string): Promise<RelatedIssue[]> {
+async function loadRelatedIssues(issue: string): Promise<ExistingIssue[]> {
     const node = await queryNodeThrow(getPropagationRelatedIssuesQuery, "Issue", { issue });
+    // the direction is seen from the related issue
     const map = (
         related: PropagationRelatedIssueFragment | null | undefined,
-        type: string | null,
+        type: string | undefined,
         direction: "incoming" | "outgoing"
-    ): RelatedIssue[] =>
+    ): ExistingIssue[] =>
         related == undefined
             ? []
-            : [
-                  {
-                      id: related.id,
-                      title: related.title,
-                      template: related.template.id,
-                      type: related.type.id,
-                      componentIds: related.trackables.nodes.map(({ id }) => id),
-                      affected: related.affects.nodes.map(({ id }) => id),
-                      relatedTo: issue,
-                      relation: { type, direction }
-                  }
-              ];
+            : [{ ...mapExistingIssue(related), relations: [{ source: issue, type: type ?? null, direction }] }];
     return [
-        // the direction is seen from the related issue
-        ...node.incomingRelations.nodes.flatMap((relation) =>
-            map(relation.issue, relation.type?.id ?? null, "outgoing")
-        ),
-        ...node.outgoingRelations.nodes.flatMap((relation) =>
-            map(relation.relatedIssue, relation.type?.id ?? null, "incoming")
-        )
+        ...node.incomingRelations.nodes.flatMap((relation) => map(relation.issue, relation.type?.id, "outgoing")),
+        ...node.outgoingRelations.nodes.flatMap((relation) => map(relation.relatedIssue, relation.type?.id, "incoming"))
     ];
 }
+
+export const matchingApi: MatchingApi = {
+    loadRelatedIssues,
+    async findIssuesLike(proposals: ProposalToMatch[]) {
+        const all = (value: (proposal: ProposalToMatch) => string) => [...new Set(proposals.map(value))];
+        const res = await requestThrow(findIssuesLikeProposalsQuery, {
+            components: all(({ componentId }) => componentId),
+            titles: all(({ title }) => title),
+            templates: all(({ template }) => template),
+            types: all(({ type }) => type)
+        });
+        const issues = res.components.nodes.flatMap((component) => component.issues.nodes);
+        return [...new Map(issues.map((issue) => [issue.id, mapExistingIssue(issue)])).values()];
+    }
+};
 
 /** Names of everything rules can refer to, by id */
 export interface PropagationNames {
@@ -240,6 +285,11 @@ export async function loadPropagationNames(ids: string[]): Promise<PropagationNa
         names.set(id, name);
     }
     return { names, issueTemplates: new Map(issueTemplates.map((template) => [template.id, template])) };
+}
+
+/** The stored rules, null if there are none. They can be invalid. */
+export async function loadPropagationConfig(project: string): Promise<unknown> {
+    return (await queryNodeThrow(getPropagationConfigQuery, "Project", { project })).propagationConfig ?? null;
 }
 
 /** @param config null removes the rules */
@@ -282,8 +332,23 @@ export const creationApi: CreationApi = {
     async hasRelation(from, to, type) {
         const related = await loadRelatedIssues(from);
         return related.some(
-            (issue) => issue.id == to && issue.relation.direction == "incoming" && issue.relation.type == (type ?? null)
+            ({ id, relations: [relation] }) =>
+                id == to && relation.direction == "incoming" && relation.type == (type ?? null)
         );
     },
     describeError: syncErrorMessage
 };
+
+/** Everything the propagation of an issue needs */
+export const propagationApi = {
+    loadPropagationProject,
+    loadSourceIssue,
+    loadIssueTemplates,
+    loadPropagationNames,
+    loadPropagationConfig,
+    savePropagationConfig,
+    matching: matchingApi,
+    creation: creationApi
+};
+
+export type PropagationApi = typeof propagationApi;

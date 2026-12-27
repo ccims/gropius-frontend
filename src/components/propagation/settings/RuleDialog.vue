@@ -52,6 +52,7 @@ import {
     INTER_DIRECTIONS,
     type Names
 } from "@/util/propagation/describe";
+import { cloneJson } from "@/util/sync/syncMapping";
 import { type PropType, computed, ref, watch } from "vue";
 import FilterInput from "./FilterInput.vue";
 import SettingsDialog from "./SettingsDialog.vue";
@@ -99,7 +100,7 @@ const value = ref<InterComponentRule | IntraComponentRule>();
 
 watch(model, (open) => {
     if (open) {
-        value.value = JSON.parse(JSON.stringify(props.rule));
+        value.value = cloneJson(props.rule);
     }
 });
 

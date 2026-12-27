@@ -114,7 +114,7 @@ export interface PropagationResult {
     relations: string[];
     /** Nodes the source issues reach in addition to those they started from, by id of the issue */
     sourceNodes: Record<string, string[]>;
-    /** There would be more proposals than allowed */
+    /** There would be more proposals, or more work, than allowed: the result is only a part */
     truncated: boolean;
     /** Parts of the rules that cannot be used */
     problems: string[];
