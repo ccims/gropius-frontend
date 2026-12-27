@@ -68,10 +68,11 @@
                         :rules="[(entries: string[]) => checkCharacteristics(entries, Infinity)]"
                         label="Characteristics"
                         hint="Chosen by the user when an issue is propagated, or given by other rules. Any of them is enough."
+                        persistent-hint
                         multiple
                         chips
                         closable-chips
-                        class="mb-2"
+                        class="mb-4"
                         @update:model-value="set('characteristics', $event)"
                     />
                 </template>

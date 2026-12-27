@@ -65,6 +65,7 @@
                         label="Value"
                         hide-details="auto"
                         hint='A text, a number, true, false, or JSON. "5" in quotes is a text.'
+                        persistent-hint
                         :rules="[(text: string) => checkValue(text)]"
                         class="field"
                     />

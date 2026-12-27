@@ -10,6 +10,7 @@
                 hide-details="auto"
                 class="field"
                 :hint="VALUE_HINTS[row.op]"
+                persistent-hint
                 :rules="[(value: string) => checkValue(value), (value: string) => checkOperand(row.op, value)]"
             />
             <IconButton class="mt-1 flex-0-0" aria-label="Remove the condition" @click="rows.splice(index, 1)">
