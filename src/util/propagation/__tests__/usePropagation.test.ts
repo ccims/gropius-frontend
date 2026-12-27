@@ -83,6 +83,7 @@ const asksBeforeUnload = () => !page.dispatchEvent(new Event("beforeunload", { c
 class FakeServer {
     projects: Record<string, unknown> = { project: projectWith(rules()) };
     issues: ExistingIssue[] = [];
+    deleted = 0;
     log: string[] = [];
     /** Called before a step has an effect */
     before: (step: string) => unknown = () => undefined;
@@ -96,6 +97,12 @@ class FakeServer {
     private async step(name: string) {
         await this.before(name);
         this.log.push(name);
+    }
+
+    delete(id: string) {
+        this.issues = this.issues.filter((issue) => issue.id != id);
+        this.issues.forEach((issue) => (issue.relations = issue.relations.filter(({ source }) => source != id)));
+        this.deleted++;
     }
 
     private issue(id: string): ExistingIssue {
@@ -121,6 +128,10 @@ class FakeServer {
         loadIssueTemplates: async (ids: string[]) => {
             await this.before(`templates ${ids.join()}`);
             return ids.map((id) => template(id, ["other"]));
+        },
+        findDeletedIssues: async (issues: { id: string }[]) => {
+            await this.before("deleted");
+            return issues.map(({ id }) => id).filter((id) => this.issue(id) == undefined);
         },
         loadPropagationNames: async (ids: string[]) => {
             await this.before(`names of ${ids.join()}`);
@@ -151,7 +162,7 @@ class FakeServer {
             createIssue: async (draft: IssueDraft) => {
                 await this.step(`create ${draft.title} on ${draft.componentId}`);
                 const { title, type, componentId } = draft;
-                const id = `new-${this.issues.length + 1}`;
+                const id = `new-${this.issues.length + this.deleted + 1}`;
                 this.issues.push({
                     id,
                     title,
@@ -720,4 +731,51 @@ test("after a lost answer the user is not asked about the own issue", async () =
     await propagation.create([view(0).id]);
     assert.deepEqual(statuses(), ["created", "open"]);
     assert.equal(server.issues.length, 1);
+});
+
+test("the proposal of a deleted issue can be created again, with its relations", async () => {
+    const server = new FakeServer();
+    const first = propagationOn(server);
+    await first.show();
+    await first.createAll();
+    assert.deepEqual(first.statuses(), ["created", "created"]);
+    first.leavePage();
+    server.delete("new-1");
+    const { statuses, view, show, createAll } = propagationOn(server);
+    await show();
+    assert.deepEqual(statuses(), ["open", "created"]);
+    assert.ok(view(0).canPropose);
+    server.log = [];
+    await createAll();
+    assert.deepEqual(statuses(), ["created", "created"]);
+    assert.deepEqual(server.log, [
+        "create Source issue on B-component",
+        "relate new-3 issue follows",
+        "affect new-3 B",
+        "relate new-2 new-3 follows"
+    ]);
+});
+
+test("the choice of a deleted issue is taken back", async () => {
+    const server = new FakeServer();
+    server.issues.push(existingOnB({ title: "Something else" }));
+    const { propagation, statuses, view, show } = propagationOn(server);
+    await show();
+    await propagation.chooseIssue(view(0).id, view(0).matches[0]);
+    await settle();
+    assert.deepEqual(statuses(), ["existing", "open"]);
+    server.delete("before");
+    await show();
+    assert.deepEqual(statuses(), ["open", "open"]);
+});
+
+test("a created issue is kept if it could not be checked whether it was deleted", async ({ mock }) => {
+    mock.method(console, "error", () => {});
+    const server = new FakeServer();
+    const { statuses, show, createAll } = propagationOn(server);
+    await show();
+    await createAll();
+    server.before = (step) => step == "deleted" && refuse();
+    await show();
+    assert.deepEqual(statuses(), ["created", "created"]);
 });

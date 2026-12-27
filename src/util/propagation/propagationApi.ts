@@ -6,6 +6,7 @@ import type {
     PropagationRelatedIssueFragment,
     PropagationSourceIssueFragment
 } from "@/gql/graphql";
+import { mapLimited } from "@/util/mapLimited";
 import { requestErrorMessage } from "@/util/requestError";
 import type { PropagationConfig } from "./config";
 import type { CreationApi, IssueDraft } from "./creation";
@@ -177,6 +178,29 @@ const findIssuesLikeProposalsQuery = graphql(`
     }
 `);
 
+const findKnownIssuesQuery = graphql(`
+    query findKnownIssues($components: [ID!]!, $issues: [ID!]!) {
+        components(filter: { id: { in: $components } }) {
+            nodes {
+                id
+                issues(filter: { id: { in: $issues } }) {
+                    nodes {
+                        id
+                    }
+                }
+            }
+        }
+    }
+`);
+
+const findKnownIssueQuery = graphql(`
+    query findKnownIssue($issue: ID!) {
+        node(id: $issue) {
+            id
+        }
+    }
+`);
+
 const getPropagationConfigQuery = graphql(`
     query getPropagationConfig($project: ID!) {
         node(id: $project) {
@@ -224,9 +248,12 @@ function mapExistingIssue(issue: PropagationRelatedIssueFragment): ExistingIssue
     };
 }
 
-/** The issues that are related to the issue, in any direction */
+/** The issues that are related to the issue, in any direction. None if the issue does not exist (any more). */
 async function loadRelatedIssues(issue: string): Promise<ExistingIssue[]> {
-    const node = await queryNodeThrow(getPropagationRelatedIssuesQuery, "Issue", { issue });
+    const { node } = await requestThrow(getPropagationRelatedIssuesQuery, { issue });
+    if (node?.__typename != "Issue") {
+        return [];
+    }
     // the direction is seen from the related issue
     const map = (
         related: PropagationRelatedIssueFragment | null | undefined,
@@ -240,6 +267,36 @@ async function loadRelatedIssues(issue: string): Promise<ExistingIssue[]> {
         ...node.incomingRelations.nodes.flatMap((relation) => map(relation.issue, relation.type?.id, "outgoing")),
         ...node.outgoingRelations.nodes.flatMap((relation) => map(relation.relatedIssue, relation.type?.id, "incoming"))
     ];
+}
+
+/** An issue that existed, and the components it was on */
+export interface KnownIssue {
+    id: string;
+    componentIds: string[];
+}
+
+/**
+ * Finds out which of the issues were deleted.
+ *
+ * The server does not say whether an issue does not exist or may not be read. But whoever can read a component can read
+ * the issues on it, so an issue only counts as deleted if one of its components can still be read. The remaining
+ * mistake: the issue was moved to other components that the user cannot read.
+ *
+ * @returns the ids of the deleted issues
+ */
+async function findDeletedIssues(issues: KnownIssue[]): Promise<string[]> {
+    const res = await requestThrow(findKnownIssuesQuery, {
+        components: [...new Set(issues.flatMap(({ componentIds }) => componentIds))],
+        issues: issues.map(({ id }) => id)
+    });
+    const readable = new Set(res.components.nodes.map(({ id }) => id));
+    const existing = new Set(res.components.nodes.flatMap((component) => component.issues.nodes.map(({ id }) => id)));
+    const missing = issues.filter(
+        ({ id, componentIds }) => !existing.has(id) && componentIds.some((component) => readable.has(component))
+    );
+    // it can also be on another component by now
+    const nodes = await mapLimited(missing, ({ id }) => requestThrow(findKnownIssueQuery, { issue: id }));
+    return missing.filter((_, index) => nodes[index].node == undefined).map(({ id }) => id);
 }
 
 export const matchingApi: MatchingApi = {
@@ -347,6 +404,7 @@ export const propagationApi = {
     loadPropagationProject,
     loadSourceIssue,
     loadIssueTemplates,
+    findDeletedIssues,
     loadPropagationNames,
     loadPropagationConfig,
     savePropagationConfig,

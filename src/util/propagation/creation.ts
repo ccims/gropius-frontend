@@ -99,6 +99,13 @@ export function relationKey({ source, type, direction }: PlannedRelation): strin
     return JSON.stringify([source, type, direction]);
 }
 
+/** Forgets the relations to the issue of a proposal, as they were deleted together with it */
+export function forgetRelationsTo(proposal: string, record: CreationRecord): void {
+    const isOther = (key: string) => JSON.parse(key)[0] != proposal;
+    record.relations = record.relations.filter(isOther);
+    record.requestedRelations = record.requestedRelations.filter(isOther);
+}
+
 export interface OpenSteps {
     issue: boolean;
     affected: string[];

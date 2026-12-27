@@ -7,6 +7,7 @@ import {
     type IssueDraft,
     createDrafts,
     findRequestedIssue,
+    forgetRelationsTo,
     isFinished,
     newRecord
 } from "@/util/propagation/creation";
@@ -35,7 +36,7 @@ import {
 } from "@/util/propagation/matching";
 import type { PropagationResult, ProposedIssue, SourceIssue } from "@/util/propagation/model";
 import { dependentsPreset } from "@/util/propagation/presets";
-import { type PropagationApi, propagationApi } from "@/util/propagation/propagationApi";
+import { type KnownIssue, type PropagationApi, propagationApi } from "@/util/propagation/propagationApi";
 import { parsePropagationConfig } from "@/util/propagation/validate";
 import { onLogout } from "@/util/onLogout";
 import { requestErrorMessage } from "@/util/requestError";
@@ -452,9 +453,10 @@ export function usePropagation(
         loading.value = true;
         loadError.value = undefined;
         try {
-            const [loadedProject, issue] = await Promise.all([
+            const [loadedProject, issue, deleted] = await Promise.all([
                 api.loadPropagationProject(current.project),
-                api.loadSourceIssue(current.issue)
+                api.loadSourceIssue(current.issue),
+                findDeletedIssues(current)
             ]);
             const templateIds = new Set(templatesOf(current));
             templateIds.delete(issue.template.id);
@@ -465,6 +467,7 @@ export function usePropagation(
             if (!isCurrent()) {
                 return;
             }
+            forgetIssues(current, deleted);
             knownIssues.clear();
             current.loads++;
             data.value = mapProject(loadedProject);
@@ -479,6 +482,40 @@ export function usePropagation(
         } finally {
             if (isCurrent()) {
                 loading.value = false;
+            }
+        }
+    }
+
+    /** Which of the issues that were created or chosen here do not exist any more */
+    async function findDeletedIssues({ proposals }: SourceState): Promise<Set<string>> {
+        const issues = Object.values(proposals).flatMap<KnownIssue>(({ choice, record }) => {
+            if (record?.issueId != undefined) {
+                return [{ id: record.issueId, componentIds: [record.createdAs!.componentId] }];
+            }
+            return choice != undefined && "use" in choice ? [choice.use] : [];
+        });
+        try {
+            return new Set(issues.length > 0 ? await api.findDeletedIssues(issues) : []);
+        } catch (error) {
+            // not known, so they count as existing
+            console.error(error);
+            return new Set();
+        }
+    }
+
+    /** The proposals of the issues can be created again */
+    function forgetIssues(current: SourceState, issues: Set<string>): void {
+        for (const [id, { choice, record }] of Object.entries(current.proposals)) {
+            const isChosen = choice != undefined && "use" in choice && issues.has(choice.use.id);
+            const isRecorded = record?.issueId != undefined && issues.has(record.issueId);
+            if (!isChosen && !isRecorded) {
+                continue;
+            }
+            change(id, { choice: isChosen ? undefined : choice, record: isRecorded ? undefined : record }, current);
+            for (const other of Object.values(current.proposals)) {
+                if (other.record != undefined) {
+                    forgetRelationsTo(id, other.record);
+                }
             }
         }
     }
