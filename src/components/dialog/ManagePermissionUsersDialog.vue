@@ -206,8 +206,18 @@ const itemManager: ItemManager<DefaultUserInfoFragment, GropiusUserOrderField> =
 </script>
 <style scoped lang="scss">
 @use "@/styles/settings.scss";
+@use "@/styles/breakpoints";
+
 .manage-permission-users-dialog {
     width: min(750px, calc(100vw - 3 * settings.$side-bar-width));
     max-height: 75vh;
+
+    /* the dialog scrolls as a whole there, with the on-screen keyboard no height would be left for the list alone */
+    @media #{breakpoints.$phone} {
+        :deep(.paginated-list) {
+            flex-shrink: 0;
+            min-height: max-content;
+        }
+    }
 }
 </style>

@@ -72,6 +72,11 @@ onMounted(() => {
             min-width: 44px;
             min-height: 44px;
         }
+
+        // the editor has 15px, smaller fonts than 16px make iOS zoom in
+        .monaco-editor .inputarea {
+            font-size: 16px !important;
+        }
     }
 }
 

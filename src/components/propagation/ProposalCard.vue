@@ -48,7 +48,7 @@
                 <li v-if="affected != ''">Affects {{ affected }}.</li>
             </ul>
         </v-expand-transition>
-        <div class="d-flex flex-wrap align-center mt-1 ml-n2">
+        <div class="d-flex flex-wrap align-center justify-end mt-1 ml-n2">
             <DefaultButton variant="text" color="" size="small" @click="showReasons = !showReasons">
                 {{ showReasons ? "Hide reasons" : "Why?" }}
             </DefaultButton>
