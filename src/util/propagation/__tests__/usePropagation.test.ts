@@ -488,13 +488,13 @@ test("point 5: only characteristics that a rule asks for can be chosen", async (
     assert.deepEqual(propagation.source.value!.characteristics, ["asked"]);
 });
 
-/** Lets the creations of issues wait until the function that is returned is called, once for each */
+/** Lets the creations of issues wait until the function that is returned is called, at least once for each */
 function holdCreations(server: FakeServer): () => Promise<unknown> {
     const waiting: (() => void)[] = [];
     server.before = (step) =>
         step.startsWith("create") ? new Promise<void>((resolve) => waiting.push(resolve)) : undefined;
     return () => {
-        waiting.shift()!();
+        waiting.shift()?.();
         return settle();
     };
 }
@@ -552,7 +552,7 @@ test("switching the project while creating: nothing is created twice", async () 
     await settle();
     await show();
     // the same issue, but another project
-    assert.equal(propagation.creating.value, false);
+    assert.equal(propagation.creating.value, true);
     assert.deepEqual(statuses(), ["open", "open"]);
     await next();
     project.value = "project";
@@ -565,6 +565,29 @@ test("switching the project while creating: nothing is created twice", async () 
     assert.deepEqual(statuses(), ["created", "created"]);
     assert.equal(server.issues.length, 2);
     assert.equal(created(), 1);
+});
+
+test("the same issue in another project: waits for the creation, and finds what it created", async () => {
+    const server = new FakeServer();
+    server.projects.other = projectWith(rules());
+    const { project, propagation, statuses, show, createAll } = propagationOn(server);
+    await show();
+    const next = holdCreations(server);
+    const creation = createAll();
+    await settle();
+    project.value = "other";
+    await settle();
+    await show();
+    const second = createAll();
+    await settle();
+    // more often than needed, for the case that both create something
+    for (let i = 0; i < 4; i++) {
+        await next();
+    }
+    await Promise.all([creation, second]);
+    assert.equal(server.issues.length, 2);
+    assert.equal(propagation.creating.value, false);
+    assert.deepEqual(statuses(), ["existing", "existing"]);
 });
 
 test("on return the templates of what the user did are loaded again", async () => {

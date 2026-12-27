@@ -43,7 +43,7 @@ import { requestErrorMessage } from "@/util/requestError";
 import { withUnloadWarning } from "@/util/unloadWarning";
 import { withErrorMessage } from "@/util/withErrorMessage";
 import type { Graph, Highlight } from "@gropius/graph-editor";
-import { type Ref, computed, onScopeDispose, reactive, ref, shallowRef, watch } from "vue";
+import { type Ref, computed, onScopeDispose, reactive, ref, shallowReactive, shallowRef, watch } from "vue";
 
 /**
  * - `open`: can be created
@@ -111,7 +111,7 @@ interface SourceState {
     matches: Matches;
     matchingFailed: boolean;
     creating: boolean;
-    /** Counts how often everything was loaded, as the existing issues are looked up again after that */
+    /** Counts the reasons to look up the existing issues again, e.g. that everything was loaded */
     loads: number;
 }
 
@@ -134,11 +134,16 @@ function newSourceState(project: string, issue: string, node: string): SourceSta
  * By project and issue. Not a part of the page: a creation goes on when the user leaves it, and what was created is
  * known when the user comes back, so nothing is created twice.
  */
-const states = new Map<string, SourceState>();
+const states = shallowReactive(new Map<string, SourceState>());
 onLogout(() => states.clear());
 
-/** Called with the project after something was created there, as the page may be another one than at the start */
-const creationListeners = new Set<(project: string) => void>();
+/** Also in another project: the issue can lead to the same components there, so everything would be created twice */
+function isCreating(current: SourceState): boolean {
+    return current.creating || [...states.values()].some(({ issue, creating }) => creating && issue == current.issue);
+}
+
+/** Called after something was created for an issue in a project, as the page may be another one than at the start */
+const creationListeners = new Set<(project: string, issue: string) => void>();
 
 /**
  * The propagation of an issue through the architecture graph of a project: what is propagated, what it leads to, and
@@ -708,12 +713,12 @@ export function usePropagation(
     }
 
     /**
-     * Creates the proposals, or what is still missing of them. Does nothing if it is already running.
+     * Creates the proposals, or what is still missing of them. Does nothing if it is already running for the issue.
      * As soon as the existing issues are looked up it does not need the page any more, so the user can leave it.
      */
     async function create(ids: string[]): Promise<void> {
         const current = state.value;
-        if (current == undefined || current.creating) {
+        if (current == undefined || isCreating(current)) {
             return;
         }
         current.creating = true;
@@ -761,14 +766,18 @@ export function usePropagation(
         } finally {
             current.creating = false;
             if (started) {
-                creationListeners.forEach((listener) => listener(current.project));
+                creationListeners.forEach((listener) => listener(current.project, current.issue));
             }
         }
     }
 
-    const creationListener = (changed: string) => {
+    const creationListener = (changed: string, issue: string) => {
         if (changed == project.value) {
             onCreated?.();
+        } else if (state.value?.issue == issue) {
+            // what was created there can be what is proposed here
+            knownIssues.clear();
+            state.value.loads++;
         }
     };
     creationListeners.add(creationListener);
@@ -796,7 +805,7 @@ export function usePropagation(
         highlightedNodes,
         matchingFailed: computed(() => state.value?.matchingFailed ?? false),
         matching,
-        creating: computed(() => state.value?.creating ?? false),
+        creating: computed(() => state.value != undefined && isCreating(state.value)),
         show,
         close,
         load,
