@@ -86,6 +86,7 @@ const props = defineProps({
 .horizontal {
     /* centered as long as everything fits */
     justify-content: safe center;
+    gap: 8px;
 }
 
 .horizontal-item {

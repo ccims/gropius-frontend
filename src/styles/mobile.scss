@@ -37,8 +37,9 @@ $touch-target: 44px;
         }
     }
 
-    // smaller fonts make iOS zoom in as soon as the editor has the focus
-    .md-editor .cm-editor {
+    // Smaller fonts make iOS zoom in as soon as the editor has the focus. The class is there twice as the editor has a
+    // rule for it itself
+    .md-editor.md-editor .cm-editor {
         font-size: 16px;
     }
 }
@@ -47,6 +48,11 @@ $touch-target: 44px;
 @media (hover: none) {
     .show-on-hover {
         opacity: 1 !important;
+    }
+
+    // holding one of these opens its tooltip (see util/touchTooltips.ts), and not also the preview of its link
+    [aria-describedby^="v-tooltip"] {
+        -webkit-touch-callout: none;
     }
 }
 

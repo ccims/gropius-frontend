@@ -8,7 +8,7 @@
     >
         <div
             class="column-header d-flex align-center pl-4 pr-2 py-2 flex-0-0"
-            :draggable="canManage && !temporary"
+            :draggable="canManage && !temporary && canHover"
             @dragstart="$emit('column-drag-start', $event.dataTransfer)"
             @dragend="$emit('column-drag-end')"
         >
@@ -54,7 +54,7 @@
                 <div class="card-container">
                     <IssueBoardCard
                         :issue="item.issue"
-                        :draggable="canMoveItems"
+                        :draggable="canMoveItems && canHover"
                         :dragging="draggedItemId == item.id"
                         :can-remove="canMoveItems"
                         :moves="cardMoves(index)"
@@ -90,6 +90,7 @@ import { computed, ref, useTemplateRef, type PropType } from "vue";
 import IssueBoardCard from "./IssueBoardCard.vue";
 import ConfirmationDialog from "../dialog/ConfirmationDialog.vue";
 import type { BoardCardMoves, BoardDragState } from "./boardDrag";
+import { useCanHover } from "@/util/useCanHover";
 
 const props = defineProps({
     name: {
@@ -159,6 +160,9 @@ const emit = defineEmits<{
     (event: "move-card-to", item: IssueBoardItemInfoFragment, columnId: string): void;
     (event: "move-column", offset: number): void;
 }>();
+
+/** Touch screens have the menus instead, there a long press would start to drag */
+const canHover = useCanHover();
 
 const columnIndex = computed(() => props.moveTargets?.findIndex((column) => column.id == props.columnId) ?? -1);
 

@@ -21,7 +21,7 @@ export function enableTouchTooltips() {
 
     const cancel = () => window.clearTimeout(timer);
     const listen = <K extends keyof DocumentEventMap>(type: K, listener: (event: DocumentEventMap[K]) => void) =>
-        document.addEventListener(type, listener, { capture: true, passive: type != "click" });
+        document.addEventListener(type, listener, { capture: true, passive: type != "click" && type != "contextmenu" });
 
     listen("pointerdown", (event) => {
         cancel();
@@ -47,6 +47,12 @@ export function enableTouchTooltips() {
             !suppressClick
         ) {
             cancel();
+        }
+    });
+    listen("contextmenu", (event) => {
+        // Android opens the menu of a link at the same time, and then cancels the touch
+        if (touch && (event.target as Element | null)?.closest?.(ACTIVATOR)) {
+            event.preventDefault();
         }
     });
     listen("pointerup", cancel);
