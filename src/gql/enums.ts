@@ -158,21 +158,45 @@ export const AssignmentTypeOrderField = {
 } as const;
 
 export type AssignmentTypeOrderField = (typeof AssignmentTypeOrderField)[keyof typeof AssignmentTypeOrderField];
+/** Fields a list of Attachment can be sorted by */
+export const AttachmentOrderField = {
+    /** Order by createdAt */
+    CreatedAt: "CREATED_AT",
+    /** Order by id */
+    Id: "ID",
+    /** Order by name */
+    Name: "NAME"
+} as const;
+
+export type AttachmentOrderField = (typeof AttachmentOrderField)[keyof typeof AttachmentOrderField];
+/** Why the content of an Attachment is missing, or was not taken by an IMS */
 export const AttachmentReason = {
+    /** The file does not exist (any more) */
     NotFound: "NOT_FOUND",
+    /** The sync account may not read or upload the file */
     NoAccess: "NO_ACCESS",
+    /** A limit on the number or total size of files was reached */
     Quota: "QUOTA",
+    /** Larger than allowed */
     TooLarge: "TOO_LARGE",
+    /** The type of the content is not allowed */
     TypeNotAllowed: "TYPE_NOT_ALLOWED",
+    /** Temporary failure, tried again later */
     Unavailable: "UNAVAILABLE",
+    /** The IMS has no way to do it */
     Unsupported: "UNSUPPORTED"
 } as const;
 
 export type AttachmentReason = (typeof AttachmentReason)[keyof typeof AttachmentReason];
+/** State of the content of an Attachment */
 export const AttachmentState = {
+    /** The content could not be fetched from the IMS, see the reason */
     Missing: "MISSING",
+    /** The content was not stored yet */
     Pending: "PENDING",
+    /** The content was removed because no text referred to it any more */
     Removed: "REMOVED",
+    /** The content can be downloaded */
     Stored: "STORED"
 } as const;
 

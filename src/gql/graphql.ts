@@ -615,6 +615,36 @@ export type AssignmentTypeListFilterInput = {
     none?: AssignmentTypeFilterInput | null | undefined;
 };
 
+/** Filter used to filter Attachment */
+export type AttachmentFilterInput = {
+    /** Connects all subformulas via and */
+    and?: Array<AttachmentFilterInput> | null | undefined;
+    /** Filter by createdAt */
+    createdAt?: DateTimeFilterInput | null | undefined;
+    /** Filters for nodes where the related node match this filter */
+    createdBy?: GropiusUserFilterInput | null | undefined;
+    /** Filter by id */
+    id?: IdFilterInput | null | undefined;
+    /** Filter by issues */
+    issues?: IssueListFilterInput | null | undefined;
+    /** Filter by name */
+    name?: StringFilterInput | null | undefined;
+    /** Negates the subformula */
+    not?: AttachmentFilterInput | null | undefined;
+    /** Connects all subformulas via or */
+    or?: Array<AttachmentFilterInput> | null | undefined;
+};
+
+/** Used to filter by a connection-based property. Fields are joined by AND */
+export type AttachmentListFilterInput = {
+    /** Filters for nodes where all of the related nodes match this filter */
+    all?: AttachmentFilterInput | null | undefined;
+    /** Filters for nodes where any of the related nodes match this filter */
+    any?: AttachmentFilterInput | null | undefined;
+    /** Filters for nodes where none of the related nodes match this filter */
+    none?: AttachmentFilterInput | null | undefined;
+};
+
 /** Filter used to filter AuditedNode */
 export type AuditedNodeFilterInput = {
     /** Connects all subformulas via and */
@@ -1223,7 +1253,6 @@ export type CreateArtefactTemplateInput = {
     /**
      * Additional initial templateFieldSpecifications, should be a JSON schema JSON.
      *         Must be disjoint with templateFieldSpecifications of templates this template extends.
-     *
      */
     templateFieldSpecifications?: Array<JsonFieldInput> | null | undefined;
 };
@@ -1287,7 +1316,6 @@ export type CreateComponentTemplateInput = {
     /**
      * Additional initial templateFieldSpecifications, should be a JSON schema JSON.
      *         Must be disjoint with templateFieldSpecifications of templates this template extends.
-     *
      */
     templateFieldSpecifications?: Array<JsonFieldInput> | null | undefined;
 };
@@ -1405,7 +1433,6 @@ export type CreateInterfaceSpecificationTemplateInput = {
     /**
      * Additional initial templateFieldSpecifications, should be a JSON schema JSON.
      *         Must be disjoint with templateFieldSpecifications of templates this template extends.
-     *
      */
     templateFieldSpecifications?: Array<JsonFieldInput> | null | undefined;
 };
@@ -1497,7 +1524,6 @@ export type CreateIssueTemplateInput = {
     /**
      * Additional initial templateFieldSpecifications, should be a JSON schema JSON.
      *         Must be disjoint with templateFieldSpecifications of templates this template extends.
-     *
      */
     templateFieldSpecifications?: Array<JsonFieldInput> | null | undefined;
 };
@@ -1569,7 +1595,6 @@ export type CreateRelationTemplateInput = {
     /**
      * Additional initial templateFieldSpecifications, should be a JSON schema JSON.
      *         Must be disjoint with templateFieldSpecifications of templates this template extends.
-     *
      */
     templateFieldSpecifications?: Array<JsonFieldInput> | null | undefined;
 };
@@ -2823,6 +2848,8 @@ export type IssueFilterInput = {
     artefacts?: ArtefactListFilterInput | null | undefined;
     /** Filter by assignments */
     assignments?: AssignmentListFilterInput | null | undefined;
+    /** Filter by attachments */
+    attachments?: AttachmentListFilterInput | null | undefined;
     /** Filters for nodes where the related node match this filter */
     body?: BodyFilterInput | null | undefined;
     /** Filter by createdAt */
@@ -4581,7 +4608,6 @@ export type SubTemplateInput = {
     /**
      * Additional initial templateFieldSpecifications, should be a JSON schema JSON.
      *         Must be disjoint with templateFieldSpecifications of templates this template extends.
-     *
      */
     templateFieldSpecifications?: Array<JsonFieldInput> | null | undefined;
 };
@@ -5087,7 +5113,6 @@ export type UpdateComponentInput = {
      * Values for templatedFields of ComponentVersions to update.
      *         Only evaluated if `template` is provided!
      *         Affect all ComponentVersions of the updated Component
-     *
      */
     componentVersionTemplatedFields?: Array<JsonFieldInput> | null | undefined;
     /** The description of the NamedNode */
@@ -5101,7 +5126,6 @@ export type UpdateComponentInput = {
     /**
      * Ids of permissions to remove, must be disjoint with addedPermissions.
      *         There must always be at least one permissions granting ADMIN to some GropiusUser left.
-     *
      */
     removedPermissions?: Array<string> | null | undefined;
     /** The repositoryURL of the named node */
@@ -5111,7 +5135,6 @@ export type UpdateComponentInput = {
      *         Use `templatedFields` to update fields so that they conform with the new specifications.
      *         Use `componentVersionTemplatedFields` to update the `templatedFields` of ALL ComponentVersions
      *         No longer needed fields are automatically removed.
-     *
      */
     template?: string | null | undefined;
     /** Values for templatedFields to update */
@@ -5211,7 +5234,6 @@ export type UpdateImsInput = {
     /**
      * Ids of permissions to remove, must be disjoint with addedPermissions.
      *         There must always be at least one permissions granting ADMIN to some GropiusUser left.
-     *
      */
     removedPermissions?: Array<string> | null | undefined;
     /** Values for templatedFields to update */
@@ -5270,14 +5292,12 @@ export type UpdateInterfaceSpecificationInput = {
      * Values for templatedFields of InterfaceParts to update.
      *         Only evaluated if `template` is provided!
      *         Affect all InterfaceParts of the updated InterfaceSpecification
-     *
      */
     interfacePartTemplatedFields?: Array<JsonFieldInput> | null | undefined;
     /**
      * Values for templatedFields of InterfaceSpecificationVersions to update.
      *         Only evaluated if `template` is provided!
      *         Affect all InterfaceSpecificationVersions of the updated InterfaceSpecification
-     *
      */
     interfaceSpecificationVersionTemplatedFields?: Array<JsonFieldInput> | null | undefined;
     /** The new name of the NamedNode, must not be empty */
@@ -5286,7 +5306,6 @@ export type UpdateInterfaceSpecificationInput = {
      * If provided, the id of the new template for the Component
      *         Use `templatedFields` to update fields so that they conform with the new specifications.
      *         No longer needed fields are automatically removed.
-     *
      */
     template?: string | null | undefined;
     /** Values for templatedFields to update */
@@ -5459,6 +5478,11 @@ export type UpdateProjectInput = {
     id: string;
     /** The new name of the NamedNode, must not be empty */
     name?: string | null | undefined;
+    /**
+     * The new issue propagation rules of the project, replaces all existing rules, null removes them.
+     *         Must be a JSON document of version 1 of at most 256 KiB, unknown keys are not allowed.
+     */
+    propagationConfig?: any;
     /** Defines the new layout of a set of Relations */
     relationLayouts?: Array<UpdateRelationLayoutInput> | null | undefined;
     /** Defines the new layout of a set of RelationPartners */
@@ -5466,7 +5490,6 @@ export type UpdateProjectInput = {
     /**
      * Ids of permissions to remove, must be disjoint with addedPermissions.
      *         There must always be at least one permissions granting ADMIN to some GropiusUser left.
-     *
      */
     removedPermissions?: Array<string> | null | undefined;
     /** The repositoryURL of the named node */
