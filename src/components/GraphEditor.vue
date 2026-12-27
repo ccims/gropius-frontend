@@ -1,23 +1,30 @@
 <template>
     <div class="h-100 position-relative">
         <div :id="editorId" class="sprotty" />
+        <!-- beside the selected element, or on small screens at a fixed place that is always visible -->
         <Teleport
             v-if="selected?.contextMenu != undefined"
-            :key="selected.id"
-            :to="`#${selected.contextMenu.containerId} .context-menu`"
+            :key="`${selected.id}-${mobile}`"
+            :to="mobile ? `#${editorId}-toolbar` : `#${selected.contextMenu.containerId} .context-menu`"
         >
-            <div class="context-menu ml-2" @mousedown.stop.prevent>
+            <div
+                class="context-menu"
+                :class="mobile ? 'd-flex flex-row-reverse ga-2' : 'd-flex flex-column ga-2 ml-2'"
+                @pointerdown="usesTouch = $event.pointerType != 'mouse'"
+                @mousedown.stop.prevent
+            >
                 <template
                     v-if="
                         selected.contextMenu.data.type == 'component' || selected.contextMenu.data.type == 'interface'
                     "
                 >
                     <SmallFAB
-                        class="d-block"
                         icon
                         color="primary-container"
                         :disabled="!selected.contextMenu.data.createRelation"
-                        @mousedown="() => modelSource!.startRelation(selected!.id)"
+                        aria-label="Create relation"
+                        @mousedown="!usesTouch && startRelation()"
+                        @mouseup="startRelationByTouch"
                     >
                         <v-icon icon="mdi-arrow-top-right" />
                         <v-tooltip activator="parent">Create relation</v-tooltip>
@@ -25,19 +32,19 @@
                 </template>
                 <template v-if="selected.contextMenu.data.type == 'component'">
                     <SmallFAB
-                        class="d-block mt-2"
                         icon
                         color="primary-container"
+                        aria-label="Add interface"
                         @mouseup="$emit('addInterface', selected.id)"
                     >
                         <v-icon icon="$interface" />
                         <v-tooltip activator="parent">Add interface</v-tooltip>
                     </SmallFAB>
                     <SmallFAB
-                        class="d-block mt-2"
                         icon
                         color="primary-container"
                         :disabled="!selected.contextMenu.data.remove"
+                        aria-label="Remove component version from project"
                         @mouseup="$emit('removeComponent', selected!.id)"
                     >
                         <v-icon icon="mdi-close" />
@@ -46,10 +53,26 @@
                 </template>
                 <template v-if="selected.contextMenu.data.type == 'relation'">
                     <SmallFAB
-                        class="d-block"
+                        v-if="selected.contextMenu.data.propagates != undefined"
+                        icon
+                        color="primary-container"
+                        :aria-label="propagationToggleText"
+                        @mouseup="$emit('togglePropagation', selected!.id)"
+                    >
+                        <v-icon
+                            :icon="
+                                selected.contextMenu.data.propagates
+                                    ? 'mdi-transit-connection-variant'
+                                    : 'mdi-transit-skip'
+                            "
+                        />
+                        <v-tooltip activator="parent">{{ propagationToggleText }}</v-tooltip>
+                    </SmallFAB>
+                    <SmallFAB
                         icon
                         color="primary-container"
                         :disabled="!selected.contextMenu.data.delete"
+                        aria-label="Delete relation"
                         @mouseup="$emit('deleteRelation', selected!.id)"
                     >
                         <v-icon icon="mdi-close" />
@@ -58,9 +81,19 @@
                 </template>
             </div>
         </Teleport>
-        <div class="position-absolute top-0 right-0 h-100 w-100 pa-3 pointer-events-none">
-            <slot />
+        <div :id="`${editorId}-toolbar`" class="context-toolbar" />
+        <div ref="overlay" class="position-absolute top-0 right-0 h-100 w-100 pa-3 pointer-events-none">
+            <slot :mobile="mobile" />
         </div>
+        <v-sheet
+            v-if="connecting && usesTouch"
+            class="connect-hint px-4 py-2"
+            color="inverse-surface"
+            rounded="lg"
+            :elevation="4"
+        >
+            Tap the component or interface where the relation ends, or an empty place to cancel.
+        </v-sheet>
     </div>
 </template>
 <script setup lang="ts">
@@ -74,8 +107,9 @@ import {
     type CreateRelationContext
 } from "@gropius/graph-editor";
 import { TYPES } from "sprotty";
-import { type PropType, onMounted, shallowRef, watch, ref, computed } from "vue";
+import { type PropType, computed, nextTick, onMounted, ref, shallowRef, useTemplateRef, watch } from "vue";
 import { v4 as uuidv4 } from "uuid";
+import { useDisplay } from "vuetify";
 
 export type ContextMenuData =
     | {
@@ -90,6 +124,8 @@ export type ContextMenuData =
     | {
           type: "relation";
           delete: boolean;
+          /** Whether the current issue propagates over the relation, not set if it cannot or if there is none */
+          propagates?: boolean;
       };
 
 const props = defineProps({
@@ -112,12 +148,23 @@ const emit = defineEmits<{
     (event: "createRelation", value: CreateRelationContext): void;
     (event: "deleteRelation", value: string): void;
     (event: "addInterface", value: string): void;
+    (event: "togglePropagation", value: string): void;
     (event: "navigateTo", value: string): void;
 }>();
+
+const { mobile } = useDisplay();
+/** Whether the context menu was last used with a finger or a pen: there it is not possible to drag out of a button */
+const usesTouch = ref(false);
+/** Whether the end of a new relation has to be chosen */
+const connecting = ref(false);
 
 class ModelSource extends GraphModelSource {
     protected override handleCreateRelation(context: CreateRelationContext): void {
         emit("createRelation", context);
+    }
+
+    protected override connectingChanged(newValue: boolean): void {
+        connecting.value = newValue;
     }
 
     protected override layoutUpdated(partialUpdate: GraphLayout, resultingLayout: GraphLayout): void {
@@ -144,6 +191,51 @@ const selected = computed(() => {
         return undefined;
     }
 });
+
+const propagationToggleText = computed(() => {
+    const data = selected.value?.contextMenu?.data;
+    return data?.type == "relation" && data.propagates
+        ? "Do not propagate over this relation"
+        : "Propagate over this relation";
+});
+
+function startRelation() {
+    modelSource.value!.startRelation(selected.value!.id);
+}
+
+function startRelationByTouch(event: MouseEvent) {
+    if (usesTouch.value) {
+        // the editor would take it as the end of the relation
+        event.stopPropagation();
+        startRelation();
+    }
+}
+
+const overlay = useTemplateRef("overlay");
+
+/**
+ * Shows the components and interfaces in the part of the graph that is not covered by a panel
+ *
+ * @param keepZoom only moves the graph, and only if they are not visible yet
+ */
+async function reveal(ids: Iterable<string>, keepZoom = false) {
+    await nextTick();
+    const { clientWidth, clientHeight } = overlay.value!;
+    const area = { x: 0, y: 0, width: clientWidth, height: clientHeight };
+    const panel = overlay.value!.querySelector<HTMLElement>("[data-graph-panel]");
+    if (panel != undefined) {
+        // the position without the transition when it is opened
+        if (panel.offsetLeft > 0) {
+            // with space for the context menu, which is on the right of an element
+            area.width = panel.offsetLeft - 50;
+        } else {
+            area.height = panel.offsetTop;
+        }
+    }
+    await modelSource.value!.reveal(ids, area, keepZoom);
+}
+
+defineExpose({ reveal });
 
 watch(selected, () => {
     emit("update:selected", selected.value);
@@ -182,6 +274,28 @@ watch(
     pointer-events: none;
 }
 
+.context-toolbar {
+    position: absolute;
+    right: calc(var(--graph-right-inset, 0px) + 12px);
+    bottom: calc(var(--graph-bottom-inset, 0px) + 12px);
+    transition: bottom 0.2s;
+}
+
+/* the size of a small FAB is for a mouse */
+.context-toolbar :deep(.v-btn) {
+    width: 48px !important;
+    height: 48px !important;
+}
+
+.connect-hint {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--graph-bottom-inset, 0px) + 72px);
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100% - 24px);
+}
+
 /* Sprotty */
 :deep(.sprotty) {
     display: flex;
@@ -198,6 +312,7 @@ watch(
     border-style: none;
     border-width: 0px;
     outline: none;
+    touch-action: none;
     --diagram-grid: rgba(var(--v-theme-on-surface), 0.45);
     --background-overlay-color: rgba(var(--v-theme-surface), 0.6);
     --shape-stroke-color: rgb(var(--v-theme-on-surface));
@@ -210,5 +325,8 @@ watch(
     --issue-relation-stroke-color: rgba(var(--v-theme-on-surface), 0.4);
     --highlight-stroke-color: rgb(var(--v-theme-primary));
     --highlight-fill-color: rgba(var(--v-theme-primary), 0.4);
+    --highlight-source-color: rgba(var(--v-theme-primary), 0.55);
+    --highlight-reached-color: rgba(var(--v-theme-error), 0.45);
+    --highlight-inactive-color: rgba(var(--v-theme-on-surface), 0.45);
 }
 </style>

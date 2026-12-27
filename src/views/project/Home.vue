@@ -1,8 +1,10 @@
 <template>
     <GraphEditor
+        ref="graphEditor"
         v-if="graph != undefined && layout != undefined"
         v-model:layout="layout"
         :graph="graph"
+        :style="panelInsets"
         @update:selected="selectedElement = $event"
         @update:layout="hasLayoutChanges = true"
         @remove-component="removeComponentVersion"
@@ -10,9 +12,28 @@
         @delete-relation="deleteRelation"
         @add-interface="addInterface"
         @navigate-to="navigateTo"
+        @toggle-propagation="propagation.toggleRelation"
     >
+        <DefineTemplateChips>
+            <FilterChip
+                v-for="template in componentTemplates"
+                :key="template.id"
+                :model-value="componentTemplateFilter.has(template.id)"
+                @update:model-value="
+                    $event ? componentTemplateFilter.add(template.id) : componentTemplateFilter.delete(template.id)
+                "
+                :label="template.name"
+                icon="mdi-filter-off"
+                class="pointer-events-all"
+            />
+        </DefineTemplateChips>
+        <DefineIssueChips>
+            <FilterChip v-model="showOpenIssues" label="Open Issues" icon="$issue" class="open-issue-chip" />
+            <FilterChip v-model="showClosedIssues" label="Closed Issues" icon="$issue" class="closed-issue-chip" />
+            <FilterChip v-model="showIssueRelations" label="Issue Relations" />
+        </DefineIssueChips>
         <div class="w-100 h-100 d-flex">
-            <div class="flex-grow-1 d-flex flex-column">
+            <div class="flex-grow-1 d-flex flex-column min-width-0">
                 <div class="d-flex align-center">
                     <ViewAutocomplete
                         v-model="view"
@@ -36,44 +57,45 @@
                             <v-tooltip activator="parent" location="bottom">Save as view</v-tooltip>
                         </IconButton>
                     </template>
+                    <IconButton
+                        v-if="mobile"
+                        class="pointer-events-all ml-1 bg-surface"
+                        aria-label="Choose what is shown"
+                    >
+                        <v-icon icon="mdi-filter-variant" />
+                        <v-menu activator="parent" :close-on-content-click="false" location="bottom end">
+                            <v-card color="surface-elevated-3" rounded="lger" class="pa-4 filter-menu">
+                                <div class="text-body-2 text-medium-emphasis mb-2">Components</div>
+                                <div class="d-flex flex-wrap ga-2 mb-4"><TemplateChips /></div>
+                                <div class="text-body-2 text-medium-emphasis mb-2">Issues</div>
+                                <div class="d-flex flex-wrap ga-2"><IssueChips /></div>
+                            </v-card>
+                        </v-menu>
+                    </IconButton>
                 </div>
-                <div class="d-flex flex-wrap ga-2 mt-2 align-self-start">
-                    <FilterChip
-                        v-for="template in componentTemplates"
-                        :key="template.id"
-                        :model-value="componentTemplateFilter.has(template.id)"
-                        @update:model-value="
-                            $event
-                                ? componentTemplateFilter.add(template.id)
-                                : componentTemplateFilter.delete(template.id)
-                        "
-                        :label="template.name"
-                        icon="mdi-filter-off"
-                        class="pointer-events-all"
-                    />
+                <div v-if="!mobile" class="d-flex flex-wrap ga-2 mt-2 align-self-start">
+                    <TemplateChips />
                 </div>
             </div>
-            <v-spacer />
+            <v-spacer v-if="!mobile" />
             <div class="d-flex flex-column h-100 flex-shrink-0">
-                <div class="d-flex">
-                    <v-spacer />
-                    <div class="pointer-events-all">
-                        <FilterChip
-                            v-model="showOpenIssues"
-                            label="Open Issues"
-                            icon="$issue"
-                            class="mr-2 open-issue-chip"
-                        />
-                        <FilterChip
-                            v-model="showClosedIssues"
-                            label="Closed Issues"
-                            icon="$issue"
-                            class="mr-2 closed-issue-chip"
-                        />
-                        <FilterChip v-model="showIssueRelations" label="Issue Relations" />
-                    </div>
+                <div v-if="!mobile" class="d-flex justify-end ga-2 pointer-events-all align-self-end">
+                    <IssueChips />
                 </div>
-                <ProjectSidebar v-model="selectedElement" :original-graph="originalGraph ?? undefined" />
+                <PropagationPanel
+                    v-if="propagation.active.value"
+                    :propagation="propagation"
+                    :project="trackableId"
+                    :can-edit="trackable?.admin ?? false"
+                    @created="graphVersionCounter++"
+                    @reveal="revealPropagation"
+                />
+                <ProjectSidebar
+                    v-else
+                    v-model="selectedElement"
+                    :original-graph="originalGraph ?? undefined"
+                    @propagate="propagation.show"
+                />
             </div>
         </div>
     </GraphEditor>
@@ -178,7 +200,7 @@ import type {
     RelationTemplateFilterInput,
     UpdateViewInput
 } from "@/gql/graphql";
-import { computedAsync } from "@vueuse/core";
+import { computedAsync, createReusableTemplate } from "@vueuse/core";
 import GraphEditor, { type ContextMenuData } from "@/components/GraphEditor.vue";
 import {
     type ComponentVersion,
@@ -196,12 +218,12 @@ import {
     type ShapeStyle,
     StrokeStyle
 } from "@gropius/graph-editor";
-import { computed, inject, ref, watch } from "vue";
+import { computed, inject, ref, useTemplateRef, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { onEvent } from "@/util/eventBus";
 import FilterChip from "@/components/input/FilterChip.vue";
 import ComponentVersionAutocomplete from "@/components/input/ComponentVersionAutocomplete.vue";
-import { eventBusKey } from "@/util/keys";
+import { eventBusKey, trackableKey } from "@/util/keys";
 import RelationTemplateAutocomplete from "@/components/input/RelationTemplateAutocomplete.vue";
 import type { IdObject } from "@/util/types";
 import ProjectSidebar from "@/components/ProjectSidebar.vue";
@@ -212,7 +234,11 @@ import CreateComponentVersionDialog from "@/components/dialog/CreateComponentVer
 import InterfaceSpecificationVersionAutocomplete from "@/components/input/InterfaceSpecificationVersionAutocomplete.vue";
 import CreateInterfaceSpecificationDialog from "@/components/dialog/CreateInterfaceSpecificationDialog.vue";
 import CreateInterfaceSpecificationVersionDialog from "@/components/dialog/CreateInterfaceSpecificationVersionDialog.vue";
+import { useGraphPanelPlacement } from "@/util/useGraphPanelPlacement";
 import { withErrorMessage } from "@/util/withErrorMessage";
+import PropagationPanel from "@/components/propagation/PropagationPanel.vue";
+import { usePropagation } from "@/components/propagation/usePropagation";
+import { useDisplay } from "vuetify";
 
 const getViewQuery = graphql(`
     query getView($id: ID!) {
@@ -363,6 +389,12 @@ type GraphLayoutSource = Pick<ProjectGraph, "relationLayouts" | "relationPartner
 const route = useRoute();
 const router = useRouter();
 const eventBus = inject(eventBusKey);
+const trackable = inject(trackableKey);
+const { mobile } = useDisplay();
+
+// the chips are above the graph, or in a menu if there is not enough space
+const [DefineTemplateChips, TemplateChips] = createReusableTemplate();
+const [DefineIssueChips, IssueChips] = createReusableTemplate();
 
 const trackableId = computed(() => route.params.trackable as string);
 const graphVersionCounter = ref(0);
@@ -566,7 +598,7 @@ const relationTemplateFilter = computed<RelationTemplateFilterInput | undefined>
     };
 });
 
-const graph = computed<Graph | null>(() => {
+const graphWithoutPropagation = computed<Graph | null>(() => {
     if (!originalGraph.value) {
         return null;
     }
@@ -609,6 +641,45 @@ const graph = computed<Graph | null>(() => {
         issueRelations: mappedIssueRelations
     };
 });
+
+const propagation = usePropagation(trackableId, graphWithoutPropagation);
+const graph = propagation.highlightedGraph;
+// the components or relations may have changed
+watch(originalGraph, propagation.load);
+
+const panelPlacement = useGraphPanelPlacement();
+/** What the panel covers of the graph, so that the buttons for the selected element are not below it */
+const panelInsets = computed(() => {
+    const selected = selectedElement.value?.id;
+    const isOpen = propagation.active.value || (selected != undefined && relationPartnerLookup.value.has(selected));
+    return {
+        "--graph-bottom-inset": isOpen && panelPlacement.value == "bottom" ? "50%" : "0px",
+        "--graph-right-inset": isOpen && panelPlacement.value == "side" ? "min(420px, 55%)" : "0px"
+    };
+});
+
+const graphEditor = useTemplateRef("graphEditor");
+
+function revealPropagation() {
+    graphEditor.value?.reveal(propagation.highlightedNodes.value);
+}
+
+// the panel can cover the element for which it was opened
+watch([selectedElement, panelPlacement], ([element, placement]) => {
+    if (element != undefined && placement != "beside" && relationPartnerLookup.value.has(element.id)) {
+        graphEditor.value?.reveal([element.id], true);
+    }
+});
+
+// not after each change of the propagation, as the user may have moved the graph in the meantime
+watch(
+    () => propagation.active.value && propagation.result.value != undefined,
+    (hasResult) => {
+        if (hasResult) {
+            revealPropagation();
+        }
+    }
+);
 
 const layout = ref<GraphLayout>();
 
@@ -1056,7 +1127,7 @@ function navigateTo(id: string) {
     }
 
     .v-sheet {
-        width: min(1000px, calc(100vw - 3 * #{settings.$side-bar-width}));
+        width: min(1000px, max(100vw - 3 * #{settings.$side-bar-width}, min(100vw - 48px, 400px)));
         overflow-y: visible !important;
     }
 }
@@ -1073,6 +1144,14 @@ function navigateTo(id: string) {
     :not(:focus-within):deep(input::placeholder) {
         opacity: 1 !important;
     }
+}
+
+.min-width-0 {
+    min-width: 0;
+}
+
+.filter-menu {
+    max-width: calc(100vw - 24px);
 }
 
 .bg-surface {

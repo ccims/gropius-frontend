@@ -1,93 +1,97 @@
 <template>
-    <v-slide-x-reverse-transition>
-        <v-sheet
+    <GraphSidePanel
+        :open="selectedElementInfo != undefined"
+        :title="selectedElementInfo?.componentVersion.component.name"
+        @close="model = undefined"
+    >
+        <template v-if="selectedElementInfo != undefined" #actions>
+            <IconButton
+                :to="{
+                    name: 'component-issues',
+                    params: { trackable: selectedElementInfo.componentVersion.component.id }
+                }"
+                aria-label="View all issues"
+            >
+                <v-icon icon="mdi-arrow-right-circle-outline" />
+                <v-tooltip activator="parent">View all issues</v-tooltip>
+            </IconButton>
+        </template>
+        <PaginatedList
             v-if="selectedElementInfo != undefined"
-            class="sidebar mt-3 py-2 flex-1-1-0 align-self-stretch d-flex flex-column h-0 pointer-events-all"
-            color="surface-elevated-3"
-            rounded="xl"
+            name="issues"
+            :item-manager="itemManager"
+            :sort-fields="sortFields"
+            :to="issueRoute"
+            :sort-ascending-initially="false"
+            :dependencies="[
+                selectedElementInfo.componentVersion.id,
+                issueFilter,
+                ...(filterFromDropdown?.dependencyArray ?? [])
+            ]"
         >
-            <div class="d-flex align-center mx-2">
-                <span class="text-subtitle-1 text-ellipses flex-grow-1 ml-2">{{
-                    selectedElementInfo.componentVersion.component.name
-                }}</span>
-                <IconButton
-                    :to="{
-                        name: 'component-issues',
-                        params: { trackable: selectedElementInfo!.componentVersion.component.id }
-                    }"
-                >
-                    <v-icon icon="mdi-arrow-right-circle-outline" />
-                    <v-tooltip activator="parent">View all issues</v-tooltip>
-                </IconButton>
-                <IconButton @click="model = undefined">
-                    <v-icon icon="mdi-close" />
-                </IconButton>
-            </div>
-            <div class="flex-1-1-0 h-0">
-                <PaginatedList
-                    name="issues"
-                    :item-manager="itemManager"
-                    :sort-fields="sortFields"
-                    :to="issueRoute"
-                    :sort-ascending-initially="false"
-                    :dependencies="[
-                        selectedElementInfo.componentVersion.id,
-                        issueFilter,
-                        ...(filterFromDropdown?.dependencyArray ?? [])
-                    ]"
-                >
-                    <template #item="{ item }">
-                        <IssueListItem :item="item" hide-details />
-                    </template>
-                    <template #additional-filter>
-                        <div>
-                            <div class="ga-2 d-flex flex-wrap mb-2">
-                                <v-chip
-                                    v-if="issueFilter.affectedEntity != undefined"
-                                    rounded="lg"
-                                    variant="outlined"
-                                    closable
-                                    close-icon="mdi-close"
-                                    :prepend-icon="
-                                        selectedElementInfo.affectedEntity.__typename == 'ComponentVersion'
-                                            ? '$component-version'
-                                            : '$interface'
-                                    "
-                                    @click:close="issueFilter.affectedEntity = undefined"
-                                >
-                                    {{ selectedElementInfo.affectedEntityName }}
-                                </v-chip>
-                                <v-chip
-                                    v-if="issueFilter.isOpen != undefined"
-                                    rounded="lg"
-                                    variant="outlined"
-                                    closable
-                                    close-icon="mdi-close"
-                                    :class="{
-                                        'open-issue-chip': issueFilter.isOpen,
-                                        'closed-issue-chip': !issueFilter.isOpen
-                                    }"
-                                    prepend-icon="mdi-circle"
-                                    @click:close="issueFilter.isOpen = undefined"
-                                >
-                                    {{ issueFilter.isOpen ? "Open" : "Closed" }}
-                                </v-chip>
-                            </div>
-                            <IssueFilterDropdowns
-                                :item-manager="itemManager"
-                                ref="filterDropdowns"
-                                :state-indices="convertedIssueStateIndices"
-                                :use-query-for-filter="false"
-                            />
-                        </div>
-                    </template>
-                </PaginatedList>
-            </div>
-        </v-sheet>
-    </v-slide-x-reverse-transition>
+            <template #item="{ item }">
+                <div class="d-flex align-center">
+                    <IssueListItem :item="item" hide-details class="issue-item flex-1-1" />
+                    <IconButton
+                        class="flex-0-0"
+                        aria-label="Show where the issue propagates"
+                        @mousedown.stop
+                        @touchstart.stop.passive
+                        @click.stop.prevent="$emit('propagate', item.id, propagationStart!)"
+                    >
+                        <v-icon icon="mdi-transit-connection-variant" />
+                        <v-tooltip activator="parent" location="left"> Show where the issue propagates </v-tooltip>
+                    </IconButton>
+                </div>
+            </template>
+            <template #additional-filter>
+                <div>
+                    <div class="ga-2 d-flex flex-wrap mb-2">
+                        <v-chip
+                            v-if="issueFilter.affectedEntity != undefined"
+                            rounded="lg"
+                            variant="outlined"
+                            closable
+                            close-icon="mdi-close"
+                            :prepend-icon="
+                                selectedElementInfo.affectedEntity.__typename == 'ComponentVersion'
+                                    ? '$component-version'
+                                    : '$interface'
+                            "
+                            @click:close="issueFilter.affectedEntity = undefined"
+                        >
+                            {{ selectedElementInfo.affectedEntityName }}
+                        </v-chip>
+                        <v-chip
+                            v-if="issueFilter.isOpen != undefined"
+                            rounded="lg"
+                            variant="outlined"
+                            closable
+                            close-icon="mdi-close"
+                            :class="{
+                                'open-issue-chip': issueFilter.isOpen,
+                                'closed-issue-chip': !issueFilter.isOpen
+                            }"
+                            prepend-icon="mdi-circle"
+                            @click:close="issueFilter.isOpen = undefined"
+                        >
+                            {{ issueFilter.isOpen ? "Open" : "Closed" }}
+                        </v-chip>
+                    </div>
+                    <IssueFilterDropdowns
+                        :item-manager="itemManager"
+                        ref="filterDropdowns"
+                        :state-indices="convertedIssueStateIndices"
+                        :use-query-for-filter="false"
+                    />
+                </div>
+            </template>
+        </PaginatedList>
+    </GraphSidePanel>
 </template>
 <script setup lang="ts">
 import { type PropType, computed, ref, watch, watchEffect } from "vue";
+import GraphSidePanel from "@/components/GraphSidePanel.vue";
 import PaginatedList from "@/components/PaginatedList.vue";
 import {
     type GraphAggregatedIssueInfoFragment,
@@ -176,6 +180,11 @@ const model = defineModel({
     required: false
 });
 
+defineEmits<{
+    /** The user wants to see where an issue propagates from the component version or interface */
+    (event: "propagate", issue: string, node: string): void;
+}>();
+
 const filterFromDropdown = useTemplateRef("filterDropdowns");
 const convertedIssueStateIndices = computed(() => {
     const additionalFilter = issueFilter.value;
@@ -251,6 +260,8 @@ const selectedElementInfo = computed<SelectableElementInfo | undefined>(() => {
     }
     return selectableElementLookup.value.get(model.value.id);
 });
+
+const propagationStart = computed(() => selectedElementInfo.value?.affectedEntity.id);
 
 watch(
     selectedElementInfo,
@@ -380,8 +391,8 @@ function issueRoute(issue: IdObject): RouteLocationRaw {
 }
 </script>
 <style scoped>
-.sidebar {
-    width: 600px;
+.issue-item {
+    min-width: 0;
 }
 
 .open-issue-chip :deep(.v-icon:not(.mdi-close)) {
