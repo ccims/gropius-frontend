@@ -21,6 +21,10 @@ export interface RulesStore {
  */
 export async function saveRules(edited: unknown, newRules: unknown, store: RulesStore): Promise<unknown> {
     const stored = await store.load();
+    if (equalsJson(stored as JsonValue, newRules as JsonValue)) {
+        // e.g. if only the answer was lost the last time
+        return stored;
+    }
     if (!equalsJson(stored as JsonValue, edited as JsonValue)) {
         const decision = await store.decide();
         if (decision != "overwrite") {

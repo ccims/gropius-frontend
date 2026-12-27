@@ -49,6 +49,8 @@ test("point l: rules that were changed by somebody else are not overwritten with
     assert.deepEqual(await run("theirs", "load"), { result: "theirs", log: ["asked"] });
     assert.deepEqual(await run(null, "load"), { result: null, log: ["asked"] });
     assert.deepEqual(await run("theirs", "overwrite"), { result: "saved", log: ["asked", "mine"] });
+    // an earlier attempt has saved them, only the answer was lost
+    assert.deepEqual(await run("mine", "cancel"), { result: "mine", log: [] });
 });
 
 test("the forms have the same limits as the validator", () => {
