@@ -9,7 +9,7 @@ export API_PUBLIC_ATTACHMENTS_ENDPOINT
 
 # Limits for uploads per address of the client. People behind the same proxy count together: raise them if there are many.
 # A page uploads three images at a time, and tries again by itself after a refusal. The backend has its own limits per user.
-# Uploads at the same time; each may take up 12 MB of disk space until the backend has it
+# Uploads at the same time
 export ATTACHMENTS_UPLOAD_CONNECTIONS="${ATTACHMENTS_UPLOAD_CONNECTIONS:-50}"
 # Uploads that may start in the long run (nginx syntax, also e.g. 30r/m), and how many may come at once on top of that
 export ATTACHMENTS_UPLOAD_RATE="${ATTACHMENTS_UPLOAD_RATE:-10r/s}"
