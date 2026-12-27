@@ -6,8 +6,8 @@
             </v-card-title>
             <v-card-text>
                 <ul class="pl-5 mb-3">
-                    <li v-for="view in views" :key="view.id" class="issue">
-                        {{ view.title }}
+                    <li v-for="view in views" :key="view.id">
+                        <IssueTitle :title="view.title" />
                         <span class="text-medium-emphasis">
                             on {{ view.component.name }}{{ view.status == "partial" ? ", only what is missing" : "" }}
                         </span>
@@ -36,6 +36,7 @@
 </template>
 <script setup lang="ts">
 import { type PropType, computed } from "vue";
+import IssueTitle from "./IssueTitle.vue";
 import SyncTargetsHint from "./SyncTargetsHint.vue";
 import type { ProposalView } from "./usePropagation";
 
@@ -68,8 +69,3 @@ defineEmits<{
 
 const notes = computed(() => [...new Set(props.views.flatMap(({ notes }) => notes))]);
 </script>
-<style scoped>
-.issue {
-    overflow-wrap: anywhere;
-}
-</style>
