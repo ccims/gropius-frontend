@@ -13,18 +13,22 @@ import "@/components/input/input.scss";
 
 // Composables
 import { createApp } from "vue";
-import { trackVisualViewport } from "@/util/visualViewport";
 
 // Plugins
 import { registerPlugins } from "@/plugins";
 
 // Utilities
+import { keepFocusedInputVisible } from "@/util/focusedInput";
+import { enableTouchMenus } from "@/util/touchMenus";
 import { enableTouchTooltips } from "@/util/touchTooltips";
+import { trackVisualViewport } from "@/util/visualViewport";
 
 const app = createApp(App);
 
 registerPlugins(app);
 enableTouchTooltips();
-
+enableTouchMenus();
 trackVisualViewport();
+keepFocusedInputVisible();
+
 app.mount("#app");

@@ -22,9 +22,11 @@ html,
     overflow: hidden !important;
 }
 
-/* the part of the screen that is left next to the address bar of a mobile browser */
+/* the part of the screen that the address bar of a mobile browser and the on-screen keyboard leave, see visualViewport.ts */
 #app {
-    height: 100dvh;
+    position: relative;
+    top: var(--visual-viewport-top, 0px);
+    height: var(--visual-viewport-height, 100dvh);
 }
 
 ::-webkit-scrollbar {
@@ -49,6 +51,15 @@ html,
 
 ::-webkit-scrollbar-corner {
     visibility: hidden !important;
+}
+
+/* The graph editor measures its elements here, below the page. Without this, the page could be scrolled out of the screen */
+body > .sprotty-hidden {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    pointer-events: none;
 }
 
 .v-tooltip.rich-tooltip > .v-overlay__content {
