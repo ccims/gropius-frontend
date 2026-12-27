@@ -17,7 +17,7 @@ const template = (id: string, relationTypes: string[]) => ({
     id,
     name: id,
     issueTypes: nodes({ id: "bug", name: "Bug", iconPath: "" }),
-    issueStates: nodes({ id: "open", name: "Open", isOpen: true }),
+    issueStates: nodes({ id: "open", name: "Open", isOpen: true }, { id: "closed", name: "Closed", isOpen: false }),
     relationTypes: nodes(...relationTypes.map((type) => ({ id: type, name: type, inverseName: type }))),
     templateFieldSpecifications: []
 });
@@ -880,4 +880,20 @@ test("it is said that nothing was created if the user shows another issue before
     await settle();
     assert.deepEqual(server.log, []);
     assert.deepEqual(useAppStore().errors, ["Nothing was created: the project was still being loaded"]);
+});
+
+test("after a lost answer and a changed template, type and state are the ones of the issue", async () => {
+    const server = new FakeServer();
+    const { propagation, view, show } = propagationOn(server);
+    await show();
+    const { id, fields } = view(0);
+    server.after = () => refuse();
+    await propagation.create([id]);
+    server.after = () => undefined;
+    await propagation.loadTemplate("other-template");
+    propagation.setFields(id, { ...fields, template: "other-template", state: "closed" });
+    await propagation.create([id]);
+    assert.equal(server.issues.length, 1);
+    const { template, type, state } = view(0).fields;
+    assert.deepEqual([template, type, state], ["template", "bug", "open"]);
 });

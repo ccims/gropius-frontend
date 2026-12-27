@@ -215,7 +215,9 @@ export function usePropagation(
             const existing = record?.createdAs ?? (choice != undefined && "use" in choice ? choice.use : undefined);
             if (existing != undefined) {
                 const { title, template, type } = existing;
-                return { proposal, fields: { ...fields, title, template, type } };
+                // of an issue that was not created here, the state is not known
+                const state = record?.createdAs?.state ?? fields.state;
+                return { proposal, fields: { ...fields, title, template, type, state } };
             }
             return { proposal, fields };
         })
