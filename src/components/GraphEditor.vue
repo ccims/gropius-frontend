@@ -48,7 +48,7 @@
                         color="primary-container"
                         :disabled="!selected.contextMenu.data.remove"
                         aria-label="Remove component version from project"
-                        @click="$emit('removeComponent', selected!.id)"
+                        @click="removeComponent(selected!.id)"
                     >
                         <v-icon icon="mdi-close" />
                         <v-tooltip activator="parent">Remove component version from project</v-tooltip>
@@ -76,7 +76,7 @@
                         color="primary-container"
                         :disabled="!selected.contextMenu.data.delete"
                         aria-label="Delete relation"
-                        @click="$emit('deleteRelation', selected!.id)"
+                        @click="deleteRelation(selected!.id)"
                     >
                         <v-icon icon="mdi-close" />
                         <v-tooltip activator="parent">Delete relation</v-tooltip>
@@ -97,6 +97,16 @@
         >
             Tap the component or interface where the relation ends, or an empty place to cancel.
         </v-sheet>
+        <!-- ConfirmationDialog uses its parent as activator, so it is wrapped to keep the editor itself from opening it -->
+        <div class="d-none">
+            <ConfirmationDialog
+                v-model="confirmationDialog"
+                :title="confirmation?.title ?? ''"
+                :message="confirmation?.message ?? ''"
+                :confirm-text="confirmation?.confirmText"
+                @confirm="confirmation?.action()"
+            />
+        </div>
     </div>
 </template>
 <script setup lang="ts">
@@ -113,6 +123,7 @@ import { TYPES } from "sprotty";
 import { type PropType, computed, nextTick, onMounted, ref, shallowRef, useTemplateRef, watch } from "vue";
 import { v4 as uuidv4 } from "uuid";
 import { useDisplay } from "vuetify";
+import ConfirmationDialog from "./dialog/ConfirmationDialog.vue";
 
 export type ContextMenuData =
     | {
@@ -213,6 +224,54 @@ function keepSelection(event: MouseEvent) {
     }
 }
 
+interface Confirmation {
+    title: string;
+    message: string;
+    confirmText: string;
+    action: () => void;
+}
+
+const confirmationDialog = ref(false);
+/** What the dialog asks for, kept while the dialog closes */
+const confirmation = shallowRef<Confirmation>();
+
+/** Asks before the action when a finger is used, as it hits the wrong button more easily than a mouse */
+function confirmTouch(value: Confirmation) {
+    if (usesTouch.value) {
+        confirmation.value = value;
+        confirmationDialog.value = true;
+    } else {
+        value.action();
+    }
+}
+
+/** The name of a component version or an interface */
+function nameOf(id: string): string {
+    const element = props.graph.components
+        .flatMap((component) => [component, ...component.interfaces])
+        .find((element) => element.id == id);
+    return [element?.name, element?.version].filter(Boolean).join(" ");
+}
+
+function removeComponent(id: string) {
+    confirmTouch({
+        title: "Remove component version?",
+        message: `Are you sure you want to remove ${nameOf(id)} from the project?`,
+        confirmText: "Remove",
+        action: () => emit("removeComponent", id)
+    });
+}
+
+function deleteRelation(id: string) {
+    const relation = props.graph.relations.find((relation) => relation.id == id);
+    confirmTouch({
+        title: "Delete relation?",
+        message: `Are you sure you want to delete the relation "${relation?.name}" from ${nameOf(relation?.start ?? "")} to ${nameOf(relation?.end ?? "")}?`,
+        confirmText: "Delete",
+        action: () => emit("deleteRelation", id)
+    });
+}
+
 const overlay = useTemplateRef("overlay");
 
 /**
@@ -296,6 +355,8 @@ watch(
     transform: translateX(-50%);
     width: max-content;
     max-width: calc(100% - 24px);
+    /* the end of the relation may be beneath */
+    pointer-events: none;
 }
 
 /* Sprotty */
