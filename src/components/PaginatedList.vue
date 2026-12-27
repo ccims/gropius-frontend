@@ -1,5 +1,5 @@
 <template>
-    <div class="d-flex h-100 flex-column">
+    <div class="d-flex h-100 flex-column paginated-list" ref="root">
         <div class="d-flex align-center mt-3 mb-2 ml-3 top-bar">
             <v-text-field
                 v-model="searchString"
@@ -9,8 +9,34 @@
                 clearable
             >
             </v-text-field>
-            <slot name="search-append" />
+            <slot v-if="!xs" name="search-append" />
+            <v-btn v-if="xs" v-show="transformedSearchQuery == undefined" icon variant="outlined" class="mx-2">
+                <v-icon :icon="sortIcon" />
+                <v-tooltip activator="parent" location="bottom"> Sort </v-tooltip>
+                <v-menu activator="parent" location="bottom end">
+                    <v-list rounded="lger" class="pa-2" bg-color="surface-elevated-3">
+                        <template v-if="multipleSortFields">
+                            <v-list-item
+                                v-for="field in Object.keys(sortFields as Record<string, unknown>)"
+                                :key="field"
+                                :title="field"
+                                :prepend-icon="field == currentSortField ? 'mdi-check' : 'mdi-blank'"
+                                @click="currentSortField = field as K"
+                            />
+                            <v-divider class="my-1" />
+                        </template>
+                        <v-list-item
+                            v-for="ascending in [true, false]"
+                            :key="ascending.toString()"
+                            :title="ascending ? 'Ascending' : 'Descending'"
+                            :prepend-icon="ascending == sortAscending ? 'mdi-check' : 'mdi-blank'"
+                            @click="sortAscending = ascending"
+                        />
+                    </v-list>
+                </v-menu>
+            </v-btn>
             <div
+                v-else
                 class="sort-container d-flex mr-3"
                 :class="{ hidden: transformedSearchQuery != undefined, 'sort-container-small': !multipleSortFields }"
             >
@@ -24,15 +50,18 @@
                     :items="Object.keys(sortFields as Record<string, unknown>)"
                 ></v-select>
                 <v-btn icon variant="outlined" @click="toggleSortDirection()" class="ml-2">
-                    <v-icon :icon="sortAscending ? 'mdi-sort-ascending' : 'mdi-sort-descending'" />
+                    <v-icon :icon="sortIcon" />
                     <v-tooltip activator="parent" location="bottom"> Toggle sort sort </v-tooltip>
                 </v-btn>
             </div>
         </div>
-        <div class="mx-3 mb-1">
+        <!-- the additional filter keeps its place in the template, otherwise it would lose its state on rotation -->
+        <div class="mx-3 mb-1" :class="{ 'filter-strip mobile-strip': mobile }">
+            <!-- takes back the space the content of the slot keeps to the search field -->
+            <div v-if="xs && $slots['search-append']" class="ml-n2"><slot name="search-append" /></div>
             <slot name="additional-filter" />
         </div>
-        <div class="overflow-y-auto flex-1-1 px-3">
+        <div class="overflow-y-auto flex-1-1 px-3 list-container">
             <div v-if="currentItems.length == 0 && loadedInitially" class="text-medium-emphasis">
                 No {{ name }} found
             </div>
@@ -52,7 +81,7 @@
     </div>
 </template>
 <script setup lang="ts" generic="T, S extends string, K extends string">
-import { watch } from "vue";
+import { useTemplateRef, watch } from "vue";
 import { type Ref, onMounted } from "vue";
 import { type PropType, ref } from "vue";
 import { type RouteLocationRaw, useRoute, useRouter } from "vue-router";
@@ -61,6 +90,7 @@ import { computed } from "vue";
 import { transformSearchQuery } from "@/util/searchQueryTransformer";
 import type { WritableComputedRef } from "vue";
 import { ItemManager } from "@/util/itemManager";
+import { useDisplay } from "vuetify";
 
 const props = defineProps({
     sortFields: {
@@ -135,6 +165,11 @@ const currentPage = useQueryParam(
 );
 const currentItems = ref<T[]>([]) as Ref<T[]>;
 
+const sortIcon = computed(() => (sortAscending.value ? "mdi-sort-ascending" : "mdi-sort-descending"));
+
+const { mobile, xs } = useDisplay();
+const root = useTemplateRef("root");
+
 function toggleSortDirection() {
     sortAscending.value = !sortAscending.value;
 }
@@ -149,6 +184,11 @@ watch([transformedSearchQuery, currentSortField, sortAscending], async () => {
 
 watch(currentPage, async () => {
     await updateItems(false);
+    if (mobile.value) {
+        // the buttons are below a list of many screens, so the next page would start at its end
+        root.value?.scrollTo(0, 0);
+        root.value?.querySelector(".list-container")?.scrollTo(0, 0);
+    }
 });
 
 watch(
@@ -219,7 +259,9 @@ function updateQuery(key: string, value: string | undefined) {
     });
 }
 </script>
-<style scoped>
+<style scoped lang="scss">
+@use "@/styles/breakpoints";
+
 .sort-container {
     flex: 0 1 300px;
     overflow-x: clip;
@@ -250,5 +292,40 @@ function updateQuery(key: string, value: string | undefined) {
 
 .sort-container.sort-container-small {
     flex-basis: 56px;
+}
+
+@media #{breakpoints.$mobile} {
+    .filter-strip {
+        flex: 0 0 auto;
+        gap: 8px;
+        margin-inline: 0 !important;
+        // room for the touch targets of the chips
+        padding-block: 6px;
+
+        &:empty {
+            display: none;
+        }
+    }
+
+    .list-container {
+        padding-bottom: 12px;
+
+        // makes room for more pages between the first and the last one
+        :deep(.v-pagination__list > *) {
+            margin-inline: 1px;
+        }
+    }
+}
+
+// on phones in landscape there is hardly room for the list, so the search scrolls away together with it
+@media (max-height: 479.98px) and #{breakpoints.$mobile} {
+    .paginated-list {
+        overflow-y: auto;
+    }
+
+    .list-container {
+        flex: none !important;
+        overflow: visible !important;
+    }
 }
 </style>

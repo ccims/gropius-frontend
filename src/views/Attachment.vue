@@ -1,7 +1,7 @@
 <template>
     <BaseLayout>
         <template #content>
-            <div class="pa-8 h-100 overflow-y-auto">
+            <div class="pa-4 pa-md-8 h-100 overflow-y-auto">
                 <template v-if="isAttachmentId(attachmentId)">
                     <h1 v-if="attachment != undefined" class="text-h5 text-break">{{ attachment.name }}</h1>
                     <div v-if="attachment?.size != undefined" class="text-medium-emphasis">
@@ -19,7 +19,7 @@
                     />
                     <template v-if="issues.length > 0">
                         <h2 class="text-h6">Used in</h2>
-                        <ul class="ml-5">
+                        <ul class="ml-5 text-break">
                             <li v-for="issue in issues" :key="issue.id">
                                 <router-link :to="issue.route">{{ issue.title }}</router-link>
                             </li>

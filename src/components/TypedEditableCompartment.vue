@@ -20,7 +20,7 @@
                                     {{ typeName(item) }}
                                     <v-fade-transition>
                                         <v-icon
-                                            v-if="isHovering"
+                                            v-if="isHovering || !canHover"
                                             class="ml-1"
                                             :icon="editedTypes[item.id] ? 'mdi-pencil-off' : 'mdi-pencil'"
                                             size="small"
@@ -51,6 +51,9 @@
 import { computed, ref } from "vue";
 import type { PropType } from "vue";
 import EditableCompartment from "./EditableCompartment.vue";
+import { useCanHover } from "@/util/useCanHover";
+
+const canHover = useCanHover();
 
 const props = defineProps({
     items: {

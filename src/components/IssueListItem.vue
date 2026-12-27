@@ -4,10 +4,10 @@
             <IssueIcon :issue="item" height="40px" class="mr-2 flex-0-0" />
         </template>
         <template #append v-if="!hideDetails">
-            <div class="mr-6" v-if="item.priority != undefined">
+            <div class="priority" v-if="item.priority != undefined">
                 <IssuePriority :priority="item.priority ?? undefined" size="small" />
             </div>
-            <div class="mr-6 user-stack-container" v-if="item.assignments.nodes.length > 0">
+            <div class="user-stack-container" v-if="item.assignments.nodes.length > 0">
                 <UserStack
                     :users="item.assignments.nodes.map((assignment) => assignment.user)"
                     size="small"
@@ -38,7 +38,7 @@
                 v-for="(label, idx) in item.labels.nodes"
                 :key="idx"
                 :label="label"
-                class="ml-2 flex-shrink-0"
+                class="label flex-shrink-0"
                 size="small"
             />
         </template>
@@ -91,13 +91,34 @@ const trackablesInfo = computed(() => {
 </script>
 <style scoped lang="scss">
 @use "@/styles/settings.scss";
+@use "@/styles/breakpoints";
 .icon-container {
     min-width: settings.$icon-with-number-width;
 }
 .triangle-right {
     rotate: 90deg;
 }
+.label {
+    margin-inline-start: 8px;
+}
+.priority,
+.user-stack-container {
+    margin-inline-end: 24px;
+}
 .user-stack-container {
     background: transparent;
+}
+@media #{breakpoints.$mobile} {
+    .label {
+        margin-inline-start: 0;
+    }
+    .icon-container {
+        min-width: 0;
+        margin-inline-start: 12px;
+    }
+    .priority,
+    .user-stack-container {
+        margin-inline-end: 4px;
+    }
 }
 </style>

@@ -6,19 +6,25 @@
                 'mb-5': !newComment
             }"
         >
-            <User v-if="item.createdBy" :user="item.createdBy" :show-name="false" size="x-large"></User>
+            <User
+                v-if="item.createdBy"
+                :user="item.createdBy"
+                :show-name="false"
+                size="x-large"
+                class="comment-avatar"
+            ></User>
             <v-icon
                 v-else
                 icon="mdi-account"
                 color="background"
                 size="x-large"
-                class="backup-icon rounded-circle"
+                class="backup-icon rounded-circle comment-avatar"
             ></v-icon>
             <v-hover>
                 <template #default="{ isHovering, props }">
                     <v-sheet
                         :border="selected ? 'primary-container md medium-emphasis' : true"
-                        class="flex-1-1 ml-2 overflow-hidden pa-3"
+                        class="flex-1-1 overflow-hidden pa-3 comment-content"
                         rounded="lger"
                         v-bind="props"
                     >
@@ -35,7 +41,7 @@
                                     'text-decoration-line-through': isDeleted
                                 }"
                             >
-                                <User v-if="item.createdBy != undefined" :user="item.createdBy" :show-avatar="false" />
+                                <User v-if="item.createdBy != undefined" :user="item.createdBy" :show-avatar="xs" />
                                 commented
                                 <RelativeTimeWrapper :time="item.createdAt" />
                                 <template v-if="!newComment">
@@ -55,7 +61,10 @@
                             </div>
                             <v-spacer />
                             <v-fade-transition>
-                                <div v-show="issue?.comment && (isHovering || menuOpen)" class="flex-shrink-0">
+                                <div
+                                    v-show="issue?.comment && (isHovering || menuOpen || !canHover)"
+                                    class="flex-shrink-0"
+                                >
                                     <IconButton :disabled="isDeleted || !issue?.comment" @click="reply">
                                         <v-icon icon="mdi-reply" />
                                         <v-tooltip activator="parent" location="top"> Reply </v-tooltip>
@@ -216,11 +225,13 @@ import ConfirmationDialog from "@/components/dialog/ConfirmationDialog.vue";
 import { reportUnavailableAttachments } from "@/util/attachments/attachmentUnavailable";
 import { markdownToText } from "@/util/markdownToText";
 import { useRouter } from "vue-router";
+import { useDisplay } from "vuetify";
 import { issueKey } from "@/util/keys";
 import type { CommentTimelineInfoFragment, SyncImsProjectInfoFragment } from "@/gql/graphql";
 import SyncViaMarker from "@/components/sync/SyncViaMarker.vue";
 import { resolveSyncProject } from "@/util/sync/syncApi";
 import { computedAsync } from "@vueuse/core";
+import { useCanHover } from "@/util/useCanHover";
 
 const updateBodyMutation = graphql(`
     mutation updateBodyForTimeline($id: ID!, $body: String!) {
@@ -318,6 +329,8 @@ const itemBody = ref(props.item.body);
 const hasChanged = ref(false);
 const uploading = ref(false);
 const router = useRouter();
+const { xs } = useDisplay();
+const canHover = useCanHover();
 const [blockWithErrorMessage, submitDisabled] = useBlockingWithErrorMessage();
 
 const deletedText = "This comment has been deleted";
@@ -469,7 +482,11 @@ async function deleteComment() {
     emit("updateItem", newItem.deleteIssueComment.issueComment);
 }
 </script>
-<style scoped>
+<style scoped lang="scss">
+@use "sass:map";
+@use "@/styles/settings.scss";
+@use "vuetify/settings" as vuetify;
+
 .comment-top-bar {
     min-height: 45px;
 }
@@ -480,6 +497,23 @@ async function deleteComment() {
 
 .answer-wrapper {
     min-width: 0;
+}
+
+.comment-content {
+    margin-inline-start: 8px;
+    // wide content scrolls on its own
+    min-width: 0;
+}
+
+// the author moves into the bar above the text
+@media #{map.get(vuetify.$display-breakpoints, "xs")} {
+    .comment-avatar {
+        display: none;
+    }
+
+    .comment-content {
+        margin-inline-start: 0;
+    }
 }
 
 .backup-icon {
