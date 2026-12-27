@@ -1,0 +1,106 @@
+/**
+ * src/styles/mobile.scss
+ *
+ * Global rules for small screens and for touch, imported once by main.ts. They adapt what Vuetify renders everywhere,
+ * so that the components do not have to. Classes with `mobile` in the name are helpers for the components.
+ */
+
+@use "breakpoints";
+
+$touch-target: 44px;
+
+/* Things a finger has to hit, on every device that is small or has a touch screen as its main input */
+@media #{breakpoints.$mobile}, (pointer: coarse) {
+    .v-btn {
+        min-height: $touch-target;
+
+        &.v-btn--icon {
+            min-width: $touch-target;
+        }
+    }
+
+    .v-list-item--link,
+    .v-selection-control {
+        min-height: $touch-target;
+    }
+
+    // chips keep their size, only the area that reacts is larger
+    .v-chip--link {
+        overflow: visible;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: calc((100% - #{$touch-target}) / 2) 0;
+        }
+    }
+
+    // smaller fonts make iOS zoom in as soon as the editor has the focus
+    .md-editor .cm-editor {
+        font-size: 16px;
+    }
+}
+
+/* Actions that desktop users only see while they point at something, see `.show-on-hover` */
+@media (hover: none) {
+    .show-on-hover {
+        opacity: 1 !important;
+    }
+}
+
+@media #{breakpoints.$mobile} {
+    // There is no pointer to read cut off text with, so it wraps. Chips only do so when they fill the whole line, a row
+    // of several chips has to wrap (flex-wrap) or to scroll (mobile-strip)
+    .v-chip {
+        flex-shrink: 0;
+        height: auto;
+        min-height: calc(var(--v-chip-height) + 0px);
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .v-list-item-title {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .v-list-item-subtitle {
+        -webkit-line-clamp: unset;
+        overflow-wrap: anywhere;
+    }
+
+    // a menu never gets wider than the screen
+    .v-menu > .v-overlay__content {
+        max-width: calc(100vw - 16px);
+    }
+}
+
+/*
+ * A row that scrolls sideways by touch, without a scroll bar that would cover its content. The ends fade out to show that
+ * there is more, the padding keeps the first and the last element clear of that.
+ */
+.mobile-strip {
+    --strip-fade: 12px;
+
+    display: flex;
+    align-items: center;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding-inline: var(--strip-fade);
+    mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 var(--strip-fade),
+        #000 calc(100% - var(--strip-fade)),
+        transparent
+    );
+
+    > * {
+        flex-shrink: 0;
+    }
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
