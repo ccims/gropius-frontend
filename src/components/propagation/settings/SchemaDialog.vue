@@ -56,10 +56,17 @@
                         label="Field"
                         hide-details="auto"
                         class="field"
-                        :rules="[(name: string) => !!name || 'Field is a required field']"
+                        :rules="[(name: string) => checkFieldName(name, fields)]"
                     />
                     <v-checkbox v-model="row.same" label="as in the original" hide-details class="field" />
-                    <v-text-field v-if="!row.same" v-model="row.value" label="Value" hide-details class="field" />
+                    <v-text-field
+                        v-if="!row.same"
+                        v-model="row.value"
+                        label="Value"
+                        hide-details="auto"
+                        hint='A text, a number, true, false, or JSON. "5" in quotes is a text.'
+                        class="field"
+                    />
                     <IconButton class="mt-1 flex-0-0" aria-label="Remove the field" @click="fields.splice(index, 1)">
                         <v-icon icon="mdi-close" />
                     </IconButton>
@@ -101,8 +108,11 @@ import IssueTemplateAutocomplete from "@/components/input/IssueTemplateAutocompl
 import type { PropagationIssueTemplateFragment } from "@/gql/graphql";
 import type { IssueSchema } from "@/util/propagation/config";
 import { type Names, formatValue, parseValue } from "@/util/propagation/describe";
+import { checkFieldName } from "@/util/propagation/settings";
+import { cloneJson } from "@/util/sync/syncMapping";
 import { type PropType, computed, ref, watch } from "vue";
-import IdSelect, { type SelectableItem } from "./IdSelect.vue";
+import IdSelect from "./IdSelect.vue";
+import { itemsOf } from "./selectableItems";
 import SettingsDialog from "./SettingsDialog.vue";
 
 const props = defineProps({
@@ -160,7 +170,7 @@ watch(model, (open) => {
     if (!open || props.schema == undefined) {
         return;
     }
-    const schema: IssueSchema = JSON.parse(JSON.stringify(props.schema));
+    const schema: IssueSchema = cloneJson(props.schema);
     value.value = schema;
     titleMode.value = schema.title === true ? "same" : schema.title == null ? "entered" : "fixed";
     fixedTitle.value = typeof schema.title == "string" ? schema.title : "";
@@ -220,19 +230,6 @@ const relationTypes = computed(() =>
         (template) => template.relationTypes.nodes
     )
 );
-
-function itemsOf(
-    templates: PropagationIssueTemplateFragment[],
-    nodes: (template: PropagationIssueTemplateFragment) => { id: string; name: string }[]
-): SelectableItem[] {
-    const items = new Map<string, SelectableItem>();
-    for (const template of templates) {
-        for (const { id, name } of nodes(template)) {
-            items.set(id, { id, name, description: template.name });
-        }
-    }
-    return [...items.values()];
-}
 
 function save() {
     const schema = value.value!;

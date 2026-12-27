@@ -90,7 +90,8 @@ import type { SearchableTemplateType } from "@/util/templateSearch";
 import { type PropType, computed } from "vue";
 import DescribedText from "./DescribedText.vue";
 import FieldConditionsInput from "./FieldConditionsInput.vue";
-import IdSelect, { type SelectableItem } from "./IdSelect.vue";
+import IdSelect from "./IdSelect.vue";
+import { itemsOf } from "./selectableItems";
 
 type AnyFilter = PartnerFilter & IssueFilter;
 
@@ -159,18 +160,8 @@ const usableIssueTemplates = computed(() => {
     const templates = props.issueTemplates.filter(({ id }) => selected == undefined || selected.includes(id));
     return templates.length > 0 ? templates : props.issueTemplates;
 });
-const types = computed(() => itemsOf((template) => template.issueTypes.nodes));
-const states = computed(() => itemsOf((template) => template.issueStates.nodes));
-
-function itemsOf(entries: (template: PropagationIssueTemplateFragment) => { id: string; name: string }[]) {
-    const items = new Map<string, SelectableItem>();
-    for (const template of usableIssueTemplates.value) {
-        for (const { id, name } of entries(template)) {
-            items.set(id, { id, name, description: template.name });
-        }
-    }
-    return [...items.values()];
-}
+const types = computed(() => itemsOf(usableIssueTemplates.value, (template) => template.issueTypes.nodes));
+const states = computed(() => itemsOf(usableIssueTemplates.value, (template) => template.issueStates.nodes));
 
 function setTemplates(ids: string[]) {
     const added = ids.filter((id) => !props.names.has(id) && !value.value.template?.includes(id));

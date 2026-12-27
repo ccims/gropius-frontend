@@ -61,9 +61,32 @@ test("unknown ids are marked", () => {
 });
 
 test("values keep their kind when they are edited as text", () => {
-    for (const value of ["text", "5", 5, true, "true", null, "null", ["a", 1], { a: 1 }, "", "a, b", '"quoted"']) {
+    for (const value of [
+        "text",
+        "5",
+        5,
+        "1.10",
+        "1.1",
+        1.1,
+        -3,
+        1e30,
+        "007",
+        true,
+        "true",
+        null,
+        "null",
+        ["a", 1],
+        { a: 1 },
+        "",
+        "a, b",
+        '"quoted"'
+    ]) {
         assert.deepEqual(parseValue(formatValue(value)), value);
     }
     assert.equal(formatValue("text"), "text");
     assert.equal(formatValue("5"), '"5"');
+    // a version is not a number
+    assert.equal(parseValue("1.10"), "1.10");
+    assert.equal(parseValue("1e3"), "1e3");
+    assert.equal(parseValue("1.1"), 1.1);
 });

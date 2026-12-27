@@ -295,10 +295,14 @@ export function formatValue(value: JsonValue): string {
     return typeof value == "string" && parseValue(value) === value ? value : JSON.stringify(value);
 }
 
-/** The reverse of {@link formatValue}: JSON, and everything that is not JSON is a text */
+/**
+ * The reverse of {@link formatValue}: JSON, and everything that is not JSON is a text. So is a number that would not be
+ * written like this again, e.g. the version `1.10`, which is not the number 1.1.
+ */
 export function parseValue(text: string): JsonValue {
     try {
-        return JSON.parse(text);
+        const value = JSON.parse(text);
+        return typeof value == "number" && String(value) != text.trim() ? text : value;
     } catch {
         return text;
     }

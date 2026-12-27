@@ -6,7 +6,7 @@
                 label="Field"
                 hide-details="auto"
                 class="field"
-                :rules="[(value: string) => !!value || 'Field is a required field']"
+                :rules="[(value: string) => checkFieldName(value, rows)]"
             />
             <v-select v-model="row.op" label="Condition" :items="operators" hide-details class="field" />
             <v-text-field
@@ -30,6 +30,7 @@
 <script setup lang="ts">
 import type { FieldCondition, FieldOperator, JsonValue } from "@/util/propagation/config";
 import { formatValue, parseValue } from "@/util/propagation/describe";
+import { checkFieldName } from "@/util/propagation/settings";
 import { type PropType, ref, watch } from "vue";
 
 const model = defineModel({
@@ -53,11 +54,11 @@ const operators: { value: FieldOperator; title: string }[] = [
 ];
 
 const VALUE_HINTS: Record<FieldOperator, string> = {
-    equals: "A text, a number, true, false, or JSON",
-    notEquals: "A text, a number, true, false, or JSON",
-    in: "Separated by commas, or a JSON list",
-    less: "A number or a text",
-    greater: "A number or a text",
+    equals: 'A text, a number, true, false, or JSON. "5" in quotes is a text.',
+    notEquals: 'A text, a number, true, false, or JSON. "5" in quotes is a text.',
+    in: 'Separated by commas, or a JSON list. "5" in quotes is a text.',
+    less: 'A number or a text. "5" in quotes is a text.',
+    greater: 'A number or a text. "5" in quotes is a text.',
     exists: ""
 };
 
