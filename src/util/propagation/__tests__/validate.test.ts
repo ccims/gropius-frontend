@@ -4,6 +4,8 @@ import { characteristicsOf, referencedIds } from "../config";
 import { dependentsPreset, emptyConfig } from "../presets";
 import {
     MAX_FILTER_DEPTH,
+    MAX_FILTER_PARTS,
+    MAX_PATTERN_LENGTH,
     MAX_RULES,
     MAX_SCHEMAS,
     parsePropagationConfig,
@@ -176,6 +178,54 @@ test("limits: rules, schemas, depth of filters, nesting and size", () => {
     assert.deepEqual(problemsOf(withValue("ä".repeat(140 * 1024))), [": larger than 256 KiB"]);
     assert.deepEqual(problemsOf(withValue("a".repeat(140 * 1024))), []);
     assert.equal(parsePropagationConfig(withValue(deep)), undefined);
+});
+
+test("limit: parts of the filters in the whole document", () => {
+    /** How many parts the document has, found by filling it up to the limit */
+    const partsOf = (rules: Parameters<typeof config>[0], intra: Parameters<typeof config>[1] = []) => {
+        const accepts = (more: number) =>
+            problemsOf(
+                config([...rules, inter({ filterIssue: { type: Array.from({ length: more }, () => "t") } })], intra)
+            ).length == 0;
+        const more = Array.from({ length: MAX_FILTER_PARTS }, (_, index) => index).findLast(accepts)!;
+        assert.deepEqual(
+            problemsOf(
+                config([...rules, inter({ filterIssue: { type: Array.from({ length: more + 1 }, () => "t") } })], intra)
+            ).map((problem) => problem.replace(/^.*: /, "")),
+            ["more than 2000 filter parts in the document"]
+        );
+        // the rule that fills up has four filters
+        return MAX_FILTER_PARTS - more - 4;
+    };
+    assert.equal(partsOf([]), 0);
+    assert.equal(partsOf([inter()]), 4);
+    assert.equal(partsOf([], [componentInterface()]), 3);
+    assert.equal(partsOf([], [interfaceInterface({ filterDependencyName: "x" })]), 4);
+    assert.equal(partsOf([inter({ filterIssue: { and: [{}, { template: ["a", "b"] }] } })]), 5 + 3);
+    assert.equal(partsOf([inter({ filterIssue: { not: { state: ["a"], characteristics: ["b", "c"] } } })]), 5 + 3);
+    assert.equal(
+        partsOf([inter({ filterRelationStart: { kind: "interface", name: "x", component: { name: "y" } } })]),
+        2 + 3
+    );
+    const templatedFields = {
+        a: { op: "in", value: [1, [2, 3]] },
+        b: { op: "equals", value: [1, 2, 3] },
+        c: { op: "exists" }
+    } as const;
+    assert.equal(partsOf([inter({ filterRelation: { templatedFields } as any })]), 1 + 3 + 2 + 3);
+});
+
+test("limit: length of texts with wildcards", () => {
+    const document = (length: number) =>
+        config(
+            [inter({ name: "x".repeat(1000), filterRelationEnd: { component: { name: "x".repeat(length) } } })],
+            [interfaceInterface({ filterDependencyName: "x".repeat(length) })]
+        );
+    assert.deepEqual(problemsOf(document(MAX_PATTERN_LENGTH)), []);
+    assert.deepEqual(problemsOf(document(MAX_PATTERN_LENGTH + 1)), [
+        "interComponentRules[0].filterRelationEnd.component.name: longer than 200 characters",
+        "intraComponentRules[0].filterDependencyName: longer than 200 characters"
+    ]);
 });
 
 test("characteristics and ids of a document", () => {

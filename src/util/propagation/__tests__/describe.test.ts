@@ -34,6 +34,20 @@ test("filters are described with names", () => {
     assert.equal(describe({ template: [] }), "no template");
 });
 
+test("the description of a long filter is cut off, and says how much is missing", () => {
+    const describe = (filter: any) => describeFilter(filter, names);
+    const combination = describe({ and: Array.from({ length: 1999 }, () => ({})) });
+    assert.ok(combination.length < 200);
+    assert.match(textOf(combination), /^\(any\) and .* and \(any\), and 1,950 more$/);
+    const list = describe({ or: [{ template: Array.from({ length: 100 }, () => "1") }, { type: ["3"] }] });
+    // 1 for the combination, 1 for the condition, 48 entries; then 52 entries and the other condition with its entry
+    assert.match(textOf(list), /, and 54 more$/);
+    const fields = { a: { op: "in", value: Array.from({ length: 60 }, () => 1) }, b: { op: "exists" } };
+    assert.match(textOf(describe({ templatedFields: fields })), /^field “a” is one of \[1,.*1\], .*, and 13 more$/);
+    assert.ok(!textOf(describe({ template: Array.from({ length: 49 }, () => "1") })).includes("more"));
+    assert.ok(textOf(describe({ template: ["x".repeat(100000)] })).length < 300);
+});
+
 test("unknown ids are marked", () => {
     const parts = describeFilter({ template: ["1", "gone"] }, names);
     assert.deepEqual(
