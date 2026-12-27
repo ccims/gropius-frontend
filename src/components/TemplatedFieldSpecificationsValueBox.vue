@@ -1,6 +1,6 @@
 <template>
     <div class="node-wrapper">
-        <div class="d-flex align-center ga-2">
+        <div class="type-row d-flex align-center ga-2">
             <v-text-field
                 v-if="isNamed"
                 v-model="localName"
@@ -292,7 +292,9 @@ function updateProperty(name: string, value: any) {
 }
 </script>
 
-<style scoped>
+<style scoped lang="scss">
+@use "@/styles/breakpoints";
+
 .name-input {
     max-width: 300px;
 }
@@ -315,5 +317,27 @@ function updateProperty(name: string, value: any) {
 
 .nested:hover {
     border-left-color: rgba(var(--v-theme-primary), 0.5);
+}
+
+/* types may be nested several times */
+@media #{breakpoints.$phone} {
+    .nested {
+        padding-left: 10px;
+        margin-left: 2px;
+    }
+
+    .type-row {
+        flex-wrap: wrap;
+    }
+
+    .name-input {
+        flex: 1 1 100%;
+        max-width: none;
+    }
+
+    .type-select {
+        flex: 1 1 0;
+        max-width: none;
+    }
 }
 </style>

@@ -2,14 +2,14 @@
     <div>
         <div class="text-medium-emphasis mb-4">{{ description }}</div>
         <v-row>
-            <v-col cols="6">
+            <v-col cols="12" sm="6">
                 <v-text-field
                     v-model="model.name"
                     label="Name"
                     :error-messages="model.name.trim() ? [] : ['Name is required']"
                 />
             </v-col>
-            <v-col cols="6">
+            <v-col cols="12" sm="6">
                 <v-textarea v-model="model.description" label="Description" auto-grow rows="1" max-rows="3" />
             </v-col>
         </v-row>

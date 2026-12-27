@@ -13,7 +13,7 @@
                     <v-chip size="small" :prepend-icon="kindIcon(scope.primary.kind)">{{ scope.primary.name }}</v-chip>
                 </div>
                 <div class="text-medium-emphasis">Also synced</div>
-                <div class="d-flex flex-wrap ga-1">
+                <div class="chips d-flex flex-wrap ga-1">
                     <v-chip
                         v-for="trackable in scope.scope"
                         :key="trackable.id"
@@ -33,7 +33,7 @@
                 <template v-if="scope.candidates.length > 0">
                     <div class="text-medium-emphasis">Proposed</div>
                     <div>
-                        <div class="d-flex flex-wrap ga-1 mb-2">
+                        <div class="chips d-flex flex-wrap ga-1 mb-2">
                             <v-chip
                                 v-for="candidate in scope.candidates"
                                 :key="candidate.id"
@@ -175,7 +175,10 @@ async function remove(trackable: SyncScopeTrackable) {
     }
 }
 </script>
-<style scoped>
+<style scoped lang="scss">
+@use "@/components/sync/layout";
+@use "@/styles/breakpoints";
+
 .scope-grid {
     display: grid;
     grid-template-columns: max-content 1fr;
@@ -183,5 +186,18 @@ async function remove(trackable: SyncScopeTrackable) {
     row-gap: 12px;
     align-items: start;
     max-width: 900px;
+
+    @include layout.facts;
+}
+
+/* room for a finger to hit the right one */
+@media #{breakpoints.$mobile} {
+    .chips {
+        gap: 8px;
+
+        .v-chip {
+            min-height: 36px;
+        }
+    }
 }
 </style>

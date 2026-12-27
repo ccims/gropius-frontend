@@ -157,7 +157,9 @@ const budgetPercent = computed(() => {
     return Math.min(100, (budget.used / budget.maxWritesPerCycle) * 100);
 });
 </script>
-<style scoped>
+<style scoped lang="scss">
+@use "@/components/sync/layout";
+
 .status-grid {
     display: grid;
     grid-template-columns: max-content 1fr;
@@ -165,6 +167,8 @@ const budgetPercent = computed(() => {
     row-gap: 12px;
     align-items: center;
     max-width: 800px;
+
+    @include layout.facts;
 }
 
 .budget-bar {

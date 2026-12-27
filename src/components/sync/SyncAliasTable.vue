@@ -2,7 +2,10 @@
     <div class="alias-table">
         <div v-if="rows.length == 0" class="text-body-2 text-medium-emphasis">{{ emptyText }}</div>
         <div v-for="row in rows" :key="row.id" class="alias-row">
-            <div class="text-body-2 text-truncate" :title="row.id">{{ row.name }}</div>
+            <div class="alias-name text-body-2">
+                {{ row.name }}
+                <v-tooltip activator="parent" location="bottom">{{ row.id }}</v-tooltip>
+            </div>
             <v-text-field
                 :model-value="aliases[row.id] ?? ''"
                 :placeholder="row.suffix"
@@ -101,16 +104,33 @@ function errorsFor(id: string): string[] {
     return props.issues.filter((issue) => issue.path == path).map((issue) => issue.message);
 }
 </script>
-<style scoped>
+<style scoped lang="scss">
+@use "@/components/sync/layout";
+@use "@/styles/breakpoints";
+
 .alias-row {
     display: grid;
     grid-template-columns: minmax(120px, 1fr) minmax(140px, 1fr) minmax(160px, 1.2fr);
     column-gap: 12px;
     align-items: center;
     margin-bottom: 8px;
+
+    @include layout.row;
+}
+
+.alias-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    @media #{breakpoints.$mobile} {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
 }
 
 .label-chip {
+    flex: 0 1 auto;
     font-family: monospace;
 }
 </style>

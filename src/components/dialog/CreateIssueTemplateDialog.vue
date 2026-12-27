@@ -12,7 +12,7 @@
     >
         <template #issueAttributes>
             <v-row>
-                <v-col cols="4">
+                <v-col cols="12" md="4">
                     <NamedNodeListInput
                         v-model="issueTypes.entries"
                         type="issueType"
@@ -31,7 +31,7 @@
                         </template>
                     </NamedNodeListInput>
                 </v-col>
-                <v-col cols="4">
+                <v-col cols="12" md="4">
                     <NamedNodeListInput
                         v-model="issuePriorities.entries"
                         type="issuePriority"
@@ -65,7 +65,7 @@
                         </template>
                     </NamedNodeListInput>
                 </v-col>
-                <v-col cols="4">
+                <v-col cols="12" md="4">
                     <NamedNodeListInput
                         v-model="issueStates.entries"
                         type="issueState"
@@ -94,7 +94,7 @@
 
         <template #linkageAttributes>
             <v-row>
-                <v-col cols="6">
+                <v-col cols="12" sm="6">
                     <NamedNodeListInput
                         v-model="assignmentTypes.entries"
                         type="assignmentType"
@@ -103,7 +103,7 @@
                         :inherited-names="assignmentTypes.inheritedNames"
                     />
                 </v-col>
-                <v-col cols="6">
+                <v-col cols="12" sm="6">
                     <NamedNodeListInput
                         v-model="relationTypes.entries"
                         type="relationType"

@@ -23,7 +23,7 @@
                 </IconButton>
             </div>
             <v-row>
-                <v-col cols="6">
+                <v-col cols="12" sm="6">
                     <TemplateAutocomplete
                         v-model="condition.from"
                         type="relationPartner"
@@ -31,7 +31,7 @@
                         label="Allowed start templates"
                     />
                 </v-col>
-                <v-col cols="6">
+                <v-col cols="12" sm="6">
                     <TemplateAutocomplete
                         v-model="condition.to"
                         type="relationPartner"

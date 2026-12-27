@@ -88,14 +88,18 @@ const showStateName = computed(
         props.stateName.toLowerCase() != hold.value.wanted.toLowerCase()
 );
 </script>
-<style scoped>
+<style scoped lang="scss">
+@use "@/components/sync/layout";
+
 .hold-row {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     column-gap: 16px;
     align-items: center;
     padding: 6px 0;
     border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
     max-width: 1000px;
+
+    @include layout.row;
 }
 </style>

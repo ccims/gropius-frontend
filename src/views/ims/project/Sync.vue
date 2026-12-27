@@ -1,6 +1,6 @@
 <template>
     <div class="pa-4 h-100 overflow-y-auto">
-        <v-tabs v-if="cohortAvailable" v-model="tab" color="primary" class="mb-4">
+        <v-tabs v-if="cohortAvailable" v-model="tab" color="primary" class="mb-4" show-arrows>
             <v-tab value="status">Status</v-tab>
             <v-tab value="mapping">Mapping</v-tab>
             <v-tab value="preview">Preview</v-tab>
@@ -358,7 +358,9 @@ function issueRoute(issueId: string): RouteLocationRaw | undefined {
     return { name, params: { trackable: trackable.id, issue: issueId } };
 }
 </script>
-<style scoped>
+<style scoped lang="scss">
+@use "@/components/sync/layout";
+
 .status-grid {
     display: grid;
     grid-template-columns: max-content 1fr;
@@ -366,6 +368,8 @@ function issueRoute(issueId: string): RouteLocationRaw | undefined {
     row-gap: 12px;
     align-items: center;
     max-width: 800px;
+
+    @include layout.facts;
 }
 
 .error-message {

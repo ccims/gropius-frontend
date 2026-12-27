@@ -13,7 +13,7 @@
                 <template v-for="definition in stepsWithSlots" :key="definition.slot" #[definition.stepperSlot]>
                     <div v-if="definition.slot == 'general'">
                         <v-row>
-                            <v-col cols="6">
+                            <v-col cols="12" sm="6">
                                 <v-text-field
                                     v-model="name"
                                     v-bind="nameProps"
@@ -22,7 +22,7 @@
                                     :messages="nameAlreadyExists ? ['⚠️ A template with this name already exists'] : []"
                                 />
                             </v-col>
-                            <v-col cols="6">
+                            <v-col cols="12" sm="6">
                                 <TemplateAutocomplete
                                     v-model="extendedTemplateIds"
                                     :type="type"

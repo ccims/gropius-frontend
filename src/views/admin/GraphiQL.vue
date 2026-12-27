@@ -53,8 +53,57 @@ onMounted(() => {
     padding: 4px;
 }
 </style>
-<style>
+<style lang="scss">
+@use "sass:map";
+@use "vuetify/settings";
+@use "@/styles/breakpoints";
+
 .graphiql-container * {
     outline: none !important;
+}
+
+@media #{breakpoints.$mobile}, (pointer: coarse) {
+    .graphiql-container {
+        .graphiql-tab-button,
+        .graphiql-tab-add,
+        .graphiql-tab-close,
+        .graphiql-editor-tools > button,
+        .graphiql-toolbar > button {
+            min-width: 44px;
+            min-height: 44px;
+        }
+    }
+}
+
+/* the parts of GraphiQL are next to each other, which leaves no room for the text of the query: put them on top of each other */
+@media #{map.get(settings.$display-breakpoints, "xs")} {
+    .graphiql-container {
+        &:has(> .graphiql-sidebar),
+        .graphiql-main,
+        #graphiql-session {
+            flex-direction: column;
+        }
+
+        .graphiql-sidebar {
+            flex-direction: row;
+            width: 100%;
+
+            > button {
+                margin-top: 0 !important;
+            }
+        }
+
+        .graphiql-main {
+            min-height: 0;
+        }
+
+        .graphiql-sessions {
+            margin: 0;
+        }
+
+        .graphiql-horizontal-drag-bar {
+            display: none;
+        }
+    }
 }
 </style>

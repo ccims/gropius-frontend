@@ -1,6 +1,6 @@
 <template>
     <div>
-        <div class="d-flex align-center mb-3">
+        <div class="d-flex flex-column flex-sm-row align-start align-sm-center ga-2 ga-sm-0 mb-3">
             <div class="text-body-2 text-medium-emphasis">
                 What the sync would do (in dry run) and how it resolved the mapping. Titles are looked up with your
                 permissions; the report only holds ids.
@@ -35,7 +35,7 @@
                             {{ count }} {{ planCountLabel(String(key)) }}
                         </v-chip>
                     </div>
-                    <v-table v-if="report.plan.items.length > 0" density="compact">
+                    <v-table v-if="report.plan.items.length > 0" density="compact" class="card-table">
                         <thead>
                             <tr>
                                 <th>Operation</th>
@@ -45,15 +45,15 @@
                         </thead>
                         <tbody>
                             <tr v-for="(item, index) in report.plan.items" :key="index">
-                                <td>{{ planOpLabel(item.op) }}</td>
-                                <td>
+                                <td data-label="Operation">{{ planOpLabel(item.op) }}</td>
+                                <td data-label="Issue">
                                     <SyncIssueRef
                                         v-if="item.issueId || item.nativeNumber"
                                         :issue-id="item.issueId ?? undefined"
                                         :native-number="item.nativeNumber ?? undefined"
                                     />
                                 </td>
-                                <td class="text-body-2">
+                                <td data-label="Details" class="text-body-2">
                                     <span v-if="item.fields.length > 0">
                                         {{ item.fields.map(projectionFieldLabel).join(", ") }}
                                     </span>
@@ -104,7 +104,7 @@
             </DetailCompartment>
 
             <DetailCompartment v-if="report.mapping" name="Resolved vocabulary">
-                <v-table v-if="report.mapping.vocabulary.length > 0" density="compact">
+                <v-table v-if="report.mapping.vocabulary.length > 0" density="compact" class="card-table">
                     <thead>
                         <tr>
                             <th>Kind</th>
@@ -116,19 +116,19 @@
                     </thead>
                     <tbody>
                         <tr v-for="(entry, index) in report.mapping.vocabulary" :key="index">
-                            <td>{{ entry.kind }}</td>
-                            <td>{{ vocabularyName(entry) }}</td>
-                            <td>
+                            <td data-label="Kind">{{ entry.kind }}</td>
+                            <td data-label="Gropius">{{ vocabularyName(entry) }}</td>
+                            <td data-label="Key">
                                 <code>{{ entry.alias ?? entry.key ?? "" }}</code>
                                 <span v-if="entry.alias && entry.key" class="text-caption text-medium-emphasis">
                                     (key {{ entry.key }})
                                 </span>
                             </td>
-                            <td>
+                            <td data-label="Native">
                                 <code v-if="entry.label">{{ entry.label }}</code>
                                 <code v-else-if="entry.nativeValue != undefined">{{ entry.nativeValue }}</code>
                             </td>
-                            <td class="text-caption text-warning">
+                            <td data-label="" class="text-caption text-warning">
                                 <template v-if="entry.renamedSince">renamed: {{ entry.renamedSince }}</template>
                             </td>
                         </tr>
@@ -261,7 +261,9 @@ async function refresh() {
     }
 }
 </script>
-<style scoped>
+<style scoped lang="scss">
+@use "@/components/sync/layout";
+
 .preview-grid {
     display: grid;
     grid-template-columns: max-content 1fr;
@@ -269,5 +271,11 @@ async function refresh() {
     row-gap: 12px;
     align-items: start;
     max-width: 900px;
+
+    @include layout.facts;
+}
+
+.card-table {
+    @include layout.card-table;
 }
 </style>

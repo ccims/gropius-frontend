@@ -1,0 +1,88 @@
+/**
+ * src/components/sync/_layout.scss
+ *
+ * How the grids and tables of the sync pages are laid out on phones, where their columns do not fit next to each other.
+ */
+
+@use "sass:map";
+@use "vuetify/settings";
+@use "@/styles/breakpoints";
+
+$narrow: map.get(settings.$display-breakpoints, "xs");
+
+/// A grid of names and values: the name is above its value
+@mixin facts {
+    @media #{$narrow} {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 2px;
+
+        > :nth-child(even) {
+            margin-bottom: 10px;
+        }
+    }
+}
+
+/// A grid that is one row of a list: its columns are below each other, a line separates it from the next one
+@mixin row {
+    @media #{$narrow} {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 8px;
+        margin-bottom: 0;
+        padding-block: 12px;
+        border-bottom: thin solid rgb(var(--v-theme-outline-variant));
+
+        > :empty {
+            display: none;
+        }
+    }
+}
+
+/// A table whose rows become cards, every cell shows the name of its column from the attribute `data-label`
+@mixin card-table {
+    @media #{breakpoints.$mobile} {
+        // names may be long, the short words of the other columns stay in one piece
+        td[data-label]:not([data-label="Kind"], [data-label="Operation"], [data-label=""]) {
+            overflow-wrap: anywhere;
+        }
+    }
+
+    @media #{$narrow} {
+        background: none;
+
+        thead {
+            display: none;
+        }
+
+        table,
+        tbody,
+        tr,
+        td {
+            display: block;
+        }
+
+        tr {
+            margin-bottom: 8px;
+            padding: 8px 12px;
+            border: thin solid rgb(var(--v-theme-outline-variant));
+            border-radius: 12px;
+        }
+
+        tr > td {
+            position: relative;
+            height: auto !important;
+            padding: 4px 0 4px 88px !important;
+            border-bottom: none !important;
+
+            &::before {
+                content: attr(data-label);
+                position: absolute;
+                left: 0;
+                color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+            }
+
+            &:empty {
+                display: none;
+            }
+        }
+    }
+}

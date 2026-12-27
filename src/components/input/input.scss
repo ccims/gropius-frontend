@@ -1,0 +1,54 @@
+/**
+ * src/components/input/input.scss
+ *
+ * Adapts inputs to small screens and touch, imported once by main.ts.
+ */
+
+@use "@/styles/breakpoints";
+
+$touch-target: 44px;
+
+@media #{breakpoints.$mobile}, (pointer: coarse) {
+    // smaller fonts make iOS zoom in as soon as the input has the focus
+    .v-field__input,
+    .v-field input,
+    .v-field textarea {
+        font-size: max(1em, 16px);
+    }
+
+    // the small icons in fields and chips keep their size, only the area that reacts is larger
+    .v-field__clearable > .v-icon,
+    .v-field__append-inner
+        > .v-icon--clickable:not(.v-select__menu-icon, .v-autocomplete__menu-icon, .v-combobox__menu-icon),
+    .v-chip__append > .v-icon--clickable,
+    .v-chip__close {
+        position: relative;
+        z-index: 1;
+
+        &::after {
+            content: "";
+            position: absolute;
+            inset: calc((100% - #{$touch-target}) / 2);
+            opacity: 0;
+        }
+    }
+
+    // chips with a button are high enough to hit the right one of several lines
+    .v-field .v-chip:has(.v-chip__close) {
+        min-height: 40px;
+    }
+
+    .v-field:has(.v-chip__close) .v-field__clearable {
+        margin-inline-start: 12px;
+    }
+
+    .v-field__input > div:has(> .v-chip) {
+        height: auto;
+        margin-block: 2px;
+    }
+
+    .v-field__clearable,
+    .v-chip:has(.v-chip__close, .v-chip__append > .v-icon--clickable) {
+        overflow: visible;
+    }
+}

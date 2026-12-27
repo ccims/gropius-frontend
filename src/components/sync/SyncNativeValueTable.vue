@@ -2,7 +2,7 @@
     <div>
         <div v-if="entries.length == 0" class="text-body-2 text-medium-emphasis">{{ emptyText }}</div>
         <div v-for="row in rows" :key="row.id" class="value-row">
-            <div class="text-body-2 min-width-0" :title="row.id">
+            <div class="text-body-2 min-width-0">
                 {{ row.name }}
                 <v-chip
                     v-if="row.open != undefined"
@@ -12,6 +12,7 @@
                 >
                     {{ row.open ? "open" : "closed" }}
                 </v-chip>
+                <v-tooltip activator="parent" location="bottom">{{ row.id }}</v-tooltip>
             </div>
             <v-autocomplete
                 v-if="nativeValues != undefined"
@@ -123,16 +124,21 @@ function errorsFor(id: string): string[] {
     return props.issues.filter((issue) => issue.path == path).map((issue) => issue.message);
 }
 </script>
-<style scoped>
+<style scoped lang="scss">
+@use "@/components/sync/layout";
+
 .value-row {
     display: grid;
     grid-template-columns: minmax(140px, 1fr) minmax(160px, 1.2fr) minmax(140px, 1fr);
     column-gap: 12px;
     align-items: center;
     margin-bottom: 8px;
+
+    @include layout.row;
 }
 
 .min-width-0 {
     min-width: 0;
+    overflow-wrap: anywhere;
 }
 </style>

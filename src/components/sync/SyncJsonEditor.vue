@@ -88,9 +88,16 @@ function apply() {
     }
 }
 </script>
-<style scoped>
+<style scoped lang="scss">
+@use "@/styles/breakpoints";
+
 .json-text :deep(textarea) {
     font-family: monospace;
     font-size: 0.85rem;
+
+    // smaller fonts make iOS zoom in
+    @media #{breakpoints.$mobile}, (pointer: coarse) {
+        font-size: 16px;
+    }
 }
 </style>
