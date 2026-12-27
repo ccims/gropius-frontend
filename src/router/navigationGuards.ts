@@ -1,5 +1,6 @@
 import { useAppStore } from "@/store/app";
-import { buildOAuthUrl, type OAuthRespose, TokenScope } from "@/util/oauth";
+import { RESTART_STATE, finishLogin } from "@/util/loginFlow";
+import { type OAuthRespose, startLogin } from "@/util/oauth";
 import axios from "axios";
 import type { RouteLocationNormalized, RouteLocationRaw } from "vue-router";
 import router from "@/router/index";
@@ -8,37 +9,35 @@ export async function onLoginEnter(
     to: RouteLocationNormalized,
     from: RouteLocationNormalized
 ): Promise<RouteLocationRaw | boolean> {
-    const oauthCode = to.query["code"] ?? "";
     const store = useAppStore();
+    store.loginError = undefined;
+    const result = await finishLogin(to.query, async (code) => {
+        const tokenResponse: OAuthRespose = (
+            await axios.post("/auth/oauth/token", {
+                grant_type: "authorization_code",
+                client_id: "gropius-auth-client",
+                code,
+                code_verifier: store.codeVerifier
+            })
+        ).data;
+        await store.setNewTokenPair(tokenResponse.access_token, tokenResponse.refresh_token);
+        return await store.isLoggedIn();
+    });
 
-    if (oauthCode !== undefined && oauthCode.length > 0) {
-        try {
-            const tokenResponse: OAuthRespose = (
-                await axios.post("/auth/oauth/token", {
-                    grant_type: "authorization_code",
-                    client_id: "gropius-auth-client",
-                    code: oauthCode,
-                    code_verifier: store.codeVerifier
-                })
-            ).data;
-            await store.setNewTokenPair(tokenResponse.access_token, tokenResponse.refresh_token);
-
-            const redirectTo = store.redirectTo;
-            store.redirectTo = "";
-            return {
-                ...router.resolve(redirectTo),
-                replace: true
-            };
-        } catch (err: any) {
-            console.log(err);
-            store.pushError("Could not login");
-            return {
-                name: "home",
-                replace: true
-            };
-        }
+    // the target is kept until the login succeeds
+    const redirectTo = store.redirectTo || "/";
+    if (result == "done") {
+        store.redirectTo = "";
+        return {
+            ...router.resolve(redirectTo),
+            replace: true
+        };
     }
-
+    if (result == "restart") {
+        await startLogin(redirectTo, RESTART_STATE);
+        return false;
+    }
+    store.loginError = result.error;
     return true;
 }
 
@@ -59,7 +58,7 @@ export async function onAnyEnter(
 export async function authorizeIfRequired(to: RouteLocationNormalized): Promise<boolean> {
     const store = useAppStore();
     if (!(await store.isLoggedIn())) {
-        window.location.href = await buildOAuthUrl([TokenScope.LOGIN_SERVICE, TokenScope.BACKEND], to.fullPath);
+        await startLogin(to.fullPath);
         return false;
     } else {
         await store.validateUser();

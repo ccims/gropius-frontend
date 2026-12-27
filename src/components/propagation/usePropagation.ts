@@ -36,7 +36,7 @@ import type { PropagationResult, ProposedIssue, SourceIssue } from "@/util/propa
 import { dependentsPreset } from "@/util/propagation/presets";
 import { type PropagationApi, propagationApi } from "@/util/propagation/propagationApi";
 import { parsePropagationConfig } from "@/util/propagation/validate";
-import { syncErrorMessage } from "@/util/sync/syncApi";
+import { requestErrorMessage } from "@/util/requestError";
 import { withErrorMessage } from "@/util/withErrorMessage";
 import type { Graph, Highlight } from "@gropius/graph-editor";
 import { type Ref, computed, nextTick, reactive, ref, shallowRef, watch } from "vue";
@@ -432,7 +432,7 @@ export function usePropagation(
         } catch (error) {
             console.error(error);
             if (isCurrent()) {
-                loadError.value = syncErrorMessage(error);
+                loadError.value = requestErrorMessage(error);
             }
         } finally {
             if (isCurrent()) {
@@ -481,7 +481,7 @@ export function usePropagation(
                     await applyConfig(newConfig, () => project.value == requested);
                 }
             },
-            (error) => `Error saving the propagation rules: ${syncErrorMessage(error)}`
+            (error) => `Error saving the propagation rules: ${requestErrorMessage(error)}`
         );
     }
 

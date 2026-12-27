@@ -1,6 +1,7 @@
 // Composables
 import { onAnyEnter, onLoginEnter } from "@/router/navigationGuards";
 import { templateRouteParam, type TemplateKind } from "@/util/templates";
+import Login from "@/views/Login.vue";
 import { type RouteComponent, type RouteRecordRaw, createRouter, createWebHistory } from "vue-router";
 
 /**
@@ -528,7 +529,8 @@ const routes: RouteRecordRaw[] = [
     {
         path: "/login",
         name: "login",
-        component: () => import("../views/RouterOnly.vue"),
+        // not loaded on demand, as it is also shown if there is no connection
+        component: Login,
         beforeEnter: onLoginEnter
     },
     {

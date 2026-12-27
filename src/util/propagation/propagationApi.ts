@@ -6,7 +6,7 @@ import type {
     PropagationRelatedIssueFragment,
     PropagationSourceIssueFragment
 } from "@/gql/graphql";
-import { syncErrorMessage } from "@/util/sync/syncApi";
+import { requestErrorMessage } from "@/util/requestError";
 import type { PropagationConfig } from "./config";
 import type { CreationApi, IssueDraft } from "./creation";
 import type { ExistingIssue, MatchingApi, ProposalToMatch } from "./matching";
@@ -336,7 +336,10 @@ export const creationApi: CreationApi = {
                 id == to && relation.direction == "incoming" && relation.type == (type ?? null)
         );
     },
-    describeError: syncErrorMessage
+    describeError(error) {
+        console.error(error);
+        return requestErrorMessage(error);
+    }
 };
 
 /** Everything the propagation of an issue needs */
