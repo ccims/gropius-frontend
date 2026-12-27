@@ -97,7 +97,13 @@
             </DetailCompartment>
         </template>
         <DetailCompartment v-if="config !== null" name="JSON document">
-            <PropagationJsonEditor :config="config" :readonly="readonly" :saving="saving" @save="save" />
+            <PropagationJsonEditor
+                :config="config"
+                :saved-problems="problems"
+                :readonly="readonly"
+                :saving="saving"
+                @save="save"
+            />
             <DefaultButton v-if="!readonly" variant="text" color="error" class="mt-2" :disabled="saving">
                 Remove all rules
                 <ConfirmationDialog
@@ -129,6 +135,7 @@
             @save="saveSchema"
             @needs-template="loadTemplate"
         />
+        <ConflictDialog :model-value="decideConflict != undefined" @decide="decideConflict?.($event)" />
     </div>
 </template>
 <script setup lang="ts">
@@ -151,11 +158,18 @@ import {
     dependentsPreset,
     emptyConfig
 } from "@/util/propagation/presets";
-import { loadIssueTemplates, loadPropagationNames, savePropagationConfig } from "@/util/propagation/propagationApi";
-import { parsePropagationConfig } from "@/util/propagation/validate";
+import {
+    loadIssueTemplates,
+    loadPropagationConfig,
+    loadPropagationNames,
+    savePropagationConfig
+} from "@/util/propagation/propagationApi";
+import { type ConflictDecision, saveRules } from "@/util/propagation/settings";
+import { validatePropagationConfig } from "@/util/propagation/validate";
 import { syncErrorMessage } from "@/util/sync/syncApi";
 import { useBlockingWithErrorMessage, withErrorMessage } from "@/util/withErrorMessage";
 import { type PropType, computed, ref, shallowRef, watch } from "vue";
+import ConflictDialog from "./ConflictDialog.vue";
 import DescribedCard from "./DescribedCard.vue";
 import PropagationJsonEditor from "./PropagationJsonEditor.vue";
 import RuleDialog from "./RuleDialog.vue";
@@ -183,7 +197,10 @@ const config = defineModel<unknown>("config", { required: true });
 
 const [blockWithErrorMessage, saving] = useBlockingWithErrorMessage();
 
-const valid = computed(() => parsePropagationConfig(config.value));
+const problems = computed(() => (config.value != null ? validatePropagationConfig(config.value) : []));
+const valid = computed(() =>
+    config.value != null && problems.value.length == 0 ? (config.value as PropagationConfig) : undefined
+);
 const characteristics = computed(() => (valid.value != undefined ? characteristicsOf(valid.value) : []));
 /** Objects have no order after they were saved */
 const schemas = computed(() =>
@@ -241,11 +258,25 @@ async function loadTemplate(id: string) {
     }
 }
 
-async function save(newConfig: PropagationConfig | null) {
-    config.value = await blockWithErrorMessage(
-        () => savePropagationConfig(props.project, newConfig),
+/** Set while the user decides what to do about changes of somebody else */
+const decideConflict = shallowRef<(decision: ConflictDecision) => void>();
+
+/** @returns false if the user wants to go on editing */
+async function save(newConfig: PropagationConfig | null): Promise<boolean> {
+    const current = await blockWithErrorMessage(
+        () =>
+            saveRules(config.value, newConfig, {
+                load: () => loadPropagationConfig(props.project),
+                save: () => savePropagationConfig(props.project, newConfig),
+                decide: () => new Promise((resolve) => (decideConflict.value = resolve))
+            }).finally(() => (decideConflict.value = undefined)),
         (error) => `Error saving the propagation rules: ${syncErrorMessage(error)}`
     );
+    if (current === undefined) {
+        return false;
+    }
+    config.value = current;
+    return true;
 }
 
 interface RulePosition {
@@ -290,12 +321,12 @@ async function saveRule(rule: InterComponentRule | IntraComponentRule) {
     const rules = [...valid.value![list]];
     rules[index] = rule;
     const isInterRule = list == "interComponentRules";
-    await save({
+    const isSaved = await save({
         ...valid.value!,
         schemas: isInterRule ? usableSchemas.value : valid.value!.schemas,
         [list]: rules
     });
-    showRuleDialog.value = false;
+    showRuleDialog.value = !isSaved;
 }
 
 async function deleteRule({ list, index }: RulePosition) {
@@ -325,8 +356,11 @@ function editSchema(key: string, schema: IssueSchema) {
 }
 
 async function saveSchema(schema: IssueSchema) {
-    await save({ ...valid.value!, schemas: { ...valid.value!.schemas, [editedSchemaKey.value]: schema } });
-    showSchemaDialog.value = false;
+    const isSaved = await save({
+        ...valid.value!,
+        schemas: { ...valid.value!.schemas, [editedSchemaKey.value]: schema }
+    });
+    showSchemaDialog.value = !isSaved;
 }
 
 async function deleteSchema(key: string) {

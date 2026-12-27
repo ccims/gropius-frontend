@@ -87,7 +87,6 @@
                     :propagation="propagation"
                     :project="trackableId"
                     :can-edit="trackable?.admin ?? false"
-                    @created="graphVersionCounter++"
                     @reveal="revealPropagation"
                 />
                 <ProjectSidebar
@@ -642,7 +641,9 @@ const graphWithoutPropagation = computed<Graph | null>(() => {
     };
 });
 
-const propagation = usePropagation(trackableId, graphWithoutPropagation);
+const propagation = usePropagation(trackableId, graphWithoutPropagation, {
+    onCreated: () => graphVersionCounter.value++
+});
 const graph = propagation.highlightedGraph;
 // the components or relations may have changed
 watch(originalGraph, propagation.load);

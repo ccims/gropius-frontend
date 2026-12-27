@@ -2,6 +2,7 @@ import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import type { MetaFilter, PartnerFilter, PropagationConfig } from "../config";
 import { MAX_PROPOSALS, propagateIssues } from "../engine";
+import { validatePropagationConfig } from "../validate";
 import type { PropagationGraph, PropagationResult, SourceIssue } from "../model";
 import { dependentsPreset } from "../presets";
 import {
@@ -323,6 +324,85 @@ test("the result does not depend on the order of the graph", () => {
     const second = run(graph([...components].reverse(), [...relations].reverse()), issueOn("a"), dependentsPreset());
     assert.deepEqual(second, first);
     assert.equal(first.proposals.length, 3);
+});
+
+test("the order of interfaces, dependencies and relations does not matter either", () => {
+    // always the same pseudorandom numbers
+    let seed = 1;
+    const random = (below: number) => (seed = (seed * 16807) % 2147483647) % below;
+    const shuffle = <T>(list: T[]) =>
+        list
+            .map((entry) => [random(1000000), entry] as const)
+            .sort(([a], [b]) => a - b)
+            .map(([, entry]) => entry);
+    const rules = config(
+        [
+            inter({ direction: "both", schema: "a" }),
+            inter({ direction: "backward", schema: "b", filterIssue: { characteristics: ["x"] } })
+        ],
+        [componentInterface({ direction: "both" }), interfaceInterface({ direction: "forward" })],
+        { a: schema({ characteristics: ["x"] }), b: schema({ title: "B" }) }
+    );
+    for (let round = 0; round < 100; round++) {
+        const components = Array.from({ length: 5 }, (_, index) =>
+            component(`c${index}`, [`i${index}a`, `i${index}b`], {
+                dependencies: [{ name: "d", incoming: [`i${index}a`], outgoing: [`i${index}b`] }]
+            })
+        );
+        const ids = components.flatMap(({ id, interfaces }) => [id, ...interfaces.map((entry) => entry.id)]);
+        const pairs = Array.from({ length: 7 }, () => relation(ids[random(15)], ids[random(15)]));
+        const relations = [...new Map(pairs.map((entry) => [entry.id, entry])).values()];
+        const shuffled = shuffle(components).map((entry) => ({ ...entry, interfaces: shuffle(entry.interfaces) }));
+        assert.deepEqual(
+            run(graph(shuffled, shuffle(relations)), issueOn("c0"), rules),
+            run(graph(components, relations), issueOn("c0"), rules)
+        );
+    }
+});
+
+test("too much work is cut off, always at the same place", () => {
+    const names = Array.from({ length: 60 }, (_, index) => `c${index}`);
+    const ring = graph(
+        names.map((name) => component(name, [`${name}-x`, `${name}-y`])),
+        names.flatMap((name, index) => [1, 2, 3].map((step) => relation(name, names[(index + step) % names.length])))
+    );
+    const schemas = Object.fromEntries(
+        Array.from({ length: 16 }, (_, index) => [
+            `s${index}`,
+            schema({ title: `${index}`, characteristics: [`${index}`] })
+        ])
+    );
+    const rules = Object.keys(schemas).map((key) => inter({ schema: key, direction: "both" }));
+    const expensive = { and: Array.from({ length: 1900 }, () => ({})) };
+    const document = config(rules, [componentInterface({ direction: "both", filterIssue: expensive })], schemas);
+    assert.deepEqual(validatePropagationConfig(document), []);
+    const result = run(ring, issueOn("c0"), document);
+    assert.equal(result.truncated, true);
+    assert.ok(result.proposals.length > 0 && result.proposals.length < MAX_PROPOSALS);
+    assert.deepEqual(run(ring, issueOn("c0"), document), result);
+});
+
+test("a large graph with usual rules is not cut off", () => {
+    const names = Array.from({ length: 900 }, (_, index) => `c${index}`);
+    const parts = graph(
+        names.map((name) => component(name, [`${name}-x`, `${name}-y`])),
+        names.flatMap((name, index) =>
+            [1, 2, 3, 4, 5].map((step) => relation(name, `${names[(index + step) % 900]}-x`))
+        )
+    );
+    const result = run(parts, issueOn("c0"), dependentsPreset());
+    assert.equal(result.truncated, false);
+    assert.equal(result.proposals.length, 899);
+});
+
+test("ids stay short, also with long titles and fields", () => {
+    const long = "x".repeat(100000);
+    const parts = graph([component("a"), component("b"), component("c")], [relation("b", "a"), relation("c", "b")]);
+    const titled = (title: string) =>
+        run(parts, issueOn("a", { title }), config([inter()])).proposals.map(({ id }) => id);
+    assert.ok(titled(long).every((id) => id.length < 200));
+    assert.deepEqual(titled(long), titled(long));
+    assert.notDeepEqual(titled(long), titled(`y${long.slice(1)}`));
 });
 
 test("stops at the limit and says so", () => {

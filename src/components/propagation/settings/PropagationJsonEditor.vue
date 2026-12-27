@@ -18,6 +18,9 @@
             </div>
             <div v-if="problems.length > MAX_SHOWN">and {{ problems.length - MAX_SHOWN }} more</div>
         </div>
+        <div v-if="isOutdated" class="text-body-2 text-warning mt-2">
+            Other rules were saved in the meantime. If you save this text, it replaces them.
+        </div>
         <div v-if="!readonly" class="d-flex justify-end mt-2 ga-2">
             <DefaultButton variant="text" color="" :disabled="!changed" @click="reset">Reset</DefaultButton>
             <DefaultButton
@@ -33,14 +36,20 @@
 </template>
 <script setup lang="ts">
 import type { PropagationConfig } from "@/util/propagation/config";
+import { textAfterSave, textOfRules } from "@/util/propagation/settings";
 import { type ConfigProblem, validatePropagationConfig } from "@/util/propagation/validate";
-import { computed, ref, watch } from "vue";
+import { type PropType, computed, ref, watch } from "vue";
 
 const MAX_SHOWN = 20;
 
 const props = defineProps({
     /** The saved document, which can be invalid */
     config: {
+        required: true
+    },
+    /** The problems of the saved document */
+    savedProblems: {
+        type: Array as PropType<ConfigProblem[]>,
         required: true
     },
     readonly: {
@@ -57,17 +66,26 @@ defineEmits<{
     (event: "save", config: PropagationConfig): void;
 }>();
 
-const saved = computed(() => JSON.stringify(props.config, null, 2));
+const saved = computed(() => textOfRules(props.config));
 const text = ref(saved.value);
 const changed = computed(() => text.value != saved.value);
+/** The text is based on rules that are not the saved ones any more */
+const isOutdated = ref(false);
 
-watch(saved, reset);
+watch(saved, (_, oldSaved) => {
+    text.value = textAfterSave(text.value, oldSaved, props.config);
+    isOutdated.value = changed.value;
+});
 
 function reset() {
     text.value = saved.value;
+    isOutdated.value = false;
 }
 
 const problems = computed<ConfigProblem[]>(() => {
+    if (!changed.value) {
+        return props.savedProblems;
+    }
     try {
         return validatePropagationConfig(JSON.parse(text.value));
     } catch (error) {

@@ -17,6 +17,7 @@
                     <v-chip v-if="view.status == 'created'" size="small" color="success">Created</v-chip>
                     <v-chip v-else-if="view.status == 'existing'" size="small" color="primary">Exists already</v-chip>
                     <v-chip v-else-if="view.status == 'partial'" size="small" color="warning">Not complete</v-chip>
+                    <v-chip v-else-if="view.status == 'undecided'" size="small" color="warning">Possible match</v-chip>
                     <v-chip v-if="view.status == 'open' && view.edited" size="small">Edited</v-chip>
                     <v-chip v-if="hidden" size="small" prepend-icon="mdi-eye-off-outline"
                         >Not shown in the graph</v-chip
@@ -30,6 +31,16 @@
         <div v-else-if="view.status == 'open' && view.missing.length > 0" class="text-body-2 text-warning mt-2">
             To be entered first: {{ view.missing.join(", ") }}
         </div>
+        <PossibleMatches
+            v-if="view.status == 'undecided'"
+            :view="view"
+            :disabled="disabled"
+            class="mt-2"
+            @choose="$emit('chooseIssue', $event)"
+        />
+        <div v-if="view.changesLost" class="text-body-2 text-warning mt-2">
+            The first attempt has created this issue after all. What you changed after that is not in it.
+        </div>
         <div v-for="error in view.errors" :key="error" class="text-body-2 text-error mt-2">{{ error }}</div>
         <v-expand-transition>
             <ul v-if="showReasons" class="text-body-2 mt-2 pl-5">
@@ -42,26 +53,25 @@
                 {{ showReasons ? "Hide reasons" : "Why?" }}
             </DefaultButton>
             <v-spacer />
-            <DefaultButton
-                v-if="view.issueId != undefined"
-                variant="text"
-                size="small"
-                :to="{
-                    name: 'component-issue',
-                    params: { trackable: view.component.id, issue: view.issueId }
-                }"
-            >
-                Open issue
-            </DefaultButton>
+            <OpenIssueButton v-if="view.issueId != undefined" :component="view.component.id" :issue="view.issueId" />
             <template v-if="view.component.canCreate">
                 <DefaultButton
-                    v-if="view.status == 'existing'"
+                    v-if="view.canPropose && view.status != 'open'"
                     variant="text"
                     size="small"
                     :disabled="disabled"
-                    @click="$emit('createAnyway')"
+                    @click="$emit('chooseNew')"
                 >
                     Propose a new one
+                </DefaultButton>
+                <DefaultButton
+                    v-if="view.rejectedMatches"
+                    variant="text"
+                    size="small"
+                    :disabled="disabled"
+                    @click="$emit('resetChoice')"
+                >
+                    Use an existing one
                 </DefaultButton>
                 <DefaultButton
                     v-if="view.status == 'partial'"
@@ -89,7 +99,10 @@
 import IssueTypeIcon from "@/components/IssueTypeIcon.vue";
 import type { IssueTemplates } from "@/util/propagation/drafts";
 import { type PropagationData, explainReason } from "@/util/propagation/graphMapping";
+import type { ExistingIssue } from "@/util/propagation/matching";
 import { type PropType, computed, ref } from "vue";
+import OpenIssueButton from "./OpenIssueButton.vue";
+import PossibleMatches from "./PossibleMatches.vue";
 import type { ProposalView } from "./usePropagation";
 
 const props = defineProps({
@@ -126,7 +139,11 @@ const props = defineProps({
 defineEmits<{
     (event: "edit"): void;
     (event: "complete"): void;
-    (event: "createAnyway"): void;
+    /** One of the possible issues is the proposed one */
+    (event: "chooseIssue", issue: ExistingIssue): void;
+    /** None of the existing issues is the proposed one */
+    (event: "chooseNew"): void;
+    (event: "resetChoice"): void;
 }>();
 
 const showReasons = ref(false);

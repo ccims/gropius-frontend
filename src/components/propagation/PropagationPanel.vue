@@ -62,10 +62,10 @@
                         {{ problem }}
                     </v-alert>
                     <v-alert v-if="result?.truncated" type="warning" variant="tonal" class="mb-3">
-                        There would be more than {{ MAX_PROPOSALS }} issues, only the first ones are proposed. The rules
+                        The rules lead to more than can be shown, so only a part of the issues is proposed. The rules
                         are probably too general.
                     </v-alert>
-                    <v-alert v-if="earlierIssuesError" type="warning" variant="tonal" class="mb-3">
+                    <v-alert v-if="matchingFailed" type="warning" variant="tonal" class="mb-3">
                         It could not be checked whether some of the issues exist already.
                     </v-alert>
                     <div v-if="additionalNodes != ''" class="text-body-2 text-medium-emphasis mb-3">
@@ -88,8 +88,10 @@
                             :hidden="!view.proposal.nodes.some((node) => shownNodes.has(node))"
                             :disabled="busy"
                             @edit="editProposal(view.id)"
-                            @complete="createProposals([view.id])"
-                            @create-anyway="createAnyway.add(view.id)"
+                            @complete="create([view.id])"
+                            @choose-issue="chooseIssue(view.id, $event)"
+                            @choose-new="chooseNew(view.id)"
+                            @reset-choice="resetChoice(view.id)"
                         />
                     </div>
                     <template v-if="relations.length > 0">
@@ -115,8 +117,9 @@
                 </template>
             </div>
             <div v-if="creatable.length > 0" class="d-flex align-center px-4 pt-2 footer">
-                <span v-if="needInput > 0" class="text-body-2 text-medium-emphasis">
-                    {{ needInput }} need{{ needInput == 1 ? "s" : "" }} input first
+                <span class="text-body-2 text-medium-emphasis">
+                    <div v-if="needInput > 0">{{ needInput }} need{{ needInput == 1 ? "s" : "" }} input first</div>
+                    <div v-if="undecided > 0">{{ undecided }} to decide first</div>
                 </span>
                 <v-spacer />
                 <DefaultButton variant="flat" :loading="creating" :disabled="busy" @click="confirmAll = true">
@@ -124,7 +127,13 @@
                 </DefaultButton>
             </div>
         </div>
-        <CreateProposalsDialog v-model="confirmAll" :views="creatable" :left-out="needInput" @confirm="createAll" />
+        <CreateProposalsDialog
+            v-model="confirmAll"
+            :views="creatable"
+            :need-input="needInput"
+            :undecided="undecided"
+            @confirm="createAll"
+        />
         <ProposalDialog
             v-if="data != undefined"
             v-model="showEditDialog"
@@ -142,7 +151,6 @@ import GraphSidePanel from "@/components/GraphSidePanel.vue";
 import IssueTypeIcon from "@/components/IssueTypeIcon.vue";
 import { isProposalId } from "@/util/propagation/creation";
 import type { DraftFields } from "@/util/propagation/drafts";
-import { MAX_PROPOSALS } from "@/util/propagation/engine";
 import { relationName } from "@/util/propagation/graphMapping";
 import { type PropType, computed, ref } from "vue";
 import CreateProposalsDialog from "./CreateProposalsDialog.vue";
@@ -168,9 +176,7 @@ const props = defineProps({
     }
 });
 
-const emit = defineEmits<{
-    /** Issues, or parts of them, were created */
-    (event: "created"): void;
+defineEmits<{
     /** The user wants to see the reached components in the graph */
     (event: "reveal"): void;
 }>();
@@ -192,21 +198,23 @@ const {
     creatable,
     relations,
     shownNodes,
-    earlierIssuesError,
-    lookingForEarlierIssues,
+    matchingFailed,
+    matching,
     creating,
-    edits,
-    createAnyway,
     close,
     load,
     loadTemplate,
     useStarterRules,
     toggleRelation,
+    setFields,
+    chooseIssue,
+    chooseNew,
+    resetChoice,
     create
 } = props.propagation;
 
-/** Without the earlier issues, the same issue could be created again */
-const busy = computed(() => creating.value || lookingForEarlierIssues.value);
+/** Without the existing issues, the same issue could be created again */
+const busy = computed(() => creating.value || matching.value);
 
 const sourceIcon = computed(() => {
     const issue = sourceIssue.value;
@@ -229,6 +237,9 @@ const needInput = computed(
             ({ status, missing, component }) => status == "open" && missing.length > 0 && component.canCreate
         ).length
 );
+const undecided = computed(
+    () => proposals.value.filter(({ status, component }) => status == "undecided" && component.canCreate).length
+);
 
 function titleOf(issue: string): string {
     if (!isProposalId(issue)) {
@@ -249,26 +260,21 @@ function editProposal(id: string) {
 
 async function saveFields(fields: DraftFields, createNow: boolean) {
     const id = editedProposal.value!;
-    edits[id] = fields;
+    setFields(id, fields);
     showEditDialog.value = false;
     if (createNow) {
-        await createProposals([id]);
+        await create([id]);
     }
 }
 
 function resetFields() {
-    delete edits[editedProposal.value!];
+    setFields(editedProposal.value!, undefined);
     showEditDialog.value = false;
 }
 
 async function createAll() {
     confirmAll.value = false;
-    await createProposals(creatable.value.map(({ id }) => id));
-}
-
-async function createProposals(ids: string[]) {
-    await create(ids);
-    emit("created");
+    await create(creatable.value.map(({ id }) => id));
 }
 </script>
 <style scoped lang="scss">

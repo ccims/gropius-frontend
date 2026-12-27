@@ -90,9 +90,10 @@ import IssueTypeAutocomplete from "@/components/input/IssueTypeAutocomplete.vue"
 import SimpleField from "@/components/input/SimpleField.vue";
 import TemplatedFieldsInput from "@/components/input/schema/TemplatedFieldsInput.vue";
 import type { PropagationIssueTemplateFragment } from "@/gql/graphql";
-import { type DraftFields, type IssueTemplates, missingInput, templatedFieldsFor } from "@/util/propagation/drafts";
+import { type DraftFields, type IssueTemplates, missingInput, withTemplate } from "@/util/propagation/drafts";
 import type { PropagationData } from "@/util/propagation/graphMapping";
 import { validateAndShowFirstError } from "@/util/scrollToFirstError";
+import { cloneJson } from "@/util/sync/syncMapping";
 import { withErrorMessage } from "@/util/withErrorMessage";
 import { type PropType, computed, ref, watch } from "vue";
 import SyncTargetsHint from "./SyncTargetsHint.vue";
@@ -133,7 +134,7 @@ const fields = ref<DraftFields>();
 
 watch(model, (open) => {
     if (open && props.view != undefined) {
-        fields.value = JSON.parse(JSON.stringify(props.view.fields));
+        fields.value = cloneJson(props.view.fields);
     }
 });
 
@@ -146,11 +147,11 @@ async function changeTemplate(id: unknown) {
         return;
     }
     const newTemplate = await withErrorMessage(() => props.loadTemplate(id), "Error loading template");
-    const values = Object.fromEntries(current.templatedFields.map(({ name, value }) => [name, value]));
-    current.template = id;
-    current.type = "";
-    current.state = "";
-    current.templatedFields = templatedFieldsFor(newTemplate, values);
+    if (fields.value != current) {
+        // the dialog was closed in the meantime
+        return;
+    }
+    fields.value = withTemplate(current, id, newTemplate);
 }
 
 function setAffected(node: string, affected: boolean) {
