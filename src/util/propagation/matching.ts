@@ -5,7 +5,9 @@
  * only shown, the user decides about it.
  */
 import { mapLimited } from "@/util/mapLimited";
+import type { IssueSchema } from "./config";
 import { type PlannedRelation, isProposalId } from "./creation";
+import type { IssueContent } from "./model";
 
 export interface ExistingIssue {
     id: string;
@@ -30,6 +32,8 @@ export interface ProposalToMatch {
     relations: PlannedRelation[];
     /** What it follows from, also if there will be no relation: ids of issues or of proposals */
     sources: string[];
+    /** Whether the issue looks like one of another schema. Then the relation alone does not make it a match. */
+    isOfOtherSchema?: (issue: ExistingIssue) => boolean;
 }
 
 export interface MatchingApi {
@@ -113,7 +117,7 @@ export async function findMatches(
         const isSimilar = (issue: ExistingIssue) => hasSameTitle(proposal, issue) || hasSameKind(proposal, issue);
         const isClose = (issue: ExistingIssue) =>
             isRelated(issue)
-                ? isSimilar(issue) || hasPlannedRelation(proposal, issue, idOf)
+                ? isSimilar(issue) || (hasPlannedRelation(proposal, issue, idOf) && !proposal.isOfOtherSchema?.(issue))
                 : hasSameTitle(proposal, issue) && hasSameKind(proposal, issue);
         const rank = (issue: ExistingIssue) =>
             isSimilar(issue) ? (hasSameTitle(proposal, issue) ? 0 : 2) + (isRelated(issue) ? 0 : 1) : 4;
@@ -160,6 +164,32 @@ function hasPlannedRelation(
                 issue.template != proposal.template &&
                 hasRelation(issue, { ...relation, type: null }, idOf))
     );
+}
+
+/**
+ * Whether the issue has the template, the type and the title that a schema leads to, but none of the own schemas does
+ *
+ * @param own the keys of the schemas that lead to the proposal
+ * @param sources what the proposal follows from
+ */
+export function fitsOtherSchema(
+    issue: ExistingIssue,
+    schemas: Record<string, IssueSchema>,
+    own: Set<string>,
+    sources: Pick<IssueContent, "template" | "type" | "title">[]
+): boolean {
+    const fits = (schema: IssueSchema) =>
+        sources.some((source) => {
+            // null: entered by the user, so it can be any
+            const title = schema.title === true ? source.title : schema.title;
+            return (
+                issue.template == (schema.template === true ? source.template : schema.template) &&
+                issue.type == (schema.type === true ? source.type : schema.type) &&
+                (title == null || issue.title.trim() == title.trim())
+            );
+        });
+    const fitting = Object.keys(schemas).filter((key) => fits(schemas[key]));
+    return fitting.length > 0 && !fitting.some((key) => own.has(key));
 }
 
 function hasSameTitle(proposal: ProposalToMatch, issue: ExistingIssue): boolean {

@@ -38,7 +38,8 @@ import {
     type Matches,
     type MatchingApi,
     type ProposalToMatch,
-    findMatches
+    findMatches,
+    fitsOtherSchema
 } from "@/util/propagation/matching";
 import type { PropagationResult, ProposedIssue, SourceIssue } from "@/util/propagation/model";
 import { dependentsPreset } from "@/util/propagation/presets";
@@ -657,19 +658,36 @@ export function usePropagation(
     };
 
     /** What existing issues are compared with */
-    const proposalsToMatch = computed<ProposalToMatch[]>(() =>
-        views.value.map(({ proposal, draft, expectedRelations }) => ({
-            id: proposal.id,
-            componentId: draft.componentId,
-            title: draft.title,
-            template: draft.template,
-            type: draft.type,
-            relations: expectedRelations,
-            sources: [
-                ...new Set(proposal.reasons.flatMap((reason) => (reason.kind == "relation" ? [reason.source] : [])))
-            ]
-        }))
-    );
+    const proposalsToMatch = computed<ProposalToMatch[]>(() => {
+        const contents = new Map<string, SourceIssue | ProposedIssue>(
+            views.value.map(({ proposal }) => [proposal.id, proposal])
+        );
+        if (source.value != undefined) {
+            contents.set(source.value.id, source.value);
+        }
+        const schemas = config.value?.schemas ?? {};
+        return views.value.map(({ proposal, draft, expectedRelations }) => {
+            const reasons = proposal.reasons.filter((reason) => reason.kind == "relation");
+            const sources = [...new Set(reasons.map((reason) => reason.source))];
+            const ownSchemas = new Set(reasons.map(({ schema }) => schema));
+            return {
+                id: proposal.id,
+                componentId: draft.componentId,
+                title: draft.title,
+                template: draft.template,
+                type: draft.type,
+                relations: expectedRelations,
+                sources,
+                isOfOtherSchema: (issue) =>
+                    fitsOtherSchema(
+                        issue,
+                        schemas,
+                        ownSchemas,
+                        sources.flatMap((id) => contents.get(id) ?? [])
+                    )
+            };
+        });
+    });
 
     const matching = ref(false);
 

@@ -1,7 +1,9 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
+import type { IssueSchema } from "../config";
 import type { PlannedRelation } from "../creation";
-import { type ExistingIssue, type ProposalToMatch, findMatches } from "../matching";
+import { type ExistingIssue, type ProposalToMatch, findMatches, fitsOtherSchema } from "../matching";
+import { defaultSchema } from "../presets";
 
 const to = (source: string, options: Partial<PlannedRelation> = {}): PlannedRelation => ({
     source,
@@ -234,4 +236,24 @@ test("an issue with another title and template is possible because of the planne
     const found = await match([b], issues);
     assert.deepEqual(found.same, {});
     assert.deepEqual(found.possible, { [b.id]: ["not-related", "same-kind", "typed", "untyped"] });
+});
+
+test("an issue is of another schema only if it does not fit an own one", () => {
+    const schema = (options: Partial<IssueSchema>): IssueSchema => ({ ...defaultSchema("Schema"), ...options });
+    const source = { template: "template", type: "type", title: "Title" };
+    const schemas = {
+        same: schema({}),
+        fixed: schema({ template: "task", title: "Check" }),
+        entered: schema({ template: "note", type: "memo", title: null })
+    };
+    const fits = (own: string, options: Partial<ExistingIssue>) =>
+        fitsOtherSchema(existing("b-1", "b", "source", options), schemas, new Set([own]), [source]);
+    assert.ok(fits("same", { template: "task", title: "Check" }));
+    assert.ok(!fits("fixed", { template: "task", title: "Check" }));
+    assert.ok(!fits("same", { template: "task", title: "Edited" }));
+    assert.ok(!fits("same", { template: "task", type: "other", title: "Check" }));
+    assert.ok(fits("same", { template: "note", type: "memo", title: "Anything" }));
+    // the values that are the same as in the source issue
+    assert.ok(fits("fixed", {}));
+    assert.ok(!fits("fixed", { title: "Edited" }));
 });

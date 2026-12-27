@@ -915,3 +915,50 @@ test("a step of a creation only changes the proposal it is about", async () => {
     await creation;
     assert.deepEqual(statuses(), ["created", "created"]);
 });
+
+/** In addition to the usual rule: a review with the characteristic "security" */
+function rulesWithReview(): PropagationConfig {
+    const config = rules();
+    config.schemas.review = {
+        ...config.schemas.affected,
+        template: "task-template",
+        title: "Check the security"
+    };
+    config.interComponentRules.push({
+        ...config.interComponentRules[0],
+        name: "Review",
+        filterIssue: { characteristics: ["security"] },
+        schema: "review"
+    });
+    return config;
+}
+
+test("an issue that belongs to another rule does not hold a proposal back", async () => {
+    const server = new FakeServer();
+    server.projects.project = projectWith(rulesWithReview());
+    const review = existingOnB({
+        title: "Check the security",
+        template: "task-template",
+        // the template does not have the type of the relation
+        relations: [{ source: "issue", type: null, direction: "outgoing" }]
+    });
+    server.issues.push(review);
+    const { propagation, statuses, view, show } = propagationOn(server);
+    await show();
+    assert.deepEqual(statuses(), ["open", "open"]);
+    assert.equal(propagation.creatable.value.length, 2);
+    // nor is it lost where it belongs
+    propagation.characteristics.value = ["security"];
+    await settle();
+    const own = propagation.proposals.value.find(({ title }) => title == "Check the security")!;
+    assert.equal(own.matches[0]?.id ?? own.issueId, "before");
+
+    // title and template of an edited proposal are not the ones of a schema
+    propagation.characteristics.value = [];
+    for (const edited of [{ title: "Edited" }, { template: "other-template" }]) {
+        server.issues = [{ ...review, ...edited }];
+        await show();
+        assert.deepEqual(statuses(), ["undecided", "open"]);
+        assert.equal(view(0).matches[0].id, "before");
+    }
+});
