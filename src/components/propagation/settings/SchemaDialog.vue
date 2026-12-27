@@ -65,6 +65,7 @@
                         label="Value"
                         hide-details="auto"
                         hint='A text, a number, true, false, or JSON. "5" in quotes is a text.'
+                        :rules="[(text: string) => checkValue(text)]"
                         class="field"
                     />
                     <IconButton class="mt-1 flex-0-0" aria-label="Remove the field" @click="fields.splice(index, 1)">
@@ -110,7 +111,7 @@ import IssueTemplateAutocomplete from "@/components/input/IssueTemplateAutocompl
 import type { PropagationIssueTemplateFragment } from "@/gql/graphql";
 import type { IssueSchema } from "@/util/propagation/config";
 import { type Names, formatValue, parseValue } from "@/util/propagation/describe";
-import { checkCharacteristics, checkLength } from "@/util/propagation/settings";
+import { checkCharacteristics, checkLength, checkValue } from "@/util/propagation/settings";
 import { MAX_FIELDS, MAX_TITLE_LENGTH } from "@/util/propagation/validate";
 import { cloneJson } from "@/util/sync/syncMapping";
 import { type PropType, computed, ref, watch } from "vue";

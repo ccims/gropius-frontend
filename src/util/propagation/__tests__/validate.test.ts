@@ -286,3 +286,17 @@ test("characteristics and ids of a document", () => {
     assert.deepEqual(referencedIds(document), ["component", "interface", "link", "relation", "type"]);
     assert.deepEqual(referencedIds(dependentsPreset()), []);
 });
+
+test("numbers that are too large are refused where they are, instead of being saved as null", () => {
+    const document = JSON.stringify(
+        config([inter({ filterIssue: { templatedFields: { size: { op: "in", value: [1, 2] } } } })], [], {
+            default: schema({ templatedFields: { "max size": { value: 3 } } })
+        })
+    );
+    assert.deepEqual(problemsOf(JSON.parse(document)), []);
+    const tooLarge = document.replace("[1,2]", "[1,-1e400]").replace(":3}", ":1e400}");
+    assert.deepEqual(problemsOf(JSON.parse(tooLarge)), [
+        'schemas.default.templatedFields["max size"].value: the number is too large',
+        "interComponentRules[0].filterIssue.templatedFields.size.value[1]: the number is too large"
+    ]);
+});

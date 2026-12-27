@@ -5,6 +5,7 @@ import {
     checkCharacteristics,
     checkFieldName,
     checkLength,
+    checkValue,
     saveRules,
     textAfterSave,
     textOfRules
@@ -63,4 +64,11 @@ test("the forms have the same limits as the validator", () => {
     assert.equal(checkCharacteristics(characteristics(101)), "At most 100 characteristics");
     assert.equal(checkCharacteristics(characteristics(101), Infinity), true);
     assert.equal(checkCharacteristics(["a", "x".repeat(201)]), "At most 200 characters");
+});
+
+test("a value with a number that is too large is refused, a text that looks like one is not", () => {
+    assert.equal(checkValue("[1, 1e400]"), "A number is too large");
+    for (const text of ["1e400", "[1, 1e300]", "", null]) {
+        assert.equal(checkValue(text), true);
+    }
 });

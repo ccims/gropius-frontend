@@ -10,7 +10,7 @@
                 hide-details="auto"
                 class="field"
                 :hint="VALUE_HINTS[row.op]"
-                :rules="[(value: string) => checkValue(row.op, value)]"
+                :rules="[(value: string) => checkValue(value), (value: string) => checkOperand(row.op, value)]"
             />
             <IconButton class="mt-1 flex-0-0" aria-label="Remove the condition" @click="rows.splice(index, 1)">
                 <v-icon icon="mdi-close" />
@@ -24,6 +24,7 @@
 <script setup lang="ts">
 import type { FieldCondition, FieldOperator, JsonValue } from "@/util/propagation/config";
 import { formatValue, parseValue } from "@/util/propagation/describe";
+import { checkValue } from "@/util/propagation/settings";
 import { type PropType, ref, watch } from "vue";
 import FieldNameInput from "./FieldNameInput.vue";
 
@@ -69,7 +70,7 @@ function listOf(text: string): JsonValue[] {
     return Array.isArray(value) ? value : text.split(",").map((entry) => parseValue(entry.trim()));
 }
 
-function checkValue(op: FieldOperator, text: string): true | string {
+function checkOperand(op: FieldOperator, text: string): true | string {
     if (op == "less" || op == "greater") {
         const value = parseValue(text ?? "");
         return typeof value == "number" || typeof value == "string" || "Has to be a number or a text";

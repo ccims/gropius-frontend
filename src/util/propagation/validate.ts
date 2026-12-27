@@ -62,6 +62,23 @@ function isNestedTooDeep(value: unknown, depth = 0): boolean {
     return depth >= MAX_NESTING || Object.values(value).some((child) => isNestedTooDeep(child, depth + 1));
 }
 
+/** JSON has no infinite numbers, but a number that is too large for JavaScript is read as one, and written as null */
+export function hasTooLargeNumber(value: unknown): boolean {
+    return pathsOfTooLargeNumbers(value, "").length > 0;
+}
+
+function pathsOfTooLargeNumbers(value: unknown, path: string): string[] {
+    if (typeof value == "number") {
+        return Number.isFinite(value) ? [] : [path];
+    }
+    if (value == null || typeof value != "object") {
+        return [];
+    }
+    return Array.isArray(value)
+        ? value.flatMap((entry, index) => pathsOfTooLargeNumbers(entry, at(path, index)))
+        : Object.entries(value).flatMap(([key, entry]) => pathsOfTooLargeNumbers(entry, at(path, key)));
+}
+
 /** @returns all problems, empty if the document is valid */
 export function validatePropagationConfig(document: unknown): ConfigProblem[] {
     const validator = new Validator();
@@ -83,6 +100,7 @@ class Validator {
             this.fail("", `nested more than ${MAX_NESTING} deep`);
             return;
         }
+        pathsOfTooLargeNumbers(root, "").forEach((path) => this.fail(path, "the number is too large"));
         if (new TextEncoder().encode(JSON.stringify(root) ?? "").length > MAX_BYTES) {
             this.fail("", `larger than ${MAX_BYTES / 1024} KiB`);
             return;

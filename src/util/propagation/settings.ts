@@ -1,7 +1,8 @@
 /** Logic of the settings page for the rules, without anything of the page itself */
 import type { JsonValue } from "./config";
 import { equalsJson } from "./filters";
-import { MAX_CHARACTERISTICS, MAX_NAME_LENGTH } from "./validate";
+import { parseValue } from "./describe";
+import { MAX_CHARACTERISTICS, MAX_NAME_LENGTH, hasTooLargeNumber } from "./validate";
 
 /** What to do if the stored rules are not the ones that were edited */
 export type ConflictDecision = "overwrite" | "load" | "cancel";
@@ -63,6 +64,11 @@ function isTextOf(text: string, config: unknown): boolean {
 /** Checks the length of a text in a form, as the validator does */
 export function checkLength(text: string | null | undefined, limit: number = MAX_NAME_LENGTH): true | string {
     return (text?.length ?? 0) <= limit || `At most ${limit} characters`;
+}
+
+/** Checks a value in a form, see {@link parseValue} */
+export function checkValue(text: string | null | undefined): true | string {
+    return !hasTooLargeNumber(parseValue(text ?? "")) || "A number is too large";
 }
 
 /** @param limit how many there may be */
