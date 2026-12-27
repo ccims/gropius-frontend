@@ -5,6 +5,11 @@
     </v-field>
 </template>
 <script setup lang="ts">
+import { labelDepth } from "@/components/input/labelDepth";
+import { inject, provide } from "vue";
+
+provide(labelDepth, inject(labelDepth, 0) + 1);
+
 defineProps({
     name: {
         type: String,

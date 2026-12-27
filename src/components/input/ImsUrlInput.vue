@@ -1,14 +1,18 @@
 <template>
-    <v-text-field
-        v-model="model"
-        :label="label"
-        :rules="[(value: unknown) => imsUrlRule(value, nullable)]"
-        :readonly="readonly"
-        :clearable="nullable && !readonly"
-        @blur="normalize"
-    />
+    <LabelAbove v-slot="{ label: fieldLabel, ariaLabel }" :label="label">
+        <v-text-field
+            v-model="model"
+            :label="fieldLabel"
+            :aria-label="ariaLabel"
+            :rules="[(value: unknown) => imsUrlRule(value, nullable)]"
+            :readonly="readonly"
+            :clearable="nullable && !readonly"
+            @blur="normalize"
+        />
+    </LabelAbove>
 </template>
 <script lang="ts" setup>
+import LabelAbove from "@/components/input/LabelAbove.vue";
 import { imsUrlRule, normalizeImsUrl } from "@/util/sync/imsUrl";
 
 /** A URL field of an IMS: checked like the sync does it, trailing slashes are removed when the field is left */

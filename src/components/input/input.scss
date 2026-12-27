@@ -16,6 +16,20 @@ $touch-target: 44px;
         font-size: max(1em, 16px);
     }
 
+    // a selected value is read completely here, there is no pointer that would show the rest of it
+    .v-autocomplete__selection,
+    .v-combobox__selection {
+        height: auto;
+        min-height: 1.5rem;
+    }
+
+    .v-select .v-select__selection-text,
+    .v-autocomplete .v-autocomplete__selection-text,
+    .v-combobox .v-combobox__selection-text {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
     // the small icons in fields and chips keep their size, only the area that reacts is larger
     .v-field__clearable > .v-icon,
     .v-field__append-inner

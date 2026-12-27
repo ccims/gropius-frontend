@@ -15,7 +15,7 @@
                         </IconButton>
                     </template>
                 </v-text-field>
-                <v-spacer />
+                <v-spacer class="d-none d-sm-block" />
                 <IconButton v-if="schema.nullable" @click="model = null">
                     <v-icon icon="mdi-delete" />
                     <v-tooltip activator="parent" location="bottom"> Set to null </v-tooltip>
