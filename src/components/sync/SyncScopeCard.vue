@@ -176,7 +176,7 @@ async function remove(trackable: SyncScopeTrackable) {
 }
 </script>
 <style scoped lang="scss">
-@use "@/components/sync/layout";
+@use "@/styles/layout";
 @use "@/styles/breakpoints";
 
 .scope-grid {

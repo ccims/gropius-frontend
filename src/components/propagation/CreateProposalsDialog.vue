@@ -22,8 +22,8 @@
             </v-card-text>
             <v-card-actions>
                 <v-spacer />
-                <DefaultButton variant="text" color="" height="44px" @click="model = false">Cancel</DefaultButton>
-                <DefaultButton variant="text" height="44px" @click="$emit('confirm')">
+                <DefaultButton variant="text" color="" @click="model = false">Cancel</DefaultButton>
+                <DefaultButton variant="text" @click="$emit('confirm')">
                     {{ views.length == 1 ? "Create issue" : "Create issues" }}
                 </DefaultButton>
             </v-card-actions>

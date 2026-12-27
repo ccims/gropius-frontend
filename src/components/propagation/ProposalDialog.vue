@@ -1,10 +1,10 @@
 <template>
-    <v-dialog v-model="model" persistent :fullscreen="xs" width="1000" max-width="calc(100vw - 32px)" scrollable>
+    <v-dialog v-model="model" persistent width="1000" max-width="calc(100vw - 32px)" scrollable>
         <v-card
             v-if="fields != undefined && view != undefined"
             color="surface-elevated-3"
-            :rounded="xs ? '0' : 'lger'"
-            class="pa-3 proposal-dialog"
+            rounded="lger"
+            class="pa-3"
             elevation="0"
         >
             <v-card-title class="text-wrap">Issue on {{ view.component.name }}</v-card-title>
@@ -68,18 +68,16 @@
                 <p v-for="note in view.notes" :key="note" class="mt-3 text-body-2 text-medium-emphasis">{{ note }}</p>
                 <SyncTargetsHint :components="[view.component]" class="mt-3" />
             </v-card-text>
-            <v-card-actions class="flex-wrap justify-end">
-                <DefaultButton v-if="view.edited" variant="text" color="" height="44px" @click="$emit('reset')">
+            <v-card-actions>
+                <DefaultButton v-if="view.edited" variant="text" color="" @click="$emit('reset')">
                     Undo changes
                 </DefaultButton>
                 <v-spacer />
-                <DefaultButton variant="text" color="" height="44px" @click="model = false">Cancel</DefaultButton>
-                <DefaultButton variant="text" color="" height="44px" :disabled="uploading" @click="save(false)">
+                <DefaultButton variant="text" color="" @click="model = false">Cancel</DefaultButton>
+                <DefaultButton variant="text" color="" :disabled="uploading" @click="save(false)">
                     Keep for later
                 </DefaultButton>
-                <DefaultButton variant="tonal" height="44px" :disabled="uploading" @click="save(true)">
-                    Create issue
-                </DefaultButton>
+                <DefaultButton variant="tonal" :disabled="uploading" @click="save(true)"> Create issue </DefaultButton>
             </v-card-actions>
         </v-card>
     </v-dialog>
@@ -97,7 +95,6 @@ import type { PropagationData } from "@/util/propagation/graphMapping";
 import { validateAndShowFirstError } from "@/util/scrollToFirstError";
 import { withErrorMessage } from "@/util/withErrorMessage";
 import { type PropType, computed, ref, watch } from "vue";
-import { useDisplay } from "vuetify";
 import SyncTargetsHint from "./SyncTargetsHint.vue";
 import type { ProposalView } from "./usePropagation";
 
@@ -130,7 +127,6 @@ const emit = defineEmits<{
     (event: "reset"): void;
 }>();
 
-const { xs } = useDisplay();
 const form = ref<any>(null);
 const uploading = ref(false);
 const fields = ref<DraftFields>();
@@ -180,11 +176,6 @@ async function save(createNow: boolean) {
 
 .markdown {
     min-width: 0;
-}
-
-.proposal-dialog {
-    /* the keyboard of a phone covers the actions otherwise */
-    max-height: 100dvh;
 }
 
 :deep(.markdown-field .v-field-label) {

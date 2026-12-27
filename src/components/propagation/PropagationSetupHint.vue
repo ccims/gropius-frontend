@@ -15,12 +15,11 @@
             <p v-else class="mb-3">Somebody who may administrate the project can set them up.</p>
         </template>
         <div v-if="canEdit" class="d-flex flex-wrap ga-2">
-            <DefaultButton v-if="!invalid" variant="flat" height="44px" :loading="saving" @click="apply">
+            <DefaultButton v-if="!invalid" variant="flat" :loading="saving" @click="apply">
                 Use the starter rule
             </DefaultButton>
             <DefaultButton
                 variant="tonal"
-                height="44px"
                 :to="{ name: 'project-details-propagation', params: { trackable: project } }"
             >
                 {{ invalid ? "Correct the rules" : "Set up own rules" }}

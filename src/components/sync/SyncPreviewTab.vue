@@ -262,7 +262,7 @@ async function refresh() {
 }
 </script>
 <style scoped lang="scss">
-@use "@/components/sync/layout";
+@use "@/styles/layout";
 
 .preview-grid {
     display: grid;

@@ -38,7 +38,7 @@
             </ul>
         </v-expand-transition>
         <div class="d-flex flex-wrap align-center mt-1 ml-n2">
-            <DefaultButton variant="text" color="" size="small" class="action" @click="showReasons = !showReasons">
+            <DefaultButton variant="text" color="" size="small" @click="showReasons = !showReasons">
                 {{ showReasons ? "Hide reasons" : "Why?" }}
             </DefaultButton>
             <v-spacer />
@@ -46,7 +46,6 @@
                 v-if="view.issueId != undefined"
                 variant="text"
                 size="small"
-                class="action"
                 :to="{
                     name: 'component-issue',
                     params: { trackable: view.component.id, issue: view.issueId }
@@ -59,7 +58,6 @@
                     v-if="view.status == 'existing'"
                     variant="text"
                     size="small"
-                    class="action"
                     :disabled="disabled"
                     @click="$emit('createAnyway')"
                 >
@@ -69,7 +67,6 @@
                     v-if="view.status == 'partial'"
                     variant="tonal"
                     size="small"
-                    class="action"
                     :disabled="disabled"
                     @click="$emit('complete')"
                 >
@@ -79,7 +76,6 @@
                     v-if="view.status == 'open'"
                     variant="tonal"
                     size="small"
-                    class="action"
                     :disabled="disabled"
                     @click="$emit('edit')"
                 >
@@ -159,16 +155,5 @@ const affected = computed(() =>
 
 .proposal-title {
     overflow-wrap: anywhere;
-}
-
-/* buttons of the default size are high enough to be tapped */
-.action {
-    min-height: 40px;
-}
-
-@media (pointer: coarse) {
-    .action {
-        min-height: 44px;
-    }
 }
 </style>

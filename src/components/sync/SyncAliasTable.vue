@@ -105,7 +105,7 @@ function errorsFor(id: string): string[] {
 }
 </script>
 <style scoped lang="scss">
-@use "@/components/sync/layout";
+@use "@/styles/layout";
 @use "@/styles/breakpoints";
 
 .alias-row {

@@ -1,6 +1,6 @@
 <template>
     <div>
-        <div v-for="(row, index) in rows" :key="index" class="d-flex flex-wrap align-start ga-2 mb-2">
+        <div v-for="(row, index) in rows" :key="index" class="field-row d-flex flex-wrap align-start ga-2">
             <v-text-field
                 v-model="row.name"
                 label="Field"
@@ -97,7 +97,14 @@ watch(
     { deep: true }
 );
 </script>
-<style scoped>
+<style scoped lang="scss">
+@use "@/styles/layout";
+
+.field-row {
+    margin-bottom: 8px;
+    @include layout.separated;
+}
+
 .field {
     flex: 1 1 160px;
     min-width: 0;

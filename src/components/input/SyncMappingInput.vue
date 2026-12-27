@@ -1216,7 +1216,7 @@ const sectionItems = [
 ];
 </script>
 <style scoped lang="scss">
-@use "@/components/sync/layout";
+@use "@/styles/layout";
 
 .sync-mapping-input {
     max-width: 1000px;

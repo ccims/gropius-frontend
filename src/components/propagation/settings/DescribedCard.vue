@@ -3,11 +3,11 @@
         <div class="d-flex align-center">
             <div class="flex-1-1 text-subtitle-1 name">{{ name || "Without a name" }}</div>
             <template v-if="!readonly">
-                <IconButton class="flex-0-0 touch-target" aria-label="Edit" @click="$emit('edit')">
+                <IconButton class="flex-0-0" aria-label="Edit" @click="$emit('edit')">
                     <v-icon icon="mdi-pencil" />
                     <v-tooltip activator="parent">Edit</v-tooltip>
                 </IconButton>
-                <IconButton class="flex-0-0 touch-target" aria-label="Delete" :disabled="deleteDisabled != undefined">
+                <IconButton class="flex-0-0" aria-label="Delete" :disabled="deleteDisabled != undefined">
                     <v-icon icon="mdi-delete" />
                     <v-tooltip activator="parent">Delete</v-tooltip>
                     <ConfirmationDialog
@@ -63,13 +63,10 @@ defineEmits<{
 }>();
 </script>
 <style scoped lang="scss">
+@use "@/styles/layout";
+
 .name {
     overflow-wrap: anywhere;
-}
-
-.touch-target {
-    min-width: 44px;
-    min-height: 44px;
 }
 
 .aspects {
@@ -77,16 +74,6 @@ defineEmits<{
     grid-template-columns: max-content 1fr;
     column-gap: 16px;
     row-gap: 4px;
-}
-
-@media (max-width: 599px) {
-    .aspects {
-        grid-template-columns: 1fr;
-        row-gap: 0;
-    }
-
-    .aspects dd {
-        margin-bottom: 6px;
-    }
+    @include layout.facts;
 }
 </style>

@@ -19,12 +19,9 @@
             <div v-if="problems.length > MAX_SHOWN">and {{ problems.length - MAX_SHOWN }} more</div>
         </div>
         <div v-if="!readonly" class="d-flex justify-end mt-2 ga-2">
-            <DefaultButton variant="text" color="" height="44px" :disabled="!changed" @click="reset"
-                >Reset</DefaultButton
-            >
+            <DefaultButton variant="text" color="" :disabled="!changed" @click="reset">Reset</DefaultButton>
             <DefaultButton
                 variant="tonal"
-                height="44px"
                 :disabled="!changed || problems.length > 0"
                 :loading="saving"
                 @click="$emit('save', JSON.parse(text))"
@@ -79,7 +76,7 @@ const problems = computed<ConfigProblem[]>(() => {
 });
 </script>
 <style scoped>
-.json-text :deep(textarea) {
+.json-text :deep(.v-field) {
     font-family: monospace;
     font-size: 0.85rem;
 }

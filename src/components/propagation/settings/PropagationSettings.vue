@@ -9,10 +9,10 @@
             <template v-if="config === null">
                 <p class="mb-3">There are no rules yet.</p>
                 <div v-if="!readonly" class="d-flex flex-wrap ga-2">
-                    <DefaultButton variant="flat" height="44px" :loading="saving" @click="save(dependentsPreset())">
+                    <DefaultButton variant="flat" :loading="saving" @click="save(dependentsPreset())">
                         Use the starter rule
                     </DefaultButton>
-                    <DefaultButton variant="tonal" height="44px" :disabled="saving" @click="save(emptyConfig())">
+                    <DefaultButton variant="tonal" :disabled="saving" @click="save(emptyConfig())">
                         Start without a rule
                     </DefaultButton>
                 </div>
@@ -42,7 +42,6 @@
                 <DefaultButton
                     v-if="!readonly"
                     variant="text"
-                    height="44px"
                     prepend-icon="mdi-plus"
                     class="mt-2"
                     @click="addInterRule"
@@ -64,20 +63,10 @@
                     />
                 </div>
                 <div v-if="!readonly" class="d-flex flex-wrap mt-2">
-                    <DefaultButton
-                        variant="text"
-                        height="44px"
-                        prepend-icon="mdi-plus"
-                        @click="addIntraRule('component-interface')"
-                    >
+                    <DefaultButton variant="text" prepend-icon="mdi-plus" @click="addIntraRule('component-interface')">
                         Component and interfaces
                     </DefaultButton>
-                    <DefaultButton
-                        variant="text"
-                        height="44px"
-                        prepend-icon="mdi-plus"
-                        @click="addIntraRule('interface-interface')"
-                    >
+                    <DefaultButton variant="text" prepend-icon="mdi-plus" @click="addIntraRule('interface-interface')">
                         Dependencies of interfaces
                     </DefaultButton>
                 </div>
@@ -99,7 +88,6 @@
                 <DefaultButton
                     v-if="!readonly"
                     variant="text"
-                    height="44px"
                     prepend-icon="mdi-plus"
                     class="mt-2"
                     @click="editSchema(newKey(), defaultSchema(''))"
@@ -110,7 +98,7 @@
         </template>
         <DetailCompartment v-if="config !== null" name="JSON document">
             <PropagationJsonEditor :config="config" :readonly="readonly" :saving="saving" @save="save" />
-            <DefaultButton v-if="!readonly" variant="text" color="error" height="44px" class="mt-2" :disabled="saving">
+            <DefaultButton v-if="!readonly" variant="text" color="error" class="mt-2" :disabled="saving">
                 Remove all rules
                 <ConfirmationDialog
                     title="Remove all rules?"

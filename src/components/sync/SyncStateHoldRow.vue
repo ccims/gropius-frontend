@@ -89,7 +89,7 @@ const showStateName = computed(
 );
 </script>
 <style scoped lang="scss">
-@use "@/components/sync/layout";
+@use "@/styles/layout";
 
 .hold-row {
     display: grid;

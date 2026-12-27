@@ -523,7 +523,7 @@ const roleItems = computed(() => [
 ]);
 </script>
 <style scoped lang="scss">
-@use "@/components/sync/layout";
+@use "@/styles/layout";
 
 .grid-2 {
     display: grid;

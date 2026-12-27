@@ -546,7 +546,7 @@ async function setPrimary() {
 }
 </script>
 <style scoped lang="scss">
-@use "@/components/sync/layout";
+@use "@/styles/layout";
 
 .held-row {
     display: grid;

@@ -131,6 +131,8 @@
 
         > .v-card-text {
             flex: 0 0 auto;
+            // with `scrollable` it would scroll instead of the card
+            overflow: visible;
             padding-inline: 16px;
         }
 

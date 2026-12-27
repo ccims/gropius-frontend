@@ -119,13 +119,7 @@
                     {{ needInput }} need{{ needInput == 1 ? "s" : "" }} input first
                 </span>
                 <v-spacer />
-                <DefaultButton
-                    variant="flat"
-                    height="44px"
-                    :loading="creating"
-                    :disabled="busy"
-                    @click="confirmAll = true"
-                >
+                <DefaultButton variant="flat" :loading="creating" :disabled="busy" @click="confirmAll = true">
                     Create all ({{ creatable.length }})
                 </DefaultButton>
             </div>
@@ -290,10 +284,6 @@ async function createProposals(ids: string[]) {
 
 .relation-switch :deep(.v-label) {
     opacity: 1;
-}
-
-.relation-switch :deep(.v-selection-control) {
-    min-height: 44px;
 }
 
 .footer {

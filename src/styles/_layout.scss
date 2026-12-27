@@ -1,7 +1,7 @@
 /**
- * src/components/sync/_layout.scss
+ * src/styles/_layout.scss
  *
- * How the grids and tables of the sync pages are laid out on phones, where their columns do not fit next to each other.
+ * How grids and tables, e.g. the ones of the sync pages, are laid out on phones, where their columns do not fit next to each other.
  */
 
 @use "sass:map";
@@ -34,6 +34,15 @@ $narrow: map.get(settings.$display-breakpoints, "xs");
         > :empty {
             display: none;
         }
+    }
+}
+
+/// A wrapping row of a list whose elements are below each other: a line separates it from the next one
+@mixin separated {
+    @media #{$narrow} {
+        margin-bottom: 14px;
+        padding-bottom: 12px;
+        border-bottom: thin solid rgb(var(--v-theme-outline-variant));
     }
 }
 
