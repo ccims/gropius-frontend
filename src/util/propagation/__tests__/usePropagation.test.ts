@@ -167,7 +167,9 @@ class FakeServer {
             findCreatedIssues: async ({ title, componentId }: IssueDraft) =>
                 this.issues
                     .filter((issue) => issue.title == title && issue.componentIds.includes(componentId))
-                    .map(({ id }) => id),
+                    .map(({ id }) => id)
+                    // the others are of somebody else
+                    .filter((id) => id.startsWith("new-")),
             addAffectedEntity: async (issue: string, entity: string) => {
                 await this.step(`affect ${issue} ${entity}`);
                 this.issue(issue).affected.push(entity);
@@ -675,4 +677,47 @@ test("after a lost answer, what was deselected in the meantime is not added", as
     await propagation.create([id]);
     assert.deepEqual([view(0).status, view(0).changesLost], ["created", false]);
     assert.deepEqual(server.log, ["create Source issue on B-component", "relate new-1 issue follows"]);
+});
+
+test("after a refused creation it is noticed that somebody else created the issue", async () => {
+    const server = new FakeServer();
+    const first = propagationOn(server);
+    await first.show();
+    server.before = (step) => step.startsWith("create") && refuse();
+    await first.createAll();
+    assert.deepEqual(first.statuses(), ["open", "open"]);
+    first.leavePage();
+    server.before = () => undefined;
+    server.issues.push(existingOnB());
+    server.issues.push(existingOnB({ id: "similar", componentIds: ["C-component"], affected: [], relations: [] }));
+    const { statuses, view, show, createAll, propagation } = propagationOn(server);
+    await show();
+    assert.deepEqual(statuses(), ["existing", "undecided"]);
+    assert.deepEqual([view(0).errors, view(1).canPropose], [[], true]);
+    await createAll();
+    assert.deepEqual(server.log, []);
+    // the decision counts for the next attempt
+    propagation.chooseNew(view(1).id);
+    await settle();
+    await createAll();
+    assert.deepEqual(statuses(), ["existing", "created"]);
+    assert.deepEqual(server.log, [
+        "create Source issue on C-component",
+        "relate new-3 before follows",
+        "affect new-3 C"
+    ]);
+});
+
+test("after a lost answer the user is not asked about the own issue", async () => {
+    const server = new FakeServer();
+    const { propagation, statuses, view, show } = propagationOn(server);
+    await show();
+    server.after = () => refuse();
+    await propagation.create([view(0).id]);
+    server.after = () => undefined;
+    await show();
+    assert.deepEqual(statuses(), ["open", "open"]);
+    await propagation.create([view(0).id]);
+    assert.deepEqual(statuses(), ["created", "open"]);
+    assert.equal(server.issues.length, 1);
 });

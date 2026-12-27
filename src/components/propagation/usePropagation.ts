@@ -6,6 +6,7 @@ import {
     type CreationRecords,
     type IssueDraft,
     createDrafts,
+    findRequestedIssue,
     isFinished,
     newRecord
 } from "@/util/propagation/creation";
@@ -91,7 +92,7 @@ interface ProposalState {
     fields?: DraftFields;
     /** The decision about issues that exist already: one of them, or a new one instead of these */
     choice?: { use: ExistingIssue } | { rejected: string[] };
-    /** Once the user started to create it, or to complete an existing issue */
+    /** Once the user started to create it, or to complete an existing issue. Without an `issueId` that failed. */
     record?: CreationRecord;
 }
 
@@ -105,7 +106,7 @@ interface SourceState {
     disabledRelations: Set<string>;
     /** By id of the proposal. A proposal can disappear and come back when a relation is switched. */
     proposals: Record<string, ProposalState>;
-    /** Existing issues for the proposals without a choice and without a record */
+    /** Existing issues for the proposals without a choice and without an issue */
     matches: Matches;
     matchingFailed: boolean;
     creating: boolean;
@@ -247,7 +248,7 @@ export function usePropagation(
     /** The issue that existed before for a proposal, as long as nothing was done with it here */
     function existingIssueOf({ proposals, matches }: SourceState, id: string): ExistingIssue | undefined {
         const { choice, record } = proposals[id] ?? {};
-        if (record != undefined) {
+        if (record?.issueId != undefined) {
             return undefined;
         }
         if (choice != undefined) {
@@ -303,11 +304,12 @@ export function usePropagation(
                 component,
                 issueId: records[id]?.issueId,
                 matches: [],
-                ownIssue: record != undefined || choice != undefined,
-                canPropose: record == undefined,
-                rejectedMatches: record == undefined && choice != undefined && "rejected" in choice,
+                ownIssue: record?.issueId != undefined || choice != undefined,
+                canPropose: record?.issueId == undefined,
+                rejectedMatches: record?.issueId == undefined && choice != undefined && "rejected" in choice,
                 changesLost: record?.changesLost ?? false,
-                errors: record?.errors ?? []
+                // that it was not created does not matter any more once there is another issue
+                errors: existing == undefined ? (record?.errors ?? []) : []
             };
             if (record?.issueId != undefined) {
                 const complete = record.existedBefore ? "existing" : "created";
@@ -319,7 +321,7 @@ export function usePropagation(
                 return { ...view, status: canComplete ? "partial" : "existing" };
             }
             const matches = current.matches.possible[id] ?? [];
-            return choice == undefined && record == undefined && matches.length > 0
+            return choice == undefined && matches.length > 0
                 ? { ...view, status: "undecided", matches }
                 : { ...view, status: "open" };
         });
@@ -624,7 +626,7 @@ export function usePropagation(
     async function findExistingIssues(current: SourceState): Promise<Matches | undefined> {
         const wanted = proposalsToMatch.value.filter(({ id }) => {
             const { choice, record } = current.proposals[id] ?? {};
-            return choice == undefined && record == undefined;
+            return choice == undefined && record?.issueId == undefined;
         });
         const issueIds: Record<string, string> = {};
         for (const [id, { choice, record }] of Object.entries(current.proposals)) {
@@ -634,7 +636,16 @@ export function usePropagation(
             }
         }
         try {
-            return await findMatches(wanted, current.issue, issueIds, rememberingApi);
+            const matches = await findMatches(wanted, current.issue, issueIds, rememberingApi);
+            const others = new Set(Object.values(issueIds));
+            for (const id of Object.keys(matches.possible)) {
+                const record = current.proposals[id]?.record;
+                // if only the answer was lost, the next attempt continues with that issue: there is nothing to decide
+                if (record != undefined && (await findRequestedIssue(record, others, api.creation)) != undefined) {
+                    delete matches.possible[id];
+                }
+            }
+            return matches;
         } catch (error) {
             console.error(error);
             return undefined;
@@ -684,9 +695,9 @@ export function usePropagation(
                 const existing = existingIssueOf(current, id);
                 if (existing != undefined) {
                     change(id, { record: recordOfExistingIssue(existing, draft, issueIdOf) }, current);
-                } else if (record == undefined) {
+                } else if (record?.issueId == undefined) {
                     const rejected = choice != undefined && "rejected" in choice ? choice.rejected : [];
-                    change(id, { record: { ...newRecord(), rejected } }, current);
+                    change(id, { record: { ...(record ?? newRecord()), rejected } }, current);
                 }
             }
             // the ones created before can wait for a relation to a new one
