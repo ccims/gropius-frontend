@@ -58,7 +58,7 @@ import { MdEditor, MdPreview, type ToolbarNames } from "md-editor-v3";
 import { computed, nextTick, ref, watch } from "vue";
 import type { EditorView } from "@codemirror/view";
 import "@github/task-lists-element";
-import { useTheme } from "vuetify";
+import { useDisplay, useTheme } from "vuetify";
 import { useAppStore } from "@/store/app";
 import { useResizeObserver } from "@vueuse/core";
 import { pushErrorMessage } from "@/util/withErrorMessage";
@@ -74,6 +74,7 @@ interface SourceRange {
 }
 
 const theme = useTheme();
+const { mobile } = useDisplay();
 const store = useAppStore();
 
 const model = defineModel({
@@ -107,9 +108,10 @@ const lastUpdateTime = ref(Date.now());
 const containerWidth = ref(0);
 
 useResizeObserver(mdEditorContainer, (entries) => {
-    const entry = entries[0];
-    if (entry) {
-        containerWidth.value = entry.contentRect.width;
+    const width = entries[0]?.contentRect.width ?? 0;
+    // hidden elements have no width, that says nothing about the room there is
+    if (width > 0) {
+        containerWidth.value = width;
     }
 });
 
@@ -128,25 +130,21 @@ watch(
     { immediate: true }
 );
 
-// an editor that appears later has to be adapted to the width as well
-watch(mdEditorRef, (editor) => {
-    if (editor && containerWidth.value > 0 && containerWidth.value < 500) {
-        editor.togglePreview(false);
-    }
-});
+const isNarrow = computed(() => containerWidth.value > 0 && containerWidth.value < 500);
 
-watch(containerWidth, (newWidth, oldWidth) => {
-    if (newWidth < 500 && oldWidth >= 500) {
-        if (mdEditorRef.value) {
-            mdEditorRef.value.togglePreview(false);
+// the text and its preview only fit next to each other if there is enough room, also in an editor that appears later
+watch(
+    [mdEditorRef, isNarrow],
+    ([editor, narrow], [, wasNarrow]) => {
+        if (editor && narrow) {
+            editor.togglePreview(false);
+        } else if (editor && wasNarrow) {
+            editor.togglePreview(true);
+            editor.togglePreviewOnly(false);
         }
-    } else if (newWidth >= 500 && oldWidth < 500) {
-        if (mdEditorRef.value) {
-            mdEditorRef.value.togglePreview(true);
-            mdEditorRef.value.togglePreviewOnly(false);
-        }
-    }
-});
+    },
+    { flush: "post" }
+);
 
 const toolbars = computed<ToolbarNames[]>(() => {
     const items: ToolbarNames[] = [];
@@ -164,7 +162,8 @@ const toolbars = computed<ToolbarNames[]>(() => {
         "task"
     );
 
-    if (containerWidth.value >= 710) {
+    // on small screens the toolbar scrolls by touch
+    if (containerWidth.value >= 710 || mobile.value) {
         items.push("-", "codeRow", "code", "link", "image", "table", "mermaid", "katex");
     } else {
         items.push("image");
@@ -459,6 +458,7 @@ function getSourceRange(listItemPos: ListItemPos, source: string[]): SourceRange
 </script>
 <style lang="scss">
 @use "sass:meta";
+@use "@/styles/breakpoints";
 
 *[data-code-theme="dark"] {
     @include meta.load-css("highlight.js/styles/github-dark.css");
@@ -601,6 +601,81 @@ function getSourceRange(listItemPos: ListItemPos, source: string[]): SourceRange
         }
         li:not(.task-list-item) {
             margin-left: 24px;
+        }
+    }
+}
+
+@media #{breakpoints.$mobile}, (pointer: coarse) {
+    .md-editor-toolbar-item {
+        justify-content: center;
+        min-width: 44px;
+        height: 44px;
+        margin-inline: 0 !important;
+    }
+
+    .md-editor-copy-button {
+        padding: 12px !important;
+    }
+
+    .md-editor-preview .task-list-item-checkbox {
+        width: 20px;
+        height: 20px;
+        position: relative;
+        z-index: 1;
+        vertical-align: text-bottom;
+
+        // the text has no label, so only the box itself reacts
+        &::after {
+            content: "";
+            position: absolute;
+            inset: -13px;
+        }
+    }
+
+    .md-editor-preview .task-list-item {
+        min-height: 44px;
+        align-content: center;
+    }
+}
+
+@media #{breakpoints.$mobile} {
+    // the table picker would leave the editor if its button is close to the edge
+    .md-editor-dropdown:has(.md-editor-table-shape) {
+        right: 0;
+        left: auto !important;
+    }
+
+    // leaves room for the on-screen keyboard
+    .md-editor.editor {
+        height: clamp(200px, 50dvh, 400px);
+    }
+
+    // what is wider than the text scrolls on its own, words and numbers stay in one piece
+    .md-editor-preview {
+        word-break: normal !important;
+        overflow-wrap: anywhere;
+
+        table {
+            display: block;
+            width: max-content !important;
+            max-width: 100%;
+            overflow-x: auto;
+            word-break: normal;
+
+            th,
+            td {
+                min-width: 72px;
+                max-width: 60vw;
+                overflow-wrap: break-word;
+                word-break: normal !important;
+            }
+        }
+
+        .katex-display,
+        .md-editor-katex-block,
+        .md-editor-mermaid {
+            max-width: 100%;
+            overflow: auto hidden;
         }
     }
 }
