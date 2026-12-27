@@ -1120,6 +1120,7 @@ function navigateTo(id: string) {
 </script>
 <style scoped lang="scss">
 @use "@/styles/settings.scss";
+@use "@/styles/breakpoints";
 
 .autocomplete-dialog {
     :deep(.v-overlay__content) {
@@ -1129,6 +1130,21 @@ function navigateTo(id: string) {
     .v-sheet {
         width: min(1000px, max(100vw - 3 * #{settings.$side-bar-width}, min(100vw - 48px, 400px)));
         overflow-y: visible !important;
+    }
+
+    /* at the top of what the on-screen keyboard leaves visible, so that there is room for the menu */
+    @media #{breakpoints.$phone} {
+        :deep(.v-overlay__content) {
+            position: absolute;
+            top: calc(var(--visual-viewport-top, 0px) + max(8px, env(safe-area-inset-top)));
+            max-width: none;
+            margin: 0;
+        }
+
+        .v-sheet {
+            width: min(600px, 100vw - 16px);
+            padding: 12px 8px 8px;
+        }
     }
 }
 
