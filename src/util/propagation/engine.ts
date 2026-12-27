@@ -1,6 +1,14 @@
 /** Calculates which issues follow from an issue, according to the rules of the project */
 import type { InterComponentRule, IntraComponentRule, IssueSchema, JsonValue, PropagationConfig } from "./config";
-import { canonicalJson, matchesIssue, matchesNode, matchesPartner, matchesRelation, matchesWildcard } from "./filters";
+import {
+    type Work,
+    canonicalJson,
+    matchesIssue,
+    matchesNode,
+    matchesPartner,
+    matchesRelation,
+    matchesWildcard
+} from "./filters";
 import type {
     IssueContent,
     PropagationComponent,
@@ -16,15 +24,38 @@ import type {
 
 /** No more issues than this are proposed */
 export const MAX_PROPOSALS = 1000;
+/**
+ * No more work than this is done, so that rules of somebody else do not block the browser. Counted in steps, and not
+ * measured as time, as the result has to be the same everywhere. A step is e.g. one part of a filter for one node.
+ */
+export const MAX_STEPS = 3_000_000;
+/** A reason takes more memory than the usual step */
+const STEPS_FOR_REASON = 10;
+const CHARACTERS_PER_STEP = 16;
+const MAX_KEY_LENGTH = 200;
 
 /**
  * Runs the propagation. Pure and deterministic: the result does not depend on the order of the graph.
  *
  * Always ends: an issue is only handled again on a node if it got a new characteristic in the meantime by merging,
  * and there are at most {@link MAX_PROPOSALS} proposals, a fixed number of nodes and a fixed number of characteristics.
+ * As this can still be a lot, the propagation is cut off after {@link MAX_STEPS}.
  */
 export function propagateIssues(input: PropagationInput, config: PropagationConfig): PropagationResult {
     return new Propagation(input, config).run();
+}
+
+/** A node inside of the same component version that a rule leads to */
+interface InsideStep {
+    to: GraphNode;
+    /** Name of the dependency between the interfaces, if any */
+    dependency?: string;
+}
+
+/** A node on the other side of a relation that a rule leads to */
+interface RelationStep {
+    to: GraphNode;
+    relation: PropagationRelation;
 }
 
 interface GraphNode {
@@ -35,29 +66,52 @@ interface GraphNode {
     relations: PropagationRelation[];
     incomingOf: PropagationDependency[];
     outgoingOf: PropagationDependency[];
+    /** Where the rules lead from here, by index of the rule. Does not depend on the issue, so calculated only once. */
+    inside: InsideStep[][];
+    over: RelationStep[][];
 }
 
+/** What a schema makes of an issue */
+interface AppliedSchema {
+    content: SharedContent;
+    /** See {@link Propagation.contentKey} */
+    key: string;
+}
+
+type SharedContent = Omit<IssueContent, "componentId">;
+
 /** An issue on its way: a source issue or a proposal */
-interface TravellingIssue extends Omit<IssueContent, "componentId"> {
+interface TravellingIssue extends SharedContent {
     id: string;
+    /** Only grows, so its length says whether something changed */
     characteristics: string[];
-    nodes: string[];
+    nodes: Set<string>;
+    /** Number of characteristics when the issue was last handled on a node, by id of the node */
+    handled: Map<string, number>;
+    /** The rules whose filter matches the issue, for the given number of characteristics */
+    rules?: { characteristics: number; intra: number[]; inter: number[] };
+    /** By key of the schema */
+    applied: Map<string, AppliedSchema>;
+    reasonKeys: Set<string>;
+    /** Where the issue came from, see {@link wayKey} */
+    ways: Set<string>;
     /** undefined for source issues */
     proposal?: ProposedIssue;
 }
+
+const NO_STEPS: never[] = [];
 
 class Propagation {
     private readonly nodes = new Map<string, GraphNode>();
     /** By content, a source issue once for each of its components */
     private readonly issues = new Map<string, TravellingIssue>();
     private readonly queue: { issue: TravellingIssue; node: GraphNode }[] = [];
-    private readonly handled = new Set<string>();
     private readonly proposals: ProposedIssue[] = [];
     private readonly relations = new Set<string>();
-    private readonly reasonKeys = new Set<string>();
     private readonly problems = new Set<string>();
     private readonly startNodes = new Map<string, Set<string>>();
-    private truncated = false;
+    private readonly work: Work = { steps: 0 };
+    private tooManyProposals = false;
 
     constructor(
         input: PropagationInput,
@@ -73,16 +127,20 @@ class Propagation {
         // not `shift`, which is slow for long queues
         for (let index = 0; index < this.queue.length && !this.truncated; index++) {
             const { issue, node } = this.queue[index];
-            const key = JSON.stringify([issue.id, node.id, issue.characteristics]);
-            if (!this.handled.has(key)) {
-                this.handled.add(key);
-                this.propagateInside(issue, node);
-                this.propagateOverRelations(issue, node);
+            this.work.steps++;
+            if (issue.handled.get(node.id) != issue.characteristics.length) {
+                issue.handled.set(node.id, issue.characteristics.length);
+                const { intra, inter } = this.rulesFor(issue);
+                intra.forEach((ruleIndex) => this.propagateInside(issue, node, ruleIndex));
+                inter.forEach((ruleIndex) => this.propagateOverRelations(issue, node, ruleIndex));
             }
         }
         const sources = [...new Set(this.issues.values())].filter((issue) => issue.proposal == undefined);
         const started = new Set([...this.startNodes.values()].flatMap((nodes) => [...nodes]));
-        const reached = new Set([...sources, ...this.proposals].flatMap((issue) => issue.nodes));
+        const reached = new Set<string>();
+        for (const { nodes } of [...sources, ...this.proposals]) {
+            nodes.forEach((node) => reached.add(node));
+        }
         return {
             proposals: this.proposals,
             nodes: [...reached].filter((node) => !started.has(node)),
@@ -90,7 +148,7 @@ class Propagation {
             sourceNodes: Object.fromEntries(
                 sources.map((issue) => [
                     issue.id,
-                    issue.nodes.filter((node) => !this.startNodes.get(issue.id)!.has(node))
+                    [...issue.nodes].filter((node) => !this.startNodes.get(issue.id)!.has(node))
                 ])
             ),
             truncated: this.truncated,
@@ -98,18 +156,29 @@ class Propagation {
         };
     }
 
+    private get truncated(): boolean {
+        return this.tooManyProposals || this.work.steps > MAX_STEPS;
+    }
+
     private buildGraph({ graph, disabledRelations }: PropagationInput) {
-        for (const component of graph.components) {
+        for (const unsorted of graph.components) {
+            const component = {
+                ...unsorted,
+                interfaces: [...unsorted.interfaces].sort(byId),
+                dependencies: [...unsorted.dependencies].sort(byId)
+            };
             for (const inter of [undefined, ...component.interfaces]) {
                 const id = inter?.id ?? component.id;
-                const dependencies = inter != undefined ? [...component.dependencies].sort(byId) : [];
+                const dependencies = inter != undefined ? component.dependencies : [];
                 this.nodes.set(id, {
                     id,
                     component,
                     inter,
                     relations: [],
                     incomingOf: dependencies.filter((dependency) => dependency.incoming.includes(id)),
-                    outgoingOf: dependencies.filter((dependency) => dependency.outgoing.includes(id))
+                    outgoingOf: dependencies.filter((dependency) => dependency.outgoing.includes(id)),
+                    inside: [],
+                    over: []
                 });
             }
         }
@@ -125,12 +194,9 @@ class Propagation {
     }
 
     private addSource(source: SourceIssue) {
-        const issue: TravellingIssue = {
-            ...source,
-            characteristics: [...new Set(source.characteristics)].sort(),
-            nodes: []
-        };
-        source.componentIds.forEach((componentId) => this.issues.set(contentKey({ ...source, componentId }), issue));
+        const issue = travellingIssue(source, source.id, [...new Set(source.characteristics)].sort());
+        const key = this.contentKey(source);
+        source.componentIds.forEach((componentId) => this.issues.set(proposalId(componentId, key), issue));
         const start = [...new Set(source.nodes)].filter((node) => this.nodes.has(node)).sort();
         this.startNodes.set(source.id, new Set(start));
         start.forEach((node) => this.reach(issue, this.nodes.get(node)!));
@@ -138,78 +204,104 @@ class Propagation {
 
     /** Adds the node to the issue, and lets the issue propagate from there */
     private reach(issue: TravellingIssue, node: GraphNode) {
-        if (!issue.nodes.includes(node.id)) {
-            issue.nodes.push(node.id);
+        if (!issue.nodes.has(node.id)) {
+            issue.nodes.add(node.id);
+            issue.proposal?.nodes.push(node.id);
             this.queue.push({ issue, node });
         }
     }
 
     private addReason(issue: TravellingIssue, reason: PropagationReason) {
-        const key = JSON.stringify([issue.id, reason]);
-        if (issue.proposal != undefined && !this.reasonKeys.has(key)) {
-            this.reasonKeys.add(key);
+        this.work.steps += STEPS_FOR_REASON;
+        const detail = reason.kind == "relation" ? [reason.relation, reason.source] : [reason.dependency ?? null];
+        const key = JSON.stringify([reason.kind, reason.ruleIndex, reason.from, reason.to, ...detail]);
+        if (issue.proposal != undefined && !issue.reasonKeys.has(key)) {
+            issue.reasonKeys.add(key);
             issue.proposal.reasons.push(reason);
         }
     }
 
-    private propagateInside(issue: TravellingIssue, node: GraphNode) {
-        this.config.intraComponentRules.forEach((rule, ruleIndex) => {
-            if (!matchesIssue(rule.filterIssue, issue) || !matchesNode(rule.filterComponent, node.component)) {
-                return;
-            }
-            for (const { target, dependency } of this.reachedInside(rule, node)) {
-                const to = this.nodes.get(target);
-                // other ways to a part the issue has already reached explain nothing
-                if (to != undefined && !issue.nodes.includes(to.id)) {
-                    this.addReason(issue, {
-                        kind: "inside",
-                        ruleIndex,
-                        rule: rule.name,
-                        from: node.id,
-                        to: to.id,
-                        ...(dependency != undefined ? { dependency } : {})
-                    });
-                    this.reach(issue, to);
-                }
-            }
-        });
+    /** The indexes of the rules that apply to the issue */
+    private rulesFor(issue: TravellingIssue): { intra: number[]; inter: number[] } {
+        const characteristics = issue.characteristics.length;
+        if (issue.rules?.characteristics != characteristics) {
+            const matching = (rules: (IntraComponentRule | InterComponentRule)[]) =>
+                rules.flatMap((rule, index) => (matchesIssue(rule.filterIssue, issue, this.work) ? [index] : []));
+            issue.rules = {
+                characteristics,
+                intra: matching(this.config.intraComponentRules),
+                inter: matching(this.config.interComponentRules)
+            };
+        }
+        return issue.rules;
     }
 
-    private reachedInside(rule: IntraComponentRule, node: GraphNode): { target: string; dependency?: string }[] {
-        const { component, inter } = node;
+    private propagateInside(issue: TravellingIssue, node: GraphNode, ruleIndex: number) {
+        if (this.truncated) {
+            return;
+        }
+        this.work.steps++;
+        const rule = this.config.intraComponentRules[ruleIndex];
+        node.inside[ruleIndex] ??= this.reachedInside(rule, node);
+        for (const { to, dependency } of node.inside[ruleIndex]) {
+            this.work.steps++;
+            // other ways to a part the issue has already reached explain nothing
+            if (!issue.nodes.has(to.id)) {
+                this.addReason(issue, {
+                    kind: "inside",
+                    ruleIndex,
+                    rule: rule.name,
+                    from: node.id,
+                    to: to.id,
+                    ...(dependency != undefined ? { dependency } : {})
+                });
+                this.reach(issue, to);
+            }
+        }
+    }
+
+    private reachedInside(rule: IntraComponentRule, { component, inter, ...node }: GraphNode): InsideStep[] {
+        if (!matchesNode(rule.filterComponent, component, this.work)) {
+            return NO_STEPS;
+        }
+        const nodeOf = ({ id }: { id: string }) => this.nodes.get(id)!;
         if (rule.kind == "component-interface") {
             if (inter == undefined) {
                 return rule.direction == "interface-component"
-                    ? []
+                    ? NO_STEPS
                     : component.interfaces
-                          .filter((candidate) => matchesNode(rule.filterInterface, candidate))
-                          .map((candidate) => ({ target: candidate.id }));
+                          .filter((candidate) => matchesNode(rule.filterInterface, candidate, this.work))
+                          .map((candidate) => ({ to: nodeOf(candidate) }));
             }
-            return rule.direction != "component-interface" && matchesNode(rule.filterInterface, inter)
-                ? [{ target: component.id }]
-                : [];
+            return rule.direction != "component-interface" && matchesNode(rule.filterInterface, inter, this.work)
+                ? [{ to: nodeOf(component) }]
+                : NO_STEPS;
         }
         if (inter == undefined) {
-            return [];
+            return NO_STEPS;
         }
         const step = (
             dependencies: PropagationDependency[],
             [fromFilter, toFilter]: (typeof rule.filterIncoming)[],
             targets: (dependency: PropagationDependency) => string[]
-        ) =>
-            matchesNode(fromFilter, inter)
+        ): InsideStep[] =>
+            dependencies.length > 0 && matchesNode(fromFilter, inter, this.work)
                 ? dependencies
-                      .filter(
-                          ({ name }) =>
+                      .filter(({ name }) => {
+                          this.work.steps += 1 + name.length;
+                          return (
                               rule.filterDependencyName == undefined || matchesWildcard(rule.filterDependencyName, name)
-                      )
-                      .flatMap((dependency) =>
-                          component.interfaces
-                              .filter((candidate) => targets(dependency).includes(candidate.id))
-                              .filter((candidate) => matchesNode(toFilter, candidate))
-                              .map((candidate) => ({ target: candidate.id, dependency: dependency.name }))
-                      )
-                : [];
+                          );
+                      })
+                      .flatMap((dependency) => {
+                          const ids = new Set(targets(dependency));
+                          this.work.steps += ids.size + component.interfaces.length;
+                          return component.interfaces
+                              .filter((candidate) => ids.has(candidate.id))
+                              .filter((candidate) => matchesNode(toFilter, candidate, this.work))
+                              .map((candidate) => ({ to: nodeOf(candidate), dependency: dependency.name }));
+                      })
+                : NO_STEPS;
         const { filterIncoming, filterOutgoing, direction } = rule;
         return [
             ...(direction != "backward"
@@ -221,34 +313,42 @@ class Propagation {
         ];
     }
 
-    private propagateOverRelations(issue: TravellingIssue, node: GraphNode) {
-        this.config.interComponentRules.forEach((rule, ruleIndex) => {
-            if (!matchesIssue(rule.filterIssue, issue)) {
+    private propagateOverRelations(issue: TravellingIssue, node: GraphNode, ruleIndex: number) {
+        if (this.truncated) {
+            return;
+        }
+        this.work.steps++;
+        const rule = this.config.interComponentRules[ruleIndex];
+        if (!Object.hasOwn(this.config.schemas, rule.schema)) {
+            this.problems.add(`The rule "${rule.name}" uses the issue schema "${rule.schema}", which does not exist`);
+            return;
+        }
+        node.over[ruleIndex] ??= this.reachedOverRelations(rule, node);
+        for (const { to, relation } of node.over[ruleIndex]) {
+            if (this.truncated) {
                 return;
             }
-            if (!Object.hasOwn(this.config.schemas, rule.schema)) {
-                this.problems.add(
-                    `The rule "${rule.name}" uses the issue schema "${rule.schema}", which does not exist`
-                );
-                return;
+            this.propose(issue, node, to, relation, rule, ruleIndex);
+        }
+    }
+
+    private reachedOverRelations(rule: InterComponentRule, node: GraphNode): RelationStep[] {
+        const steps = node.relations.flatMap((relation) => {
+            this.work.steps++;
+            const start = this.nodes.get(relation.start);
+            const end = this.nodes.get(relation.end);
+            if (start == undefined || end == undefined || start == end) {
+                return [];
             }
-            for (const relation of node.relations) {
-                const start = this.nodes.get(relation.start);
-                const end = this.nodes.get(relation.end);
-                if (start == undefined || end == undefined || start == end) {
-                    continue;
-                }
-                const allowed = rule.direction == "both" || (rule.direction == "forward") == (node == start);
-                if (
-                    allowed &&
-                    matchesRelation(rule.filterRelation, relation) &&
-                    matchesPartner(rule.filterRelationStart, start.component, start.inter) &&
-                    matchesPartner(rule.filterRelationEnd, end.component, end.inter)
-                ) {
-                    this.propose(issue, node, node == start ? end : start, relation, rule, ruleIndex);
-                }
-            }
+            const allowed = rule.direction == "both" || (rule.direction == "forward") == (node == start);
+            return allowed &&
+                matchesRelation(rule.filterRelation, relation, this.work) &&
+                matchesPartner(rule.filterRelationStart, start.component, start.inter, this.work) &&
+                matchesPartner(rule.filterRelationEnd, end.component, end.inter, this.work)
+                ? [{ to: node == start ? end : start, relation }]
+                : [];
         });
+        return steps.length == 0 ? NO_STEPS : steps;
     }
 
     private propose(
@@ -259,23 +359,25 @@ class Propagation {
         rule: InterComponentRule,
         ruleIndex: number
     ) {
-        if (cameFrom(issue, relation, ruleIndex, to)) {
+        this.work.steps++;
+        // an issue does not go back the way it came: over the same relation by the same rule
+        if (issue.ways.has(wayKey(ruleIndex, relation, to))) {
             return;
         }
         const schema = this.config.schemas[rule.schema];
-        const content = applySchema(schema, issue, to.component.componentId);
-        const key = contentKey(content);
-        let target = this.issues.get(key);
+        const { content, key } = this.apply(schema, rule.schema, issue);
+        const { componentId } = to.component;
+        const id = proposalId(componentId, key);
+        let target = this.issues.get(id);
         if (target == undefined) {
             if (this.proposals.length >= MAX_PROPOSALS) {
-                this.truncated = true;
+                this.tooManyProposals = true;
                 return;
             }
             const characteristics: string[] = [];
-            const nodes: string[] = [];
-            const proposal: ProposedIssue = { ...content, id: key, characteristics, nodes, reasons: [] };
-            target = { ...content, id: key, characteristics, nodes, proposal };
-            this.issues.set(key, target);
+            const proposal: ProposedIssue = { ...content, componentId, id, characteristics, nodes: [], reasons: [] };
+            target = { ...travellingIssue(content, id, characteristics), proposal };
+            this.issues.set(id, target);
             this.proposals.push(proposal);
         }
         this.relations.add(relation.id);
@@ -290,14 +392,38 @@ class Propagation {
             schema: rule.schema,
             ...(schema.relationToSource != undefined ? { relationToSource: schema.relationToSource } : {})
         });
+        if (target.proposal != undefined) {
+            target.ways.add(wayKey(ruleIndex, relation, from));
+        }
         this.addCharacteristics(target, schema.characteristics);
         this.reach(target, to);
     }
 
+    private apply(schema: IssueSchema, schemaKey: string, issue: TravellingIssue): AppliedSchema {
+        let applied = issue.applied.get(schemaKey);
+        if (applied == undefined) {
+            const content = applySchema(schema, issue);
+            applied = { content, key: this.contentKey(content) };
+            issue.applied.set(schemaKey, applied);
+        }
+        return applied;
+    }
+
+    /** The same for the same content. Short, as it becomes a part of many ids. */
+    private contentKey({ template, type, state, title, templatedFields }: SharedContent): string {
+        const text = canonicalJson([template, type, state, title, templatedFields]);
+        this.work.steps += Math.ceil(text.length / CHARACTERS_PER_STEP);
+        return text.length > MAX_KEY_LENGTH ? digest(text) : text;
+    }
+
     private addCharacteristics(issue: TravellingIssue, characteristics: string[]) {
-        const added = [...new Set(characteristics)].filter((entry) => !issue.characteristics.includes(entry));
         // the characteristics of an existing issue are the choice of the user
-        if (added.length > 0 && issue.proposal != undefined) {
+        if (issue.proposal == undefined) {
+            return;
+        }
+        this.work.steps += characteristics.length;
+        const added = [...new Set(characteristics)].filter((entry) => !issue.characteristics.includes(entry));
+        if (added.length > 0) {
             issue.characteristics.push(...added);
             issue.characteristics.sort();
             // rules that ask for the new characteristic apply from now on
@@ -306,25 +432,57 @@ class Propagation {
     }
 }
 
-/** True if the issue exists because of the same rule and relation: it does not go back the way it came */
-function cameFrom(issue: TravellingIssue, relation: PropagationRelation, ruleIndex: number, to: GraphNode): boolean {
-    return (issue.proposal?.reasons ?? []).some(
-        (reason) =>
-            reason.kind == "relation" &&
-            reason.relation == relation.id &&
-            reason.ruleIndex == ruleIndex &&
-            reason.from == to.id
-    );
+function travellingIssue(
+    { template, type, state, title, templatedFields }: SharedContent,
+    id: string,
+    characteristics: string[]
+): TravellingIssue {
+    return {
+        id,
+        template,
+        type,
+        state,
+        title,
+        templatedFields,
+        characteristics,
+        nodes: new Set(),
+        handled: new Map(),
+        applied: new Map(),
+        reasonKeys: new Set(),
+        ways: new Set()
+    };
 }
 
-function applySchema(
-    schema: IssueSchema,
-    source: Omit<IssueContent, "componentId">,
-    componentId: string
-): IssueContent {
+/** @param from the node on the other side, from where the issue came */
+function wayKey(ruleIndex: number, relation: PropagationRelation, from: GraphNode): string {
+    return `${ruleIndex} ${relation.id} ${from.id}`;
+}
+
+/** A JSON list, which tells the id of a proposal from the id of an issue */
+function proposalId(componentId: string, contentKey: string): string {
+    return JSON.stringify([componentId, contentKey]);
+}
+
+/** Two hashes with 53 bits each (cyrb53) and the length */
+function digest(text: string): string {
+    const hash = (seed: number) => {
+        let first = 0xdeadbeef ^ seed;
+        let second = 0x41c6ce57 ^ seed;
+        for (let index = 0; index < text.length; index++) {
+            const code = text.charCodeAt(index);
+            first = Math.imul(first ^ code, 2654435761);
+            second = Math.imul(second ^ code, 1597334677);
+        }
+        first = Math.imul(first ^ (first >>> 16), 2246822507) ^ Math.imul(second ^ (second >>> 13), 3266489909);
+        second = Math.imul(second ^ (second >>> 16), 2246822507) ^ Math.imul(first ^ (first >>> 13), 3266489909);
+        return (4294967296 * (2097151 & second) + (first >>> 0)).toString(36);
+    };
+    return `#${hash(1)}-${hash(2)}-${text.length}`;
+}
+
+function applySchema(schema: IssueSchema, source: SharedContent): SharedContent {
     const { templatedFields } = schema;
     return {
-        componentId,
         template: schema.template === true ? source.template : schema.template,
         type: schema.type === true ? source.type : schema.type,
         state: schema.state === true ? source.state : schema.state,
@@ -341,10 +499,6 @@ function applySchema(
                           ])
                   )
     };
-}
-
-function contentKey({ componentId, template, type, state, title, templatedFields }: IssueContent): string {
-    return canonicalJson([componentId, template, type, state, title, templatedFields]);
 }
 
 function byId(a: { id: string }, b: { id: string }): number {
