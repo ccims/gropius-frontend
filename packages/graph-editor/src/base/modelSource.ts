@@ -41,6 +41,7 @@ import { NavigationAction } from "../features/navigation/navigationAction.js";
 export abstract class GraphModelSource extends LocalModelSource {
     private layout?: GraphLayout;
     private graph?: Graph;
+    private selectedElements: SelectedElement<any>[] = [];
 
     protected abstract layoutUpdated(partialUpdate: GraphLayout, resultingLayout: GraphLayout): void;
 
@@ -209,8 +210,29 @@ export abstract class GraphModelSource extends LocalModelSource {
     }
 
     private async handleSelectionChangedAction() {
-        const selection = await this.getSelection();
-        const elements: SelectedElement<any>[] = [
+        this.selectedElements = this.toSelectedElements(Array.from(await this.getSelection()));
+        this.handleSelectionChanged(this.selectedElements);
+    }
+
+    /** Elements that are selected can be gone in the new model, or have other context menu data */
+    private refreshSelection(root: Root) {
+        const elements = new Map<string, Element>();
+        const collect = (element: Element) => {
+            elements.set(element.id, element);
+            element.children.forEach(collect);
+        };
+        root.children.forEach(collect);
+        const selectedElements = this.toSelectedElements(
+            this.selectedElements.map(({ id }) => elements.get(id)).filter((element) => element != undefined)
+        );
+        if (JSON.stringify(selectedElements) != JSON.stringify(this.selectedElements)) {
+            this.selectedElements = selectedElements;
+            this.handleSelectionChanged(selectedElements);
+        }
+    }
+
+    private toSelectedElements(selection: SModelElement[]): SelectedElement<any>[] {
+        return [
             ...selection
                 .filter((element) => "contextMenuData" in element && element.contextMenuData != undefined)
                 .map((element) => ({
@@ -226,7 +248,6 @@ export abstract class GraphModelSource extends LocalModelSource {
                     id: element.id
                 }))
         ];
-        this.handleSelectionChanged(elements);
     }
 
     private rebuildRoot(fitToBounds: boolean) {
@@ -235,6 +256,7 @@ export abstract class GraphModelSource extends LocalModelSource {
         }
         const root = this.createRoot(this.graph, this.layout, fitToBounds);
         this.updateModel(root);
+        this.refreshSelection(root);
     }
 
     private createRoot(graph: Graph, layout: GraphLayout, fitToBounds: boolean): Root {
