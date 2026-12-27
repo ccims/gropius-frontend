@@ -32,6 +32,7 @@
                     :model-value="value.name"
                     label="Name"
                     hint="* stands for any text"
+                    :rules="[(name: string) => checkLength(name)]"
                     clearable
                     persistent-clear
                     @update:model-value="set('name', $event)"
@@ -64,6 +65,7 @@
                     <v-combobox
                         :model-value="value.characteristics ?? NO_IDS"
                         :items="characteristics"
+                        :rules="[(entries: string[]) => checkCharacteristics(entries, Infinity)]"
                         label="Characteristics"
                         hint="Chosen by the user when an issue is propagated, or given by other rules. Any of them is enough."
                         multiple
@@ -86,6 +88,7 @@ import TemplateAutocomplete from "@/components/input/TemplateAutocomplete.vue";
 import type { PropagationIssueTemplateFragment } from "@/gql/graphql";
 import { type IssueFilter, type MetaFilter, type PartnerFilter, combinationOf } from "@/util/propagation/config";
 import { type Names, describeFilter } from "@/util/propagation/describe";
+import { checkCharacteristics, checkLength } from "@/util/propagation/settings";
 import type { SearchableTemplateType } from "@/util/templateSearch";
 import { type PropType, computed } from "vue";
 import DescribedText from "./DescribedText.vue";

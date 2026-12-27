@@ -4,7 +4,10 @@
             <v-text-field
                 v-model="value.name"
                 label="Name"
-                :rules="[(name: string) => !!name?.trim() || 'Name is a required field']"
+                :rules="[
+                    (name: string) => !!name?.trim() || 'Name is a required field',
+                    (name: string) => checkLength(name)
+                ]"
             />
             <v-select v-model="value.direction" :items="directions" label="Direction" />
             <template v-if="'schema' in value">
@@ -22,6 +25,7 @@
                 :model-value="value.filterDependencyName"
                 label="Name of the dependency"
                 hint="Empty for any, * stands for any text"
+                :rules="[(name: string) => checkLength(name)]"
                 clearable
                 persistent-clear
                 @update:model-value="setDependencyName"
@@ -52,6 +56,7 @@ import {
     INTER_DIRECTIONS,
     type Names
 } from "@/util/propagation/describe";
+import { checkLength } from "@/util/propagation/settings";
 import { cloneJson } from "@/util/sync/syncMapping";
 import { type PropType, computed, ref, watch } from "vue";
 import FilterInput from "./FilterInput.vue";

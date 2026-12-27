@@ -14,8 +14,13 @@ export const MAX_FILTER_DEPTH = 10;
  * uses the rules: each filter object, each condition on a field, and each entry of a list in them
  */
 export const MAX_FILTER_PARTS = 2000;
-/** Length of a text with wildcards */
-export const MAX_PATTERN_LENGTH = 200;
+/** Length of the names of rules, schemas and characteristics, and of a text with wildcards */
+export const MAX_NAME_LENGTH = 200;
+export const MAX_TITLE_LENGTH = 1000;
+/** For each schema */
+export const MAX_CHARACTERISTICS = 100;
+/** For each schema */
+export const MAX_FIELDS = 200;
 /** How deep objects and arrays may be nested at all */
 export const MAX_NESTING = 64;
 
@@ -154,11 +159,14 @@ class Validator {
         });
     }
 
-    private pattern(value: JsonObject, path: string, key: string) {
+    private name(value: JsonObject, path: string, key: string) {
         this.string(value, path, key);
-        const pattern = Object.hasOwn(value, key) ? value[key] : undefined;
-        if (typeof pattern == "string" && pattern.length > MAX_PATTERN_LENGTH) {
-            this.fail(at(path, key), `longer than ${MAX_PATTERN_LENGTH} characters`);
+        this.with(value, path, key, (name, namePath) => this.length(name, namePath, MAX_NAME_LENGTH));
+    }
+
+    private length(text: unknown, path: string, limit: number) {
+        if (typeof text == "string" && text.length > limit) {
+            this.fail(path, `longer than ${limit} characters`);
         }
     }
 
@@ -187,6 +195,8 @@ class Validator {
             const entryPath = at(at(path, key), index);
             if (typeof entry != "string") {
                 this.fail(entryPath, "must be a string");
+            } else if (key == "characteristics") {
+                this.length(entry, entryPath, MAX_NAME_LENGTH);
             }
             check(entryPath);
         });
@@ -202,13 +212,18 @@ class Validator {
             ["name", "template", "type", "state", "title", "templatedFields", "characteristics"],
             ["relationToSource"]
         );
-        this.string(schema, path, "name");
+        this.name(schema, path, "name");
         for (const key of ["template", "type", "state"]) {
             this.string(schema, path, key, "must be a string or true", [true]);
         }
         this.string(schema, path, "title", "must be a string, true or null", [true, null]);
+        this.length(schema.title, at(path, "title"), MAX_TITLE_LENGTH);
         this.with(schema, path, "templatedFields", (fields, fieldsPath) => {
             if (fields !== true && this.object(fields, fieldsPath, "must be an object or true")) {
+                if (Object.keys(fields).length > MAX_FIELDS) {
+                    this.fail(fieldsPath, `more than ${MAX_FIELDS} templated fields`);
+                    return;
+                }
                 for (const [name, field] of Object.entries(fields)) {
                     const fieldPath = at(fieldsPath, name);
                     if (
@@ -227,7 +242,11 @@ class Validator {
                 this.oneOf(relation, relationPath, "direction", ["incoming", "outgoing"]);
             }
         });
-        this.strings(schema, path, "characteristics");
+        if (Array.isArray(schema.characteristics) && schema.characteristics.length > MAX_CHARACTERISTICS) {
+            this.fail(at(path, "characteristics"), `more than ${MAX_CHARACTERISTICS} characteristics`);
+        } else {
+            this.strings(schema, path, "characteristics");
+        }
     }
 
     private interComponentRule(rule: unknown, path: string, schemas: JsonObject | undefined) {
@@ -243,7 +262,7 @@ class Validator {
             "direction",
             "schema"
         ]);
-        this.string(rule, path, "name");
+        this.name(rule, path, "name");
         this.filterOf(rule, path, "filterIssue", ISSUE_FILTER);
         this.filterOf(rule, path, "filterRelation", RELATION_FILTER);
         this.filterOf(rule, path, "filterRelationStart", PARTNER_FILTER);
@@ -267,7 +286,7 @@ class Validator {
             directions = ["component-interface", "interface-component", "both"];
         } else if (rule.kind == "interface-interface") {
             this.keys(rule, path, [...required, "filterIncoming", "filterOutgoing"], ["filterDependencyName"]);
-            this.pattern(rule, path, "filterDependencyName");
+            this.name(rule, path, "filterDependencyName");
             this.filterOf(rule, path, "filterIncoming", NODE_FILTER);
             this.filterOf(rule, path, "filterOutgoing", NODE_FILTER);
         } else {
@@ -277,7 +296,7 @@ class Validator {
             );
             return;
         }
-        this.string(rule, path, "name");
+        this.name(rule, path, "name");
         this.filterOf(rule, path, "filterIssue", ISSUE_FILTER);
         this.filterOf(rule, path, "filterComponent", NODE_FILTER);
         this.oneOf(rule, path, "direction", directions);
@@ -337,7 +356,7 @@ class Validator {
             this.strings(filter, path, key, (entryPath) => this.countFilterPart(entryPath));
         }
         if (keys.includes("name")) {
-            this.pattern(filter, path, "name");
+            this.name(filter, path, "name");
         }
         if (keys.includes("kind")) {
             this.oneOf(filter, path, "kind", ["component", "interface"]);
