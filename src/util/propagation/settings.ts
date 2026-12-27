@@ -2,6 +2,33 @@
 import type { JsonValue } from "./config";
 import { equalsJson } from "./filters";
 
+/** What to do if the stored rules are not the ones that were edited */
+export type ConflictDecision = "overwrite" | "load" | "cancel";
+
+export interface RulesStore {
+    load(): Promise<unknown>;
+    /** @returns what is stored then */
+    save(config: unknown): Promise<unknown>;
+    decide(): Promise<ConflictDecision>;
+}
+
+/**
+ * Saves the rules, unless somebody else changed the stored ones in the meantime: then the user decides.
+ *
+ * @param edited the rules the new ones are based on
+ * @returns the rules to go on with, undefined if nothing changes and the user wants to go on editing
+ */
+export async function saveRules(edited: unknown, newRules: unknown, store: RulesStore): Promise<unknown> {
+    const stored = await store.load();
+    if (!equalsJson(stored as JsonValue, edited as JsonValue)) {
+        const decision = await store.decide();
+        if (decision != "overwrite") {
+            return decision == "load" ? stored : undefined;
+        }
+    }
+    return await store.save(newRules);
+}
+
 /** The rules as text for the JSON editor */
 export function textOfRules(config: unknown): string {
     return JSON.stringify(config, null, 2);
