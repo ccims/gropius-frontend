@@ -633,7 +633,7 @@ function getSourceRange(listItemPos: ListItemPos, source: string[]): SourceRange
     }
 
     .md-editor-preview .task-list-item {
-        min-height: 44px;
+        min-height: 46px;
         align-content: center;
     }
 }
