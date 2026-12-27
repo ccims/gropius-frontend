@@ -253,7 +253,11 @@ export function usePropagation(
             return undefined;
         }
         if (choice != undefined) {
-            return "use" in choice ? choice.use : undefined;
+            if (!("use" in choice)) {
+                return undefined;
+            }
+            // with the relations to issues that were not known at the time of the choice
+            return matches.same[id]?.id == choice.use.id ? matches.same[id] : choice.use;
         }
         return matches.same[id];
     }
@@ -508,6 +512,9 @@ export function usePropagation(
         for (const [id, { choice, record }] of Object.entries(current.proposals)) {
             const isChosen = choice != undefined && "use" in choice && issues.has(choice.use.id);
             const isRecorded = record?.issueId != undefined && issues.has(record.issueId);
+            if (issues.has(current.matches.same[id]?.id)) {
+                delete current.matches.same[id];
+            }
             if (!isChosen && !isRecorded) {
                 continue;
             }
@@ -663,18 +670,23 @@ export function usePropagation(
     async function findExistingIssues(current: SourceState): Promise<Matches | undefined> {
         const wanted = proposalsToMatch.value.filter(({ id }) => {
             const { choice, record } = current.proposals[id] ?? {};
-            return choice == undefined && record?.issueId == undefined;
+            return record?.issueId == undefined && (choice == undefined || "use" in choice);
         });
         const issueIds: Record<string, string> = {};
+        const chosen: Record<string, ExistingIssue> = {};
         for (const [id, { choice, record }] of Object.entries(current.proposals)) {
-            const issueId = record?.issueId ?? (choice != undefined && "use" in choice ? choice.use.id : undefined);
-            if (issueId != undefined) {
-                issueIds[id] = issueId;
+            if (record?.issueId != undefined) {
+                issueIds[id] = record.issueId;
+            } else if (choice != undefined && "use" in choice) {
+                chosen[id] = choice.use;
             }
         }
         try {
-            const matches = await findMatches(wanted, current.issue, issueIds, rememberingApi);
-            const others = new Set(Object.values(issueIds));
+            const matches = await findMatches(wanted, current.issue, issueIds, rememberingApi, chosen);
+            const others = new Set([
+                ...Object.values(issueIds),
+                ...Object.values(matches.same).map((issue) => issue.id)
+            ]);
             for (const id of Object.keys(matches.possible)) {
                 const record = current.proposals[id]?.record;
                 // if only the answer was lost, the next attempt continues with that issue: there is nothing to decide

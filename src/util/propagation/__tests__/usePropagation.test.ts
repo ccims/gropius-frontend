@@ -20,9 +20,9 @@ const template = (id: string, relationTypes: string[]) => ({
     templateFieldSpecifications: []
 });
 
-/** C depends on B, and B on A */
-function projectWith(propagationConfig: unknown) {
-    const version = (id: string, end?: string) => ({
+/** C depends on B, and B on A. With `isTriangle`, C also depends on A. */
+function projectWith(propagationConfig: unknown, isTriangle = false) {
+    const version = (id: string, ...ends: string[]) => ({
         id,
         version: "1",
         templatedFields: [],
@@ -37,16 +37,12 @@ function projectWith(propagationConfig: unknown) {
             syncsTo: nodes()
         },
         outgoingRelations: nodes(
-            ...(end != undefined
-                ? [
-                      {
-                          id: `${id}->${end}`,
-                          template: { id: "uses", name: "uses" },
-                          templatedFields: [],
-                          end: { id: end }
-                      }
-                  ]
-                : [])
+            ...ends.map((end) => ({
+                id: `${id}->${end}`,
+                template: { id: "uses", name: "uses" },
+                templatedFields: [],
+                end: { id: end }
+            }))
         ),
         interfaceDefinitions: nodes(),
         intraComponentDependencySpecifications: nodes()
@@ -55,7 +51,7 @@ function projectWith(propagationConfig: unknown) {
         id: "project",
         propagationConfig,
         syncsTo: nodes(),
-        components: nodes(version("A"), version("B", "A"), version("C", "B"))
+        components: nodes(version("A"), version("B", "A"), version("C", "B", ...(isTriangle ? ["A"] : [])))
     };
 }
 
@@ -778,4 +774,47 @@ test("a created issue is kept if it could not be checked whether it was deleted"
     server.before = (step) => step == "deleted" && refuse();
     await show();
     assert.deepEqual(statuses(), ["created", "created"]);
+});
+
+const existingOnC = (...sources: string[]) =>
+    existingOnB({
+        id: "before-c",
+        componentIds: ["C-component"],
+        affected: ["C"],
+        relations: sources.map((source) => ({ source, type: "follows", direction: "outgoing" }))
+    });
+
+test("an issue with relations to several proposals is complete after a reload, unless one is missing", async () => {
+    const server = new FakeServer();
+    server.projects.project = projectWith(rules(), true);
+    server.issues = [existingOnB(), existingOnC("issue", "before")];
+    const { propagation, statuses, view, show } = propagationOn(server);
+    await show();
+    assert.equal(view(1).draft.relations.length, 2);
+    assert.deepEqual(statuses(), ["existing", "existing"]);
+    // one is enough to recognise it
+    server.issues = [existingOnB(), existingOnC("issue")];
+    await show();
+    assert.deepEqual(statuses(), ["existing", "partial"]);
+    await propagation.create([view(1).id]);
+    assert.deepEqual(server.log, ["relate before-c before follows"]);
+    assert.deepEqual(statuses(), ["existing", "existing"]);
+});
+
+test("a chosen issue is complete if it is related to an issue that is chosen later", async () => {
+    const server = new FakeServer();
+    server.projects.project = projectWith(rules(), true);
+    const title = "Something else";
+    server.issues = [
+        { ...existingOnB(), title },
+        { ...existingOnC("issue", "before"), title }
+    ];
+    const { propagation, statuses, view, show } = propagationOn(server);
+    await show();
+    assert.deepEqual(statuses(), ["undecided", "undecided"]);
+    for (const index of [1, 0]) {
+        await propagation.chooseIssue(view(index).id, view(index).matches[0]);
+        await settle();
+    }
+    assert.deepEqual(statuses(), ["existing", "existing"]);
 });

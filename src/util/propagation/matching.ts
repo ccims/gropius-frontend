@@ -4,6 +4,7 @@
  * Only an issue with the same content and the same relation is taken for the proposal. Everything else that is close is
  * only shown, the user decides about it.
  */
+import { mapLimited } from "@/util/mapLimited";
 import { type PlannedRelation, isProposalId } from "./creation";
 
 export interface ExistingIssue {
@@ -50,17 +51,22 @@ export interface Matches {
  * @param proposals the ones that have no issue yet
  * @param sourceIssue the issue that is propagated
  * @param issueIds the issues of the other proposals, by id of the proposal
+ * @param chosen the issues the user chose for some of the proposals, returned as `same` with their relations of now
  */
 export async function findMatches(
     proposals: ProposalToMatch[],
     sourceIssue: string,
     issueIds: Record<string, string>,
-    api: MatchingApi
+    api: MatchingApi,
+    chosen: Record<string, ExistingIssue> = {}
 ): Promise<Matches> {
-    const same: Record<string, ExistingIssue> = {};
-    const issues = new Map<string, ExistingIssue>();
+    const same = { ...chosen };
+    // the relations can be others than at the time of the choice, and are loaded in any case
+    const issues = new Map<string, ExistingIssue>(
+        Object.values(chosen).map((issue) => [issue.id, { ...issue, relations: [] }])
+    );
     const loaded = new Set<string>();
-    const used = new Set([sourceIssue, ...Object.values(issueIds)]);
+    const used = new Set([sourceIssue, ...Object.values(issueIds), ...issues.keys()]);
     const idOf = (source: string) => (isProposalId(source) ? (issueIds[source] ?? same[source]?.id) : source);
     const open = () => proposals.filter(({ id }) => !Object.hasOwn(same, id));
 
@@ -71,15 +77,15 @@ export async function findMatches(
             issues.set(issue.id, { ...issue, relations });
         }
     };
+    /** @returns whether there was something that was not loaded before */
+    const loadRelated = async (sources: string[]) => {
+        const ids = new Set(sources.map(idOf).filter((source) => source != undefined && !loaded.has(source)));
+        ids.forEach((source) => loaded.add(source!));
+        add((await mapLimited([...ids] as string[], (source) => api.loadRelatedIssues(source))).flat());
+        return ids.size > 0;
+    };
     // step by step, as a proposal can follow from another one
-    for (;;) {
-        const sources = new Set(open().flatMap((proposal) => proposal.sources.map(idOf)));
-        const next = [...sources].filter((source) => source != undefined && !loaded.has(source)) as string[];
-        if (next.length == 0) {
-            break;
-        }
-        next.forEach((source) => loaded.add(source));
-        add((await Promise.all(next.map((source) => api.loadRelatedIssues(source)))).flat());
+    while (await loadRelated(open().flatMap(({ sources }) => sources))) {
         for (const proposal of open()) {
             const issue = [...issues.values()].find(
                 (candidate) =>
@@ -117,7 +123,11 @@ export async function findMatches(
             possible[proposal.id] = candidates;
         }
     }
-    // with the relations that were found later
+    // one relation is enough to recognise an issue, but all of them are needed to know what is missing
+    const matched = proposals.filter(({ id }) => Object.hasOwn(same, id));
+    await loadRelated(
+        matched.flatMap(({ sources, relations }) => [...sources, ...relations.map(({ source }) => source)])
+    );
     Object.entries(same).forEach(([id, issue]) => (same[id] = issues.get(issue.id)!));
     return { same, possible };
 }
