@@ -109,7 +109,13 @@
             </DetailCompartment>
         </template>
         <DetailCompartment v-if="config !== null" name="JSON document">
-            <PropagationJsonEditor :config="config" :readonly="readonly" :saving="saving" @save="save" />
+            <PropagationJsonEditor
+                :config="config"
+                :saved-problems="problems"
+                :readonly="readonly"
+                :saving="saving"
+                @save="save"
+            />
             <DefaultButton v-if="!readonly" variant="text" color="error" height="44px" class="mt-2" :disabled="saving">
                 Remove all rules
                 <ConfirmationDialog
@@ -164,7 +170,7 @@ import {
     emptyConfig
 } from "@/util/propagation/presets";
 import { loadIssueTemplates, loadPropagationNames, savePropagationConfig } from "@/util/propagation/propagationApi";
-import { parsePropagationConfig } from "@/util/propagation/validate";
+import { validatePropagationConfig } from "@/util/propagation/validate";
 import { syncErrorMessage } from "@/util/sync/syncApi";
 import { useBlockingWithErrorMessage, withErrorMessage } from "@/util/withErrorMessage";
 import { type PropType, computed, ref, shallowRef, watch } from "vue";
@@ -195,7 +201,10 @@ const config = defineModel<unknown>("config", { required: true });
 
 const [blockWithErrorMessage, saving] = useBlockingWithErrorMessage();
 
-const valid = computed(() => parsePropagationConfig(config.value));
+const problems = computed(() => (config.value != null ? validatePropagationConfig(config.value) : []));
+const valid = computed(() =>
+    config.value != null && problems.value.length == 0 ? (config.value as PropagationConfig) : undefined
+);
 const characteristics = computed(() => (valid.value != undefined ? characteristicsOf(valid.value) : []));
 /** Objects have no order after they were saved */
 const schemas = computed(() =>
