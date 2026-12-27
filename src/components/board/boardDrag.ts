@@ -8,3 +8,11 @@ import type { IssueBoardItemInfoFragment } from "@/gql/graphql";
 export type BoardDragState =
     | { kind: "card"; item: IssueBoardItemInfoFragment; columnId: string | undefined }
     | { kind: "column"; columnId: string };
+
+/** Dragging needs a mouse, by touch cards are moved with their menu. These are the moves it offers for a card. */
+export interface BoardCardMoves {
+    up: boolean;
+    down: boolean;
+    /** the other columns */
+    columns: { id: string; name: string }[];
+}
