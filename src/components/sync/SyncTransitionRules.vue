@@ -60,9 +60,11 @@
                         <v-text-field
                             v-else
                             v-model="newSteps[target.status]"
-                            label="Add a step (status name, press enter)"
+                            :label="xs ? 'Add a step' : 'Add a step (status name, press enter)'"
+                            :hint="xs ? 'Status name, press enter' : undefined"
                             density="compact"
-                            hide-details
+                            :persistent-hint="xs"
+                            :hide-details="!xs"
                             class="add-field mt-2"
                             @keydown.enter.prevent="addStep(target, newSteps[target.status])"
                         />
@@ -95,7 +97,10 @@
                             <v-tooltip activator="parent" location="bottom">Remove field</v-tooltip>
                         </IconButton>
                     </div>
-                    <div v-if="!readonly" class="d-flex align-center ga-2 mt-2 add-field">
+                    <div
+                        v-if="!readonly"
+                        class="d-flex flex-column flex-sm-row align-stretch align-sm-center ga-3 ga-sm-2 mt-3 mt-sm-2 add-field"
+                    >
                         <v-text-field
                             v-model="newFields[target.status]"
                             label="Field"
@@ -128,6 +133,7 @@
 <script lang="ts" setup>
 import type { MappingIssue, TransitionRule } from "@/util/sync/syncMapping";
 import { computed, ref, type PropType } from "vue";
+import { useDisplay } from "vuetify";
 
 /** `vocabulary.state.transitions`: per target status the allowed intermediate steps and transition field values */
 const props = defineProps({
@@ -161,6 +167,8 @@ const emit = defineEmits<{
     /** Removes a value below `/vocabulary/state/transitions` */
     (event: "unset", path: string[]): void;
 }>();
+
+const { xs } = useDisplay();
 
 const newSteps = ref<Record<string, string>>({});
 const newFields = ref<Record<string, string>>({});
@@ -247,11 +255,13 @@ function addField(target: Target) {
     newFieldValues.value[target.status] = "";
 }
 </script>
-<style scoped>
+<style scoped lang="scss">
+@use "@/components/sync/layout";
+
 .step-row,
 .field-row {
     display: grid;
-    grid-template-columns: minmax(160px, 320px) auto;
+    grid-template-columns: minmax(0, 320px) auto;
     column-gap: 12px;
     align-items: center;
     justify-content: start;

@@ -545,14 +545,18 @@ async function setPrimary() {
     await request("SET_PRIMARY", issueId, { primary });
 }
 </script>
-<style scoped>
+<style scoped lang="scss">
+@use "@/components/sync/layout";
+
 .held-row {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     column-gap: 16px;
     align-items: center;
     padding: 6px 0;
     border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
     max-width: 1000px;
+
+    @include layout.row;
 }
 </style>
