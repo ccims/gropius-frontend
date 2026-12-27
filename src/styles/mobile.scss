@@ -5,6 +5,8 @@
  * so that the components do not have to. Classes with `mobile` in the name are helpers for the components.
  */
 
+@use "sass:map";
+@use "vuetify/settings";
 @use "breakpoints";
 
 $touch-target: 44px;
@@ -72,6 +74,18 @@ $touch-target: 44px;
     // a menu never gets wider than the screen
     .v-menu > .v-overlay__content {
         max-width: calc(100vw - 16px);
+    }
+}
+
+@media #{map.get(settings.$display-breakpoints, "xs")} {
+    // up to three segments with an icon fit next to each other
+    .v-btn-group.segmented-button .v-btn {
+        min-width: 0;
+        padding-inline: 8px;
+
+        .v-btn__prepend {
+            margin-inline: 0 4px;
+        }
     }
 }
 

@@ -1,9 +1,9 @@
 <template>
     <div class="h-100 d-flex flex-column pt-3">
-        <div class="d-flex align-center mb-3 mx-3">
+        <div class="d-flex align-center flex-wrap ga-2 mb-3 mx-3">
             <div class="text-h6">Recent issues</div>
             <v-spacer />
-            <v-btn-toggle class="segmented-button ml-2" mandatory v-model="issueFilterIndex">
+            <v-btn-toggle class="segmented-button" :class="xs ? 'w-100' : 'ml-2'" mandatory v-model="issueFilterIndex">
                 <v-btn :prepend-icon="issueFilterIndex == 0 ? 'mdi-check' : 'mdi-pencil'"> Participated </v-btn>
                 <v-btn :prepend-icon="issueFilterIndex == 1 ? 'mdi-check' : 'mdi-plus'"> Created </v-btn>
                 <v-btn :prepend-icon="issueFilterIndex == 2 ? 'mdi-check' : 'mdi-account'"> Assigned </v-btn>
@@ -56,6 +56,7 @@ import { issueSortFields } from "@/util/issueSortFields";
 import { ItemManager } from "@/util/itemManager";
 import IssueFilterDropdowns from "@/components/input/IssueFilterDropdowns.vue";
 import { useTemplateRef } from "vue";
+import { useDisplay } from "vuetify";
 
 type Issue = ParticipatingIssueListItemInfoFragment;
 
@@ -83,6 +84,7 @@ const getParticipatingFilteredIssueListQuery = graphql(`
 const router = useRouter();
 const route = useRoute();
 const store = useAppStore();
+const { xs } = useDisplay();
 
 const filterFromDropdown = useTemplateRef("filterDropdowns");
 
