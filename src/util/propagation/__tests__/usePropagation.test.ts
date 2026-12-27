@@ -897,3 +897,21 @@ test("after a lost answer and a changed template, type and state are the ones of
     const { template, type, state } = view(0).fields;
     assert.deepEqual([template, type, state], ["template", "bug", "open"]);
 });
+
+test("a step of a creation only changes the proposal it is about", async () => {
+    const server = new FakeServer();
+    const { propagation, statuses, show, createAll } = propagationOn(server);
+    await show();
+    const next = holdCreations(server);
+    const creation = createAll();
+    await settle();
+    const [first, second] = propagation.proposals.value;
+    await next();
+    assert.deepEqual(statuses(), ["created", "open"]);
+    assert.notEqual(propagation.proposals.value[0], first);
+    // so it does not have to be rendered again
+    assert.equal(propagation.proposals.value[1], second);
+    await next();
+    await creation;
+    assert.deepEqual(statuses(), ["created", "created"]);
+});

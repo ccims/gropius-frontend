@@ -1,6 +1,11 @@
 import type { ContextMenuData } from "@/components/GraphEditor.vue";
 import type { PropagationIssueTemplateFragment, PropagationSourceIssueFragment } from "@/gql/graphql";
-import { type PropagationConfig, askedCharacteristicsOf, referencedIds } from "@/util/propagation/config";
+import {
+    type JsonValue,
+    type PropagationConfig,
+    askedCharacteristicsOf,
+    referencedIds
+} from "@/util/propagation/config";
 import {
     type CreationRecord,
     type CreationRecords,
@@ -20,6 +25,7 @@ import {
     recordOfExistingIssue
 } from "@/util/propagation/drafts";
 import { propagateIssues } from "@/util/propagation/engine";
+import { equalsJson } from "@/util/propagation/filters";
 import {
     type ComponentInfo,
     type PropagationData,
@@ -128,6 +134,21 @@ function newSourceState(project: string, issue: string, node: string): SourceSta
         creating: false,
         loads: 0
     };
+}
+
+/**
+ * Takes over the views that are still the same, as each other one is rendered again. With hundreds of proposals that
+ * takes longer than the requests that create them.
+ */
+function keepUnchanged(old: ProposalView[], current: ProposalView[]): ProposalView[] {
+    const known = new Map(old.map((view) => [view.id, view]));
+    const views = current.map((view) => {
+        const before = known.get(view.id);
+        return before != undefined && equalsJson(before as unknown as JsonValue, view as unknown as JsonValue)
+            ? before
+            : view;
+    });
+    return views.length == old.length && views.every((view, index) => view === old[index]) ? old : views;
 }
 
 /**
@@ -295,7 +316,10 @@ export function usePropagation(
         return records;
     }
 
-    const proposals = computed(() => (state.value != undefined ? proposalsOf(state.value, views.value) : []));
+    // while issues are created they change with every step, but only one of them at a time
+    const proposals = computed<ProposalView[]>((old) =>
+        keepUnchanged(old ?? [], state.value != undefined ? proposalsOf(state.value, views.value) : [])
+    );
 
     function proposalsOf(current: SourceState, shown: typeof views.value): ProposalView[] {
         const records = recordsOf(current);
@@ -321,7 +345,8 @@ export function usePropagation(
                 rejectedMatches: record?.issueId == undefined && choice != undefined && "rejected" in choice,
                 changesLost: record?.changesLost ?? false,
                 // that it was not created does not matter any more once there is another issue
-                errors: existing == undefined ? (record?.errors ?? []) : []
+                // a copy, as the record goes on changing
+                errors: existing == undefined ? [...(record?.errors ?? [])] : []
             };
             if (record?.issueId != undefined) {
                 const complete = record.existedBefore ? "existing" : "created";

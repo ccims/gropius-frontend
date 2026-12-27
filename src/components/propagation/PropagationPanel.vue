@@ -81,6 +81,7 @@
                         <ProposalCard
                             v-for="view in proposals"
                             :key="view.id"
+                            v-memo="[view, data, issueTemplates, shownNodes, busy]"
                             :view="view"
                             :data="data"
                             :templates="issueTemplates"
@@ -102,6 +103,7 @@
                         <v-switch
                             v-for="relation in relations"
                             :key="relation.id"
+                            v-memo="[relation, data]"
                             :model-value="relation.enabled"
                             class="relation-switch"
                             @update:model-value="toggleRelation(relation.id)"
