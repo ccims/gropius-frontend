@@ -6,7 +6,13 @@
             @task-lists-move="handleTaskListsMove($event.detail)"
             @task-lists-check="handleTaskListsCheck($event.detail)"
         >
-            <div ref="mdEditorContainer" @dragover="onDragOver" @drop.capture="onDrop">
+            <div
+                ref="mdEditorContainer"
+                :class="{ 'reorder-by-touch': !canHover }"
+                @dragover="onDragOver"
+                @drop.capture="onDrop"
+                @click="openTaskMenu"
+            >
                 <MdEditor
                     v-if="editMode"
                     :key="offerUpload ? 'upload' : 'no-upload'"
@@ -34,6 +40,18 @@
                 />
             </div>
         </task-lists>
+        <!-- dragging needs a mouse -->
+        <v-menu v-model="taskMenuOpen" :target="movedTask?.handle" location="bottom end">
+            <v-list rounded="lger" class="pa-2" bg-color="surface-elevated-3">
+                <v-list-item
+                    v-for="move in taskMoves"
+                    :key="move.title"
+                    :title="move.title"
+                    :prepend-icon="move.icon"
+                    @click="moveTask(move.index)"
+                />
+            </v-list>
+        </v-menu>
         <div v-for="upload in uploads.values()" :key="upload.id" class="attachment-upload" role="status">
             <span class="text-ellipsis">Uploading {{ upload.name }}</span>
             <v-progress-linear
@@ -55,13 +73,14 @@
 </template>
 <script setup lang="ts">
 import { MdEditor, MdPreview, type ToolbarNames } from "md-editor-v3";
-import { computed, nextTick, ref, watch } from "vue";
+import { computed, nextTick, ref, shallowRef, watch } from "vue";
 import type { EditorView } from "@codemirror/view";
 import "@github/task-lists-element";
 import { useDisplay, useTheme } from "vuetify";
 import { useAppStore } from "@/store/app";
 import { useResizeObserver } from "@vueuse/core";
 import { pushErrorMessage } from "@/util/withErrorMessage";
+import { useCanHover } from "@/util/useCanHover";
 import { attachmentLimits, loadAttachmentLimits } from "@/util/attachments/attachmentApi";
 import { useAttachmentImages } from "@/util/attachments/attachmentImages";
 import { useAttachmentUploads } from "@/util/attachments/attachmentUploads";
@@ -75,6 +94,7 @@ interface SourceRange {
 
 const theme = useTheme();
 const { mobile } = useDisplay();
+const canHover = useCanHover();
 const store = useAppStore();
 
 const model = defineModel({
@@ -262,6 +282,56 @@ function handleTaskListsMove({ src, dst }: { src: [number, number]; dst: [number
     }
 }
 
+interface MovedTask {
+    handle: HTMLElement;
+    item: HTMLElement;
+    index: number;
+    /** How many items the list has */
+    count: number;
+}
+
+const movedTask = shallowRef<MovedTask>();
+const taskMenuOpen = ref(false);
+
+const taskMoves = computed(() => {
+    if (movedTask.value == undefined) {
+        return [];
+    }
+    const { index, count } = movedTask.value;
+    return [
+        { title: "Move to top", icon: "mdi-arrow-collapse-up", index: 0, shown: index > 1 },
+        { title: "Move up", icon: "mdi-arrow-up", index: index - 1, shown: index > 0 },
+        { title: "Move down", icon: "mdi-arrow-down", index: index + 1, shown: index < count - 1 },
+        { title: "Move to bottom", icon: "mdi-arrow-collapse-down", index: count - 1, shown: index < count - 2 }
+    ].filter((move) => move.shown);
+});
+
+/** Without a mouse the handle of a task opens a menu, see the styles for when it is visible */
+function openTaskMenu(event: MouseEvent) {
+    const handle = (event.target as Element).closest<HTMLElement>(".task-list-item.enabled > .handle");
+    const item = handle?.parentElement;
+    if (canHover.value || handle == undefined || item?.parentElement == undefined) {
+        return;
+    }
+    const items = Array.from(item.parentElement.children);
+    movedTask.value = { handle, item, index: items.indexOf(item), count: items.length };
+    taskMenuOpen.value = true;
+}
+
+/** Does what the task lists element does when an item is dropped: it moves the item, and then reports where it was */
+function moveTask(index: number) {
+    const { item, index: oldIndex } = movedTask.value!;
+    const list = item.parentElement!;
+    const listIndex = getLists().indexOf(list);
+    const other = list.children[index];
+    if (index > oldIndex) {
+        other.after(item);
+    } else {
+        other.before(item);
+    }
+    handleTaskListsMove({ src: [listIndex, oldIndex], dst: [listIndex, index > oldIndex ? index + 1 : index] });
+}
+
 function handleTaskListsCheck({ position, checked }: { position: [number, number]; checked: boolean }) {
     try {
         const newValue = toggleTaskListItem(position, checked, lines.value);
@@ -425,16 +495,20 @@ function removeIndentation(lines: string[], diff: number): string {
         .join("\n");
 }
 
+/** All lists in the order in which the task lists element counts them */
+function getLists(): HTMLElement[] {
+    return Array.from(mdEditorContainer.value!.querySelectorAll<HTMLElement>("ol, ul"));
+}
+
 function getListItem(listItemPos: ListItemPos): HTMLLIElement {
     const [ulIndex, liIndex] = listItemPos;
-    const rootElement = mdEditorContainer.value!;
-    const allUls = rootElement.querySelectorAll("ul");
+    const lists = getLists();
 
-    if (ulIndex < 0 || ulIndex >= allUls.length) {
+    if (ulIndex < 0 || ulIndex >= lists.length) {
         throw new Error("Invalid UL index");
     }
 
-    const targetUl = allUls[ulIndex];
+    const targetUl = lists[ulIndex];
     const allLis = targetUl.querySelectorAll(":scope > li");
 
     if (liIndex < 0 || liIndex >= allLis.length) {
@@ -638,6 +712,31 @@ function getSourceRange(listItemPos: ListItemPos, source: string[]): SourceRange
     }
 }
 
+// Next to the text instead of the checkbox, there both fit for a finger
+.reorder-by-touch .md-editor-preview .contains-task-list .task-list-item.enabled:has(> .handle) {
+    position: relative;
+    padding-right: 44px;
+
+    > .handle {
+        position: absolute;
+        top: 0;
+        right: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        float: none;
+        width: 44px;
+        height: 46px;
+        margin: 0;
+        padding: 0;
+
+        .drag-handle {
+            transform: scale(1.4);
+            fill: var(--md-theme-color);
+        }
+    }
+}
+
 @media #{breakpoints.$mobile} {
     // the table picker would leave the editor if its button is close to the edge
     .md-editor-dropdown:has(.md-editor-table-shape) {
@@ -647,7 +746,7 @@ function getSourceRange(listItemPos: ListItemPos, source: string[]): SourceRange
 
     // leaves room for the on-screen keyboard
     .md-editor.editor {
-        height: clamp(200px, 50dvh, 400px);
+        height: clamp(160px, calc(var(--visual-viewport-height, 100dvh) / 2), 400px);
     }
 
     // what is wider than the text scrolls on its own, words and numbers stay in one piece
