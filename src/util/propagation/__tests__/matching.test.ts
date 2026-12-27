@@ -217,3 +217,21 @@ test("the closest issues come first, and a proposal without a title has only rel
         [b.id]: ["other-title", "other-relation"]
     });
 });
+
+test("an issue with another title and template is possible because of the planned relation, but comes last", async () => {
+    const b = proposal("b", "source");
+    const edited = { title: "Edited", template: "other" };
+    const issues = [
+        existing("typed", "b", "source", edited),
+        existing("untyped", "b", undefined, { ...edited, relations: [to("source", { type: null })] }),
+        existing("same-kind", "b", "source", { title: "Other" }),
+        existing("not-related", "b", undefined),
+        // these have another relation
+        existing("other-type", "b", undefined, { ...edited, relations: [to("source", { type: "blocks" })] }),
+        existing("incoming", "b", undefined, { ...edited, relations: [to("source", { direction: "incoming" })] }),
+        existing("other-component", "c", "source", edited)
+    ];
+    const found = await match([b], issues);
+    assert.deepEqual(found.same, {});
+    assert.deepEqual(found.possible, { [b.id]: ["not-related", "same-kind", "typed", "untyped"] });
+});

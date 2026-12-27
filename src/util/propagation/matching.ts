@@ -110,11 +110,13 @@ export async function findMatches(
     for (const proposal of open()) {
         const sources = new Set(proposal.sources.map(idOf));
         const isRelated = ({ relations }: ExistingIssue) => relations.some(({ source }) => sources.has(source));
+        const isSimilar = (issue: ExistingIssue) => hasSameTitle(proposal, issue) || hasSameKind(proposal, issue);
         const isClose = (issue: ExistingIssue) =>
             isRelated(issue)
-                ? hasSameTitle(proposal, issue) || hasSameKind(proposal, issue)
+                ? isSimilar(issue) || hasPlannedRelation(proposal, issue, idOf)
                 : hasSameTitle(proposal, issue) && hasSameKind(proposal, issue);
-        const rank = (issue: ExistingIssue) => (hasSameTitle(proposal, issue) ? 0 : 2) + (isRelated(issue) ? 0 : 1);
+        const rank = (issue: ExistingIssue) =>
+            isSimilar(issue) ? (hasSameTitle(proposal, issue) ? 0 : 2) + (isRelated(issue) ? 0 : 1) : 4;
         const candidates = [...issues.values()]
             .filter((issue) => !used.has(issue.id) && issue.componentIds.includes(proposal.componentId))
             .filter(isClose)
@@ -141,6 +143,22 @@ export function hasRelation(
     const id = idOf(source);
     return issue.relations.some(
         (relation) => relation.source == id && relation.type == type && relation.direction == direction
+    );
+}
+
+/** The issue can be the proposal after title and template were changed, e.g. before the page was reloaded */
+function hasPlannedRelation(
+    proposal: ProposalToMatch,
+    issue: ExistingIssue,
+    idOf: (source: string) => string | undefined
+): boolean {
+    return proposal.relations.some(
+        (relation) =>
+            hasRelation(issue, relation, idOf) ||
+            // it was created without the type if the other template does not have it
+            (relation.direction == "outgoing" &&
+                issue.template != proposal.template &&
+                hasRelation(issue, { ...relation, type: null }, idOf))
     );
 }
 
