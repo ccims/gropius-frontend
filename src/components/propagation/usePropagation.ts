@@ -727,6 +727,7 @@ export function usePropagation(
         try {
             await settleLoading();
             if (state.value != current || loadError.value != undefined) {
+                pushErrorMessage("Nothing was created: the project was still being loaded");
                 return;
             }
             // after a change the proposal can be the same as an existing issue

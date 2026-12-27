@@ -862,3 +862,22 @@ test("it is said that nothing was created, also if the user has left the page", 
         "Nothing was created: it could not be checked whether some of the issues exist already"
     ]);
 });
+
+test("it is said that nothing was created if the user shows another issue before everything is loaded", async () => {
+    setActivePinia(createPinia());
+    const server = new FakeServer();
+    const { propagation, view, show } = propagationOn(server);
+    await show();
+    const { id } = view(0);
+    const answers: (() => void)[] = [];
+    server.before = (step) =>
+        step.startsWith("project") ? new Promise<void>((resolve) => answers.push(resolve)) : undefined;
+    const loading = propagation.load();
+    const creation = propagation.create([id]);
+    const showing = propagation.show("other", "A");
+    answers.forEach((answer) => answer());
+    await Promise.all([loading, showing, creation]);
+    await settle();
+    assert.deepEqual(server.log, []);
+    assert.deepEqual(useAppStore().errors, ["Nothing was created: the project was still being loaded"]);
+});
