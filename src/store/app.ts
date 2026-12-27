@@ -59,6 +59,8 @@ export const useAppStore = defineStore("app", {
         visibleTimelineItems: useLocalStorage<number[]>("gropiusFrontend__visibleTimelineItems", [0, 1] as number[]),
         // The path the user should be redirected to after a successful login
         redirectTo: useLocalStorage<string>("gropiusFrontend__redirectTo", ""),
+        // Why the last login failed, for the page that is shown then
+        loginError: undefined as undefined | string,
         legalInformation: undefined as undefined | BaseLegalInformationInfoFragment[]
     }),
     getters: {
@@ -82,6 +84,7 @@ export const useAppStore = defineStore("app", {
         async setNewTokenPair(accessToken: string, refreshToken: string): Promise<void> {
             this.accessToken = accessToken;
             this.refreshToken = refreshToken;
+            this.accessTokenValidUntil = this.tokenValidityDuration + Date.now() - 30 * 1000;
             await this.validateUser();
         },
         logout(): void {

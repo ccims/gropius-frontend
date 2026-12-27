@@ -153,6 +153,7 @@ async function add(candidates: SyncScopeCandidate[]) {
             try {
                 await addTrackableToSyncScope(props.imsProjectId, candidate.id);
             } catch (error) {
+                console.error(error);
                 failures.value.push(`Could not add ${candidate.name}: ${syncErrorMessage(error)}`);
             }
         }
@@ -168,6 +169,7 @@ async function remove(trackable: SyncScopeTrackable) {
     try {
         await removeTrackableFromSyncScope(props.imsProjectId, trackable.id);
     } catch (error) {
+        console.error(error);
         failures.value.push(`Could not remove ${trackable.name}: ${syncErrorMessage(error)}`);
     } finally {
         busy.value = false;
