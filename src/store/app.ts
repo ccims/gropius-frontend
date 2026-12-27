@@ -5,6 +5,7 @@ import { jwtDecode } from "jwt-decode";
 import { pushErrorMessage, withErrorMessage } from "@/util/withErrorMessage";
 import { Mutex } from "async-mutex";
 import { shallowRef } from "vue";
+import { runLogoutActions } from "@/util/onLogout";
 import { TokenScope } from "@/util/oauth";
 import type { BaseLegalInformationInfoFragment, CurrentUserInfoFragment } from "@/gql/graphql";
 import { request, requestThrow } from "@/gql/client";
@@ -93,6 +94,7 @@ export const useAppStore = defineStore("app", {
             this.accessToken = "";
             this.refreshToken = "";
             this.redirectTo = "";
+            runLogoutActions();
         },
         async validateUser(): Promise<void> {
             if (!(await this.isLoggedIn())) {

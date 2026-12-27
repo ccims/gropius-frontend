@@ -1,7 +1,8 @@
 import { type ProposalView, usePropagation } from "@/components/propagation/usePropagation";
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { ref } from "vue";
+import { effectScope, ref } from "vue";
+import { runLogoutActions } from "../../onLogout";
 import type { PropagationConfig } from "../config";
 import type { IssueDraft } from "../creation";
 import type { ExistingIssue } from "../matching";
@@ -69,6 +70,15 @@ function rules(relationType: string | false = "follows"): PropagationConfig {
     return config;
 }
 
+const page = new EventTarget();
+(globalThis as any).window = page;
+
+/** Nothing is left of what the page has kept */
+const reloadPage = runLogoutActions;
+
+/** Whether the browser would ask before the page is closed */
+const asksBeforeUnload = () => !page.dispatchEvent(new Event("beforeunload", { cancelable: true }));
+
 /** A server that remembers what is created */
 class FakeServer {
     projects: Record<string, unknown> = { project: projectWith(rules()) };
@@ -76,6 +86,12 @@ class FakeServer {
     log: string[] = [];
     /** Called before a step has an effect */
     before: (step: string) => unknown = () => undefined;
+    /** Called after a step had an effect */
+    after: (step: string) => unknown = () => undefined;
+
+    constructor() {
+        reloadPage();
+    }
 
     private async step(name: string) {
         await this.before(name);
@@ -87,7 +103,10 @@ class FakeServer {
     }
 
     api = {
-        loadPropagationProject: async (id: string) => this.projects[id],
+        loadPropagationProject: async (id: string) => {
+            await this.before(`project ${id}`);
+            return this.projects[id];
+        },
         loadSourceIssue: async (id: string) => ({
             id,
             title: `Source ${id}`,
@@ -99,7 +118,10 @@ class FakeServer {
             trackables: nodes({ __typename: "Component", id: "A-component" }),
             affects: nodes({ __typename: "ComponentVersion", id: "A" })
         }),
-        loadIssueTemplates: async (ids: string[]) => ids.map((id) => template(id, ["other"])),
+        loadIssueTemplates: async (ids: string[]) => {
+            await this.before(`templates ${ids.join()}`);
+            return ids.map((id) => template(id, ["other"]));
+        },
         loadPropagationNames: async (ids: string[]) => {
             await this.before(`names of ${ids.join()}`);
             return { names: new Map(), issueTemplates: new Map() };
@@ -118,10 +140,12 @@ class FakeServer {
                     return relations.length > 0 ? [{ ...issue, relations }] : [];
                 });
             },
-            findIssuesLike: async (wanted: { title: string }[]) =>
-                this.issues
+            findIssuesLike: async (wanted: { title: string }[]) => {
+                await this.before("like");
+                return this.issues
                     .filter(({ title }) => wanted.some((proposal) => proposal.title == title))
-                    .map((issue) => ({ ...issue, relations: [] }))
+                    .map((issue) => ({ ...issue, relations: [] }));
+            }
         },
         creation: {
             createIssue: async (draft: IssueDraft) => {
@@ -137,9 +161,13 @@ class FakeServer {
                     affected: [],
                     relations: []
                 });
+                await this.after(`create ${draft.title} on ${draft.componentId}`);
                 return id;
             },
-            findCreatedIssues: async () => [],
+            findCreatedIssues: async ({ title, componentId }: IssueDraft) =>
+                this.issues
+                    .filter((issue) => issue.title == title && issue.componentIds.includes(componentId))
+                    .map(({ id }) => id),
             addAffectedEntity: async (issue: string, entity: string) => {
                 await this.step(`affect ${issue} ${entity}`);
                 this.issue(issue).affected.push(entity);
@@ -160,9 +188,13 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
 function propagationOn(server: FakeServer) {
     const project = ref("project");
     let created = 0;
-    const propagation = usePropagation(project, ref(null), { api: server.api, onCreated: () => created++ });
+    const scope = effectScope();
+    const propagation = scope.run(() =>
+        usePropagation(project, ref(null), { api: server.api, onCreated: () => created++ })
+    )!;
     return {
         project,
+        leavePage: () => scope.stop(),
         propagation,
         created: () => created,
         statuses: () => propagation.proposals.value.map(({ status }) => status),
@@ -209,6 +241,7 @@ test("creates all proposals, and finds all of them after a reload", async () => 
         "relate new-2 new-1 follows",
         "affect new-2 C"
     ]);
+    reloadPage();
     const second = propagationOn(server);
     await second.show();
     assert.deepEqual(second.statuses(), ["existing", "existing"]);
@@ -228,7 +261,7 @@ test("point 1: a related issue about something else is not touched by creating a
     await createAll();
     assert.deepEqual(server.log, ["create Source issue on C-component", "affect new-2 C"]);
     // the user decides that it is the same one, then it is completed
-    propagation.chooseIssue(view(0).id, view(0).matches[0]);
+    await propagation.chooseIssue(view(0).id, view(0).matches[0]);
     await settle();
     assert.deepEqual(statuses(), ["partial", "partial"]);
     assert.equal(view(0).title, "Something else");
@@ -275,6 +308,7 @@ test("point 2: without a relation, issues are possible matches after a reload", 
     await first.show();
     await first.createAll();
     assert.deepEqual(first.statuses(), ["created", "created"]);
+    reloadPage();
     const second = propagationOn(server);
     await second.show();
     assert.deepEqual(second.statuses(), ["undecided", "undecided"]);
@@ -443,4 +477,202 @@ test("point 5: only characteristics that a rule asks for can be chosen", async (
     assert.deepEqual(propagation.availableCharacteristics.value, ["asked"]);
     propagation.characteristics.value = ["asked"];
     assert.deepEqual(propagation.source.value!.characteristics, ["asked"]);
+});
+
+/** Lets the creations of issues wait until the function that is returned is called, once for each */
+function holdCreations(server: FakeServer): () => Promise<unknown> {
+    const waiting: (() => void)[] = [];
+    server.before = (step) =>
+        step.startsWith("create") ? new Promise<void>((resolve) => waiting.push(resolve)) : undefined;
+    return () => {
+        waiting.shift()!();
+        return settle();
+    };
+}
+
+test("leaving the page while creating: it goes on, and is known on return", async () => {
+    const server = new FakeServer();
+    const first = propagationOn(server);
+    await first.show();
+    const next = holdCreations(server);
+    const creation = first.createAll();
+    await settle();
+    first.leavePage();
+    await next();
+
+    const second = propagationOn(server);
+    await second.show();
+    assert.equal(second.propagation.creating.value, true);
+    assert.deepEqual(second.statuses(), ["created", "open"]);
+    // does nothing while it is running
+    await second.createAll();
+    await next();
+    await creation;
+    assert.equal(second.propagation.creating.value, false);
+    assert.deepEqual(second.statuses(), ["created", "created"]);
+    assert.equal(server.issues.length, 2);
+    // only the page that is shown has to load the graph again
+    assert.deepEqual([first.created(), second.created()], [0, 1]);
+});
+
+test("leaving the page directly after starting: the creation goes on", async () => {
+    const server = new FakeServer();
+    server.issues.push(existingOnB());
+    const first = propagationOn(server);
+    await first.show();
+    first.propagation.setFields(first.view(1).id, { ...first.view(1).fields, title: "Mine" });
+    const creation = first.createAll();
+    await Promise.resolve();
+    first.leavePage();
+    await creation;
+    assert.deepEqual(
+        server.issues.map(({ title }) => title),
+        ["Source issue", "Mine"]
+    );
+});
+
+test("switching the project while creating: nothing is created twice", async () => {
+    const server = new FakeServer();
+    server.projects.other = projectWith(rules());
+    const { project, propagation, statuses, show, createAll, created } = propagationOn(server);
+    await show();
+    const next = holdCreations(server);
+    const creation = createAll();
+    await settle();
+    project.value = "other";
+    await settle();
+    await show();
+    // the same issue, but another project
+    assert.equal(propagation.creating.value, false);
+    assert.deepEqual(statuses(), ["open", "open"]);
+    await next();
+    project.value = "project";
+    await settle();
+    await show();
+    assert.equal(propagation.creating.value, true);
+    assert.deepEqual(statuses(), ["created", "open"]);
+    await next();
+    await creation;
+    assert.deepEqual(statuses(), ["created", "created"]);
+    assert.equal(server.issues.length, 2);
+    assert.equal(created(), 1);
+});
+
+test("on return the templates of what the user did are loaded again", async () => {
+    const server = new FakeServer();
+    const first = propagationOn(server);
+    await first.show();
+    await first.propagation.loadTemplate("other-template");
+    const { id, fields } = first.view(0);
+    first.propagation.setFields(id, { ...fields, title: "Mine", template: "other-template" });
+    first.leavePage();
+    const second = propagationOn(server);
+    await second.show();
+    assert.deepEqual([second.view(0).title, second.view(0).missing], ["Mine", []]);
+});
+
+test("logging out forgets everything", async () => {
+    const server = new FakeServer();
+    const first = propagationOn(server);
+    await first.show();
+    first.propagation.setFields(first.view(0).id, { ...first.view(0).fields, title: "Secret" });
+    first.leavePage();
+    runLogoutActions();
+    const second = propagationOn(server);
+    await second.show();
+    assert.equal(second.view(0).title, "Source issue");
+});
+
+test("the browser asks before the page is closed while something is created", async () => {
+    const server = new FakeServer();
+    const { show, createAll } = propagationOn(server);
+    await show();
+    const next = holdCreations(server);
+    assert.ok(!asksBeforeUnload());
+    const creation = createAll();
+    await settle();
+    assert.ok(asksBeforeUnload());
+    await next();
+    await next();
+    await creation;
+    assert.ok(!asksBeforeUnload());
+});
+
+test("a chosen issue with a template that is not loaded yet does not get its relation twice", async () => {
+    const server = new FakeServer();
+    server.projects.project = projectWith(rules("other"));
+    server.issues.push(
+        existingOnB({
+            template: "unknown-template",
+            relations: [{ source: "issue", type: "other", direction: "outgoing" }]
+        })
+    );
+    const { propagation, statuses, view, show, createAll } = propagationOn(server);
+    await show();
+    assert.deepEqual(statuses(), ["undecided", "open"]);
+    let answer = () => {};
+    server.before = (step) =>
+        step.startsWith("templates") ? new Promise<void>((resolve) => (answer = resolve)) : undefined;
+    const choice = propagation.chooseIssue(view(0).id, view(0).matches[0]);
+    await settle();
+    // not chosen as long as it is not known what is missing
+    assert.deepEqual(statuses(), ["undecided", "open"]);
+    answer();
+    await choice;
+    await settle();
+    assert.deepEqual(statuses(), ["existing", "open"]);
+    await createAll();
+    assert.ok(server.log.every((step) => !step.startsWith("relate before")));
+});
+
+test("creating while everything is loaded again waits for it", async () => {
+    const server = new FakeServer();
+    const { propagation, statuses, view, show } = propagationOn(server);
+    await show();
+    const { id } = view(0);
+    let answer = () => {};
+    server.before = (step) =>
+        step.startsWith("project") ? new Promise<void>((resolve) => (answer = resolve)) : undefined;
+    const loading = propagation.load();
+    assert.ok(propagation.loading.value);
+    // somebody else, or another tab
+    server.issues.push(existingOnB());
+    const creation = propagation.create([id]);
+    await settle();
+    assert.deepEqual(server.log, []);
+    answer();
+    await Promise.all([loading, creation]);
+    await settle();
+    assert.deepEqual(statuses(), ["existing", "open"]);
+    assert.deepEqual(server.log, []);
+});
+
+test("nothing is created if it could not be checked what exists, unless the user has seen that", async ({ mock }) => {
+    mock.method(console, "error", () => {});
+    const server = new FakeServer();
+    const { propagation, view, show } = propagationOn(server);
+    await show();
+    const { id, fields } = view(0);
+    server.before = (step) => step == "like" && refuse();
+    propagation.setFields(id, { ...fields, title: "Mine" });
+    await propagation.create([id]);
+    assert.equal(server.issues.length, 0);
+    assert.ok(propagation.matchingFailed.value);
+    await propagation.create([id]);
+    assert.equal(server.issues.length, 1);
+});
+
+test("after a lost answer, what was deselected in the meantime is not added", async () => {
+    const server = new FakeServer();
+    const { propagation, view, show } = propagationOn(server);
+    await show();
+    const { id, fields } = view(0);
+    server.after = () => refuse();
+    await propagation.create([id]);
+    assert.equal(view(0).errors.length, 1);
+    server.after = () => undefined;
+    propagation.setFields(id, { ...fields, notAffected: ["B"] });
+    await propagation.create([id]);
+    assert.deepEqual([view(0).status, view(0).changesLost], ["created", false]);
+    assert.deepEqual(server.log, ["create Source issue on B-component", "relate new-1 issue follows"]);
 });

@@ -36,10 +36,12 @@ import type { PropagationResult, ProposedIssue, SourceIssue } from "@/util/propa
 import { dependentsPreset } from "@/util/propagation/presets";
 import { type PropagationApi, propagationApi } from "@/util/propagation/propagationApi";
 import { parsePropagationConfig } from "@/util/propagation/validate";
+import { onLogout } from "@/util/onLogout";
 import { requestErrorMessage } from "@/util/requestError";
+import { withUnloadWarning } from "@/util/unloadWarning";
 import { withErrorMessage } from "@/util/withErrorMessage";
 import type { Graph, Highlight } from "@gropius/graph-editor";
-import { type Ref, computed, nextTick, reactive, ref, shallowRef, watch } from "vue";
+import { type Ref, computed, onScopeDispose, reactive, ref, shallowRef, watch } from "vue";
 
 /**
  * - `open`: can be created
@@ -93,11 +95,9 @@ interface ProposalState {
     record?: CreationRecord;
 }
 
-/**
- * The propagation of one issue. Kept while others are shown, so that nothing is created twice, also if the creation is
- * still running then.
- */
+/** The propagation of one issue in one project */
 interface SourceState {
+    project: string;
     issue: string;
     /** The component version or interface where the issue was selected */
     node: string;
@@ -108,14 +108,14 @@ interface SourceState {
     /** Existing issues for the proposals without a choice and without a record */
     matches: Matches;
     matchingFailed: boolean;
-    matching: boolean;
     creating: boolean;
     /** Counts how often everything was loaded, as the existing issues are looked up again after that */
     loads: number;
 }
 
-function newSourceState(issue: string, node: string): SourceState {
+function newSourceState(project: string, issue: string, node: string): SourceState {
     return {
+        project,
         issue,
         node,
         characteristics: [],
@@ -123,11 +123,20 @@ function newSourceState(issue: string, node: string): SourceState {
         proposals: {},
         matches: { same: {}, possible: {} },
         matchingFailed: false,
-        matching: false,
         creating: false,
         loads: 0
     };
 }
+
+/**
+ * By project and issue. Not a part of the page: a creation goes on when the user leaves it, and what was created is
+ * known when the user comes back, so nothing is created twice.
+ */
+const states = new Map<string, SourceState>();
+onLogout(() => states.clear());
+
+/** Called with the project after something was created there, as the page may be another one than at the start */
+const creationListeners = new Set<(project: string) => void>();
 
 /**
  * The propagation of an issue through the architecture graph of a project: what is propagated, what it leads to, and
@@ -135,7 +144,7 @@ function newSourceState(issue: string, node: string): SourceState {
  *
  * @param project the id of the project
  * @param graph the graph as it is shown without a propagation
- * @param onCreated called after issues, or parts of them, were created
+ * @param onCreated called after issues of the project, or parts of them, were created
  */
 export function usePropagation(
     project: Ref<string>,
@@ -153,8 +162,6 @@ export function usePropagation(
     const names = shallowRef(new Map<string, string>());
     const issueTemplates = shallowRef(new Map<string, PropagationIssueTemplateFragment>());
 
-    /** By id of the issue */
-    const states = new Map<string, SourceState>();
     /** The one of the issue that is shown */
     const state = shallowRef<SourceState>();
     const sourceIssue = shallowRef<PropagationSourceIssueFragment>();
@@ -249,6 +256,17 @@ export function usePropagation(
         return matches.same[id];
     }
 
+    /** The templates of what the user did, which can be others than the ones of the rules */
+    function templatesOf({ proposals }: SourceState): string[] {
+        return Object.values(proposals).flatMap(({ fields, choice, record }) =>
+            [
+                fields?.template,
+                choice != undefined && "use" in choice ? choice.use.template : undefined,
+                record?.createdAs?.template
+            ].filter((id) => id != undefined && id != "")
+        ) as string[];
+    }
+
     /** What exists of all proposals */
     function recordsOf(current: SourceState): CreationRecords {
         const records: CreationRecords = {};
@@ -264,14 +282,12 @@ export function usePropagation(
         return records;
     }
 
-    const proposals = computed<ProposalView[]>(() => {
-        if (state.value == undefined) {
-            return [];
-        }
-        const current = state.value;
+    const proposals = computed(() => (state.value != undefined ? proposalsOf(state.value, views.value) : []));
+
+    function proposalsOf(current: SourceState, shown: typeof views.value): ProposalView[] {
         const records = recordsOf(current);
         const issueIdOf = (id: string) => (id == current.issue ? id : records[id]?.issueId);
-        return views.value.map(({ proposal, fields, draft, notes, component }) => {
+        return shown.map(({ proposal, fields, draft, notes, component }) => {
             const { id } = proposal;
             const { choice, record, fields: changed } = current.proposals[id] ?? {};
             const existing = existingIssueOf(current, id);
@@ -307,7 +323,7 @@ export function usePropagation(
                 ? { ...view, status: "undecided", matches }
                 : { ...view, status: "open" };
         });
-    });
+    }
 
     /** Proposals "create all" creates or completes */
     const creatable = computed(() =>
@@ -383,10 +399,11 @@ export function usePropagation(
         if (state.value?.issue != issue) {
             sourceIssue.value = undefined;
         }
-        if (!states.has(issue)) {
-            states.set(issue, reactive(newSourceState(issue, node)));
+        const key = JSON.stringify([project.value, issue]);
+        if (!states.has(key)) {
+            states.set(key, reactive(newSourceState(project.value, issue, node)));
         }
-        state.value = states.get(issue)!;
+        state.value = states.get(key)!;
         state.value.node = node;
         active.value = true;
         await load();
@@ -397,7 +414,8 @@ export function usePropagation(
     }
 
     watch(project, () => {
-        states.clear();
+        latestLoad++;
+        loading.value = false;
         state.value = undefined;
         sourceIssue.value = undefined;
         active.value = false;
@@ -406,20 +424,42 @@ export function usePropagation(
         config.value = undefined;
     });
 
+    let latestLoad = 0;
+    /** Settled when the latest load is finished */
+    let currentLoad = Promise.resolve();
+
     /** Loads everything anew, but keeps what the user did */
     async function load(): Promise<void> {
-        const current = state.value;
-        if (current == undefined || !active.value) {
-            return;
+        if (state.value != undefined && active.value) {
+            currentLoad = loadState(state.value);
+            await currentLoad;
         }
-        const isCurrent = () => state.value == current;
+    }
+
+    async function settleLoading(): Promise<void> {
+        let settled;
+        do {
+            settled = currentLoad;
+            await settled;
+        } while (settled != currentLoad);
+    }
+
+    async function loadState(current: SourceState): Promise<void> {
+        const id = ++latestLoad;
+        const isCurrent = () => id == latestLoad;
         loading.value = true;
         loadError.value = undefined;
         try {
             const [loadedProject, issue] = await Promise.all([
-                api.loadPropagationProject(project.value),
+                api.loadPropagationProject(current.project),
                 api.loadSourceIssue(current.issue)
             ]);
+            const templateIds = new Set(templatesOf(current));
+            templateIds.delete(issue.template.id);
+            const missingTemplates = [...templateIds].filter((template) => !issueTemplates.value.has(template));
+            if (missingTemplates.length > 0) {
+                addTemplates(await api.loadIssueTemplates(missingTemplates));
+            }
             if (!isCurrent()) {
                 return;
             }
@@ -492,8 +532,7 @@ export function usePropagation(
         }
     }
 
-    function change(id: string, changes: Partial<ProposalState>): void {
-        const { proposals } = state.value!;
+    function change(id: string, changes: Partial<ProposalState>, { proposals }: SourceState = state.value!): void {
         proposals[id] = { ...proposals[id], ...changes };
     }
 
@@ -502,8 +541,11 @@ export function usePropagation(
         change(id, { fields });
     }
 
-    function chooseIssue(id: string, issue: ExistingIssue): void {
-        change(id, { choice: { use: issue } });
+    async function chooseIssue(id: string, issue: ExistingIssue): Promise<void> {
+        const current = state.value;
+        // it says which types of relations the issue can have
+        await withErrorMessage(() => loadTemplate(issue.template), "Error loading the template of the issue");
+        change(id, { choice: { use: issue } }, current);
     }
 
     /** The issues found for the proposal are something else */
@@ -551,8 +593,7 @@ export function usePropagation(
         }))
     );
 
-    /** Settled when the existing issues are known for the current proposals */
-    let matching = Promise.resolve();
+    const matching = ref(false);
 
     watch(
         () => {
@@ -566,13 +607,21 @@ export function usePropagation(
         (_new, _old, onCleanup) => {
             let outdated = false;
             onCleanup(() => (outdated = true));
-            if (state.value != undefined && result.value != undefined) {
-                matching = findExistingIssues(state.value, () => outdated);
+            const current = state.value;
+            matching.value = current != undefined && result.value != undefined;
+            if (current != undefined && matching.value) {
+                findExistingIssues(current).then((matches) => {
+                    if (!outdated) {
+                        setMatches(current, matches);
+                        matching.value = false;
+                    }
+                });
             }
         }
     );
 
-    async function findExistingIssues(current: SourceState, isOutdated: () => boolean): Promise<void> {
+    /** @returns undefined if it failed */
+    async function findExistingIssues(current: SourceState): Promise<Matches | undefined> {
         const wanted = proposalsToMatch.value.filter(({ id }) => {
             const { choice, record } = current.proposals[id] ?? {};
             return choice == undefined && record == undefined;
@@ -584,46 +633,45 @@ export function usePropagation(
                 issueIds[id] = issueId;
             }
         }
-        current.matching = true;
-        let matches: Matches | undefined;
         try {
-            matches = await findMatches(wanted, current.issue, issueIds, rememberingApi);
+            return await findMatches(wanted, current.issue, issueIds, rememberingApi);
         } catch (error) {
             console.error(error);
-        }
-        if (!isOutdated()) {
-            // what was found before is better than nothing
-            current.matches = matches ?? current.matches;
-            current.matchingFailed = matches == undefined;
-            current.matching = false;
+            return undefined;
         }
     }
 
-    /** Waits until the last change was taken into account */
-    async function settleMatching(): Promise<void> {
-        await nextTick();
-        let settled;
-        do {
-            settled = matching;
-            await settled;
-        } while (settled != matching);
+    function setMatches(current: SourceState, matches: Matches | undefined): void {
+        // what was found before is better than nothing
+        current.matches = matches ?? current.matches;
+        current.matchingFailed = matches == undefined;
     }
 
-    /** Creates the proposals, or what is still missing of them. Does nothing if it is already running. */
+    /**
+     * Creates the proposals, or what is still missing of them. Does nothing if it is already running.
+     * As soon as the existing issues are looked up it does not need the page any more, so the user can leave it.
+     */
     async function create(ids: string[]): Promise<void> {
         const current = state.value;
         if (current == undefined || current.creating) {
             return;
         }
         current.creating = true;
+        const knewOfFailure = current.matchingFailed;
         let started = false;
         try {
-            // after a change the proposal can be the same as an existing issue
-            await settleMatching();
-            if (state.value != current) {
+            await settleLoading();
+            if (state.value != current || loadError.value != undefined) {
                 return;
             }
-            const chosen = proposals.value.filter(
+            // after a change the proposal can be the same as an existing issue
+            const shown = views.value;
+            setMatches(current, await findExistingIssues(current));
+            if (current.matchingFailed && !knewOfFailure) {
+                // the user has not seen the warning yet
+                return;
+            }
+            const chosen = proposalsOf(current, shown).filter(
                 ({ id, component, status, missing }) =>
                     ids.includes(id) &&
                     component.canCreate &&
@@ -635,10 +683,10 @@ export function usePropagation(
                 const { choice, record } = current.proposals[id] ?? {};
                 const existing = existingIssueOf(current, id);
                 if (existing != undefined) {
-                    change(id, { record: recordOfExistingIssue(existing, draft, issueIdOf) });
+                    change(id, { record: recordOfExistingIssue(existing, draft, issueIdOf) }, current);
                 } else if (record == undefined) {
                     const rejected = choice != undefined && "rejected" in choice ? choice.rejected : [];
-                    change(id, { record: { ...newRecord(), rejected } });
+                    change(id, { record: { ...newRecord(), rejected } }, current);
                 }
             }
             // the ones created before can wait for a relation to a new one
@@ -647,15 +695,24 @@ export function usePropagation(
             );
             started = chosen.length > 0;
             if (started) {
-                await createDrafts([...chosen.map(({ draft }) => draft), ...others], recordsOf(current), api.creation);
+                const drafts = [...chosen.map(({ draft }) => draft), ...others];
+                await withUnloadWarning(() => createDrafts(drafts, recordsOf(current), api.creation));
             }
         } finally {
             current.creating = false;
             if (started) {
-                onCreated?.();
+                creationListeners.forEach((listener) => listener(current.project));
             }
         }
     }
+
+    const creationListener = (changed: string) => {
+        if (changed == project.value) {
+            onCreated?.();
+        }
+    };
+    creationListeners.add(creationListener);
+    onScopeDispose(() => creationListeners.delete(creationListener), true);
 
     return {
         active,
@@ -678,7 +735,7 @@ export function usePropagation(
         highlightedGraph,
         highlightedNodes,
         matchingFailed: computed(() => state.value?.matchingFailed ?? false),
-        matching: computed(() => state.value?.matching ?? false),
+        matching,
         creating: computed(() => state.value?.creating ?? false),
         show,
         close,

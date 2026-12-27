@@ -193,6 +193,7 @@ const {
     data,
     config,
     isConfigured,
+    loading,
     loadError,
     sourceIssue,
     source,
@@ -220,7 +221,7 @@ const {
 } = props.propagation;
 
 /** Without the existing issues, the same issue could be created again */
-const busy = computed(() => creating.value || matching.value);
+const busy = computed(() => creating.value || loading.value || matching.value);
 
 const sourceIcon = computed(() => {
     const issue = sourceIssue.value;
