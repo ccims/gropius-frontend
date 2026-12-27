@@ -84,6 +84,7 @@ export const useAppStore = defineStore("app", {
         async setNewTokenPair(accessToken: string, refreshToken: string): Promise<void> {
             this.accessToken = accessToken;
             this.refreshToken = refreshToken;
+            this.accessTokenValidUntil = this.tokenValidityDuration + Date.now() - 30 * 1000;
             await this.validateUser();
         },
         logout(): void {
