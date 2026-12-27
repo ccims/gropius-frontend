@@ -464,6 +464,7 @@
             </v-sheet>
         </div>
     </div>
+    <NotFound v-else-if="!evaluating" />
 </template>
 <script setup lang="ts">
 import { computed, ref, useTemplateRef, watch } from "vue";
@@ -472,6 +473,7 @@ import { useDisplay } from "vuetify";
 import { computedAsync } from "@vueuse/core";
 import TimelineItem from "@/components/timeline/TimelineItem";
 import IssueIcon from "@/components/IssueIcon.vue";
+import NotFound from "@/components/NotFound.vue";
 import User from "@/components/info/User.vue";
 import RelativeTimeWrapper from "@/components/RelativeTimeWrapper.vue";
 import { provide } from "vue";
@@ -868,7 +870,20 @@ function addComment(comment: TimelineItemType<"IssueComment">) {
 async function replyToComment(id: string) {
     answers.value = id;
     await nextTick();
-    newComment.value?.$el?.scrollIntoView({ behavior: "smooth", block: "end" });
+    const editor: HTMLElement | undefined = newComment.value?.$el;
+    if (editor == undefined) {
+        return;
+    }
+    editor.scrollIntoView({ behavior: "smooth", block: "end" });
+    // the quoted comment only unfolds now and moves the end of the editor down
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const unfolding = editor
+        .getAnimations({ subtree: true })
+        .filter((animation) => animation instanceof CSSTransition && animation.transitionProperty == "height");
+    if (unfolding.length > 0) {
+        await Promise.allSettled(unfolding.map((animation) => animation.finished));
+        editor.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
 }
 
 function resetAnswers() {

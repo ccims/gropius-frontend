@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, type PropType } from "vue";
 import BaseLayout, { type TabSegment, type TitleSegment } from "@/components/BaseLayout.vue";
+import NotFound from "@/components/NotFound.vue";
 import type { SideBarItem } from "@/components/SideBar.vue";
 
 const props = defineProps({
@@ -53,7 +54,11 @@ const loadingTitleSegments = computed(() =>
             </div>
         </template>
     </BaseLayout>
-    <h1 v-else>Not found</h1>
+    <BaseLayout v-else :title-segments="loadingTitleSegments">
+        <template #content>
+            <NotFound />
+        </template>
+    </BaseLayout>
 </template>
 
 <style scoped lang="scss"></style>

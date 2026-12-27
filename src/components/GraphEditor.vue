@@ -1,7 +1,9 @@
 <template>
     <div class="h-100 position-relative">
         <div :id="editorId" class="sprotty" />
-        <!-- beside the selected element, or on small screens at a fixed place that is always visible -->
+        <!-- Beside the selected element, or on small screens at a fixed place that is always visible.
+             The buttons act on click, so that holding one with a finger only shows its tooltip. The editor must not get
+             the events before it, it would take them as a click beside the element and remove the buttons -->
         <Teleport
             v-if="selected?.contextMenu != undefined"
             :key="`${selected.id}-${mobile}`"
@@ -12,6 +14,7 @@
                 :class="mobile ? 'd-flex flex-row-reverse ga-2' : 'd-flex flex-column ga-2 ml-2'"
                 @pointerdown="usesTouch = $event.pointerType != 'mouse'"
                 @mousedown.stop.prevent
+                @mouseup="keepSelection"
             >
                 <template
                     v-if="
@@ -24,7 +27,7 @@
                         :disabled="!selected.contextMenu.data.createRelation"
                         aria-label="Create relation"
                         @mousedown="!usesTouch && startRelation()"
-                        @mouseup="startRelationByTouch"
+                        @click="usesTouch && startRelation()"
                     >
                         <v-icon icon="mdi-arrow-top-right" />
                         <v-tooltip activator="parent">Create relation</v-tooltip>
@@ -35,7 +38,7 @@
                         icon
                         color="primary-container"
                         aria-label="Add interface"
-                        @mouseup="$emit('addInterface', selected.id)"
+                        @click="$emit('addInterface', selected.id)"
                     >
                         <v-icon icon="$interface" />
                         <v-tooltip activator="parent">Add interface</v-tooltip>
@@ -45,7 +48,7 @@
                         color="primary-container"
                         :disabled="!selected.contextMenu.data.remove"
                         aria-label="Remove component version from project"
-                        @mouseup="$emit('removeComponent', selected!.id)"
+                        @click="$emit('removeComponent', selected!.id)"
                     >
                         <v-icon icon="mdi-close" />
                         <v-tooltip activator="parent">Remove component version from project</v-tooltip>
@@ -57,7 +60,7 @@
                         icon
                         color="primary-container"
                         :aria-label="propagationToggleText"
-                        @mouseup="$emit('togglePropagation', selected!.id)"
+                        @click="$emit('togglePropagation', selected!.id)"
                     >
                         <v-icon
                             :icon="
@@ -73,7 +76,7 @@
                         color="primary-container"
                         :disabled="!selected.contextMenu.data.delete"
                         aria-label="Delete relation"
-                        @mouseup="$emit('deleteRelation', selected!.id)"
+                        @click="$emit('deleteRelation', selected!.id)"
                     >
                         <v-icon icon="mdi-close" />
                         <v-tooltip activator="parent">Delete relation</v-tooltip>
@@ -203,11 +206,10 @@ function startRelation() {
     modelSource.value!.startRelation(selected.value!.id);
 }
 
-function startRelationByTouch(event: MouseEvent) {
-    if (usesTouch.value) {
-        // the editor would take it as the end of the relation
+/** Only the end of a new relation that is dragged with the mouse is up to the editor, also if it is on the button again */
+function keepSelection(event: MouseEvent) {
+    if (!connecting.value) {
         event.stopPropagation();
-        startRelation();
     }
 }
 
@@ -300,10 +302,6 @@ watch(
 :deep(.sprotty) {
     display: flex;
     height: 100%;
-}
-
-:deep(.sprotty-hidden) {
-    height: 0px !important;
 }
 
 :deep(.sprotty svg) {

@@ -227,11 +227,12 @@ watch(lightMode, (value) => theme.change(value ? "light" : "dark"), { immediate:
 
 // Vuetify's variable for what a layout keeps free: the message must not cover the navigation
 .snackbar--mobile {
-    --v-layout-bottom: env(safe-area-inset-bottom);
+    --covered-height: calc(100dvh - var(--visual-viewport-height, 100dvh) - var(--visual-viewport-top, 0px));
+    --v-layout-bottom: calc(env(safe-area-inset-bottom) + var(--covered-height));
 }
 
 .snackbar--raised {
-    --v-layout-bottom: calc(60px + env(safe-area-inset-bottom));
+    --v-layout-bottom: calc(60px + env(safe-area-inset-bottom) + var(--covered-height));
 }
 
 .root--xs {

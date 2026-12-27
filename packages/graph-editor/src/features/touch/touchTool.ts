@@ -3,6 +3,7 @@ import type { VNode } from "snabbdom";
 import {
     type IActionDispatcher,
     type IVNodePostprocessor,
+    type Selectable,
     SModelElementImpl,
     TYPES,
     type ViewerOptions,
@@ -20,6 +21,10 @@ import { ConnectMouseListener } from "../connect/connectMouseListener.js";
 const TAP_DISTANCE = 10;
 /** Two taps within this time (in ms) are a double tap */
 const DOUBLE_TAP_TIME = 350;
+
+function touchDistance(first: Touch, second: Touch): number {
+    return Math.hypot(first.clientX - second.clientX, first.clientY - second.clientY);
+}
 
 /** One finger, not known yet whether it is a tap */
 interface PendingGesture {
@@ -60,7 +65,7 @@ export class TouchTool implements IVNodePostprocessor {
 
     private root?: SRoot;
     private gesture?: Gesture;
-    private lastTap?: { target: Element; time: number };
+    private lastTap?: { element: SModelElementImpl; position: Touch; time: number };
 
     decorate(vnode: VNode, element: Readonly<SModelElementImpl>): VNode {
         if (element instanceof SRoot) {
@@ -141,34 +146,54 @@ export class TouchTool implements IVNodePostprocessor {
             this.sendMouseEvent("mouseup", target, position, 0);
             return;
         }
+        const now = Date.now();
+        const element = this.findSelectable(target);
+        const lastTap = this.lastTap;
+        this.lastTap = undefined;
+        // The DOM element is not the same one, as the first tap selects the element, which adds a shape on top of it. And
+        // if the first tap opens a panel, the diagram moves, so that something else is below the finger
+        if (
+            lastTap != undefined &&
+            now - lastTap.time < DOUBLE_TAP_TIME &&
+            (lastTap.element.id == element?.id || touchDistance(lastTap.position, position) < TAP_DISTANCE)
+        ) {
+            const receiver = document.getElementById(this.domId(lastTap.element));
+            this.sendMouseEvent("dblclick", receiver ?? target, position, 0);
+            return;
+        }
+        if (element != undefined) {
+            this.lastTap = { element, position, time: now };
+        }
         this.sendMouseEvent("mousemove", target, position, 0);
         this.sendMouseEvent("mouseover", target, position, 0);
         this.sendMouseEvent("mousedown", target, position, 1);
         this.sendMouseEvent("mouseup", target, position, 0);
         // closes open menus
         this.sendMouseEvent("click", target, position, 0);
-        const now = Date.now();
-        if (this.lastTap?.target == target && now - this.lastTap.time < DOUBLE_TAP_TIME) {
-            this.lastTap = undefined;
-            this.sendMouseEvent("dblclick", target, position, 0);
-        } else {
-            this.lastTap = { target, time: now };
-        }
     }
 
     /** Whether the target belongs to an element that can be moved and is selected */
     private canDrag(target: Element): boolean {
+        const element = this.findSelectable(target);
+        return element != undefined && element.selected && element.hasFeature(moveFeature);
+    }
+
+    private domId(element: SModelElementImpl): string {
+        return `${this.viewerOptions.baseDiv}_${element.id}`;
+    }
+
+    /** The element of the diagram which a tap on the target selects */
+    private findSelectable(target: Element): (SModelElementImpl & Selectable) | undefined {
         const prefix = `${this.viewerOptions.baseDiv}_`;
         for (let element: Element | null = target; element != undefined; element = element.parentElement) {
             const model = element.id.startsWith(prefix)
                 ? this.root!.index.getById(element.id.substring(prefix.length))
                 : undefined;
             if (model != undefined) {
-                const selectable = findParentByFeature(model, isSelectable);
-                return selectable != undefined && selectable.selected && selectable.hasFeature(moveFeature);
+                return findParentByFeature(model, isSelectable);
             }
         }
-        return false;
+        return undefined;
     }
 
     private endDrag(event: TouchEvent): void {
@@ -223,7 +248,7 @@ export class TouchTool implements IVNodePostprocessor {
 
     private distance(event: TouchEvent): number {
         const [first, second] = Array.from(event.touches);
-        return second != undefined ? Math.hypot(first.clientX - second.clientX, first.clientY - second.clientY) : 0;
+        return second != undefined ? touchDistance(first, second) : 0;
     }
 
     private sendMouseEvent(

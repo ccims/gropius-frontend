@@ -1098,7 +1098,10 @@ function createView() {
 }
 
 function navigateTo(id: string) {
-    const lookupInfo = relationPartnerLookup.value.get(id)!;
+    const lookupInfo = relationPartnerLookup.value.get(id);
+    if (lookupInfo == undefined) {
+        return;
+    }
     if (lookupInfo.interfaceDefinition != undefined) {
         const interfaceDefinition = lookupInfo.interfaceDefinition;
         router.push({
