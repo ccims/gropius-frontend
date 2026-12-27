@@ -159,7 +159,8 @@ class Propagation {
             }
             for (const { target, dependency } of this.reachedInside(rule, node)) {
                 const to = this.nodes.get(target);
-                if (to != undefined && to != node) {
+                // other ways to a part the issue has already reached explain nothing
+                if (to != undefined && !issue.nodes.includes(to.id)) {
                     this.addReason(issue, {
                         kind: "inside",
                         ruleIndex,

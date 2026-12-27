@@ -56,16 +56,18 @@ export function defaultIntraRule(name: string, kind: IntraComponentRule["kind"])
 
 /**
  * Rules that work in every project, as they need no ids: whatever depends on a component is affected by its issues,
- * directly or through other components. Dependents are at the start of a relation.
+ * directly or through other components. Dependents are at the start of a relation. Interfaces are not told apart from
+ * their component, as many projects do not describe which of them depend on each other.
  */
 export function dependentsPreset(): PropagationConfig {
+    const betweenComponentAndInterfaces = defaultIntraRule(
+        "An issue of an interface concerns its component, and the other way round",
+        "component-interface"
+    );
     return {
         version: 1,
         schemas: { affected: defaultSchema("Same issue on the dependent component") },
         interComponentRules: [defaultInterRule("Dependents of a component are affected", "affected")],
-        intraComponentRules: [
-            defaultIntraRule("An issue of a component concerns its interfaces", "component-interface"),
-            defaultIntraRule("Interfaces that depend on an affected interface are affected", "interface-interface")
-        ]
+        intraComponentRules: [{ ...betweenComponentAndInterfaces, direction: "both" } as IntraComponentRule]
     };
 }

@@ -435,8 +435,10 @@ test("the preset affects the dependents over interfaces, and nothing else", () =
         "proxy-component",
         "web-component"
     ]);
-    // only the interface is affected, so only its users are
-    assert.deepEqual(componentsOf(run(parts, issueOn("api", { nodes: ["rest"] }), dependentsPreset())), [
+    // interfaces are not told apart from their component
+    assert.deepEqual(componentsOf(run(parts, issueOn("api", { nodes: ["rest"] }), dependentsPreset())).sort(), [
+        "app-component",
+        "proxy-component",
         "web-component"
     ]);
 });

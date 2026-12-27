@@ -1,0 +1,173 @@
+/** Turns proposals, together with what the user changed, into drafts that can be created. */
+import type { PropagationIssueTemplateFragment } from "@/gql/graphql";
+import { generateDefaultData } from "@/components/input/schema/generateDefaultData";
+import type { JsonValue } from "./config";
+import {
+    type CreationRecord,
+    type IssueDraft,
+    type PlannedRelation,
+    type RelatedIssue,
+    isProposalId,
+    newRecord,
+    plannedRelations,
+    relationKey
+} from "./creation";
+import type { ProposedIssue } from "./model";
+
+/** What the user can change before the issue is created */
+export interface DraftFields {
+    title: string;
+    body: string;
+    template: string;
+    type: string;
+    state: string;
+    templatedFields: { name: string; value: JsonValue }[];
+    /** Component versions and interfaces the issue does not affect, although it was propagated there */
+    notAffected: string[];
+}
+
+export type IssueTemplates = ReadonlyMap<string, PropagationIssueTemplateFragment>;
+
+/** It can be seen in the trackers of the component, so it does not tell anything about the other component */
+export const DEFAULT_BODY = "This issue follows from an issue of another component.";
+
+/** The values for the fields of the template, a default value for the fields that are not given */
+export function templatedFieldsFor(
+    template: PropagationIssueTemplateFragment | undefined,
+    values: Record<string, JsonValue>
+): { name: string; value: JsonValue }[] {
+    return (template?.templateFieldSpecifications ?? []).map(({ name, value: schema }) => ({
+        name,
+        value: Object.hasOwn(values, name)
+            ? structuredClone(values[name])
+            : (generateDefaultData(schema, schema) as JsonValue)
+    }));
+}
+
+export function initialFields(proposal: ProposedIssue, templates: IssueTemplates): DraftFields {
+    return {
+        title: proposal.title ?? "",
+        body: DEFAULT_BODY,
+        template: proposal.template,
+        type: proposal.type,
+        state: proposal.state,
+        templatedFields: templatedFieldsFor(templates.get(proposal.template), proposal.templatedFields),
+        notAffected: []
+    };
+}
+
+/** What has to be entered before the issue can be created */
+export function missingInput(fields: DraftFields, templates: IssueTemplates): string[] {
+    const template = templates.get(fields.template);
+    if (template == undefined) {
+        return ["template"];
+    }
+    const missing: string[] = [];
+    if (fields.title.trim() == "") {
+        missing.push("title");
+    }
+    if (!template.issueTypes.nodes.some(({ id }) => id == fields.type)) {
+        missing.push("type");
+    }
+    if (!template.issueStates.nodes.some(({ id }) => id == fields.state)) {
+        missing.push("state");
+    }
+    for (const { name, value: schema } of template.templateFieldSpecifications) {
+        const value = fields.templatedFields.find((field) => field.name == name)?.value;
+        if (value == undefined && !schema?.nullable) {
+            missing.push(name);
+        }
+    }
+    return missing;
+}
+
+export interface DraftContext {
+    /** Whether the user may let the issue affect something */
+    canAffect: boolean;
+    /** Whether the user may add relations to an existing issue */
+    canRelateFrom: (issue: string) => boolean;
+    /** The template of an existing issue or of a proposal */
+    templateOf: (issue: string) => string | undefined;
+    templates: IssueTemplates;
+}
+
+/**
+ * @returns the draft, and what will be left out, as sentences for the user
+ */
+export function createDraft(
+    proposal: ProposedIssue,
+    fields: DraftFields,
+    { canAffect, canRelateFrom, templateOf, templates }: DraftContext
+): { draft: IssueDraft; notes: string[] } {
+    const notes = new Set<string>();
+    const affected = canAffect ? proposal.nodes.filter((node) => !fields.notAffected.includes(node)) : [];
+    if (!canAffect) {
+        notes.add("You may not add what the issue affects.");
+    }
+    const relations = new Map<string, PlannedRelation>();
+    for (const relation of plannedRelations(proposal)) {
+        const { source, direction } = relation;
+        if (direction == "incoming" && !isProposalId(source) && !canRelateFrom(source)) {
+            notes.add("You may not add a relation to the original issue.");
+            continue;
+        }
+        // the type has to be one of the template of the issue where the relation starts
+        const template = templates.get((direction == "outgoing" ? fields.template : templateOf(source)) ?? "");
+        const hasType = template?.relationTypes.nodes.some(({ id }) => id == relation.type) ?? false;
+        if (relation.type != null && !hasType) {
+            notes.add("The relation is created without a type, as the template does not have the one from the rule.");
+        }
+        const usable = { source, direction, type: hasType ? relation.type : null };
+        relations.set(relationKey(usable), usable);
+    }
+    return {
+        draft: {
+            id: proposal.id,
+            componentId: proposal.componentId,
+            template: fields.template,
+            type: fields.type,
+            state: fields.state,
+            title: fields.title.trim(),
+            body: fields.body,
+            templatedFields: fields.templatedFields,
+            affected,
+            relations: [...relations.values()]
+        },
+        notes: [...notes]
+    };
+}
+
+/** The draft with everything another version of it has in addition, e.g. from before relations were switched off */
+export function mergeDrafts(draft: IssueDraft, other: IssueDraft | undefined): IssueDraft {
+    if (other == undefined) {
+        return draft;
+    }
+    const relations = [...other.relations, ...draft.relations].map(
+        (relation) => [relationKey(relation), relation] as const
+    );
+    return {
+        ...draft,
+        affected: [...new Set([...other.affected, ...draft.affected])],
+        relations: [...new Map(relations).values()]
+    };
+}
+
+/** The record for an issue that was created earlier: what it has already does not have to be created again */
+export function recordOfEarlierIssue(
+    issue: RelatedIssue,
+    draft: IssueDraft,
+    issueIdOf: (source: string) => string | undefined
+): CreationRecord {
+    const isExisting = ({ source, type, direction }: PlannedRelation) =>
+        (issueIdOf(source) ?? source) == issue.relatedTo &&
+        direction == issue.relation.direction &&
+        type == issue.relation.type;
+    return {
+        ...newRecord(),
+        issueId: issue.id,
+        affected: draft.affected.filter((entity) => issue.affected.includes(entity)),
+        relations: draft.relations.filter(isExisting).map(relationKey),
+        // others can exist too, so look before creating them
+        requestedRelations: draft.relations.map(relationKey)
+    };
+}

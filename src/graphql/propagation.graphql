@@ -1,0 +1,199 @@
+fragment PropagationTemplatedFields on TemplatedNode {
+    templatedFields {
+        name
+        value
+    }
+}
+
+fragment PropagationIMSProjectInfo on IMSProject {
+    id
+    name
+    ims {
+        id
+        name
+    }
+}
+
+fragment PropagationRelationPartner on RelationPartner {
+    outgoingRelations(filter: { end: { partOfProject: $project } }) {
+        nodes {
+            id
+            template {
+                id
+                name
+            }
+            ...PropagationTemplatedFields
+            end {
+                id
+            }
+        }
+    }
+}
+
+fragment PropagationComponentVersion on ComponentVersion {
+    id
+    version
+    ...PropagationTemplatedFields
+    ...PropagationRelationPartner
+    affectEntities: hasPermission(permission: AFFECT_ENTITIES_WITH_ISSUES)
+    component {
+        id
+        name
+        template {
+            id
+        }
+        ...PropagationTemplatedFields
+        createIssues: hasPermission(permission: CREATE_ISSUES)
+        manageIssues: hasPermission(permission: MANAGE_ISSUES)
+        syncsTo {
+            nodes {
+                ...PropagationIMSProjectInfo
+            }
+        }
+    }
+    interfaceDefinitions {
+        nodes {
+            visibleInterface {
+                id
+                ...PropagationRelationPartner
+            }
+            interfaceSpecificationVersion {
+                id
+                version
+                ...PropagationTemplatedFields
+                interfaceSpecification {
+                    id
+                    name
+                    template {
+                        id
+                    }
+                    ...PropagationTemplatedFields
+                }
+            }
+        }
+    }
+    intraComponentDependencySpecifications {
+        nodes {
+            id
+            name
+            incomingParticipants {
+                nodes {
+                    interface {
+                        id
+                    }
+                }
+            }
+            outgoingParticipants {
+                nodes {
+                    interface {
+                        id
+                    }
+                }
+            }
+        }
+    }
+}
+
+fragment PropagationProject on Project {
+    id
+    propagationConfig
+    syncsTo {
+        nodes {
+            ...PropagationIMSProjectInfo
+            syncScope {
+                nodes {
+                    id
+                }
+            }
+        }
+    }
+    components {
+        nodes {
+            ...PropagationComponentVersion
+        }
+    }
+}
+
+fragment PropagationIssueTemplate on IssueTemplate {
+    id
+    name
+    issueTypes {
+        nodes {
+            id
+            name
+            iconPath
+        }
+    }
+    issueStates {
+        nodes {
+            id
+            name
+            isOpen
+        }
+    }
+    relationTypes {
+        nodes {
+            id
+            name
+            inverseName
+        }
+    }
+    templateFieldSpecifications {
+        name
+        value
+    }
+}
+
+fragment PropagationSourceIssue on Issue {
+    id
+    title
+    template {
+        ...PropagationIssueTemplate
+    }
+    type {
+        id
+    }
+    state {
+        id
+    }
+    ...PropagationTemplatedFields
+    manageIssues: hasPermission(permission: MANAGE_ISSUES)
+    trackables {
+        nodes {
+            __typename
+            id
+        }
+    }
+    affects {
+        nodes {
+            __typename
+            id
+            ... on InterfacePart {
+                partOf {
+                    id
+                }
+            }
+        }
+    }
+}
+
+fragment PropagationRelatedIssue on Issue {
+    id
+    title
+    template {
+        id
+    }
+    type {
+        id
+    }
+    trackables {
+        nodes {
+            id
+        }
+    }
+    affects {
+        nodes {
+            id
+        }
+    }
+}
