@@ -1,5 +1,5 @@
 <template>
-    <div class="h-100 position-relative">
+    <div class="h-100 position-relative" @mousedown.capture="pressedButtons = false">
         <div :id="editorId" class="sprotty" />
         <!-- Beside the selected element, or on small screens at a fixed place that is always visible.
              The buttons act on click, so that holding one with a finger only shows its tooltip. The editor must not get
@@ -13,7 +13,7 @@
                 class="context-menu"
                 :class="mobile ? 'd-flex flex-row-reverse ga-2' : 'd-flex flex-column ga-2 ml-2'"
                 @pointerdown="usesTouch = $event.pointerType != 'mouse'"
-                @mousedown.stop.prevent
+                @mousedown.stop.prevent="pressedButtons = true"
                 @mouseup="keepSelection"
             >
                 <template
@@ -217,9 +217,12 @@ function startRelation() {
     modelSource.value!.startRelation(selected.value!.id);
 }
 
-/** Only the end of a new relation that is dragged with the mouse is up to the editor, also if it is on the button again */
+/** Whether the mouse was last pressed on the context menu */
+const pressedButtons = ref(false);
+
+/** What was dragged in the editor or out of a button ends there, also if the mouse is released on a button */
 function keepSelection(event: MouseEvent) {
-    if (!connecting.value) {
+    if (pressedButtons.value && !connecting.value) {
         event.stopPropagation();
     }
 }
