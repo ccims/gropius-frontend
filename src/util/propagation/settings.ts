@@ -1,6 +1,7 @@
 /** Logic of the settings page for the rules, without anything of the page itself */
 import type { JsonValue } from "./config";
 import { equalsJson } from "./filters";
+import { MAX_CHARACTERISTICS, MAX_NAME_LENGTH } from "./validate";
 
 /** What to do if the stored rules are not the ones that were edited */
 export type ConflictDecision = "overwrite" | "load" | "cancel";
@@ -20,6 +21,10 @@ export interface RulesStore {
  */
 export async function saveRules(edited: unknown, newRules: unknown, store: RulesStore): Promise<unknown> {
     const stored = await store.load();
+    if (equalsJson(stored as JsonValue, newRules as JsonValue)) {
+        // e.g. if only the answer was lost the last time
+        return stored;
+    }
     if (!equalsJson(stored as JsonValue, edited as JsonValue)) {
         const decision = await store.decide();
         if (decision != "overwrite") {
@@ -53,6 +58,19 @@ function isTextOf(text: string, config: unknown): boolean {
     } catch {
         return false;
     }
+}
+
+/** Checks the length of a text in a form, as the validator does */
+export function checkLength(text: string | null | undefined, limit: number = MAX_NAME_LENGTH): true | string {
+    return (text?.length ?? 0) <= limit || `At most ${limit} characters`;
+}
+
+/** @param limit how many there may be */
+export function checkCharacteristics(characteristics: string[], limit: number = MAX_CHARACTERISTICS): true | string {
+    if (characteristics.length > limit) {
+        return `At most ${limit} characteristics`;
+    }
+    return characteristics.map((entry) => checkLength(entry)).find((result) => result !== true) ?? true;
 }
 
 /** Checks the name of a field in a form with one row per field: two of them would overwrite each other */

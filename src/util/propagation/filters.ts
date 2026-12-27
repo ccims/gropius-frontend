@@ -11,23 +11,26 @@ import {
 } from "./config";
 import type { PropagationComponent, PropagationInterface, TemplatedElement } from "./model";
 
-/** JSON text which is the same for equal values, independent of the order of the keys */
-export function canonicalJson(value: JsonValue): string {
-    if (Array.isArray(value)) {
-        return `[${value.map(canonicalJson).join(",")}]`;
-    }
-    if (value != null && typeof value == "object") {
-        const entries = Object.keys(value)
-            .sort()
-            .map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`);
-        return `{${entries.join(",")}}`;
-    }
-    return JSON.stringify(value);
-}
-
 /** Counts the work that is done, in steps of about the same size */
 export interface Work {
     steps: number;
+}
+
+/** Sorting the keys and writing one takes more time than the usual step */
+const STEPS_FOR_KEY = 5;
+
+/** JSON text which is the same for equal values, independent of the order of the keys */
+export function canonicalJson(value: JsonValue, work: Work = { steps: 0 }): string {
+    work.steps++;
+    if (Array.isArray(value)) {
+        return `[${value.map((entry) => canonicalJson(entry, work)).join(",")}]`;
+    }
+    if (value != null && typeof value == "object") {
+        const keys = Object.keys(value).sort();
+        work.steps += STEPS_FOR_KEY * keys.length;
+        return `{${keys.map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key], work)}`).join(",")}}`;
+    }
+    return JSON.stringify(value);
 }
 
 /** Whether two values are equal, independent of the order of the keys. Stops at the first difference. */

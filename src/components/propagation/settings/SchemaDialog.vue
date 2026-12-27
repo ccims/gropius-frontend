@@ -5,14 +5,20 @@
                 v-model="value.name"
                 label="Name"
                 hint="To recognise it in the rules"
-                :rules="[(name: string) => !!name?.trim() || 'Name is a required field']"
+                :rules="[
+                    (name: string) => !!name?.trim() || 'Name is a required field',
+                    (name: string) => checkLength(name)
+                ]"
             />
             <v-select v-model="titleMode" :items="titleModes" label="Title" />
             <v-text-field
                 v-if="titleMode == 'fixed'"
                 v-model="fixedTitle"
                 label="Text of the title"
-                :rules="[(title: string) => !!title?.trim() || 'Text of the title is a required field']"
+                :rules="[
+                    (title: string) => !!title?.trim() || 'Text of the title is a required field',
+                    (title: string) => checkLength(title, MAX_TITLE_LENGTH)
+                ]"
             />
             <v-checkbox
                 :model-value="value.template === true"
@@ -68,6 +74,7 @@
                 <DefaultButton
                     variant="text"
                     prepend-icon="mdi-plus"
+                    :disabled="fields.length >= MAX_FIELDS"
                     @click="fields.push({ name: '', same: true, value: '' })"
                 >
                     Field
@@ -88,6 +95,7 @@
             <v-combobox
                 v-model="value.characteristics"
                 :items="characteristics"
+                :rules="[(entries: string[]) => checkCharacteristics(entries)]"
                 label="Characteristics"
                 hint="Given to the proposed issue, other rules can ask for them"
                 multiple
@@ -102,6 +110,8 @@ import IssueTemplateAutocomplete from "@/components/input/IssueTemplateAutocompl
 import type { PropagationIssueTemplateFragment } from "@/gql/graphql";
 import type { IssueSchema } from "@/util/propagation/config";
 import { type Names, formatValue, parseValue } from "@/util/propagation/describe";
+import { checkCharacteristics, checkLength } from "@/util/propagation/settings";
+import { MAX_FIELDS, MAX_TITLE_LENGTH } from "@/util/propagation/validate";
 import { cloneJson } from "@/util/sync/syncMapping";
 import { type PropType, computed, ref, watch } from "vue";
 import FieldNameInput from "./FieldNameInput.vue";

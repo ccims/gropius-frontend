@@ -18,7 +18,7 @@
                         :fill="sourceIcon.fill"
                         class="type-icon"
                     />
-                    <div class="ml-2 issue-title">{{ sourceIssue.title }}</div>
+                    <IssueTitle :title="sourceIssue.title" class="ml-2" />
                 </div>
                 <v-alert v-if="loadError != undefined" type="error" variant="tonal" class="mb-3">
                     The propagation could not be loaded: {{ loadError }}
@@ -154,10 +154,13 @@ import type { DraftFields } from "@/util/propagation/drafts";
 import { relationName } from "@/util/propagation/graphMapping";
 import { type PropType, computed, ref } from "vue";
 import CreateProposalsDialog from "./CreateProposalsDialog.vue";
+import IssueTitle from "./IssueTitle.vue";
 import PropagationSetupHint from "./PropagationSetupHint.vue";
 import ProposalCard from "./ProposalCard.vue";
 import ProposalDialog from "./ProposalDialog.vue";
 import type { Propagation } from "./usePropagation";
+
+const MAX_TITLE_IN_SENTENCE = 100;
 
 const props = defineProps({
     propagation: {
@@ -187,6 +190,7 @@ const {
     data,
     config,
     isConfigured,
+    loading,
     loadError,
     sourceIssue,
     source,
@@ -214,7 +218,7 @@ const {
 } = props.propagation;
 
 /** Without the existing issues, the same issue could be created again */
-const busy = computed(() => creating.value || matching.value);
+const busy = computed(() => creating.value || loading.value || matching.value);
 
 const sourceIcon = computed(() => {
     const issue = sourceIssue.value;
@@ -241,11 +245,12 @@ const undecided = computed(
     () => proposals.value.filter(({ status, component }) => status == "undecided" && component.canCreate).length
 );
 
+/** For sentences, so long ones are cut off; the whole title is shown at the issue itself */
 function titleOf(issue: string): string {
-    if (!isProposalId(issue)) {
-        return sourceIssue.value?.title ?? "unknown";
-    }
-    return proposals.value.find(({ id }) => id == issue)?.title || "No title yet";
+    const title = isProposalId(issue)
+        ? proposals.value.find(({ id }) => id == issue)?.title || "No title yet"
+        : (sourceIssue.value?.title ?? "unknown");
+    return title.length > MAX_TITLE_IN_SENTENCE ? `${title.slice(0, MAX_TITLE_IN_SENTENCE)}…` : title;
 }
 
 const confirmAll = ref(false);
@@ -282,10 +287,6 @@ async function createAll() {
     width: 32px;
     height: 32px;
     flex: none;
-}
-
-.issue-title {
-    overflow-wrap: anywhere;
 }
 
 .relation-switch :deep(.v-label) {

@@ -4,9 +4,10 @@
             <IssueTypeIcon v-if="type != undefined" :path="type.iconPath" :fill="iconFill" class="type-icon mr-2" />
             <v-icon v-else icon="mdi-help-circle-outline" size="32" class="mr-2" />
             <div class="flex-1-1 min-width-0">
-                <div class="proposal-title" :class="{ 'text-medium-emphasis': view.title == '' }">
-                    {{ view.title || "No title yet" }}
-                </div>
+                <IssueTitle
+                    :title="view.title || 'No title yet'"
+                    :class="{ 'text-medium-emphasis': view.title == '' }"
+                />
                 <div class="text-body-2 text-medium-emphasis">
                     <v-icon icon="$component" size="small" class="mr-1" />{{ view.component.name }}
                     <template v-if="type != undefined && state != undefined">
@@ -101,6 +102,7 @@ import type { IssueTemplates } from "@/util/propagation/drafts";
 import { type PropagationData, explainReason } from "@/util/propagation/graphMapping";
 import type { ExistingIssue } from "@/util/propagation/matching";
 import { type PropType, computed, ref } from "vue";
+import IssueTitle from "./IssueTitle.vue";
 import OpenIssueButton from "./OpenIssueButton.vue";
 import PossibleMatches from "./PossibleMatches.vue";
 import type { ProposalView } from "./usePropagation";
@@ -168,9 +170,5 @@ const affected = computed(() =>
 
 .min-width-0 {
     min-width: 0;
-}
-
-.proposal-title {
-    overflow-wrap: anywhere;
 }
 </style>

@@ -5,9 +5,12 @@ import { dependentsPreset, emptyConfig } from "../presets";
 import {
     MAX_FILTER_DEPTH,
     MAX_FILTER_PARTS,
-    MAX_PATTERN_LENGTH,
+    MAX_CHARACTERISTICS,
+    MAX_FIELDS,
+    MAX_NAME_LENGTH,
     MAX_RULES,
     MAX_SCHEMAS,
+    MAX_TITLE_LENGTH,
     parsePropagationConfig,
     validatePropagationConfig
 } from "../validate";
@@ -218,14 +221,51 @@ test("limit: parts of the filters in the whole document", () => {
 test("limit: length of texts with wildcards", () => {
     const document = (length: number) =>
         config(
-            [inter({ name: "x".repeat(1000), filterRelationEnd: { component: { name: "x".repeat(length) } } })],
+            [inter({ filterRelationEnd: { component: { name: "x".repeat(length) } } })],
             [interfaceInterface({ filterDependencyName: "x".repeat(length) })]
         );
-    assert.deepEqual(problemsOf(document(MAX_PATTERN_LENGTH)), []);
-    assert.deepEqual(problemsOf(document(MAX_PATTERN_LENGTH + 1)), [
+    assert.deepEqual(problemsOf(document(MAX_NAME_LENGTH)), []);
+    assert.deepEqual(problemsOf(document(MAX_NAME_LENGTH + 1)), [
         "interComponentRules[0].filterRelationEnd.component.name: longer than 200 characters",
         "intraComponentRules[0].filterDependencyName: longer than 200 characters"
     ]);
+});
+
+test("limit: length of names, characteristics and titles", () => {
+    const document = (length: number, titleLength: number) => {
+        const text = "x".repeat(length);
+        return config(
+            [inter({ name: text, filterIssue: { not: { characteristics: ["a", text] } } })],
+            [componentInterface({ name: text }), interfaceInterface({ name: text })],
+            { default: schema({ name: text, title: "x".repeat(titleLength), characteristics: ["a", text] }) }
+        );
+    };
+    assert.deepEqual(problemsOf(document(MAX_NAME_LENGTH, MAX_TITLE_LENGTH)), []);
+    assert.deepEqual(problemsOf(document(MAX_NAME_LENGTH + 1, MAX_TITLE_LENGTH + 1)).sort(), [
+        "interComponentRules[0].filterIssue.not.characteristics[1]: longer than 200 characters",
+        "interComponentRules[0].name: longer than 200 characters",
+        "intraComponentRules[0].name: longer than 200 characters",
+        "intraComponentRules[1].name: longer than 200 characters",
+        "schemas.default.characteristics[1]: longer than 200 characters",
+        "schemas.default.name: longer than 200 characters",
+        "schemas.default.title: longer than 1000 characters"
+    ]);
+});
+
+test("limit: characteristics and fields of each schema", () => {
+    const names = (count: number) => Array.from({ length: count }, (_, index) => `n${index}`);
+    const full = (more: number) =>
+        schema({
+            characteristics: names(MAX_CHARACTERISTICS + more),
+            templatedFields: Object.fromEntries(names(MAX_FIELDS + more).map((name) => [name, true as const]))
+        });
+    assert.deepEqual(problemsOf(config([], [], { a: full(0), b: full(0) })), []);
+    assert.deepEqual(problemsOf(config([], [], { a: full(0), b: full(1) })), [
+        "schemas.b.templatedFields: more than 200 templated fields",
+        "schemas.b.characteristics: more than 100 characteristics"
+    ]);
+    // a filter may ask for more, up to the limit of the parts
+    assert.deepEqual(problemsOf(config([inter({ filterIssue: { characteristics: names(500) } })])), []);
 });
 
 test("characteristics and ids of a document", () => {

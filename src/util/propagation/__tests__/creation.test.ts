@@ -8,7 +8,8 @@ import {
     plannedRelations,
     type CreationApi,
     type CreationRecords,
-    type IssueDraft
+    type IssueDraft,
+    type PlannedRelation
 } from "../creation";
 import { propagateIssues } from "../engine";
 import { component, config, graph, inter, issueOn, relation, schema } from "./testGraph";
@@ -188,9 +189,10 @@ test("after a lost answer the issue is found, also if the draft was changed befo
         await createDrafts([original], records, server);
         assert.equal(records[original.id].issueId, undefined);
         server.fail = () => undefined;
-        // the type of the relation belongs to the other template
-        const relations = [{ source: "source", type: "other", direction: "outgoing" }] as const;
-        await createDrafts([{ ...original, ...change, relations: [...relations] }], records, server);
+        // another template has other types of relations
+        const type = "template" in change ? "other" : null;
+        const relations: PlannedRelation[] = [{ source: "source", type, direction: "outgoing" }];
+        await createDrafts([{ ...original, ...change, relations }], records, server);
         assert.equal(server.issues.length, 1);
         const record = records[original.id];
         assert.equal(record.issueId, "issue-1");
@@ -198,6 +200,32 @@ test("after a lost answer the issue is found, also if the draft was changed befo
         assert.deepEqual(record.createdAs, original);
         assert.deepEqual(server.relations, ["issue-1 source null"]);
     }
+});
+
+test("after a lost answer, only what is still wanted is added to the issue", async () => {
+    const server = new FakeServer();
+    const records: CreationRecords = {};
+    const outgoing = (source: string, type: string | null = null): PlannedRelation => ({
+        source,
+        type,
+        direction: "outgoing"
+    });
+    const original = draft("a", { relations: [outgoing("source"), outgoing("switched-off")] });
+    server.fail = (name) => (name == "create a" ? "after" : undefined);
+    await createDrafts([original], records, server);
+    server.fail = () => undefined;
+    const changed = {
+        ...original,
+        template: "other",
+        affected: ["a"],
+        relations: [outgoing("source", "other"), outgoing("new", "other")]
+    };
+    await createDrafts([changed], records, server);
+    assert.equal(server.issues.length, 1);
+    assert.deepEqual([...server.issues[0].affected], ["a"]);
+    // the issue does not have the other template, so there is no such type
+    assert.deepEqual(server.relations, ["issue-1 source null", "issue-1 new null"]);
+    assert.ok(isFinished(records[original.id].createdAs!, records));
 });
 
 test("each earlier request is looked for, not only the first or the last one", async () => {

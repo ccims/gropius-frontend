@@ -166,7 +166,7 @@ import {
 } from "@/util/propagation/propagationApi";
 import { type ConflictDecision, saveRules } from "@/util/propagation/settings";
 import { validatePropagationConfig } from "@/util/propagation/validate";
-import { syncErrorMessage } from "@/util/sync/syncApi";
+import { requestErrorMessage } from "@/util/requestError";
 import { useBlockingWithErrorMessage, withErrorMessage } from "@/util/withErrorMessage";
 import { type PropType, computed, ref, shallowRef, watch } from "vue";
 import ConflictDialog from "./ConflictDialog.vue";
@@ -270,7 +270,7 @@ async function save(newConfig: PropagationConfig | null): Promise<boolean> {
                 save: () => savePropagationConfig(props.project, newConfig),
                 decide: () => new Promise((resolve) => (decideConflict.value = resolve))
             }).finally(() => (decideConflict.value = undefined)),
-        (error) => `Error saving the propagation rules: ${syncErrorMessage(error)}`
+        (error) => `Error saving the propagation rules: ${requestErrorMessage(error)}`
     );
     if (current === undefined) {
         return false;

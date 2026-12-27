@@ -4,7 +4,7 @@
             {{ view.matches.length == 1 ? "This issue is similar:" : "These issues are similar:" }}
         </div>
         <div v-for="issue in shown" :key="issue.id" class="match pt-2">
-            <div class="match-title">{{ issue.title }}</div>
+            <IssueTitle :title="issue.title" />
             <div class="text-medium-emphasis">
                 {{ issue.relations.length > 0 ? "Related to the original issue" : "Not related to the original issue" }}
             </div>
@@ -30,6 +30,7 @@
 <script setup lang="ts">
 import type { ExistingIssue } from "@/util/propagation/matching";
 import { type PropType, computed, ref } from "vue";
+import IssueTitle from "./IssueTitle.vue";
 import OpenIssueButton from "./OpenIssueButton.vue";
 import type { ProposalView } from "./usePropagation";
 
@@ -55,10 +56,6 @@ const showAll = ref(false);
 const shown = computed(() => (showAll.value ? props.view.matches : props.view.matches.slice(0, MAX_SHOWN)));
 </script>
 <style scoped>
-.match-title {
-    overflow-wrap: anywhere;
-}
-
 .match + .match {
     border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
