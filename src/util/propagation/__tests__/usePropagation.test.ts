@@ -1,6 +1,8 @@
 import { type ProposalView, usePropagation } from "@/components/propagation/usePropagation";
+import { useAppStore } from "@/store/app";
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
+import { createPinia, setActivePinia } from "pinia";
 import { effectScope, ref } from "vue";
 import { runLogoutActions } from "../../onLogout";
 import type { PropagationConfig } from "../config";
@@ -68,6 +70,7 @@ function rules(relationType: string | false = "follows"): PropagationConfig {
 
 const page = new EventTarget();
 (globalThis as any).window = page;
+setActivePinia(createPinia());
 
 /** Nothing is left of what the page has kept */
 const reloadPage = runLogoutActions;
@@ -840,4 +843,22 @@ test("a chosen issue is complete if it is related to an issue that is chosen lat
         await settle();
     }
     assert.deepEqual(statuses(), ["existing", "existing"]);
+});
+
+test("it is said that nothing was created, also if the user has left the page", async ({ mock }) => {
+    mock.method(console, "error", () => {});
+    setActivePinia(createPinia());
+    const server = new FakeServer();
+    const { propagation, view, show, leavePage } = propagationOn(server);
+    await show();
+    const { id, fields } = view(0);
+    server.before = (step) => step == "like" && refuse();
+    propagation.setFields(id, { ...fields, title: "Mine" });
+    const creation = propagation.create([id]);
+    leavePage();
+    await creation;
+    assert.deepEqual(server.log, []);
+    assert.deepEqual(useAppStore().errors, [
+        "Nothing was created: it could not be checked whether some of the issues exist already"
+    ]);
 });

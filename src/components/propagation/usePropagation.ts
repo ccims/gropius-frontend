@@ -41,7 +41,7 @@ import { parsePropagationConfig } from "@/util/propagation/validate";
 import { onLogout } from "@/util/onLogout";
 import { requestErrorMessage } from "@/util/requestError";
 import { withUnloadWarning } from "@/util/unloadWarning";
-import { withErrorMessage } from "@/util/withErrorMessage";
+import { pushErrorMessage, withErrorMessage } from "@/util/withErrorMessage";
 import type { Graph, Highlight } from "@gropius/graph-editor";
 import { type Ref, computed, onScopeDispose, reactive, ref, shallowReactive, shallowRef, watch } from "vue";
 
@@ -733,7 +733,10 @@ export function usePropagation(
             const shown = views.value;
             setMatches(current, await findExistingIssues(current));
             if (current.matchingFailed && !knewOfFailure) {
-                // the user has not seen the warning yet
+                // the user has not seen the warning yet, and can have left the page
+                pushErrorMessage(
+                    "Nothing was created: it could not be checked whether some of the issues exist already"
+                );
                 return;
             }
             const chosen = proposalsOf(current, shown).filter(
