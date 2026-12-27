@@ -7,6 +7,7 @@
 // Components
 import "unfonts.css";
 import "@/components/dialog/dialog.scss";
+import "@/components/input/input.scss";
 import App from "./App.vue";
 
 // Composables

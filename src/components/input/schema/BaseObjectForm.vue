@@ -20,7 +20,9 @@ defineEmits<{
     (event: "addValue"): true;
 }>();
 </script>
-<style scoped>
+<style scoped lang="scss">
+@use "@/styles/breakpoints";
+
 .wrapper-field :deep(> .v-field__outline > .v-field__outline__notch::before) {
     opacity: 0;
 }
@@ -31,5 +33,12 @@ defineEmits<{
 
 .wrapper-field :deep(> .v-field__field > .v-field-label) {
     visibility: hidden;
+}
+
+/* forms may be nested several times */
+@media #{breakpoints.$phone} {
+    .wrapper-field {
+        padding-inline: 8px;
+    }
 }
 </style>
