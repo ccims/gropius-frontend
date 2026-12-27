@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import type { MetaFilter, PartnerFilter, PropagationConfig } from "../config";
+import type { JsonValue, MetaFilter, PartnerFilter, PropagationConfig } from "../config";
 import { MAX_PROPOSALS, propagateIssues } from "../engine";
 import { validatePropagationConfig } from "../validate";
 import type { PropagationGraph, PropagationResult, SourceIssue } from "../model";
@@ -380,6 +380,67 @@ test("too much work is cut off, always at the same place", () => {
     assert.equal(result.truncated, true);
     assert.ok(result.proposals.length > 0 && result.proposals.length < MAX_PROPOSALS);
     assert.deepEqual(run(ring, issueOn("c0"), document), result);
+});
+
+/** Each component depends on the next three */
+function ringOf(size: number) {
+    const names = Array.from({ length: size }, (_, index) => `c${index}`);
+    return graph(
+        names.map((name) => component(name)),
+        names.flatMap((name, index) => [1, 2, 3].map((step) => relation(name, names[(index + step) % size])))
+    );
+}
+
+test("many characteristics take no more time than their number", () => {
+    const list = (prefix: string) => Array.from({ length: 14000 }, (_, index) => `${prefix}${index}`);
+    const schemas = Object.fromEntries(
+        ["a", "b"].map((key) => [key, schema({ title: "Same", characteristics: list(key) })])
+    );
+    const rules = Object.keys(schemas).map((key) => inter({ schema: key, direction: "both" }));
+    const start = performance.now();
+    const result = run(ringOf(10), issueOn("c0"), config(rules, [], schemas));
+    // it was 18 seconds with a search in a list, and is less than 0.1 now
+    assert.ok(performance.now() - start < 3000);
+    assert.equal(result.truncated, false);
+    assert.equal(result.proposals.length, 9);
+    const all = [...list("a"), ...list("b")].sort().join();
+    assert.ok(result.proposals.every(({ characteristics }) => characteristics.join() == all));
+});
+
+test("many fields count as work, the size of a value only once", () => {
+    const resultWith = (templatedFields: Record<string, { value: JsonValue }>) =>
+        run(
+            ringOf(900),
+            issueOn("c0"),
+            config([inter({ direction: "both" })], [], { default: schema({ templatedFields }) })
+        );
+    const many = Object.fromEntries(Array.from({ length: 13000 }, (_, index) => [`f${index}`, { value: 1 }]));
+    const cutOff = resultWith(many);
+    assert.equal(cutOff.truncated, true);
+    assert.ok(cutOff.proposals.length > 10 && cutOff.proposals.length < 100);
+    for (const value of ["x".repeat(250000), Array.from({ length: 120000 }, () => 0)]) {
+        const start = performance.now();
+        const result = resultWith({ field: { value } });
+        assert.ok(performance.now() - start < 1000);
+        assert.equal(result.truncated, false);
+        assert.equal(result.proposals.length, 899);
+    }
+});
+
+test("a fixed value and the same value of the original issue lead to the same proposal", () => {
+    for (const value of ["short", "x".repeat(300), { b: [1, "x".repeat(300)], a: null }]) {
+        const schemas = {
+            same: schema({ templatedFields: { field: true } }),
+            fixed: schema({ templatedFields: { field: { value: JSON.parse(JSON.stringify(value)) } } })
+        };
+        const result = run(
+            graph([component("a"), component("b")], [relation("b", "a")]),
+            issueOn("a", { templatedFields: { field: value } }),
+            config([inter({ schema: "same" }), inter({ schema: "fixed" })], [], schemas)
+        );
+        assert.equal(result.proposals.length, 1);
+        assert.equal(result.proposals[0].reasons.length, 2);
+    }
 });
 
 test("a large graph with usual rules is not cut off", () => {

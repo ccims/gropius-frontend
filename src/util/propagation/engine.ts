@@ -31,6 +31,8 @@ export const MAX_PROPOSALS = 1000;
 export const MAX_STEPS = 3_000_000;
 /** A reason takes more memory than the usual step */
 const STEPS_FOR_REASON = 10;
+/** For sorting the fields and writing one */
+const STEPS_FOR_FIELD = 5;
 const CHARACTERS_PER_STEP = 16;
 const MAX_KEY_LENGTH = 200;
 
@@ -85,6 +87,8 @@ interface TravellingIssue extends SharedContent {
     id: string;
     /** Only grows, so its length says whether something changed */
     characteristics: string[];
+    /** The same ones */
+    characteristicSet: Set<string>;
     nodes: Set<string>;
     /** Number of characteristics when the issue was last handled on a node, by id of the node */
     handled: Map<string, number>;
@@ -111,6 +115,8 @@ class Propagation {
     private readonly problems = new Set<string>();
     private readonly startNodes = new Map<string, Set<string>>();
     private readonly work: Work = { steps: 0 };
+    /** See {@link valueKey} */
+    private readonly valueKeys = new Map<JsonValue, string>();
     private tooManyProposals = false;
 
     constructor(
@@ -135,6 +141,7 @@ class Propagation {
                 inter.forEach((ruleIndex) => this.propagateOverRelations(issue, node, ruleIndex));
             }
         }
+        this.proposals.forEach(({ characteristics }) => characteristics.sort());
         const sources = [...new Set(this.issues.values())].filter((issue) => issue.proposal == undefined);
         const started = new Set([...this.startNodes.values()].flatMap((nodes) => [...nodes]));
         const reached = new Set<string>();
@@ -411,7 +418,25 @@ class Propagation {
 
     /** The same for the same content. Short, as it becomes a part of many ids. */
     private contentKey({ template, type, state, title, templatedFields }: SharedContent): string {
-        const text = canonicalJson([template, type, state, title, templatedFields]);
+        const names = Object.keys(templatedFields).sort();
+        this.work.steps += STEPS_FOR_FIELD * names.length;
+        const fields = names.map((name) => `${JSON.stringify(name)}:${this.valueKey(templatedFields[name])}`);
+        return this.shortKey(`${JSON.stringify([template, type, state])} ${this.valueKey(title)} {${fields.join()}}`);
+    }
+
+    /** The same for equal values. Calculated only once for each, as a value is passed on from issue to issue. */
+    private valueKey(value: JsonValue): string {
+        this.work.steps++;
+        let key = this.valueKeys.get(value);
+        if (key == undefined) {
+            key = this.shortKey(canonicalJson(value, this.work));
+            this.valueKeys.set(value, key);
+        }
+        return key;
+    }
+
+    /** A digest starts with a character with which no JSON text starts */
+    private shortKey(text: string): string {
         this.work.steps += Math.ceil(text.length / CHARACTERS_PER_STEP);
         return text.length > MAX_KEY_LENGTH ? digest(text) : text;
     }
@@ -422,10 +447,15 @@ class Propagation {
             return;
         }
         this.work.steps += characteristics.length;
-        const added = [...new Set(characteristics)].filter((entry) => !issue.characteristics.includes(entry));
-        if (added.length > 0) {
-            issue.characteristics.push(...added);
-            issue.characteristics.sort();
+        const before = issue.characteristicSet.size;
+        for (const characteristic of characteristics) {
+            if (!issue.characteristicSet.has(characteristic)) {
+                issue.characteristicSet.add(characteristic);
+                issue.characteristics.push(characteristic);
+            }
+        }
+        if (issue.characteristicSet.size > before) {
+            this.work.steps += issue.nodes.size;
             // rules that ask for the new characteristic apply from now on
             issue.nodes.forEach((node) => this.queue.push({ issue, node: this.nodes.get(node)! }));
         }
@@ -445,6 +475,7 @@ function travellingIssue(
         title,
         templatedFields,
         characteristics,
+        characteristicSet: new Set(characteristics),
         nodes: new Set(),
         handled: new Map(),
         applied: new Map(),
