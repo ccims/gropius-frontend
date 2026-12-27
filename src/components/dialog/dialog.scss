@@ -18,6 +18,44 @@
         overflow-wrap: anywhere;
     }
 
+    // next to the title there may be a button to close the dialog
+    .v-dialog .v-card > div > .v-card-title {
+        flex: 0 1 auto;
+        min-width: 0;
+    }
+
+    .v-dialog .v-stepper-header .v-divider {
+        flex: 1 1 4px;
+        margin-inline: 4px;
+    }
+
+    .v-dialog .v-stepper-item {
+        flex: 0 0 auto;
+        padding: 12px 8px;
+
+        &.v-stepper-item--selected {
+            flex: 0 1 auto;
+            min-width: 0;
+        }
+
+        .v-stepper-item__title {
+            line-height: 1.2;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+        // there is only room for the name of the current step
+        &:not(.v-stepper-item--selected) {
+            .v-stepper-item__title {
+                display: none;
+            }
+
+            .v-stepper-item__avatar.v-avatar {
+                margin-inline-end: 0;
+            }
+        }
+    }
+
     // there is no pointer to read cut off text with
     .v-dialog .text-truncate {
         overflow: visible;
@@ -74,12 +112,6 @@
             background: inherit;
         }
 
-        // next to the title there may be a button to close the dialog
-        > div:has(> .v-card-title) > .v-card-title {
-            flex: 0 1 auto;
-            min-width: 0;
-        }
-
         > .v-card-actions,
         > .v-form > .v-card-actions {
             position: sticky;
@@ -110,38 +142,6 @@
                 margin: 0;
                 padding: 12px 12px 16px;
                 overflow: hidden;
-            }
-        }
-    }
-
-    .v-dialog .v-stepper-header .v-divider {
-        flex: 1 1 4px;
-        margin-inline: 4px;
-    }
-
-    .v-dialog .v-stepper-item {
-        flex: 0 0 auto;
-        padding: 12px 8px;
-
-        &.v-stepper-item--selected {
-            flex: 0 1 auto;
-            min-width: 0;
-        }
-
-        .v-stepper-item__title {
-            line-height: 1.2;
-            white-space: normal;
-            overflow-wrap: anywhere;
-        }
-
-        // there is only room for the name of the current step
-        &:not(.v-stepper-item--selected) {
-            .v-stepper-item__title {
-                display: none;
-            }
-
-            .v-stepper-item__avatar.v-avatar {
-                margin-inline-end: 0;
             }
         }
     }
