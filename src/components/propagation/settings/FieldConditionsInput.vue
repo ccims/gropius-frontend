@@ -1,13 +1,7 @@
 <template>
     <div>
         <div v-for="(row, index) in rows" :key="index" class="d-flex flex-wrap align-start ga-2 mb-2">
-            <v-text-field
-                v-model="row.name"
-                label="Field"
-                hide-details="auto"
-                class="field"
-                :rules="[(value: string) => checkFieldName(value, rows)]"
-            />
+            <FieldNameInput v-model="row.name" :rows="rows" class="field" />
             <v-select v-model="row.op" label="Condition" :items="operators" hide-details class="field" />
             <v-text-field
                 v-if="row.op != 'exists'"
@@ -30,8 +24,8 @@
 <script setup lang="ts">
 import type { FieldCondition, FieldOperator, JsonValue } from "@/util/propagation/config";
 import { formatValue, parseValue } from "@/util/propagation/describe";
-import { checkFieldName } from "@/util/propagation/settings";
 import { type PropType, ref, watch } from "vue";
+import FieldNameInput from "./FieldNameInput.vue";
 
 const model = defineModel({
     type: Object as PropType<Record<string, FieldCondition>>,

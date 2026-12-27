@@ -51,13 +51,7 @@
             <v-checkbox v-model="sameFields" label="Same values for the templated fields" hide-details />
             <div v-if="!sameFields" class="mt-2">
                 <div v-for="(row, index) in fields" :key="index" class="d-flex flex-wrap align-start ga-2 mb-2">
-                    <v-text-field
-                        v-model="row.name"
-                        label="Field"
-                        hide-details="auto"
-                        class="field"
-                        :rules="[(name: string) => checkFieldName(name, fields)]"
-                    />
+                    <FieldNameInput v-model="row.name" :rows="fields" class="field" />
                     <v-checkbox v-model="row.same" label="as in the original" hide-details class="field" />
                     <v-text-field
                         v-if="!row.same"
@@ -108,9 +102,9 @@ import IssueTemplateAutocomplete from "@/components/input/IssueTemplateAutocompl
 import type { PropagationIssueTemplateFragment } from "@/gql/graphql";
 import type { IssueSchema } from "@/util/propagation/config";
 import { type Names, formatValue, parseValue } from "@/util/propagation/describe";
-import { checkFieldName } from "@/util/propagation/settings";
 import { cloneJson } from "@/util/sync/syncMapping";
 import { type PropType, computed, ref, watch } from "vue";
+import FieldNameInput from "./FieldNameInput.vue";
 import IdSelect from "./IdSelect.vue";
 import { itemsOf } from "./selectableItems";
 import SettingsDialog from "./SettingsDialog.vue";
