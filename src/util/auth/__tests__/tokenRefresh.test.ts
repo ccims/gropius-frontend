@@ -11,7 +11,7 @@ const tokenUntil = (exp: number) =>
     ["{}", JSON.stringify({ aud: ["backend"], iat: 0, exp })].map((part) => btoa(part)).join(".") + ".signature";
 
 /** @param answers of the login service, a status, a body or "no answer"; the last one is repeated */
-function storeWith({ mock }: TestContext, answers: (number | string | object)[]) {
+function storeWith({ mock }: TestContext, answers: (number | string | object)[], answerAfterMs = 0) {
     mock.method(console, "error", () => {});
     mock.timers.enable({ apis: ["setTimeout", "Date"], now: 1e12 });
     setActivePinia(createPinia());
@@ -21,6 +21,9 @@ function storeWith({ mock }: TestContext, answers: (number | string | object)[])
     const used: string[] = [];
     mock.method(axios, "post", async (_url: string, body: { refresh_token: string }) => {
         used.push(body.refresh_token);
+        if (answerAfterMs > 0) {
+            await new Promise((resolve) => setTimeout(resolve, answerAfterMs));
+        }
         const answer = answers.length > 1 ? answers.shift()! : answers[0];
         if (typeof answer == "number") {
             throw Object.assign(new Error("refused"), { response: { status: answer } });
@@ -84,4 +87,24 @@ test("who logs out while the tokens are renewed stays logged out", async (contex
     store.logout();
     await settled(pending);
     assert.deepEqual([store.accessToken, store.refreshToken, used.length, store.errors], ["", "", 1, []]);
+});
+
+test("there is no further attempt if the first ones took long", async (context) => {
+    // [how long an answer takes, attempts]
+    for (const [duration, attempts] of [
+        [60_000, 1],
+        [8_000, 2],
+        [1_000, 4]
+    ]) {
+        const { store, used, settled } = storeWith(context, [504], duration);
+        await settled(store.getAccessToken());
+        assert.deepEqual([store.refreshToken, used.length, store.errors.length], ["refresh", attempts, 1]);
+        context.mock.reset();
+    }
+});
+
+test("an answer that comes late is used", async (context) => {
+    const { store, used, settled } = storeWith(context, [newTokens], 60_000);
+    assert.equal(await settled(store.getAccessToken()), newTokens.access_token);
+    assert.equal(used.length, 1);
 });

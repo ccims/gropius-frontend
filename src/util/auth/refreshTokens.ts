@@ -8,6 +8,11 @@ export interface TokenPair {
 
 /** Before each further attempt if the login service cannot be reached or is busy */
 const PAUSES_MS = [500, 1500, 4000];
+/**
+ * No attempt starts later than this after the first one, as everything else waits meanwhile. An attempt itself has no
+ * limit: the login service accepts each refresh token only once, so an answer that comes late is still needed.
+ */
+const MAX_RETRY_MS = 15 * 1000;
 
 /** Whether the login service refuses the token, so only a new login helps */
 export function isRefusal(error: unknown): boolean {
@@ -27,6 +32,7 @@ function isTemporary(error: unknown): boolean {
  * @param isNeeded asked before each further attempt, as the user can log out in the meantime
  */
 export async function refreshTokens(refreshToken: string, isNeeded: () => boolean): Promise<TokenPair> {
+    const startedAt = Date.now();
     for (let attempt = 0; ; attempt++) {
         try {
             const { data } = await axios.post("/auth/oauth/token", {
@@ -39,10 +45,11 @@ export async function refreshTokens(refreshToken: string, isNeeded: () => boolea
             }
             return { accessToken: data.access_token, refreshToken: data.refresh_token };
         } catch (error) {
-            if (!isTemporary(error) || attempt >= PAUSES_MS.length) {
+            const pause = PAUSES_MS[attempt];
+            if (!isTemporary(error) || pause == undefined || Date.now() + pause > startedAt + MAX_RETRY_MS) {
                 throw error;
             }
-            await new Promise((resolve) => setTimeout(resolve, PAUSES_MS[attempt]));
+            await new Promise((resolve) => setTimeout(resolve, pause));
             if (!isNeeded()) {
                 throw error;
             }
