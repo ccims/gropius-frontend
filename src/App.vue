@@ -54,12 +54,13 @@ html,
 }
 
 /* The graph editor measures its elements here, below the page. Without this, the page could be scrolled out of the screen */
-body > .sprotty-hidden {
-    position: fixed;
+.sprotty-hidden {
+    position: absolute;
     top: 0;
     left: 0;
-    width: 100%;
-    pointer-events: none;
+    width: 0;
+    height: 0;
+    overflow: hidden;
 }
 
 .v-tooltip.rich-tooltip > .v-overlay__content {

@@ -304,10 +304,6 @@ watch(
     height: 100%;
 }
 
-:deep(.sprotty-hidden) {
-    height: 0px !important;
-}
-
 :deep(.sprotty svg) {
     width: 100%;
     flex: 1;
