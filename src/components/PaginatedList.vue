@@ -62,7 +62,11 @@
             <slot name="additional-filter" />
         </div>
         <div class="overflow-y-auto flex-1-1 px-3 list-container">
-            <div v-if="currentItems.length == 0 && loadedInitially" class="text-medium-emphasis">
+            <div v-if="loadingFailed" class="d-flex flex-wrap align-center ga-3 text-medium-emphasis" role="alert">
+                The {{ name }} could not be loaded.
+                <DefaultButton variant="outlined" @click="updateItems(false)">Try again</DefaultButton>
+            </div>
+            <div v-else-if="currentItems.length == 0 && loadedInitially" class="text-medium-emphasis">
                 No {{ name }} found
             </div>
             <CustomList :items="currentItems" :to="to">
@@ -155,6 +159,7 @@ const sortAscending = useQueryParam(
     (value) => value.toString()
 );
 const loadedInitially = ref(false);
+const loadingFailed = ref(false);
 
 const pageCount = ref(0);
 const currentPage = useQueryParam(
@@ -207,18 +212,27 @@ async function updateItems(resetPage: boolean) {
     const sortFields = Array.isArray(sortField) ? sortField : [sortField];
     const sortFieldsWithId = sortFields.includes("ID") ? sortFields : ([...sortFields, "ID"] as const);
 
-    const [items, count] = await props.itemManager.fetchItemsCaching(
-        transformedSearchQuery.value,
-        sortFieldsWithId.map((field) => ({
-            field,
-            direction: sortAscending.value ? "ASC" : "DESC"
-        })),
-        props.itemCount,
-        currentPage.value - 1
-    );
-    loadedInitially.value = true;
-    currentItems.value = items;
-    pageCount.value = Math.ceil(count / props.itemCount);
+    try {
+        const [items, count] = await props.itemManager.fetchItemsCaching(
+            transformedSearchQuery.value,
+            sortFieldsWithId.map((field) => ({
+                field,
+                direction: sortAscending.value ? "ASC" : "DESC"
+            })),
+            props.itemCount,
+            currentPage.value - 1
+        );
+        loadedInitially.value = true;
+        loadingFailed.value = false;
+        currentItems.value = items;
+        pageCount.value = Math.ceil(count / props.itemCount);
+    } catch (error) {
+        // the items of the previous filter or page would look like the result
+        loadingFailed.value = true;
+        currentItems.value = [];
+        pageCount.value = 0;
+        console.error(error);
+    }
 }
 
 function useQueryParam<T>(

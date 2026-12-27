@@ -540,6 +540,11 @@ const routes: RouteRecordRaw[] = [
         path: "/legal-information/:legalInformation",
         name: "legal-information",
         component: () => import("../views/LegalInformation.vue")
+    },
+    {
+        path: "/:path(.*)*",
+        name: "not-found",
+        component: () => import("../views/NotFound.vue")
     }
 ];
 

@@ -464,6 +464,7 @@
             </v-sheet>
         </div>
     </div>
+    <NotFound v-else-if="!evaluating" />
 </template>
 <script setup lang="ts">
 import { computed, ref, useTemplateRef, watch } from "vue";
@@ -472,6 +473,7 @@ import { useDisplay } from "vuetify";
 import { computedAsync } from "@vueuse/core";
 import TimelineItem from "@/components/timeline/TimelineItem";
 import IssueIcon from "@/components/IssueIcon.vue";
+import NotFound from "@/components/NotFound.vue";
 import User from "@/components/info/User.vue";
 import RelativeTimeWrapper from "@/components/RelativeTimeWrapper.vue";
 import { provide } from "vue";
