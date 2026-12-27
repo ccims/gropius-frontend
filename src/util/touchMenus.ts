@@ -64,8 +64,9 @@ export function enableTouchMenus() {
     });
     for (const type of GESTURE_EVENTS) {
         listen(type, (event) => {
-            if ((event as PointerEvent).pointerType == "mouse") {
-                // the finger was lifted without a click
+            if (type == "pointermove" && (event as PointerEvent).pointerType == "mouse") {
+                // The finger was lifted without a click. Other events do not tell, Safari also calls the click after a
+                // touch one of a mouse
                 blocked = false;
             }
             if (!blocked) {
