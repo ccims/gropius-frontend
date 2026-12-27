@@ -177,6 +177,7 @@ async function remove(trackable: SyncScopeTrackable) {
 </script>
 <style scoped lang="scss">
 @use "@/components/sync/layout";
+@use "@/styles/breakpoints";
 
 .scope-grid {
     display: grid;
@@ -190,7 +191,7 @@ async function remove(trackable: SyncScopeTrackable) {
 }
 
 /* room for a finger to hit the right one */
-@media #{layout.$narrow} {
+@media #{breakpoints.$mobile} {
     .chips {
         gap: 8px;
 

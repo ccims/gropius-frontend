@@ -7,7 +7,7 @@
                 made in this Gropius instance ("sensitive" projects). It is exported in the next sync cycle.
                 Unpublishing stops the export, but does not delete a copy that already exists.
             </v-card-text>
-            <div class="px-4">
+            <div class="targets px-4">
                 <div v-if="targets == undefined" class="d-flex justify-center pa-4">
                     <v-progress-circular indeterminate />
                 </div>
@@ -232,9 +232,17 @@ async function unpublish(target: PublishTarget) {
     emit("update:publishedTo", res.unpublishIssueFromIMSProject.issue.publishedTo.nodes);
 }
 </script>
-<style scoped>
+<style scoped lang="scss">
+@use "@/styles/breakpoints";
+
 .publish-dialog-content {
     width: min(600px, 90vw);
+}
+
+// with many projects the list scrolls, so that the button below it stays visible
+.targets {
+    min-height: 0;
+    overflow-y: auto;
 }
 
 .publish-target {
@@ -244,5 +252,22 @@ async function unpublish(target: PublishTarget) {
 
 .min-width-0 {
     min-width: 0;
+}
+
+// the dialog itself scrolls, and the button of a project is below its text
+@media #{breakpoints.$phone} {
+    .targets {
+        flex-shrink: 0;
+        overflow: visible;
+    }
+
+    .publish-target {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .min-width-0 {
+        flex-basis: calc(100% - 48px) !important;
+    }
 }
 </style>

@@ -66,6 +66,8 @@ onMounted(() => {
     .graphiql-container {
         .graphiql-tab-button,
         .graphiql-tab-add,
+        .graphiql-tab-close,
+        .graphiql-editor-tools > button,
         .graphiql-toolbar > button {
             min-width: 44px;
             min-height: 44px;

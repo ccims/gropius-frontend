@@ -18,7 +18,8 @@ $touch-target: 44px;
 
     // the small icons in fields and chips keep their size, only the area that reacts is larger
     .v-field__clearable > .v-icon,
-    .v-field__append-inner > .v-icon--clickable,
+    .v-field__append-inner
+        > .v-icon--clickable:not(.v-select__menu-icon, .v-autocomplete__menu-icon, .v-combobox__menu-icon),
     .v-chip__append > .v-icon--clickable,
     .v-chip__close {
         position: relative;
@@ -35,6 +36,10 @@ $touch-target: 44px;
     // chips with a button are high enough to hit the right one of several lines
     .v-field .v-chip:has(.v-chip__close) {
         min-height: 40px;
+    }
+
+    .v-field:has(.v-chip__close) .v-field__clearable {
+        margin-inline-start: 12px;
     }
 
     .v-field__input > div:has(> .v-chip) {

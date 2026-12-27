@@ -45,8 +45,15 @@ const route = computed<RouteLocationRaw | undefined>(() => {
     return { name, params: { trackable: value.trackableId, issue: value.id } };
 });
 </script>
-<style scoped>
+<style scoped lang="scss">
+@use "@/styles/breakpoints";
+
 .issue-link {
     color: rgb(var(--v-theme-primary));
+
+    // the padding of inline elements takes no space, so only the area that reacts gets larger
+    @media #{breakpoints.$mobile} {
+        padding-block: 12px;
+    }
 }
 </style>
