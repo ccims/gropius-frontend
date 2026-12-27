@@ -1,13 +1,7 @@
 <template>
     <div>
         <div v-for="(row, index) in rows" :key="index" class="d-flex flex-wrap align-start ga-2 mb-2">
-            <v-text-field
-                v-model="row.name"
-                label="Field"
-                hide-details="auto"
-                class="field"
-                :rules="[(value: string) => !!value || 'Field is a required field']"
-            />
+            <FieldNameInput v-model="row.name" :rows="rows" class="field" />
             <v-select v-model="row.op" label="Condition" :items="operators" hide-details class="field" />
             <v-text-field
                 v-if="row.op != 'exists'"
@@ -31,6 +25,7 @@
 import type { FieldCondition, FieldOperator, JsonValue } from "@/util/propagation/config";
 import { formatValue, parseValue } from "@/util/propagation/describe";
 import { type PropType, ref, watch } from "vue";
+import FieldNameInput from "./FieldNameInput.vue";
 
 const model = defineModel({
     type: Object as PropType<Record<string, FieldCondition>>,
@@ -53,11 +48,11 @@ const operators: { value: FieldOperator; title: string }[] = [
 ];
 
 const VALUE_HINTS: Record<FieldOperator, string> = {
-    equals: "A text, a number, true, false, or JSON",
-    notEquals: "A text, a number, true, false, or JSON",
-    in: "Separated by commas, or a JSON list",
-    less: "A number or a text",
-    greater: "A number or a text",
+    equals: 'A text, a number, true, false, or JSON. "5" in quotes is a text.',
+    notEquals: 'A text, a number, true, false, or JSON. "5" in quotes is a text.',
+    in: 'Separated by commas, or a JSON list. "5" in quotes is a text.',
+    less: 'A number or a text. "5" in quotes is a text.',
+    greater: 'A number or a text. "5" in quotes is a text.',
     exists: ""
 };
 

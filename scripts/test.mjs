@@ -44,6 +44,8 @@ try {
         format: "esm",
         target: "node22",
         alias: { "@": join(root, "src") },
+        // some dependencies are CommonJS modules that load modules of node
+        banner: { js: 'import { createRequire } from "node:module"; const require = createRequire(import.meta.url);' },
         logLevel: "warning"
     });
     const env = {

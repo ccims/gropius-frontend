@@ -1,0 +1,44 @@
+import { strict as assert } from "node:assert";
+import { test } from "node:test";
+import { type ConflictDecision, checkFieldName, saveRules, textAfterSave, textOfRules } from "../settings";
+
+test("a field can only have one row in a form", () => {
+    const rows = [{ name: "cpu" }, { name: "owner" }, { name: "cpu" }, { name: null }];
+    assert.equal(checkFieldName("owner", rows), true);
+    assert.equal(checkFieldName("cpu", rows), "There is another row for this field");
+    assert.equal(checkFieldName(null, rows), "Field is a required field");
+    assert.equal(checkFieldName("", rows), "Field is a required field");
+});
+
+test("point k: changes in the JSON editor are kept if a rule is saved elsewhere on the page", () => {
+    const [before, after] = [
+        { version: 1, a: 1 },
+        { version: 1, a: 2 }
+    ];
+    const saved = textOfRules(before);
+    assert.equal(textAfterSave(saved, saved, after), textOfRules(after));
+    assert.equal(textAfterSave('{ "version": 1, "a": 3 }', saved, after), '{ "version": 1, "a": 3 }');
+    assert.equal(textAfterSave("{ not finished", saved, after), "{ not finished");
+    // the editor itself saved: the text is no change any more, although the server sorted the keys
+    assert.equal(
+        textAfterSave('{ "version": 1, "a": 2 }', saved, { a: 2, version: 1 }),
+        textOfRules({ a: 2, version: 1 })
+    );
+});
+
+test("point l: rules that were changed by somebody else are not overwritten without asking", async () => {
+    async function run(stored: unknown, decision: ConflictDecision) {
+        const log: unknown[] = [];
+        const result = await saveRules({ a: 1, b: 2 }, "mine", {
+            load: async () => stored,
+            save: async (config) => (log.push(config), "saved"),
+            decide: async () => (log.push("asked"), decision)
+        });
+        return { result, log };
+    }
+    assert.deepEqual(await run({ b: 2, a: 1 }, "cancel"), { result: "saved", log: ["mine"] });
+    assert.deepEqual(await run("theirs", "cancel"), { result: undefined, log: ["asked"] });
+    assert.deepEqual(await run("theirs", "load"), { result: "theirs", log: ["asked"] });
+    assert.deepEqual(await run(null, "load"), { result: null, log: ["asked"] });
+    assert.deepEqual(await run("theirs", "overwrite"), { result: "saved", log: ["asked", "mine"] });
+});

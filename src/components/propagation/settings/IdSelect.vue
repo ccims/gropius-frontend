@@ -16,14 +16,9 @@
 <script setup lang="ts">
 import type { Names } from "@/util/propagation/describe";
 import { type PropType, computed } from "vue";
+import type { SelectableItem } from "./selectableItems";
 
 /** Selects some of a few known things, e.g. types of issue templates */
-export interface SelectableItem {
-    id: string;
-    name: string;
-    description?: string;
-}
-
 const props = defineProps({
     items: {
         type: Array as PropType<SelectableItem[]>,

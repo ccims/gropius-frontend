@@ -1,8 +1,10 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { type RelatedIssue, isFinished } from "../creation";
-import { createDraft, initialFields, mergeDrafts, missingInput, recordOfEarlierIssue } from "../drafts";
+import { reactive } from "vue";
+import { isFinished } from "../creation";
+import { createDraft, initialFields, mergeDrafts, missingInput, recordOfExistingIssue, withTemplate } from "../drafts";
 import { propagateIssues } from "../engine";
+import type { ExistingIssue } from "../matching";
 import { dependentsPreset } from "../presets";
 import { component, graph, issueOn, relation } from "./testGraph";
 
@@ -56,6 +58,18 @@ test("a draft takes over what the template of the issue has", () => {
     assert.deepEqual(draft.relations, [{ source: "issue", type: "follows", direction: "outgoing" }]);
 });
 
+test("the template of a draft can be changed, also with lists in the fields of a form", () => {
+    const list = template("list-template", [], { cpu: { elements: { type: "int32" } } });
+    const fields = reactive({
+        ...initialFields(proposal, templates),
+        templatedFields: [{ name: "cpu", value: [1, 2] }]
+    });
+    const changed = withTemplate(fields, "list-template", list);
+    assert.deepEqual(changed.templatedFields, [{ name: "cpu", value: [1, 2] }]);
+    assert.deepEqual([changed.template, changed.type, changed.state], ["list-template", "", ""]);
+    assert.equal(fields.template, "issue-template");
+});
+
 test("what is missing is named", () => {
     const fields = initialFields({ ...proposal, title: null, type: "gone", templatedFields: {} }, templates);
     assert.deepEqual(missingInput(fields, templates), ["title", "type", "cpu"]);
@@ -77,6 +91,8 @@ test("what the user may not do is left out, and said", () => {
     const withoutRelation = createDraft(incoming, fields, { ...context, canRelateFrom: () => false });
     assert.deepEqual(withoutRelation.draft.relations, []);
     assert.equal(withoutRelation.notes.length, 1);
+    // it is still expected of an issue that exists already
+    assert.deepEqual(withoutRelation.expectedRelations, [{ source: "issue", type: "follows", direction: "incoming" }]);
 });
 
 test("a relation type that the template does not have is not used", () => {
@@ -93,20 +109,21 @@ test("a created draft keeps what a later propagation does not reach", () => {
     assert.equal(merged.relations.length, 1);
 });
 
-test("only what an earlier issue does not have yet is open", () => {
+test("only what an existing issue does not have yet is open", () => {
     const { draft } = createDraft(proposal, initialFields(proposal, templates), context);
-    const earlier: RelatedIssue = {
+    const existing: ExistingIssue = {
         id: "earlier",
         title: "Source",
         template: "issue-template",
         type: "bug",
         componentIds: ["a-component"],
         affected: ["a"],
-        relatedTo: "issue",
-        relation: { type: "follows", direction: "outgoing" }
+        relations: [{ source: "issue", type: "follows", direction: "outgoing" }]
     };
-    const recordOf = (issue: RelatedIssue) => ({ [draft.id]: recordOfEarlierIssue(issue, draft, () => undefined) });
-    assert.ok(isFinished(draft, recordOf(earlier)));
-    assert.ok(!isFinished(draft, recordOf({ ...earlier, affected: [] })));
-    assert.ok(!isFinished(draft, recordOf({ ...earlier, relation: { type: null, direction: "outgoing" } })));
+    const recordOf = (issue: ExistingIssue) => ({ [draft.id]: recordOfExistingIssue(issue, draft, (id) => id) });
+    assert.ok(isFinished(draft, recordOf(existing)));
+    assert.ok(!isFinished(draft, recordOf({ ...existing, affected: [] })));
+    assert.ok(!isFinished(draft, recordOf({ ...existing, relations: [] })));
+    const untyped = { source: "issue", type: null, direction: "outgoing" } as const;
+    assert.ok(!isFinished(draft, recordOf({ ...existing, relations: [untyped] })));
 });

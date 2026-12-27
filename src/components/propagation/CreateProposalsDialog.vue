@@ -13,9 +13,13 @@
                         </span>
                     </li>
                 </ul>
-                <p v-if="leftOut > 0" class="mb-3">
-                    {{ leftOut == 1 ? "1 proposal is" : `${leftOut} proposals are` }} left out, as something has to be
-                    entered there first.
+                <p v-if="needInput > 0" class="mb-3">
+                    {{ needInput == 1 ? "1 proposal is" : `${needInput} proposals are` }} left out, as something has to
+                    be entered there first.
+                </p>
+                <p v-if="undecided > 0" class="mb-3">
+                    {{ undecided == 1 ? "1 proposal is" : `${undecided} proposals are` }} left out, as you have to
+                    decide first whether the issue exists already.
                 </p>
                 <p v-for="note in notes" :key="note" class="mb-3 text-medium-emphasis">{{ note }}</p>
                 <SyncTargetsHint :components="views.map(({ component }) => component)" />
@@ -41,8 +45,13 @@ const props = defineProps({
         type: Array as PropType<ProposalView[]>,
         required: true
     },
-    /** Number of proposals which cannot be created yet */
-    leftOut: {
+    /** Number of proposals for which something has to be entered first */
+    needInput: {
+        type: Number,
+        required: true
+    },
+    /** Number of proposals that may exist already */
+    undecided: {
         type: Number,
         required: true
     }
