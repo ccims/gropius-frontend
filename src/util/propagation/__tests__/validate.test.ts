@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { characteristicsOf, referencedIds } from "../config";
+import { askedCharacteristicsOf, characteristicsOf, referencedIds } from "../config";
 import { dependentsPreset, emptyConfig } from "../presets";
 import {
     MAX_FILTER_DEPTH,
@@ -241,6 +241,8 @@ test("characteristics and ids of a document", () => {
         { default: schema({ characteristics: ["c", "a"], relationToSource: { type: "link", direction: "outgoing" } }) }
     );
     assert.deepEqual(characteristicsOf(document), ["a", "b", "c"]);
+    // "c" is only given to proposed issues, so there is no use in choosing it
+    assert.deepEqual(askedCharacteristicsOf(document), ["a", "b"]);
     assert.deepEqual(referencedIds(document), ["component", "interface", "link", "relation", "type"]);
     assert.deepEqual(referencedIds(dependentsPreset()), []);
 });

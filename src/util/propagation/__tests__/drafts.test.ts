@@ -1,9 +1,10 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { reactive } from "vue";
-import { type RelatedIssue, isFinished } from "../creation";
-import { createDraft, initialFields, mergeDrafts, missingInput, recordOfEarlierIssue, withTemplate } from "../drafts";
+import { isFinished } from "../creation";
+import { createDraft, initialFields, mergeDrafts, missingInput, recordOfExistingIssue, withTemplate } from "../drafts";
 import { propagateIssues } from "../engine";
+import type { ExistingIssue } from "../matching";
 import { dependentsPreset } from "../presets";
 import { component, graph, issueOn, relation } from "./testGraph";
 
@@ -90,6 +91,8 @@ test("what the user may not do is left out, and said", () => {
     const withoutRelation = createDraft(incoming, fields, { ...context, canRelateFrom: () => false });
     assert.deepEqual(withoutRelation.draft.relations, []);
     assert.equal(withoutRelation.notes.length, 1);
+    // it is still expected of an issue that exists already
+    assert.deepEqual(withoutRelation.expectedRelations, [{ source: "issue", type: "follows", direction: "incoming" }]);
 });
 
 test("a relation type that the template does not have is not used", () => {
@@ -106,20 +109,21 @@ test("a created draft keeps what a later propagation does not reach", () => {
     assert.equal(merged.relations.length, 1);
 });
 
-test("only what an earlier issue does not have yet is open", () => {
+test("only what an existing issue does not have yet is open", () => {
     const { draft } = createDraft(proposal, initialFields(proposal, templates), context);
-    const earlier: RelatedIssue = {
+    const existing: ExistingIssue = {
         id: "earlier",
         title: "Source",
         template: "issue-template",
         type: "bug",
         componentIds: ["a-component"],
         affected: ["a"],
-        relatedTo: "issue",
-        relation: { type: "follows", direction: "outgoing" }
+        relations: [{ source: "issue", type: "follows", direction: "outgoing" }]
     };
-    const recordOf = (issue: RelatedIssue) => ({ [draft.id]: recordOfEarlierIssue(issue, draft, () => undefined) });
-    assert.ok(isFinished(draft, recordOf(earlier)));
-    assert.ok(!isFinished(draft, recordOf({ ...earlier, affected: [] })));
-    assert.ok(!isFinished(draft, recordOf({ ...earlier, relation: { type: null, direction: "outgoing" } })));
+    const recordOf = (issue: ExistingIssue) => ({ [draft.id]: recordOfExistingIssue(issue, draft, (id) => id) });
+    assert.ok(isFinished(draft, recordOf(existing)));
+    assert.ok(!isFinished(draft, recordOf({ ...existing, affected: [] })));
+    assert.ok(!isFinished(draft, recordOf({ ...existing, relations: [] })));
+    const untyped = { source: "issue", type: null, direction: "outgoing" } as const;
+    assert.ok(!isFinished(draft, recordOf({ ...existing, relations: [untyped] })));
 });

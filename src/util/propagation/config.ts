@@ -133,17 +133,21 @@ export function conditionsOf<T extends object>(filter: MetaFilter<T>): T[] {
     return combination != undefined ? combination.operands.flatMap((operand) => conditionsOf(operand)) : [filter as T];
 }
 
-/** All characteristics the rules know, sorted: those they ask for and those they give to proposed issues */
-export function characteristicsOf(config: PropagationConfig): string[] {
+/** The characteristics at least one rule asks for, sorted. Others make no difference for an issue. */
+export function askedCharacteristicsOf(config: PropagationConfig): string[] {
     const rules = [...config.interComponentRules, ...config.intraComponentRules];
-    return [
-        ...new Set([
-            ...rules
-                .flatMap((rule) => conditionsOf(rule.filterIssue))
-                .flatMap((filter) => filter.characteristics ?? []),
-            ...Object.values(config.schemas).flatMap((schema) => schema.characteristics)
-        ])
-    ].sort((a, b) => a.localeCompare(b));
+    const conditions = rules.flatMap((rule) => conditionsOf(rule.filterIssue));
+    return sortedTexts(conditions.flatMap((filter) => filter.characteristics ?? []));
+}
+
+/** All characteristics in the rules, sorted: those they ask for and those they give to proposed issues */
+export function characteristicsOf(config: PropagationConfig): string[] {
+    const given = Object.values(config.schemas).flatMap((schema) => schema.characteristics);
+    return sortedTexts([...askedCharacteristicsOf(config), ...given]);
+}
+
+function sortedTexts(texts: string[]): string[] {
+    return [...new Set(texts)].sort((a, b) => a.localeCompare(b));
 }
 
 /** All ids the document refers to */

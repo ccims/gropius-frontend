@@ -2,17 +2,18 @@ import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import {
     createDrafts,
-    findEarlierIssues,
     isFinished,
+    newRecord,
     openSteps,
     plannedRelations,
     type CreationApi,
     type CreationRecords,
-    type IssueDraft,
-    type RelatedIssue
+    type IssueDraft
 } from "../creation";
 import { propagateIssues } from "../engine";
 import { component, config, graph, inter, issueOn, relation, schema } from "./testGraph";
+
+const sameValue = (a: IssueDraft, b: IssueDraft, key: string) => a[key as "title"] == b[key as "title"];
 
 /** A server that keeps what was created. Steps can fail before or after they had an effect. */
 class FakeServer implements CreationApi {
@@ -41,7 +42,11 @@ class FakeServer implements CreationApi {
             return id;
         });
     findCreatedIssues = async (draft: IssueDraft) =>
-        this.issues.filter((issue) => issue.draft.title == draft.title).map((issue) => issue.id);
+        this.issues
+            .filter((issue) =>
+                ["title", "template", "type", "state"].every((key) => sameValue(issue.draft, draft, key))
+            )
+            .map((issue) => issue.id);
     addAffectedEntity = (issue: string, entity: string) =>
         this.call(`affect ${entity}`, () => {
             this.issues.find(({ id }) => id == issue)!.affected.add(entity);
@@ -147,6 +152,83 @@ test("an issue that was found again is not used for two proposals", async () => 
     assert.equal(new Set(Object.values(records).map((record) => record.issueId)).size, 2);
 });
 
+test("the relation is created directly after the issue, as the issue is recognised by it later", async () => {
+    const server = new FakeServer();
+    const first = draft("a", { relations: [{ source: '["b"]', type: null, direction: "outgoing" }] });
+    const second = draft("b");
+    await createDrafts([first, second], {}, server);
+    assert.deepEqual(server.calls, [
+        "create a",
+        "affect a",
+        "affect a-interface",
+        "create b",
+        // the first one waited for the second one
+        "relate issue-1 issue-2",
+        "relate issue-2 source",
+        "affect b",
+        "affect b-interface"
+    ]);
+});
+
+test("a relation that fails is tried once in a run", async () => {
+    const server = new FakeServer();
+    const records: CreationRecords = {};
+    server.fail = (name) => (name.startsWith("relate") ? "before" : undefined);
+    await createDrafts([draft("a"), draft("b"), draft("c")], records, server);
+    assert.equal(errorsOf(records).length, 3);
+    assert.equal(server.calls.filter((call) => call.startsWith("relate")).length, 3);
+});
+
+test("after a lost answer the issue is found, also if the draft was changed before trying again", async () => {
+    for (const change of [{ title: "Changed" }, { type: "other" }, { state: "other" }, { template: "other" }]) {
+        const server = new FakeServer();
+        const records: CreationRecords = {};
+        const original = draft("a");
+        server.fail = (name) => (name == "create a" ? "after" : undefined);
+        await createDrafts([original], records, server);
+        assert.equal(records[original.id].issueId, undefined);
+        server.fail = () => undefined;
+        // the type of the relation belongs to the other template
+        const relations = [{ source: "source", type: "other", direction: "outgoing" }] as const;
+        await createDrafts([{ ...original, ...change, relations: [...relations] }], records, server);
+        assert.equal(server.issues.length, 1);
+        const record = records[original.id];
+        assert.equal(record.issueId, "issue-1");
+        assert.equal(record.changesLost, true);
+        assert.deepEqual(record.createdAs, original);
+        assert.deepEqual(server.relations, ["issue-1 source null"]);
+    }
+});
+
+test("each earlier request is looked for, not only the first or the last one", async () => {
+    const server = new FakeServer();
+    const records: CreationRecords = {};
+    const attempt = (title: string) => createDrafts([draft("a", { title })], records, server);
+    server.fail = () => "before";
+    await attempt("first");
+    server.fail = () => "after";
+    await attempt("second");
+    server.fail = () => undefined;
+    await attempt("third");
+    assert.deepEqual(
+        server.issues.map((issue) => issue.draft.title),
+        ["second"]
+    );
+    assert.equal(records['["a"]'].createdAs!.title, "second");
+});
+
+test("a retry does not take an issue the user has rejected", async () => {
+    const server = new FakeServer();
+    const records: CreationRecords = { '["a"]': { ...newRecord(), rejected: ["issue-1"] } };
+    server.issues.push({ id: "issue-1", draft: draft("a"), affected: new Set() });
+    server.fail = () => "before";
+    await createDrafts([draft("a")], records, server);
+    server.fail = () => undefined;
+    await createDrafts([draft("a")], records, server);
+    assert.equal(records['["a"]'].issueId, "issue-2");
+    assert.equal(records['["a"]'].changesLost, false);
+});
+
 function proposalsOfChain() {
     const schemas = {
         default: schema({ relationToSource: { type: "t", direction: "outgoing" }, title: "Affected" })
@@ -168,29 +250,4 @@ test("each source is related once, also if several relations lead to it", () => 
     assert.equal(c.reasons.length, 2);
     assert.deepEqual(plannedRelations(b), [{ source: "issue", type: "t", direction: "outgoing" }]);
     assert.deepEqual(plannedRelations(c), [{ source: b.id, type: "t", direction: "outgoing" }]);
-});
-
-test("finds issues that were created for the proposals earlier, along the chain", () => {
-    const [b, c] = proposalsOfChain();
-    const related: RelatedIssue = {
-        id: "earlier-b",
-        title: "Changed",
-        template: "issue-template",
-        type: "bug",
-        componentIds: ["b-component"],
-        affected: [],
-        relatedTo: "issue",
-        relation: { type: "t", direction: "outgoing" }
-    };
-    const relatedToB = { ...related, id: "earlier-c", componentIds: ["c-component"], relatedTo: "earlier-b" };
-    assert.deepEqual(findEarlierIssues([b, c], [related, relatedToB], {}), { [b.id]: related });
-    assert.deepEqual(findEarlierIssues([b, c], [related, relatedToB], { [b.id]: "earlier-b" }), {
-        [c.id]: relatedToB
-    });
-    assert.deepEqual(findEarlierIssues([b], [{ ...related, componentIds: ["x"] }], {}), {});
-    assert.deepEqual(findEarlierIssues([b], [{ ...related, relatedTo: "other" }], {}), {});
-    assert.deepEqual(findEarlierIssues([b], [{ ...related, type: "other" }], {}), {});
-    // the title is more important than the order
-    const sameTitle = { ...related, id: "same-title", type: "other", title: "Affected" };
-    assert.deepEqual(findEarlierIssues([b], [related, sameTitle], {}), { [b.id]: sameTitle });
 });

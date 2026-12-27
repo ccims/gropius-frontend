@@ -1,15 +1,13 @@
-import type { PropagationIssueTemplateFragment, PropagationSourceIssueFragment } from "@/gql/graphql";
 import type { ContextMenuData } from "@/components/GraphEditor.vue";
-import { characteristicsOf, type PropagationConfig, referencedIds } from "@/util/propagation/config";
+import type { PropagationIssueTemplateFragment, PropagationSourceIssueFragment } from "@/gql/graphql";
+import { type PropagationConfig, askedCharacteristicsOf, referencedIds } from "@/util/propagation/config";
 import {
+    type CreationRecord,
     type CreationRecords,
     type IssueDraft,
-    type RelatedIssue,
     createDrafts,
-    findEarlierIssues,
     isFinished,
-    newRecord,
-    openSteps
+    newRecord
 } from "@/util/propagation/creation";
 import {
     type DraftFields,
@@ -17,7 +15,7 @@ import {
     initialFields,
     mergeDrafts,
     missingInput,
-    recordOfEarlierIssue
+    recordOfExistingIssue
 } from "@/util/propagation/drafts";
 import { propagateIssues } from "@/util/propagation/engine";
 import {
@@ -27,30 +25,30 @@ import {
     mapProject,
     mapSourceIssue
 } from "@/util/propagation/graphMapping";
+import {
+    type ExistingIssue,
+    type Matches,
+    type MatchingApi,
+    type ProposalToMatch,
+    findMatches
+} from "@/util/propagation/matching";
 import type { PropagationResult, ProposedIssue, SourceIssue } from "@/util/propagation/model";
 import { dependentsPreset } from "@/util/propagation/presets";
-import {
-    creationApi,
-    loadIssueTemplates,
-    loadPropagationNames,
-    loadPropagationProject,
-    loadRelatedIssues,
-    loadSourceIssue,
-    savePropagationConfig
-} from "@/util/propagation/propagationApi";
-import { type ConfigProblem, validatePropagationConfig } from "@/util/propagation/validate";
+import { type PropagationApi, propagationApi } from "@/util/propagation/propagationApi";
+import { parsePropagationConfig } from "@/util/propagation/validate";
 import { syncErrorMessage } from "@/util/sync/syncApi";
 import { withErrorMessage } from "@/util/withErrorMessage";
 import type { Graph, Highlight } from "@gropius/graph-editor";
-import { type Ref, computed, reactive, ref, shallowRef, watch } from "vue";
+import { type Ref, computed, nextTick, reactive, ref, shallowRef, watch } from "vue";
 
 /**
  * - `open`: can be created
+ * - `undecided`: there are issues that can be the proposed one, the user has to decide
  * - `partial`: the issue exists, but something of it is missing
  * - `created`: created here
  * - `existing`: was there before
  */
-export type ProposalStatus = "open" | "partial" | "created" | "existing";
+export type ProposalStatus = "open" | "undecided" | "partial" | "created" | "existing";
 
 /** A proposal with everything that is shown about it */
 export interface ProposalView {
@@ -68,11 +66,67 @@ export interface ProposalView {
     component: ComponentInfo;
     status: ProposalStatus;
     issueId?: string;
+    /** For `undecided`: the issues that can be the proposed one */
+    matches: ExistingIssue[];
+    /** Whether the user chose or created the issue here; others are only changed if the user asks for exactly that */
+    ownIssue: boolean;
+    /** Whether the user can still decide between an existing issue and a new one */
+    canPropose: boolean;
+    /** Whether the user decided to propose a new one although there are other issues */
+    rejectedMatches: boolean;
+    /** The issue was created by an earlier attempt, without the changes made after it */
+    changesLost: boolean;
     errors: string[];
 }
 
 export interface RelationView extends RelationInfo {
     enabled: boolean;
+}
+
+/** What the user did with a proposal. What is not there was not done yet. */
+interface ProposalState {
+    /** The changes of the user */
+    fields?: DraftFields;
+    /** The decision about issues that exist already: one of them, or a new one instead of these */
+    choice?: { use: ExistingIssue } | { rejected: string[] };
+    /** Once the user started to create it, or to complete an existing issue */
+    record?: CreationRecord;
+}
+
+/**
+ * The propagation of one issue. Kept while others are shown, so that nothing is created twice, also if the creation is
+ * still running then.
+ */
+interface SourceState {
+    issue: string;
+    /** The component version or interface where the issue was selected */
+    node: string;
+    characteristics: string[];
+    disabledRelations: Set<string>;
+    /** By id of the proposal. A proposal can disappear and come back when a relation is switched. */
+    proposals: Record<string, ProposalState>;
+    /** Existing issues for the proposals without a choice and without a record */
+    matches: Matches;
+    matchingFailed: boolean;
+    matching: boolean;
+    creating: boolean;
+    /** Counts how often everything was loaded, as the existing issues are looked up again after that */
+    loads: number;
+}
+
+function newSourceState(issue: string, node: string): SourceState {
+    return {
+        issue,
+        node,
+        characteristics: [],
+        disabledRelations: new Set(),
+        proposals: {},
+        matches: { same: {}, possible: {} },
+        matchingFailed: false,
+        matching: false,
+        creating: false,
+        loads: 0
+    };
 }
 
 /**
@@ -81,51 +135,51 @@ export interface RelationView extends RelationInfo {
  *
  * @param project the id of the project
  * @param graph the graph as it is shown without a propagation
+ * @param onCreated called after issues, or parts of them, were created
  */
-export function usePropagation(project: Ref<string>, graph: Ref<Graph | null>) {
-    /** The issue that is propagated, and the component version or interface where it was selected */
-    const start = ref<{ issue: string; node: string }>();
+export function usePropagation(
+    project: Ref<string>,
+    graph: Ref<Graph | null>,
+    { onCreated, api = propagationApi }: { onCreated?: () => void; api?: PropagationApi } = {}
+) {
     const active = ref(false);
     const loading = ref(false);
     const loadError = ref<string>();
 
     const data = shallowRef<PropagationData>();
-    const rawConfig = shallowRef<unknown>(null);
-    const sourceIssue = shallowRef<PropagationSourceIssueFragment>();
+    const isConfigured = ref(false);
+    /** undefined if there are no rules, or if they are not valid */
+    const config = shallowRef<PropagationConfig>();
     const names = shallowRef(new Map<string, string>());
     const issueTemplates = shallowRef(new Map<string, PropagationIssueTemplateFragment>());
 
-    const characteristics = ref<string[]>([]);
-    const disabledRelations = ref(new Set<string>());
+    /** By id of the issue */
+    const states = new Map<string, SourceState>();
+    /** The one of the issue that is shown */
+    const state = shallowRef<SourceState>();
+    const sourceIssue = shallowRef<PropagationSourceIssueFragment>();
 
-    const edits = reactive<Record<string, DraftFields>>({});
-    const records = reactive<CreationRecords>({});
-    /** The drafts as they were created, a proposal can disappear when a relation is switched off */
-    const createdDrafts = reactive<Record<string, IssueDraft>>({});
-    const creating = ref(false);
-
-    const earlierIssues = shallowRef<Record<string, RelatedIssue>>({});
-    const earlierIssuesError = ref(false);
-    const lookingForEarlierIssues = ref(false);
-    const relatedIssues = new Map<string, Promise<RelatedIssue[]>>();
-    /** Proposals to create although there is an issue already */
-    const createAnyway = ref(new Set<string>());
-
-    const isConfigured = computed(() => rawConfig.value != null);
-    const configProblems = computed<ConfigProblem[]>(() =>
-        isConfigured.value ? validatePropagationConfig(rawConfig.value) : []
+    const availableCharacteristics = computed(() =>
+        config.value != undefined ? askedCharacteristicsOf(config.value) : []
     );
-    const config = computed(() =>
-        isConfigured.value && configProblems.value.length == 0 ? (rawConfig.value as PropagationConfig) : undefined
-    );
-    const availableCharacteristics = computed(() => (config.value != undefined ? characteristicsOf(config.value) : []));
+    const characteristics = computed({
+        get: () => {
+            const available = new Set(availableCharacteristics.value);
+            return (state.value?.characteristics ?? []).filter((characteristic) => available.has(characteristic));
+        },
+        set: (chosen) => {
+            if (state.value != undefined) {
+                state.value.characteristics = chosen;
+            }
+        }
+    });
 
     const source = computed<SourceIssue | undefined>(() => {
-        if (sourceIssue.value == undefined || data.value == undefined || start.value == undefined) {
+        if (sourceIssue.value == undefined || data.value == undefined || state.value == undefined) {
             return undefined;
         }
         return {
-            ...mapSourceIssue(sourceIssue.value, data.value, start.value.node),
+            ...mapSourceIssue(sourceIssue.value, data.value, state.value.node),
             characteristics: characteristics.value
         };
     });
@@ -134,108 +188,144 @@ export function usePropagation(project: Ref<string>, graph: Ref<Graph | null>) {
         if (source.value == undefined || config.value == undefined) {
             return undefined;
         }
-        return propagateIssues(
-            { graph: data.value!.graph, issues: [source.value], disabledRelations: disabledRelations.value },
-            config.value
-        );
+        const { disabledRelations } = state.value!;
+        return propagateIssues({ graph: data.value!.graph, issues: [source.value], disabledRelations }, config.value);
     });
 
-    const proposals = computed<ProposalView[]>(() => (result.value?.proposals ?? []).map(viewOf));
+    /** The proposals with the changes of the user */
+    const drafts = computed(() =>
+        (result.value?.proposals ?? []).map((proposal) => {
+            const { fields: changed, choice, record } = state.value!.proposals[proposal.id] ?? {};
+            const fields = changed ?? initialFields(proposal, issueTemplates.value);
+            // an issue that exists stays as it is
+            const existing = record?.createdAs ?? (choice != undefined && "use" in choice ? choice.use : undefined);
+            if (existing != undefined) {
+                const { title, template, type } = existing;
+                return { proposal, fields: { ...fields, title, template, type } };
+            }
+            return { proposal, fields };
+        })
+    );
 
-    function viewOf(proposal: ProposedIssue): ProposalView {
-        const { id } = proposal;
-        const fields = edits[id] ?? initialFields(proposal, issueTemplates.value);
-        const component = data.value!.components.get(proposal.componentId)!;
-        const { draft: currentDraft, notes } = createDraft(proposal, fields, {
-            canAffect: component.canAffect,
-            canRelateFrom: () => sourceIssue.value?.manageIssues ?? false,
-            templateOf,
-            templates: issueTemplates.value
-        });
-        const draft = mergeDrafts(currentDraft, createdDrafts[id]);
-        const record = records[id];
-        const view = {
-            id,
-            title: (createdDrafts[id] ?? fields).title,
-            proposal,
-            fields,
-            draft,
-            edited: Object.hasOwn(edits, id),
-            missing: missingInput(fields, issueTemplates.value),
-            notes,
-            component,
-            errors: record?.errors ?? []
-        };
-        if (record?.issueId != undefined) {
-            return {
-                ...view,
-                status: isFinished(draft, knownRecords.value) ? "created" : "partial",
-                issueId: record.issueId
-            };
-        }
-        const earlier = earlierIssueOf(id);
-        if (earlier != undefined) {
-            const steps = openSteps(draft, {
-                ...knownRecords.value,
-                [id]: recordOfEarlierIssue(earlier, draft, issueIdOf)
+    const templates = computed(
+        () => new Map(drafts.value.map(({ proposal, fields }) => [proposal.id, fields.template]))
+    );
+
+    const views = computed(() =>
+        drafts.value.map(({ proposal, fields }) => {
+            const { id, componentId } = proposal;
+            const component = data.value!.components.get(componentId)!;
+            const { draft, notes, expectedRelations } = createDraft(proposal, fields, {
+                canAffect: component.canAffect,
+                canRelateFrom: () => sourceIssue.value?.manageIssues ?? false,
+                templateOf,
+                templates: issueTemplates.value
             });
-            const complete = steps.affected.length == 0 && steps.relations.length == 0;
+            const created = state.value!.proposals[id]?.record?.createdAs;
             return {
-                ...view,
-                status: complete || !component.canCreate ? "existing" : "partial",
-                title: earlier.title,
-                issueId: earlier.id
+                proposal,
+                fields,
+                component,
+                notes,
+                draft: created != undefined ? mergeDrafts(draft, created) : draft,
+                expectedRelations
             };
-        }
-        return { ...view, status: "open" };
-    }
-
-    function earlierIssueOf(proposal: string): RelatedIssue | undefined {
-        return createAnyway.value.has(proposal) ? undefined : earlierIssues.value[proposal];
-    }
-
-    /** Including the ones for issues that existed before */
-    const knownRecords = computed<CreationRecords>(() => ({
-        ...Object.fromEntries(
-            Object.keys(earlierIssues.value).flatMap((id) => {
-                const earlier = earlierIssueOf(id);
-                return earlier != undefined ? [[id, { ...newRecord(), issueId: earlier.id }]] : [];
-            })
-        ),
-        ...records
-    }));
-
-    function issueIdOf(proposal: string): string | undefined {
-        return records[proposal]?.issueId ?? earlierIssueOf(proposal)?.id;
-    }
+        })
+    );
 
     function templateOf(issue: string): string | undefined {
-        if (issue == source.value?.id) {
-            return source.value.template;
-        }
-        return (
-            createdDrafts[issue]?.template ??
-            edits[issue]?.template ??
-            result.value?.proposals.find((proposal) => proposal.id == issue)?.template
-        );
+        return issue == source.value?.id ? source.value.template : templates.value.get(issue);
     }
+
+    /** The issue that existed before for a proposal, as long as nothing was done with it here */
+    function existingIssueOf({ proposals, matches }: SourceState, id: string): ExistingIssue | undefined {
+        const { choice, record } = proposals[id] ?? {};
+        if (record != undefined) {
+            return undefined;
+        }
+        if (choice != undefined) {
+            return "use" in choice ? choice.use : undefined;
+        }
+        return matches.same[id];
+    }
+
+    /** What exists of all proposals */
+    function recordsOf(current: SourceState): CreationRecords {
+        const records: CreationRecords = {};
+        for (const id of new Set([...Object.keys(current.proposals), ...Object.keys(current.matches.same)])) {
+            const existing = existingIssueOf(current, id);
+            const record = current.proposals[id]?.record;
+            if (existing != undefined) {
+                records[id] = { ...newRecord(), issueId: existing.id };
+            } else if (record != undefined) {
+                records[id] = record;
+            }
+        }
+        return records;
+    }
+
+    const proposals = computed<ProposalView[]>(() => {
+        if (state.value == undefined) {
+            return [];
+        }
+        const current = state.value;
+        const records = recordsOf(current);
+        const issueIdOf = (id: string) => (id == current.issue ? id : records[id]?.issueId);
+        return views.value.map(({ proposal, fields, draft, notes, component }) => {
+            const { id } = proposal;
+            const { choice, record, fields: changed } = current.proposals[id] ?? {};
+            const existing = existingIssueOf(current, id);
+            const view = {
+                id,
+                title: existing?.title ?? fields.title,
+                proposal,
+                fields,
+                draft,
+                edited: changed != undefined,
+                missing: missingInput(fields, issueTemplates.value),
+                notes,
+                component,
+                issueId: records[id]?.issueId,
+                matches: [],
+                ownIssue: record != undefined || choice != undefined,
+                canPropose: record == undefined,
+                rejectedMatches: record == undefined && choice != undefined && "rejected" in choice,
+                changesLost: record?.changesLost ?? false,
+                errors: record?.errors ?? []
+            };
+            if (record?.issueId != undefined) {
+                const complete = record.existedBefore ? "existing" : "created";
+                return { ...view, status: isFinished(draft, records) ? complete : "partial" };
+            }
+            if (existing != undefined) {
+                const known = { ...records, [id]: recordOfExistingIssue(existing, draft, issueIdOf) };
+                const canComplete = component.canCreate && !isFinished(draft, known);
+                return { ...view, status: canComplete ? "partial" : "existing" };
+            }
+            const matches = current.matches.possible[id] ?? [];
+            return choice == undefined && record == undefined && matches.length > 0
+                ? { ...view, status: "undecided", matches }
+                : { ...view, status: "open" };
+        });
+    });
 
     /** Proposals "create all" creates or completes */
     const creatable = computed(() =>
         proposals.value.filter(
-            ({ status, missing, component }) =>
-                component.canCreate && ((status == "open" && missing.length == 0) || status == "partial")
+            ({ status, missing, component, ownIssue }) =>
+                component.canCreate && ((status == "open" && missing.length == 0) || (status == "partial" && ownIssue))
         )
     );
 
     /** The relations over which issues propagate, and the ones that are switched off */
     const relations = computed<RelationView[]>(() => {
         const used = result.value?.relations ?? [];
+        const disabled = state.value?.disabledRelations ?? new Set();
         // in the order of the project, so that a relation does not move when it is switched
-        const ids = new Set([...used, ...disabledRelations.value]);
+        const ids = new Set([...used, ...disabled]);
         return [...(data.value?.relations.values() ?? [])]
             .filter(({ id }) => ids.has(id))
-            .map((relation) => ({ ...relation, enabled: !disabledRelations.value.has(relation.id) }));
+            .map((relation) => ({ ...relation, enabled: !disabled.has(relation.id) }));
     });
 
     const nodeHighlights = computed(() => {
@@ -290,14 +380,15 @@ export function usePropagation(project: Ref<string>, graph: Ref<Graph | null>) {
     );
 
     async function show(issue: string, node: string): Promise<void> {
-        active.value = true;
-        if (start.value?.issue == issue) {
-            // keeps what was entered before the propagation was closed
-            start.value = { issue, node };
-        } else {
-            reset();
-            start.value = { issue, node };
+        if (state.value?.issue != issue) {
+            sourceIssue.value = undefined;
         }
+        if (!states.has(issue)) {
+            states.set(issue, reactive(newSourceState(issue, node)));
+        }
+        state.value = states.get(issue)!;
+        state.value.node = node;
+        active.value = true;
         await load();
     }
 
@@ -305,67 +396,64 @@ export function usePropagation(project: Ref<string>, graph: Ref<Graph | null>) {
         active.value = false;
     }
 
-    function reset(): void {
-        start.value = undefined;
-        sourceIssue.value = undefined;
-        characteristics.value = [];
-        disabledRelations.value = new Set();
-        for (const entries of [edits, records, createdDrafts]) {
-            Object.keys(entries).forEach((key) => delete entries[key]);
-        }
-        earlierIssues.value = {};
-        createAnyway.value = new Set();
-        relatedIssues.clear();
-    }
-
     watch(project, () => {
-        reset();
+        states.clear();
+        state.value = undefined;
+        sourceIssue.value = undefined;
         active.value = false;
         data.value = undefined;
-        rawConfig.value = null;
+        isConfigured.value = false;
+        config.value = undefined;
     });
 
-    /** Loads everything anew, but keeps what the user entered */
+    /** Loads everything anew, but keeps what the user did */
     async function load(): Promise<void> {
-        if (start.value == undefined || !active.value) {
+        const current = state.value;
+        if (current == undefined || !active.value) {
             return;
         }
-        const requested = start.value;
+        const isCurrent = () => state.value == current;
         loading.value = true;
         loadError.value = undefined;
         try {
             const [loadedProject, issue] = await Promise.all([
-                loadPropagationProject(project.value),
-                loadSourceIssue(requested.issue)
+                api.loadPropagationProject(project.value),
+                api.loadSourceIssue(current.issue)
             ]);
-            if (start.value != requested) {
+            if (!isCurrent()) {
                 return;
             }
+            knownIssues.clear();
+            current.loads++;
             data.value = mapProject(loadedProject);
             sourceIssue.value = issue;
             addTemplates([issue.template]);
-            await applyConfig(loadedProject.propagationConfig ?? null);
+            await applyConfig(loadedProject.propagationConfig ?? null, isCurrent);
         } catch (error) {
             console.error(error);
-            if (start.value == requested) {
+            if (isCurrent()) {
                 loadError.value = syncErrorMessage(error);
             }
         } finally {
-            if (start.value == requested) {
+            if (isCurrent()) {
                 loading.value = false;
             }
         }
     }
 
-    async function applyConfig(newConfig: unknown): Promise<void> {
-        if (newConfig != null && validatePropagationConfig(newConfig).length == 0) {
-            const loaded = await loadPropagationNames(referencedIds(newConfig as PropagationConfig));
+    /** @param isCurrent whether the rules are still those of the project that is shown */
+    async function applyConfig(newConfig: unknown, isCurrent: () => boolean): Promise<void> {
+        const valid = parsePropagationConfig(newConfig);
+        if (valid != undefined) {
+            const loaded = await api.loadPropagationNames(referencedIds(valid));
+            if (!isCurrent()) {
+                return;
+            }
             names.value = loaded.names;
             addTemplates([...loaded.issueTemplates.values()]);
         }
-        rawConfig.value = newConfig;
-        const known = new Set(availableCharacteristics.value);
-        characteristics.value = characteristics.value.filter((characteristic) => known.has(characteristic));
+        isConfigured.value = newConfig != null;
+        config.value = valid;
     }
 
     function addTemplates(templates: PropagationIssueTemplateFragment[]): void {
@@ -377,95 +465,195 @@ export function usePropagation(project: Ref<string>, graph: Ref<Graph | null>) {
 
     async function loadTemplate(id: string): Promise<PropagationIssueTemplateFragment | undefined> {
         if (!issueTemplates.value.has(id)) {
-            addTemplates(await loadIssueTemplates([id]));
+            addTemplates(await api.loadIssueTemplates([id]));
         }
         return issueTemplates.value.get(id);
     }
 
     async function useStarterRules(): Promise<void> {
+        const requested = project.value;
         await withErrorMessage(
-            async () => applyConfig(await savePropagationConfig(project.value, dependentsPreset())),
+            async () => {
+                // somebody else can have set up rules in the meantime
+                const stored = await api.loadPropagationConfig(requested);
+                const newConfig = stored ?? (await api.savePropagationConfig(requested, dependentsPreset()));
+                if (project.value == requested) {
+                    await applyConfig(newConfig, () => project.value == requested);
+                }
+            },
             (error) => `Error saving the propagation rules: ${syncErrorMessage(error)}`
         );
     }
 
     function toggleRelation(id: string): void {
-        const relations = new Set(disabledRelations.value);
-        if (!relations.delete(id)) {
-            relations.add(id);
+        const { disabledRelations } = state.value!;
+        if (!disabledRelations.delete(id)) {
+            disabledRelations.add(id);
         }
-        disabledRelations.value = relations;
     }
 
-    // looks for issues that were created for the proposals before, step by step: a proposal can follow from another one
+    function change(id: string, changes: Partial<ProposalState>): void {
+        const { proposals } = state.value!;
+        proposals[id] = { ...proposals[id], ...changes };
+    }
+
+    /** Keeps the changes of the user, undefined for none */
+    function setFields(id: string, fields: DraftFields | undefined): void {
+        change(id, { fields });
+    }
+
+    function chooseIssue(id: string, issue: ExistingIssue): void {
+        change(id, { choice: { use: issue } });
+    }
+
+    /** The issues found for the proposal are something else */
+    function chooseNew(id: string): void {
+        const { matches } = state.value!;
+        const existing = existingIssueOf(state.value!, id);
+        const found = [...(matches.possible[id] ?? []), ...(existing != undefined ? [existing] : [])];
+        change(id, { choice: { rejected: found.map((issue) => issue.id) } });
+    }
+
+    /** Takes back the decision about existing issues */
+    function resetChoice(id: string): void {
+        change(id, { choice: undefined });
+    }
+
+    // the same questions are asked again and again when relations are switched
+    const knownIssues = new Map<string, Promise<ExistingIssue[]>>();
+    function remember(key: string, find: () => Promise<ExistingIssue[]>): Promise<ExistingIssue[]> {
+        const known = knownIssues.get(key);
+        if (known != undefined) {
+            return known;
+        }
+        const found = find();
+        knownIssues.set(key, found);
+        found.catch(() => knownIssues.delete(key));
+        return found;
+    }
+    const rememberingApi: MatchingApi = {
+        loadRelatedIssues: (issue) => remember(issue, () => api.matching.loadRelatedIssues(issue)),
+        findIssuesLike: (wanted) => remember(JSON.stringify(wanted), () => api.matching.findIssuesLike(wanted))
+    };
+
+    /** What existing issues are compared with */
+    const proposalsToMatch = computed<ProposalToMatch[]>(() =>
+        views.value.map(({ proposal, draft, expectedRelations }) => ({
+            id: proposal.id,
+            componentId: draft.componentId,
+            title: draft.title,
+            template: draft.template,
+            type: draft.type,
+            relations: expectedRelations,
+            sources: [
+                ...new Set(proposal.reasons.flatMap((reason) => (reason.kind == "relation" ? [reason.source] : [])))
+            ]
+        }))
+    );
+
+    /** Settled when the existing issues are known for the current proposals */
+    let matching = Promise.resolve();
+
     watch(
-        () => JSON.stringify([source.value?.id, result.value?.proposals.map(({ id }) => id)]),
-        async (_new, _old, onCleanup) => {
+        () => {
+            const { issue, loads, proposals: changes } = state.value ?? {};
+            const choices = Object.entries(changes ?? {}).map(([id, { choice }]) => [
+                id,
+                choice != undefined && ("use" in choice ? choice.use.id : true)
+            ]);
+            return JSON.stringify([issue, loads, proposalsToMatch.value, choices]);
+        },
+        (_new, _old, onCleanup) => {
             let outdated = false;
             onCleanup(() => (outdated = true));
-            const current = result.value;
-            const issue = source.value?.id;
-            if (current == undefined || issue == undefined || current.proposals.length == 0) {
-                earlierIssues.value = {};
-                lookingForEarlierIssues.value = false;
-                return;
-            }
-            const created = Object.fromEntries(
-                Object.entries(records).flatMap(([id, { issueId }]) => (issueId != undefined ? [[id, issueId]] : []))
-            );
-            const found: Record<string, RelatedIssue> = {};
-            const related: RelatedIssue[] = [];
-            let next = [issue];
-            let failed = false;
-            lookingForEarlierIssues.value = true;
-            try {
-                while (next.length > 0) {
-                    related.push(...(await Promise.all(next.map(relatedIssuesOf))).flat());
-                    const ids = Object.fromEntries(Object.entries(found).map(([id, { id: issueId }]) => [id, issueId]));
-                    const step = findEarlierIssues(current.proposals, related, { ...created, ...ids });
-                    Object.assign(found, step);
-                    next = Object.values(step).map(({ id }) => id);
-                }
-            } catch (error) {
-                console.error(error);
-                failed = true;
-            }
-            if (!outdated) {
-                earlierIssues.value = found;
-                earlierIssuesError.value = failed;
-                lookingForEarlierIssues.value = false;
+            if (state.value != undefined && result.value != undefined) {
+                matching = findExistingIssues(state.value, () => outdated);
             }
         }
     );
 
-    function relatedIssuesOf(issue: string): Promise<RelatedIssue[]> {
-        const known = relatedIssues.get(issue);
-        if (known != undefined) {
-            return known;
+    async function findExistingIssues(current: SourceState, isOutdated: () => boolean): Promise<void> {
+        const wanted = proposalsToMatch.value.filter(({ id }) => {
+            const { choice, record } = current.proposals[id] ?? {};
+            return choice == undefined && record == undefined;
+        });
+        const issueIds: Record<string, string> = {};
+        for (const [id, { choice, record }] of Object.entries(current.proposals)) {
+            const issueId = record?.issueId ?? (choice != undefined && "use" in choice ? choice.use.id : undefined);
+            if (issueId != undefined) {
+                issueIds[id] = issueId;
+            }
         }
-        const loaded = loadRelatedIssues(issue);
-        relatedIssues.set(issue, loaded);
-        loaded.catch(() => relatedIssues.delete(issue));
-        return loaded;
+        current.matching = true;
+        let matches: Matches | undefined;
+        try {
+            matches = await findMatches(wanted, current.issue, issueIds, rememberingApi);
+        } catch (error) {
+            console.error(error);
+        }
+        if (!isOutdated()) {
+            // what was found before is better than nothing
+            current.matches = matches ?? current.matches;
+            current.matchingFailed = matches == undefined;
+            current.matching = false;
+        }
     }
 
-    /** Creates the proposals, or what is still missing of them */
+    /** Waits until the last change was taken into account */
+    async function settleMatching(): Promise<void> {
+        await nextTick();
+        let settled;
+        do {
+            settled = matching;
+            await settled;
+        } while (settled != matching);
+    }
+
+    /** Creates the proposals, or what is still missing of them. Does nothing if it is already running. */
     async function create(ids: string[]): Promise<void> {
-        const views = proposals.value.filter(({ id, component }) => ids.includes(id) && component.canCreate);
-        for (const { id, draft } of views) {
-            const earlier = earlierIssueOf(id);
-            records[id] ??= earlier != undefined ? recordOfEarlierIssue(earlier, draft, issueIdOf) : newRecord();
-            createdDrafts[id] = draft;
+        const current = state.value;
+        if (current == undefined || current.creating) {
+            return;
         }
-        // the ones created before can wait for a relation to a new one
-        const others = Object.values(createdDrafts).filter(
-            (draft) => !ids.includes(draft.id) && records[draft.id].issueId != undefined
-        );
-        creating.value = true;
+        current.creating = true;
+        let started = false;
         try {
-            await createDrafts([...views.map(({ draft }) => draft), ...others], knownRecords.value, creationApi);
+            // after a change the proposal can be the same as an existing issue
+            await settleMatching();
+            if (state.value != current) {
+                return;
+            }
+            const chosen = proposals.value.filter(
+                ({ id, component, status, missing }) =>
+                    ids.includes(id) &&
+                    component.canCreate &&
+                    (status == "partial" || (status == "open" && missing.length == 0))
+            );
+            const records = recordsOf(current);
+            const issueIdOf = (id: string) => (id == current.issue ? id : records[id]?.issueId);
+            for (const { id, draft } of chosen) {
+                const { choice, record } = current.proposals[id] ?? {};
+                const existing = existingIssueOf(current, id);
+                if (existing != undefined) {
+                    change(id, { record: recordOfExistingIssue(existing, draft, issueIdOf) });
+                } else if (record == undefined) {
+                    const rejected = choice != undefined && "rejected" in choice ? choice.rejected : [];
+                    change(id, { record: { ...newRecord(), rejected } });
+                }
+            }
+            // the ones created before can wait for a relation to a new one
+            const others = Object.entries(current.proposals).flatMap(([id, { record }]) =>
+                record?.issueId != undefined && !chosen.some((view) => view.id == id) ? [record.createdAs!] : []
+            );
+            started = chosen.length > 0;
+            if (started) {
+                await createDrafts([...chosen.map(({ draft }) => draft), ...others], recordsOf(current), api.creation);
+            }
         } finally {
-            creating.value = false;
+            current.creating = false;
+            if (started) {
+                onCreated?.();
+            }
         }
     }
 
@@ -476,7 +664,6 @@ export function usePropagation(project: Ref<string>, graph: Ref<Graph | null>) {
         data,
         config,
         isConfigured,
-        configProblems,
         names,
         issueTemplates,
         sourceIssue,
@@ -490,17 +677,19 @@ export function usePropagation(project: Ref<string>, graph: Ref<Graph | null>) {
         shownNodes,
         highlightedGraph,
         highlightedNodes,
-        earlierIssuesError,
-        lookingForEarlierIssues,
-        creating,
-        edits,
-        createAnyway,
+        matchingFailed: computed(() => state.value?.matchingFailed ?? false),
+        matching: computed(() => state.value?.matching ?? false),
+        creating: computed(() => state.value?.creating ?? false),
         show,
         close,
         load,
         loadTemplate,
         useStarterRules,
         toggleRelation,
+        setFields,
+        chooseIssue,
+        chooseNew,
+        resetChoice,
         create
     };
 }
