@@ -1,7 +1,7 @@
 /**
  * Tests of the sync mapping model against the mapping examples of sync-rework notes/cohort-sync/examples.md (copies in
  * fixtures/mapping-examples, from gropius-sync sync-core/src/test/resources/cohort-sync/mapping-examples @ 8f4b907).
- * Run with `npm run test:sync` (scripts/test-sync.mjs bundles and runs these files with node:test).
+ * Run with `npm run test:sync` (scripts/test.mjs bundles and runs these files with node:test).
  */
 import { strict as assert } from "node:assert";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -631,7 +631,7 @@ test("presets produce structurally valid profiles without semantic errors", () =
     assert.equal(monorepo.templates.policies["tpl-task"].closedState, "st-done");
     assert.equal(monorepo.templates.policies["tpl-task"].nativeAssignee.mode, "PRIMARY");
     assert.deepEqual(effectiveMapping(buildPreset("plain"))!.routing.components.carrier, "none");
-    // written for scripts/test-sync.mjs, which validates them with an independent JSON Schema validator if available
+    // written for scripts/test.mjs, which validates them with an independent JSON Schema validator if available
     if (process.env.SYNC_TEST_OUT) {
         mkdirSync(process.env.SYNC_TEST_OUT, { recursive: true });
         writeFileSync(join(process.env.SYNC_TEST_OUT, "presets.json"), JSON.stringify(produced, null, 1));

@@ -11,7 +11,8 @@
         "build": "vite build",
         "preview": "vite preview",
         "codegen": "scripts/codegen.sh",
-        "test:sync": "node scripts/test-sync.mjs",
+        "test": "node scripts/test.mjs",
+        "test:sync": "node scripts/test.mjs sync",
         "format": "prettier --write \"**/*.{ts,json,js,tsx,jsx,vue}\""
     },
     "dependencies": {
