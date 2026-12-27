@@ -15,12 +15,12 @@
                 </IconButton>
             </div>
 
-            <div class="d-flex align-center ma-3">
+            <div class="d-flex flex-column flex-sm-row align-stretch align-sm-center ma-3">
                 <GropiusUserAutocomplete label="Add user" hide-details autofocus @selected-item="addUser($event.id)" />
                 <v-switch
                     v-model="allUsers"
                     label="Grant permission to all users"
-                    class="ml-10"
+                    class="mt-2 mt-sm-0 ml-sm-10"
                     @update:model-value="updateAllUsers"
                 />
             </div>
