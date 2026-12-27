@@ -44,6 +44,10 @@ export class MoveMouseListener extends MouseListener {
 
     override mouseMove(target: SModelElementImpl, event: MouseEvent): Action[] {
         if (this.startPosition) {
+            if (event.buttons === 0) {
+                // the button was released where the editor does not get the event
+                return this.commitMove(target, event);
+            }
             if (this.moveHandler === undefined) {
                 this.moveHandler = this.createHandler(target, this.targetElement);
             }
