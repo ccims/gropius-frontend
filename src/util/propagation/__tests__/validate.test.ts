@@ -1,0 +1,196 @@
+import { strict as assert } from "node:assert";
+import { test } from "node:test";
+import { characteristicsOf, referencedIds } from "../config";
+import { dependentsPreset, emptyConfig } from "../presets";
+import {
+    MAX_FILTER_DEPTH,
+    MAX_RULES,
+    MAX_SCHEMAS,
+    parsePropagationConfig,
+    validatePropagationConfig
+} from "../validate";
+import { componentInterface, config, inter, interfaceInterface, schema } from "./testGraph";
+
+/** The problems of the document as `path: message` */
+const problemsOf = (document: unknown) =>
+    validatePropagationConfig(document).map(({ path, message }) => `${path}: ${message}`);
+
+test("the preset, an empty document and a document with everything are valid", () => {
+    assert.deepEqual(problemsOf(dependentsPreset()), []);
+    assert.deepEqual(problemsOf(emptyConfig()), []);
+    assert.deepEqual(
+        problemsOf(
+            config(
+                [
+                    inter({
+                        filterIssue: {
+                            and: [{ template: ["a"], type: [], state: ["b"], characteristics: ["c"] }, { or: [{}] }]
+                        },
+                        filterRelation: { not: { templatedFields: { "a b": { op: "in", value: [1] } } } },
+                        filterRelationStart: { kind: "interface", name: "x*", component: { not: { name: "y" } } }
+                    })
+                ],
+                [
+                    componentInterface({ direction: "both" }),
+                    interfaceInterface({ filterDependencyName: "d", direction: "both" })
+                ],
+                {
+                    default: schema({
+                        title: null,
+                        template: "t",
+                        templatedFields: { a: true, b: { value: null } },
+                        relationToSource: { type: "r", direction: "incoming" }
+                    })
+                }
+            )
+        ),
+        []
+    );
+});
+
+test("problems name the path", () => {
+    assert.deepEqual(problemsOf(null), [": must be an object"]);
+    assert.deepEqual(problemsOf({ ...emptyConfig(), version: 2, other: 1 }), ["version: must be 1"]);
+    assert.deepEqual(problemsOf({}), ["version: is missing"]);
+    assert.deepEqual(problemsOf({ version: 1, more: 1, schemas: [], interComponentRules: {} }), [
+        "more: unknown key",
+        "intraComponentRules: is missing",
+        "schemas: must be an object",
+        "interComponentRules: must be an array"
+    ]);
+    assert.deepEqual(
+        problemsOf(
+            config(
+                [inter({ schema: "none", direction: "up" as any, filterRelation: { name: "x" } as any })],
+                [{ kind: "other" } as any, componentInterface({ direction: "forward" })],
+                { "a b": schema({ title: 1 as any, templatedFields: { x: 1 } as any, characteristics: [2] as any }) }
+            )
+        ),
+        [
+            'schemas["a b"].title: must be a string, true or null',
+            'schemas["a b"].templatedFields.x: must be true or an object with the key value',
+            'schemas["a b"].characteristics[0]: must be a string',
+            "interComponentRules[0].filterRelation.name: unknown key",
+            "interComponentRules[0].direction: must be one of forward, backward, both",
+            'interComponentRules[0].schema: there is no schema "none"',
+            "intraComponentRules[0].kind: must be one of component-interface, interface-interface",
+            "intraComponentRules[1].direction: must be one of component-interface, interface-component, both"
+        ]
+    );
+    assert.deepEqual(problemsOf(config([inter({ filterIssue: { and: [{ not: [] }, 1], or: [] } as any })])), [
+        'interComponentRules[0].filterIssue: "and" must be the only key'
+    ]);
+    assert.deepEqual(problemsOf(config([inter({ filterIssue: { and: [{ not: [] }, 1] } as any })])), [
+        "interComponentRules[0].filterIssue.and[0].not: must be an object",
+        "interComponentRules[0].filterIssue.and[1]: must be an object"
+    ]);
+    assert.deepEqual(
+        problemsOf(
+            config([
+                inter({ filterRelationEnd: { component: { kind: "component" }, templatedFields: { a: {} } } as any })
+            ])
+        ),
+        [
+            "interComponentRules[0].filterRelationEnd.component.kind: unknown key",
+            "interComponentRules[0].filterRelationEnd.templatedFields.a.op: is missing"
+        ]
+    );
+    assert.deepEqual(problemsOf(config([inter({ schema: "toString" })])), [
+        'interComponentRules[0].schema: there is no schema "toString"'
+    ]);
+});
+
+test("the value of a condition fits its operator, like in the backend", () => {
+    const values = [undefined, null, true, 1, 1.5, "text", [], [1, null], {}];
+    const numberOrText = [1, 1.5, "text"];
+    const cases: [string, unknown[], string | undefined][] = [
+        ["equals", values.slice(1), undefined],
+        ["notEquals", values.slice(1), undefined],
+        ["in", values.slice(6, 8), "must be an array"],
+        ["less", numberOrText, "must be a number or a string"],
+        ["greater", numberOrText, "must be a number or a string"],
+        ["exists", [undefined], "is not allowed for exists"]
+    ];
+    for (const [op, allowed, message] of cases) {
+        for (const value of values) {
+            const condition: any = value === undefined ? { op } : { op, value };
+            assert.deepEqual(
+                problemsOf(config([inter({ filterRelation: { templatedFields: { a: condition } } })])),
+                allowed.includes(value)
+                    ? []
+                    : [
+                          `interComponentRules[0].filterRelation.templatedFields.a.value: ${value === undefined ? "is missing" : message}`
+                      ]
+            );
+        }
+    }
+});
+
+test("optional keys are left out, not null", () => {
+    assert.deepEqual(
+        problemsOf(
+            config(
+                [inter({ filterIssue: { type: null } as any, filterRelationStart: { kind: null, name: null } as any })],
+                [interfaceInterface({ filterDependencyName: null })],
+                { default: schema({ relationToSource: null as any }) }
+            )
+        ),
+        [
+            "schemas.default.relationToSource: must be an object",
+            "interComponentRules[0].filterIssue.type: must be an array",
+            "interComponentRules[0].filterRelationStart.name: must be a string",
+            "interComponentRules[0].filterRelationStart.kind: must be one of component, interface",
+            "intraComponentRules[0].filterDependencyName: must be a string"
+        ]
+    );
+});
+
+test("the component of a partner filter counts on from the filter around it", () => {
+    const nested = (depth: number, leaf: any): any => (depth == 0 ? leaf : { or: [nested(depth - 1, leaf)] });
+    const check = (inner: number) =>
+        problemsOf(config([inter({ filterRelationStart: nested(4, { component: nested(inner, {}) }) })]));
+    assert.deepEqual(check(6), []);
+    assert.equal(check(7).length, 1);
+});
+
+test("limits: rules, schemas, depth of filters, nesting and size", () => {
+    const rules = (count: number) => Array.from({ length: count }, () => inter());
+    assert.deepEqual(problemsOf(config(rules(MAX_RULES))), []);
+    assert.deepEqual(problemsOf(config(rules(MAX_RULES), [componentInterface()])), [": more than 200 rules"]);
+    const schemas = (count: number) =>
+        Object.fromEntries(Array.from({ length: count }, (_, index) => [`s${index}`, schema()]));
+    assert.deepEqual(problemsOf(config([], [], schemas(MAX_SCHEMAS))), []);
+    assert.deepEqual(problemsOf(config([], [], schemas(MAX_SCHEMAS + 1))), ["schemas: more than 100 schemas"]);
+    const nested = (depth: number): any => (depth == 0 ? {} : { not: nested(depth - 1) });
+    assert.deepEqual(problemsOf(config([inter({ filterIssue: nested(MAX_FILTER_DEPTH) })])), []);
+    assert.match(
+        problemsOf(config([inter({ filterIssue: nested(MAX_FILTER_DEPTH + 1) })]))[0],
+        /\.not: filters are nested more than 10 deep$/
+    );
+    const withValue = (value: any) => config([], [], { default: schema({ templatedFields: { field: { value } } }) });
+    let deep: any = 1;
+    for (let index = 0; index < 100000; index++) {
+        deep = [deep];
+    }
+    assert.deepEqual(problemsOf(withValue(deep)), [": nested more than 64 deep"]);
+    assert.deepEqual(problemsOf(withValue("ä".repeat(140 * 1024))), [": larger than 256 KiB"]);
+    assert.deepEqual(problemsOf(withValue("a".repeat(140 * 1024))), []);
+    assert.equal(parsePropagationConfig(withValue(deep)), undefined);
+});
+
+test("characteristics and ids of a document", () => {
+    const document = config(
+        [
+            inter({
+                filterIssue: { or: [{ characteristics: ["b"], type: ["type"] }, { not: { characteristics: ["a"] } }] },
+                filterRelation: { template: ["relation"] },
+                filterRelationStart: { component: { template: ["component"] } }
+            })
+        ],
+        [componentInterface({ filterInterface: { template: ["interface"] } })],
+        { default: schema({ characteristics: ["c", "a"], relationToSource: { type: "link", direction: "outgoing" } }) }
+    );
+    assert.deepEqual(characteristicsOf(document), ["a", "b", "c"]);
+    assert.deepEqual(referencedIds(document), ["component", "interface", "link", "relation", "type"]);
+    assert.deepEqual(referencedIds(dependentsPreset()), []);
+});
