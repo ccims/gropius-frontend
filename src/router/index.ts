@@ -390,6 +390,11 @@ const routes: RouteRecordRaw[] = [
                         component: () => import("../views/trackable/IMSProjects.vue")
                     },
                     {
+                        path: "propagation",
+                        name: "project-details-propagation",
+                        component: () => import("../views/project/details/Propagation.vue")
+                    },
+                    {
                         path: "permissions",
                         name: "project-details-permissions",
                         component: () => import("../views/project/details/Permissions.vue")

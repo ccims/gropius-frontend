@@ -156,6 +156,12 @@ const leftSidebarItems = computed(() => {
                     disabled: !(project?.value?.manageIMS ?? false)
                 },
                 {
+                    icon: "mdi-transit-connection-variant",
+                    name: "Propagation",
+                    color: "secondary",
+                    to: projectPath("project-details-propagation")
+                },
+                {
                     icon: "mdi-shield-lock",
                     name: "Access",
                     color: "secondary",
