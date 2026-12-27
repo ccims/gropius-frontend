@@ -1,5 +1,5 @@
 <template>
-    <v-btn-toggle class="segmented-button" mandatory v-model="filterEnabled">
+    <v-btn-toggle class="segmented-button filter-toggle" mandatory v-model="filterEnabled">
         <v-btn :prepend-icon="filterEnabled == 0 ? 'mdi-check' : 'mdi-filter-off'"> All components </v-btn>
         <v-btn :prepend-icon="filterEnabled == 1 ? 'mdi-check' : 'mdi-filter'"> Filter by component template </v-btn>
     </v-btn-toggle>
@@ -45,10 +45,22 @@ const filterEnabled = computed({
     }
 });
 </script>
-<style scoped>
+<style scoped lang="scss">
+@use "@/styles/breakpoints";
+
 .filter-container {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
     gap: 0 10px;
+}
+
+@media #{breakpoints.$phone} {
+    .filter-toggle {
+        max-width: 100%;
+
+        :deep(.v-btn__content) {
+            white-space: normal;
+        }
+    }
 }
 </style>

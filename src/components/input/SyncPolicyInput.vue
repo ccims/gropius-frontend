@@ -73,7 +73,7 @@
             :items="exportPolicyOptions"
             item-title="title"
             item-value="value"
-            label="Export policy: what may be written to this project"
+            :label="xs ? 'Export policy' : 'Export policy: what may be written to this project'"
             :readonly="readonly"
             :hint="defaultHint('exportPolicy') + wideningHint('exportPolicy')"
             persistent-hint
@@ -283,7 +283,7 @@
                         :items="foreignCommentEditsOptions"
                         item-title="title"
                         item-value="value"
-                        label="Gropius edits of comments the sync did not write"
+                        :label="xs ? 'Edits of comments by others' : 'Gropius edits of comments the sync did not write'"
                         :hint="
                             (selectedForeignCommentEdits?.description ?? '') +
                             ' ' +
@@ -377,6 +377,7 @@ import {
 import type { SyncReport } from "@/util/sync/syncReport";
 import { computedAsync } from "@vueuse/core";
 import { computed, type PropType } from "vue";
+import { useDisplay } from "vuetify";
 
 const props = defineProps({
     label: {
@@ -415,6 +416,8 @@ const props = defineProps({
         default: undefined
     }
 });
+
+const { xs } = useDisplay();
 
 const model = defineModel({
     // a stored value that is not an object is invalid, but has to be shown (and replaced) as well

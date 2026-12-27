@@ -169,7 +169,9 @@ function selectIcon(icon: (typeof iconList)[number]) {
 }
 </script>
 
-<style scoped>
+<style scoped lang="scss">
+@use "@/styles/breakpoints";
+
 .icon-container {
     border: thin solid rgb(var(--v-theme-outline-variant));
     border-radius: 12px;
@@ -184,6 +186,18 @@ function selectIcon(icon: (typeof iconList)[number]) {
 .icon-button {
     width: 40px;
     height: 40px;
+}
+
+/* larger buttons for fingers, without the gap they still fit into the rows of the virtual scroller */
+@media #{breakpoints.$mobile}, (pointer: coarse) {
+    .icon-row {
+        gap: 0;
+    }
+
+    .icon-button {
+        width: 44px;
+        height: 44px;
+    }
 }
 
 /* the svg fills with currentColor, the button itself keeps the on-secondary-container text color */

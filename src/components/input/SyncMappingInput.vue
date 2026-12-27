@@ -125,15 +125,17 @@
             <v-alert v-if="findings.errors.length > 0" type="error" variant="tonal" density="compact" class="mb-3">
                 <div class="font-weight-medium">The sync would reject this mapping</div>
                 <ul class="text-body-2 ml-4">
-                    <li v-for="(issue, index) in findings.errors" :key="index" :title="issue.path">
+                    <li v-for="(issue, index) in findings.errors" :key="index">
                         {{ mappingFindingText(issue, catalog) }}
+                        <v-tooltip activator="parent" location="bottom">{{ issue.path }}</v-tooltip>
                     </li>
                 </ul>
             </v-alert>
             <v-alert v-if="findings.warnings.length > 0" type="warning" variant="tonal" density="compact" class="mb-3">
                 <ul class="text-body-2 ml-4">
-                    <li v-for="(issue, index) in findings.warnings" :key="index" :title="issue.path">
+                    <li v-for="(issue, index) in findings.warnings" :key="index">
                         {{ mappingFindingText(issue, catalog) }}
+                        <v-tooltip activator="parent" location="bottom">{{ issue.path }}</v-tooltip>
                     </li>
                 </ul>
             </v-alert>
@@ -569,7 +571,7 @@
                                 real ones.
                             </template>
                         </div>
-                        <v-table density="compact">
+                        <v-table density="compact" class="card-table">
                             <thead>
                                 <tr>
                                     <th>Label</th>
@@ -580,9 +582,11 @@
                             </thead>
                             <tbody>
                                 <tr v-for="(label, index) in labels" :key="index">
-                                    <td class="label-cell">{{ label.label }}</td>
-                                    <td>{{ label.title }}</td>
-                                    <td>{{ label.kind }}</td>
+                                    <td data-label="Label">
+                                        <span class="label-cell">{{ label.label }}</span>
+                                    </td>
+                                    <td data-label="Stands for">{{ label.title }}</td>
+                                    <td data-label="Kind">{{ label.kind }}</td>
                                     <td class="text-caption text-medium-emphasis">
                                         {{ label.suffixSource == "expected-key" ? "expected" : label.suffixSource }}
                                     </td>
@@ -1211,14 +1215,23 @@ const sectionItems = [
     { title: "Off", value: "OFF", description: "Exact values travel through labels and native fields only" }
 ];
 </script>
-<style scoped>
+<style scoped lang="scss">
+@use "@/components/sync/layout";
+
 .sync-mapping-input {
     max-width: 1000px;
 }
 
+/* the panels are nested, so their padding adds up */
+@media #{layout.$narrow} {
+    .sync-mapping-input :deep(:is(.v-expansion-panel-title, .v-expansion-panel-text__wrapper)) {
+        padding-inline: 12px;
+    }
+}
+
 .grid-2 {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
     gap: 12px;
 }
 
@@ -1235,6 +1248,16 @@ const sectionItems = [
     gap: 12px;
     align-items: center;
     margin-bottom: 8px;
+
+    @include layout.row;
+
+    @media #{layout.$narrow} {
+        grid-template-columns: minmax(0, 1fr) auto;
+
+        > :nth-child(-n + 2) {
+            grid-column: 1 / -1;
+        }
+    }
 }
 
 .shared-row {
@@ -1243,6 +1266,12 @@ const sectionItems = [
     column-gap: 12px;
     align-items: center;
     margin-bottom: 8px;
+
+    @include layout.row;
+}
+
+.card-table {
+    @include layout.card-table;
 }
 
 .label-cell {

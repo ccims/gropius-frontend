@@ -35,7 +35,7 @@
                     >
                         <template #title-append>
                             <v-icon icon="mdi-arrow-right" size="small" class="mx-2 flex-shrink-0" />
-                            <span class="text-medium-emphasis text-ellipsis">{{ item.inverseName }}</span>
+                            <span class="inverse-name text-medium-emphasis text-ellipsis">{{ item.inverseName }}</span>
                         </template>
                         <template #append>
                             <IconButton v-if="canCreateTemplates" @click="edit('issueRelationType', item)">
@@ -144,3 +144,14 @@ function edit(
     };
 }
 </script>
+
+<style scoped lang="scss">
+@use "@/styles/breakpoints";
+
+@media #{breakpoints.$mobile} {
+    .inverse-name {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}
+</style>

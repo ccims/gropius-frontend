@@ -1,11 +1,14 @@
 <template>
     <v-sheet class="pa-3 mb-3" rounded="lg" color="surface-container-high">
         <div class="d-flex align-center mb-2">
-            <div class="text-subtitle-1">{{ template?.name ?? templateId }}</div>
-            <v-chip v-if="template == undefined" size="x-small" color="error" class="ml-2">unknown template</v-chip>
-            <v-chip v-else-if="template.inUse" size="x-small" class="ml-2">in use</v-chip>
-            <v-chip v-if="isDefault" size="x-small" color="primary" class="ml-2">default for incoming issues</v-chip>
-            <v-spacer />
+            <div class="flex-1-1 d-flex align-center flex-wrap min-width-0">
+                <div class="text-subtitle-1">{{ template?.name ?? templateId }}</div>
+                <v-chip v-if="template == undefined" size="x-small" color="error" class="ml-2">unknown template</v-chip>
+                <v-chip v-else-if="template.inUse" size="x-small" class="ml-2">in use</v-chip>
+                <v-chip v-if="isDefault" size="x-small" color="primary" class="ml-2"
+                    >default for incoming issues</v-chip
+                >
+            </div>
             <IconButton v-if="!readonly" @click="emit('remove')">
                 <v-icon icon="mdi-delete-outline" />
                 <v-tooltip activator="parent" location="bottom">
@@ -519,10 +522,12 @@ const roleItems = computed(() => [
     ...(props.template?.assignmentTypes ?? []).map((type) => ({ title: type.name, value: type.id }))
 ]);
 </script>
-<style scoped>
+<style scoped lang="scss">
+@use "@/components/sync/layout";
+
 .grid-2 {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
     gap: 12px;
 }
 
@@ -532,6 +537,13 @@ const roleItems = computed(() => [
     column-gap: 12px;
     align-items: center;
     margin-bottom: 6px;
+
+    @include layout.row;
+}
+
+.min-width-0 {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .label-chip {

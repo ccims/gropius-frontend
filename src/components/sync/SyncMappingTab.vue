@@ -10,15 +10,17 @@
             <v-alert v-if="engineFindings.length > 0" type="error" variant="tonal" density="compact" class="mb-4">
                 <div class="font-weight-medium">The sync reported these problems with the saved mapping</div>
                 <ul class="text-body-2 ml-4">
-                    <li v-for="(issue, index) in engineFindings" :key="index" :title="`${issue.code} ${issue.path}`">
+                    <li v-for="(issue, index) in engineFindings" :key="index">
                         {{ mappingFindingText(issue, catalog) }}
+                        <v-tooltip activator="parent" location="bottom">{{ issue.code }} {{ issue.path }}</v-tooltip>
                     </li>
                 </ul>
             </v-alert>
             <v-alert v-if="engineWarnings.length > 0" type="warning" variant="tonal" density="compact" class="mb-4">
                 <ul class="text-body-2 ml-4">
-                    <li v-for="(issue, index) in engineWarnings" :key="index" :title="`${issue.code} ${issue.path}`">
+                    <li v-for="(issue, index) in engineWarnings" :key="index">
                         {{ mappingFindingText(issue, catalog) }}
+                        <v-tooltip activator="parent" location="bottom">{{ issue.code }} {{ issue.path }}</v-tooltip>
                     </li>
                 </ul>
             </v-alert>

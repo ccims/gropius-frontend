@@ -32,7 +32,7 @@
                 </div>
                 <div v-for="link in issueLinks" :key="link.id" class="sync-link pa-2 mb-1">
                     <div class="d-flex align-center ga-1">
-                        <span class="text-high-emphasis text-truncate flex-1-1">
+                        <span class="link-name text-high-emphasis text-truncate flex-1-1">
                             {{ link.imsProject?.name ?? "Unknown IMS project" }}
                         </span>
                         <v-chip
@@ -99,7 +99,7 @@
                 </div>
                 <template v-if="issue.publishedTo.nodes.length > 0 || canPublish">
                     <div class="text-subtitle-2 mt-3 mb-1">Published to</div>
-                    <div class="d-flex flex-wrap ga-1">
+                    <div class="published d-flex flex-wrap ga-1">
                         <v-chip
                             v-for="project in issue.publishedTo.nodes"
                             :key="project.id"
@@ -234,7 +234,9 @@ async function unpublish(imsProject: string) {
     updatePublishedTo(res.unpublishIssueFromIMSProject.issue.publishedTo.nodes);
 }
 </script>
-<style scoped>
+<style scoped lang="scss">
+@use "@/styles/breakpoints";
+
 .min-width-0 {
     min-width: 0;
 }
@@ -251,5 +253,28 @@ async function unpublish(imsProject: string) {
 
 .origin-id {
     word-break: break-all;
+}
+
+@media #{breakpoints.$mobile} {
+    .link-name {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .native-link {
+        display: inline-flex;
+        align-items: center;
+        min-width: 44px;
+        min-height: 44px;
+        overflow-wrap: anywhere;
+    }
+
+    .published {
+        gap: 8px;
+
+        .v-chip {
+            min-height: 36px;
+        }
+    }
 }
 </style>
