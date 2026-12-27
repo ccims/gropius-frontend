@@ -27,7 +27,9 @@ async function renewToken(refused: string): Promise<string | undefined> {
             }
             await store.forceTokenRefresh();
         }
-        return await store.getAccessToken();
+        const token = await store.getAccessToken();
+        // still the same one if the login service could not be reached
+        return token === refused ? undefined : token;
     });
 }
 
