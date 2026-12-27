@@ -1,7 +1,8 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
+import { reactive } from "vue";
 import { type RelatedIssue, isFinished } from "../creation";
-import { createDraft, initialFields, mergeDrafts, missingInput, recordOfEarlierIssue } from "../drafts";
+import { createDraft, initialFields, mergeDrafts, missingInput, recordOfEarlierIssue, withTemplate } from "../drafts";
 import { propagateIssues } from "../engine";
 import { dependentsPreset } from "../presets";
 import { component, graph, issueOn, relation } from "./testGraph";
@@ -54,6 +55,18 @@ test("a draft takes over what the template of the issue has", () => {
     assert.deepEqual(notes, []);
     assert.deepEqual(draft.affected, ["a"]);
     assert.deepEqual(draft.relations, [{ source: "issue", type: "follows", direction: "outgoing" }]);
+});
+
+test("the template of a draft can be changed, also with lists in the fields of a form", () => {
+    const list = template("list-template", [], { cpu: { elements: { type: "int32" } } });
+    const fields = reactive({
+        ...initialFields(proposal, templates),
+        templatedFields: [{ name: "cpu", value: [1, 2] }]
+    });
+    const changed = withTemplate(fields, "list-template", list);
+    assert.deepEqual(changed.templatedFields, [{ name: "cpu", value: [1, 2] }]);
+    assert.deepEqual([changed.template, changed.type, changed.state], ["list-template", "", ""]);
+    assert.equal(fields.template, "issue-template");
 });
 
 test("what is missing is named", () => {

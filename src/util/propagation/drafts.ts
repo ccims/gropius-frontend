@@ -1,6 +1,7 @@
 /** Turns proposals, together with what the user changed, into drafts that can be created. */
 import type { PropagationIssueTemplateFragment } from "@/gql/graphql";
 import { generateDefaultData } from "@/components/input/schema/generateDefaultData";
+import { cloneJson } from "@/util/sync/syncMapping";
 import type { JsonValue } from "./config";
 import {
     type CreationRecord,
@@ -39,7 +40,7 @@ export function templatedFieldsFor(
     return (template?.templateFieldSpecifications ?? []).map(({ name, value: schema }) => ({
         name,
         value: Object.hasOwn(values, name)
-            ? structuredClone(values[name])
+            ? cloneJson(values[name])
             : (generateDefaultData(schema, schema) as JsonValue)
     }));
 }
@@ -54,6 +55,16 @@ export function initialFields(proposal: ProposedIssue, templates: IssueTemplates
         templatedFields: templatedFieldsFor(templates.get(proposal.template), proposal.templatedFields),
         notAffected: []
     };
+}
+
+/** Another template: type and state have to be chosen again, fields with the same name keep their value */
+export function withTemplate(
+    fields: DraftFields,
+    id: string,
+    template: PropagationIssueTemplateFragment | undefined
+): DraftFields {
+    const values = Object.fromEntries(fields.templatedFields.map(({ name, value }) => [name, value]));
+    return { ...fields, template: id, type: "", state: "", templatedFields: templatedFieldsFor(template, values) };
 }
 
 /** What has to be entered before the issue can be created */
