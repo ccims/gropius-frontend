@@ -225,7 +225,12 @@ async function createIssue(draft: IssueDraft, records: CreationRecords, api: Cre
         const found = (await api.findCreatedIssues(request.draft, request.at)).find((issue) => !others.has(issue));
         if (found != undefined) {
             record.issueId = found;
-            record.createdAs = request.draft;
+            // only the issue itself was created then, the rest is still to be done as the user wants it now
+            record.createdAs = {
+                ...request.draft,
+                affected: draft.affected,
+                relations: relationsWith(request.draft, draft)
+            };
             record.changesLost = contentOf(request.draft) != contentOf(draft);
             return;
         }
@@ -233,6 +238,23 @@ async function createIssue(draft: IssueDraft, records: CreationRecords, api: Cre
     record.requests.push({ draft, at: new Date() });
     record.issueId = await api.createIssue(draft);
     record.createdAs = draft;
+}
+
+/** The relations of the draft for an issue that was created with another draft, and maybe with another template */
+function relationsWith(sent: IssueDraft, draft: IssueDraft): PlannedRelation[] {
+    if (sent.template == draft.template) {
+        return draft.relations;
+    }
+    return draft.relations.map((relation) => {
+        const { source, direction } = relation;
+        // the type of an outgoing relation belongs to the template of the issue
+        return direction == "incoming"
+            ? relation
+            : (sent.relations.find((other) => other.source == source && other.direction == direction) ?? {
+                  ...relation,
+                  type: null
+              });
+    });
 }
 
 /** What {@link CreationApi.createIssue} sends */
