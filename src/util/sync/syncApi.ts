@@ -29,6 +29,8 @@ import type {
 import type { MappingCatalog } from "./syncMapping";
 import { readSyncReport, type SyncReport } from "./syncReport";
 
+export { requestErrorMessage as syncErrorMessage } from "@/util/requestError";
+
 /** Templated field the sync mirrors the newest notification into (IMSProject and IMSIssue) */
 export const LAST_NOTIFICATION_FIELD = "last-notification";
 
@@ -270,13 +272,6 @@ export function isSchemaMismatch(error: unknown): boolean {
         const message = String(e?.message ?? "");
         return /FieldUndefined|UnknownArgument|UnknownType|is undefined|Validation error/i.test(message);
     });
-}
-
-/** The first GraphQL error message of a failed request (the backend names the missing permission or the rule) */
-export function syncErrorMessage(error: unknown): string {
-    const errors: any[] = (error as any)?.response?.errors ?? [];
-    const message = errors.map((entry) => String(entry?.message ?? "")).find((text) => text.length > 0);
-    return message ?? (error instanceof Error ? error.message : String(error));
 }
 
 function str(value: unknown): string | null {
