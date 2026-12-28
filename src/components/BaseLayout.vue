@@ -37,7 +37,12 @@
                     <LayoutTabs v-if="mobileTabs.length > 0" :tabs="mobileTabs" class="mobile-strip" />
                 </slot>
             </div>
-            <MobileActions :items="showsSections ? [] : rightSidebarItems" :floating-action="floatingAction">
+            <WatchButton v-if="watchTarget != undefined" :target="watchTarget" compact />
+            <MobileActions
+                :items="showsSections ? [] : rightSidebarItems"
+                :floating-action="floatingAction"
+                :only-menu="xs && watchTarget != undefined && !floatingAction"
+            >
                 <template v-if="$slots['right-bar']" #default>
                     <slot name="right-bar" />
                 </template>
@@ -68,6 +73,7 @@
             </slot>
             <v-spacer />
             <div class="mr-5 d-flex">
+                <WatchButton v-if="watchTarget != undefined" :target="watchTarget" :compact="!lgAndUp" class="mr-3" />
                 <v-btn icon variant="tonal" size="small" @click="lightMode = !lightMode">
                     <v-icon :icon="lightMode ? 'mdi-weather-sunny' : 'mdi-weather-night'" size="large" />
                     <v-tooltip activator="parent" location="bottom"> Toggle light/dark mode </v-tooltip>
@@ -153,6 +159,7 @@ import MobileAccountMenu from "./layout/MobileAccountMenu.vue";
 import MobileActions from "./layout/MobileActions.vue";
 import MobileNavigation from "./layout/MobileNavigation.vue";
 import MobileTitlePath from "./layout/MobileTitlePath.vue";
+import WatchButton from "./notification/WatchButton.vue";
 import SectionList from "./layout/SectionList.vue";
 import { useHiddenOnScroll, usePageScroll } from "@/util/usePageScroll";
 import { useMobileNavigation } from "@/util/useMobileNavigation";
@@ -188,6 +195,11 @@ const props = defineProps({
     rightSidebarItems: {
         type: Array as PropType<SideBarItem[][]>,
         default: () => []
+    },
+    /** The id of the component, project, IMS or IMS project the page is about, to choose the notifications for it */
+    watchTarget: {
+        type: String,
+        required: false
     }
 });
 
@@ -197,7 +209,7 @@ const store = useAppStore();
 
 const slots = useSlots();
 /** On small screens the actions of the right bar and the account are in the header, and the left bar only exists if needed */
-const { mobile, xs } = useDisplay();
+const { mobile, xs, lgAndUp } = useDisplay();
 const hasLeftBar = computed(
     () => slots["left-bar"] != undefined || props.leftSidebarItems.some((group) => group.length > 0)
 );

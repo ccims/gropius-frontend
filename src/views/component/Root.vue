@@ -6,6 +6,7 @@
         :left-sidebar-items="leftSidebarItems"
         :data-present="!!component"
         :evaluating="evaluating"
+        :watch-target="componentId"
     >
         <template #content>
             <router-view />

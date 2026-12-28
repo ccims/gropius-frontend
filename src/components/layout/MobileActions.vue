@@ -1,6 +1,6 @@
 <template>
     <v-btn
-        v-if="directAction != undefined && !floatingAction"
+        v-if="directAction != undefined && !floatingAction && !onlyMenu"
         icon
         variant="text"
         :aria-label="itemName(directAction)"
@@ -46,6 +46,11 @@ const props = defineProps({
     floatingAction: {
         type: Boolean,
         default: false
+    },
+    /** There is no room for the first action, so it is only in the menu */
+    onlyMenu: {
+        type: Boolean,
+        default: false
     }
 });
 
@@ -53,6 +58,8 @@ const slots = useSlots();
 const allItems = computed(() => props.items.flat());
 const directAction = computed(() => directActionOf(props.items));
 const hasMenu = computed(
-    () => slots.default != undefined || allItems.value.length > (directAction.value != undefined ? 1 : 0)
+    () =>
+        slots.default != undefined ||
+        allItems.value.length > (directAction.value != undefined && !props.onlyMenu ? 1 : 0)
 );
 </script>

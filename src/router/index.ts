@@ -540,6 +540,17 @@ const routes: RouteRecordRaw[] = [
         ]
     },
     {
+        path: "/notifications",
+        component: () => import("../views/notification/Root.vue"),
+        children: [
+            {
+                path: "settings",
+                name: "notification-settings",
+                component: () => import("../views/notification/Settings.vue")
+            }
+        ]
+    },
+    {
         path: "/graphiql",
         meta: { fixedLayout: true },
         component: () => import("../views/graphiql/Root.vue"),
