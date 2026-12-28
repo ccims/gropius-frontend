@@ -1,7 +1,7 @@
 <template>
     <ListItem :title="item.title" :subtitle="item.title">
         <template #prepend>
-            <IssueIcon :issue="item" height="40px" class="mr-2 flex-0-0" />
+            <IssueIcon :issue="item" height="40px" class="issue-icon mr-2 flex-0-0" />
         </template>
         <template #append v-if="!hideDetails">
             <div class="priority" v-if="item.priority != undefined">
@@ -109,6 +109,10 @@ const trackablesInfo = computed(() => {
     background: transparent;
 }
 @media #{breakpoints.$mobile} {
+    // next to the title, however many lines follow
+    .issue-icon {
+        align-self: flex-start;
+    }
     .label {
         margin-inline-start: 0;
     }
