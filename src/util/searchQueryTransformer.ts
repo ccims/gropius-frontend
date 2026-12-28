@@ -7,10 +7,13 @@ export function transformSearchQuery(query: string): string | undefined {
         normalizedQuotes = escapedBackslashes + '"';
     }
     const replacedSpecialChars = normalizedQuotes.replace(
-        /"([^"]*)"|(AND|NOT|OR|&&|\|\||[+\-!()^~*?:])/g,
+        /"([^"]*)"|(AND|NOT|OR|&&|\|\||[+\-!()^~*?:/[\]{}])/g,
         (match, insideQuotes, plusMinus) => {
             if (insideQuotes) {
                 return match;
+            } else if (plusMinus == "/") {
+                // separates words, like in the index
+                return " ";
             } else if (plusMinus) {
                 return `\\${plusMinus}`;
             } else {
