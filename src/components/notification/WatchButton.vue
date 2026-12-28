@@ -15,12 +15,14 @@
         <NotificationLevelMenu :setting="setting">
             <template #append>
                 <v-divider class="my-1" />
-                <v-list-item
-                    :to="{ name: 'notification-settings' }"
-                    title="All notification settings"
-                    prepend-icon="mdi-cog"
-                    rounded="lger"
-                />
+                <v-list class="pa-0" bg-color="transparent">
+                    <v-list-item
+                        :to="{ name: 'notification-settings' }"
+                        title="All notification settings"
+                        prepend-icon="mdi-cog"
+                        rounded="lger"
+                    />
+                </v-list>
             </template>
         </NotificationLevelMenu>
     </v-btn>
