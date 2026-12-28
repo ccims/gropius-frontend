@@ -7,6 +7,7 @@
 // Components
 import "unfonts.css";
 import "@/styles/mobile.scss";
+import "@/styles/alert.scss";
 import App from "./App.vue";
 import "@/components/dialog/dialog.scss";
 import "@/components/input/input.scss";

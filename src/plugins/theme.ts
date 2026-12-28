@@ -21,6 +21,13 @@ const commonColors = {
     "issue-outgoing": "#FF8900"
 };
 
+/** Material 3 only has a container for errors, these are made in the same way from the colors of Vuetify */
+const containerColors = {
+    warning: "#FB8C00",
+    info: "#2196F3",
+    success: "#4CAF50"
+};
+
 const mainColorMappings: [string, keyof Scheme][] = [
     ["primary", "primary"],
     ["on-primary", "onPrimary"],
@@ -85,6 +92,12 @@ export function generateThemeColors(color: string, dark: boolean): ThemeColors {
     surfaceColorMappings.forEach(([key, lightValue, darkValue]) => {
         const value = dark ? darkValue : lightValue;
         colors[key] = hexFromArgb(theme.palettes.neutral.tone(value));
+    });
+
+    Object.entries(containerColors).forEach(([key, value]) => {
+        const palette = themeFromSourceColor(argbFromHex(value)).palettes.primary;
+        colors[`${key}-container`] = hexFromArgb(palette.tone(dark ? 30 : 90));
+        colors[`on-${key}-container`] = hexFromArgb(palette.tone(dark ? 90 : 10));
     });
 
     const surfaceValue = dark ? 6 : 98;
