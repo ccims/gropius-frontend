@@ -147,6 +147,12 @@ export function levelText({ level, topics }: Pick<NotificationSetting, "level" |
         : notificationLevelInfos[level].title;
 }
 
+/** For a button that shows only an icon */
+export function settingDescription(setting: NotificationSetting): string {
+    const from = inheritedFromText(setting);
+    return `Notifications: ${levelText(setting)}${from == undefined ? "" : `, ${from}`}`;
+}
+
 /** What the user is notified about for an issue and why, in a few words */
 export function issueSettingSummary(
     setting: Pick<NotificationSetting, "ownLevel" | "level" | "topics" | "inheritedFrom">

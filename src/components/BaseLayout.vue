@@ -37,17 +37,18 @@
                     <LayoutTabs v-if="mobileTabs.length > 0" :tabs="mobileTabs" class="mobile-strip" />
                 </slot>
             </div>
-            <WatchButton v-if="watchTarget != undefined" :target="watchTarget" compact />
+            <WatchButton v-if="!navigation && watchTarget != undefined" :target="watchTarget" compact />
             <MobileActions
                 :items="showsSections ? [] : rightSidebarItems"
                 :floating-action="floatingAction"
                 :only-menu="xs && watchTarget != undefined && !floatingAction"
+                :watch-target="navigation ? watchTarget : undefined"
             >
                 <template v-if="$slots['right-bar']" #default>
                     <slot name="right-bar" />
                 </template>
             </MobileActions>
-            <NotificationBell v-if="!navigation" />
+            <NotificationBell />
             <MobileAccountMenu v-if="!navigation" v-model:light-mode="lightMode" />
         </div>
         <div v-else class="header d-flex align-center my-2">

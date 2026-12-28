@@ -15,16 +15,13 @@
         <button
             type="button"
             class="entry"
-            :class="{ 'entry--active': currentArea == undefined }"
+            :class="{ 'entry--active': currentArea == undefined && !isNotifications }"
             aria-haspopup="dialog"
             :aria-expanded="showMore"
-            :aria-label="unread > 0 ? `More, ${unreadText(unread)}` : undefined"
             @click="showMore = true"
         >
             <span class="pill">
-                <v-badge :model-value="unread > 0" :content="unreadCountText(unread)" color="warning">
-                    <v-icon icon="mdi-menu" />
-                </v-badge>
+                <v-icon icon="mdi-menu" />
             </span>
             <span class="text-caption">More</span>
         </button>
@@ -32,22 +29,6 @@
         <v-bottom-sheet v-model="showMore" scroll-strategy="none" aria-label="More">
             <v-sheet color="surface-elevated-3" class="more pa-2">
                 <v-list class="area-list pa-0">
-                    <v-list-item
-                        v-if="available"
-                        title="Notifications"
-                        to="/notifications"
-                        :active="route.path == '/notifications'"
-                        rounded="lger"
-                        min-height="56"
-                        @click="showMore = false"
-                    >
-                        <template #prepend>
-                            <v-icon icon="mdi-bell-outline" />
-                        </template>
-                        <template v-if="unread > 0" #append>
-                            <v-badge :content="unreadCountText(unread)" color="warning" inline />
-                        </template>
-                    </v-list-item>
                     <v-list-item
                         v-for="area in moreAreas"
                         :key="area.path"
@@ -73,8 +54,6 @@ import { computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useDisplay } from "vuetify";
 import { type Area, areaOf, useAreas } from "@/util/areas";
-import { useUnreadCount } from "@/util/notifications/inbox";
-import { unreadCountText, unreadText } from "@/util/notifications/inboxTexts";
 import AccountSettings from "./AccountSettings.vue";
 
 /** The areas of Gropius on phones, at the lower edge or, in landscape, at the left one */
@@ -89,8 +68,6 @@ const lightMode = defineModel<boolean>("lightMode", { required: true });
 
 const route = useRoute();
 const areas = useAreas();
-/** The header has no room for a bell, and "More" is visible on every page */
-const { count: unread, available } = useUnreadCount();
 const { width } = useDisplay();
 /** Five entries need 72px each for their names, on narrower screens the IMSs are below "More" */
 const mainPaths = computed(() => ["/", "/projects", "/components", ...(width.value >= 360 ? ["/imss"] : [])]);
@@ -99,6 +76,8 @@ const mainAreas = computed(() =>
 );
 const moreAreas = computed(() => areas.value.filter((area) => !mainPaths.value.includes(area.path)));
 const currentArea = computed(() => areaOf(mainAreas.value, route.path));
+/** They are opened by the bell in the header, and not below "More" */
+const isNotifications = computed(() => route.path.startsWith("/notifications"));
 
 const showMore = ref(false);
 watch(

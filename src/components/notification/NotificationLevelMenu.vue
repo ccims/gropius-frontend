@@ -1,7 +1,8 @@
 <template>
     <v-menu
         v-model="open"
-        activator="parent"
+        :activator="activator ?? 'parent'"
+        :open-on-click="activator == undefined"
         location="bottom end"
         :close-on-content-click="false"
         width="360"
@@ -83,11 +84,16 @@ import { useSaveNotificationSetting } from "@/util/useNotificationSetting";
 import HelpTip from "@/components/HelpTip.vue";
 import { computed, type PropType, ref, watch } from "vue";
 
-/** The menu of its parent to choose what the user is notified about for a node */
+/** The menu to choose what the user is notified about for a node */
 const props = defineProps({
     setting: {
         type: Object as PropType<NotificationSetting>,
         required: true
+    },
+    /** The selector of the element the menu is shown at and that does not open it, by default its parent opens it */
+    activator: {
+        type: String,
+        required: false
     }
 });
 
@@ -95,7 +101,7 @@ const { save: saveSetting, saving } = useSaveNotificationSetting();
 
 const heading = computed(() => `Notifications for ${props.setting.target.name}`);
 const isSync = computed(() => ["IMS", "IMS_PROJECT"].includes(props.setting.target.kind));
-const open = ref(false);
+const open = defineModel<boolean>({ default: false });
 /** Custom is only saved together with the topics */
 const choosesTopics = ref(false);
 const topics = ref<NotificationTopic[]>([]);

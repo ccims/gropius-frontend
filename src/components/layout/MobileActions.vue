@@ -25,12 +25,31 @@
                         @click="'onClick' in item && item.onClick()"
                     />
                 </template>
+                <template v-if="watchSetting != undefined">
+                    <v-divider v-if="allItems.length > 0" class="my-1" />
+                    <v-list-item
+                        title="Watch"
+                        :subtitle="levelText(watchSetting)"
+                        :prepend-icon="notificationLevelInfos[watchSetting.level].icon"
+                        :aria-label="settingDescription(watchSetting)"
+                        @click="showWatchMenu = true"
+                    />
+                </template>
             </v-list>
         </slot>
     </v-menu>
+    <WatchMenu
+        v-if="watchSetting != undefined"
+        v-model="showWatchMenu"
+        :setting="watchSetting"
+        activator="#mobile-actions"
+    />
 </template>
 <script setup lang="ts">
-import { computed, type PropType, useSlots } from "vue";
+import { computed, type PropType, ref, useSlots } from "vue";
+import { levelText, notificationLevelInfos, settingDescription } from "@/util/notifications/notificationSettings";
+import { useNotificationSetting } from "@/util/useNotificationSetting";
+import WatchMenu from "../notification/WatchMenu.vue";
 import { directActionOf, itemName, type SideBarItem } from "../SideBar.vue";
 
 /**
@@ -51,8 +70,16 @@ const props = defineProps({
     onlyMenu: {
         type: Boolean,
         default: false
+    },
+    /** The id of the node whose notifications can be chosen in the menu */
+    watchTarget: {
+        type: String,
+        required: false
     }
 });
+
+const { setting: watchSetting } = useNotificationSetting(() => props.watchTarget);
+const showWatchMenu = ref(false);
 
 const slots = useSlots();
 const allItems = computed(() => props.items.flat());
@@ -60,6 +87,7 @@ const directAction = computed(() => directActionOf(props.items));
 const hasMenu = computed(
     () =>
         slots.default != undefined ||
+        watchSetting.value != undefined ||
         allItems.value.length > (directAction.value != undefined && !props.onlyMenu ? 1 : 0)
 );
 </script>
