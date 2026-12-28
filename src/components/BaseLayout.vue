@@ -73,7 +73,7 @@
                     <v-tooltip activator="parent" location="bottom"> Toggle light/dark mode </v-tooltip>
                 </v-btn>
                 <v-btn v-if="store.user != undefined" icon size="small" variant="text" class="ml-3 avatar-button">
-                    <img :src="store.user.avatar" class="avatar rounded-circle" />
+                    <UserAvatar :user="store.user" class="avatar" />
                     <v-menu activator="parent" :close-on-content-click="false">
                         <AccountCard :user="store.user" />
                     </v-menu>
@@ -147,6 +147,7 @@ import SideBar, { directActionOf, itemName, type SideBarItem } from "./SideBar.v
 import ErrorSnackbar from "./ErrorSnackbar.vue";
 import { useAppStore } from "@/store/app";
 import AccountCard from "./AccountCard.vue";
+import UserAvatar from "./info/UserAvatar.vue";
 import LayoutTabs from "./layout/LayoutTabs.vue";
 import MobileAccountMenu from "./layout/MobileAccountMenu.vue";
 import MobileActions from "./layout/MobileActions.vue";

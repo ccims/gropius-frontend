@@ -1,7 +1,7 @@
 <template>
     <v-card color="surface-elevated-3" rounded="lger" class="mt-2 pa-3 account-card" elevation="4">
         <div class="d-flex flex-column align-center">
-            <img :src="user.avatar" class="large-avatar rounded-circle mb-2" />
+            <UserAvatar :user="user" class="large-avatar mb-2" />
             <p class="text-h5 text-on-surface text-ellipsis max-width-100">Hi {{ user.displayName }}</p>
             <p class="text-medium-emphasis">{{ user.username }}</p>
             <p v-if="user.email" class="text-medium-emphasis text-ellipsis">{{ user.email }}</p>
@@ -14,6 +14,7 @@
 </template>
 <script setup lang="ts">
 import { useAppStore } from "@/store/app";
+import UserAvatar from "./info/UserAvatar.vue";
 import type { PropType } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import axios from "axios";
