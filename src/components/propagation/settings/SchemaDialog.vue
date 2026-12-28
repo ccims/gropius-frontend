@@ -1,5 +1,5 @@
 <template>
-    <SettingsDialog v-model="model" title="Proposed issue" :saving="saving" @save="save">
+    <SettingsDialog v-model="model" title="Proposed issue" :saving="saving" :has-changes="hasChanges" @save="save">
         <template v-if="value != undefined">
             <v-text-field
                 v-model="value.name"
@@ -115,6 +115,7 @@ import { type Names, formatValue, parseValue } from "@/util/propagation/describe
 import { checkCharacteristics, checkLength, checkValue } from "@/util/propagation/settings";
 import { MAX_FIELDS, MAX_TITLE_LENGTH } from "@/util/propagation/validate";
 import { cloneJson } from "@/util/sync/syncMapping";
+import { useUnsavedChanges } from "@/util/useUnsavedChanges";
 import { type PropType, computed, ref, watch } from "vue";
 import FieldNameInput from "./FieldNameInput.vue";
 import IdSelect from "./IdSelect.vue";
@@ -189,6 +190,13 @@ watch(model, (open) => {
         })
     );
 });
+const hasChanges = useUnsavedChanges(model, () => [
+    value.value,
+    titleMode.value,
+    fixedTitle.value,
+    sameFields.value,
+    fields.value
+]);
 
 watch(
     () => value.value?.template,

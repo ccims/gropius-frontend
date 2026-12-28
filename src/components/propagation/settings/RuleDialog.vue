@@ -1,5 +1,11 @@
 <template>
-    <SettingsDialog v-model="model" title="Rule" :saving="saving" @save="$emit('save', value!)">
+    <SettingsDialog
+        v-model="model"
+        title="Rule"
+        :saving="saving"
+        :has-changes="hasChanges"
+        @save="$emit('save', value!)"
+    >
         <template v-if="value != undefined">
             <v-text-field
                 v-model="value.name"
@@ -58,6 +64,7 @@ import {
 } from "@/util/propagation/describe";
 import { checkLength } from "@/util/propagation/settings";
 import { cloneJson } from "@/util/sync/syncMapping";
+import { useUnsavedChanges } from "@/util/useUnsavedChanges";
 import { type PropType, computed, ref, watch } from "vue";
 import FilterInput from "./FilterInput.vue";
 import SettingsDialog from "./SettingsDialog.vue";
@@ -108,6 +115,7 @@ watch(model, (open) => {
         value.value = cloneJson(props.rule);
     }
 });
+const hasChanges = useUnsavedChanges(model, () => value.value);
 
 const kind = computed(() => (value.value != undefined && "kind" in value.value ? value.value.kind : "inter"));
 

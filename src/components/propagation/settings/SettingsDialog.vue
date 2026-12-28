@@ -9,13 +9,23 @@
             </v-card-text>
             <v-card-actions>
                 <v-spacer />
-                <DefaultButton variant="text" color="" data-cancel @click="model = false">Cancel</DefaultButton>
+                <DefaultButton variant="text" color="" data-cancel @click="!hasChanges && (model = false)">
+                    Cancel
+                    <ConfirmationDialog
+                        v-if="hasChanges"
+                        title="Discard changes?"
+                        message="Are you sure you want to discard the changes?"
+                        confirm-text="Discard"
+                        @confirm="model = false"
+                    />
+                </DefaultButton>
                 <DefaultButton variant="tonal" :loading="saving" @click="save">Save</DefaultButton>
             </v-card-actions>
         </v-card>
     </v-dialog>
 </template>
 <script setup lang="ts">
+import ConfirmationDialog from "@/components/dialog/ConfirmationDialog.vue";
 import { validateAndShowFirstError } from "@/util/scrollToFirstError";
 import { ref } from "vue";
 
@@ -25,6 +35,11 @@ defineProps({
         required: true
     },
     saving: {
+        type: Boolean,
+        required: true
+    },
+    /** Cancel asks before it discards them */
+    hasChanges: {
         type: Boolean,
         required: true
     }

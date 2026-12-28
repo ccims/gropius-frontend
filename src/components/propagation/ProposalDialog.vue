@@ -73,7 +73,16 @@
                     Undo changes
                 </DefaultButton>
                 <v-spacer />
-                <DefaultButton variant="text" color="" data-cancel @click="model = false">Cancel</DefaultButton>
+                <DefaultButton variant="text" color="" data-cancel @click="!hasChanges && (model = false)">
+                    Cancel
+                    <ConfirmationDialog
+                        v-if="hasChanges"
+                        title="Discard changes?"
+                        message="Are you sure you want to discard the changes?"
+                        confirm-text="Discard"
+                        @confirm="model = false"
+                    />
+                </DefaultButton>
                 <DefaultButton variant="text" color="" :disabled="uploading" @click="save(false)">
                     Keep for later
                 </DefaultButton>
@@ -84,6 +93,7 @@
 </template>
 <script setup lang="ts">
 import Markdown from "@/components/Markdown.vue";
+import ConfirmationDialog from "@/components/dialog/ConfirmationDialog.vue";
 import IssueStateAutocomplete from "@/components/input/IssueStateAutocomplete.vue";
 import IssueTemplateAutocomplete from "@/components/input/IssueTemplateAutocomplete.vue";
 import IssueTypeAutocomplete from "@/components/input/IssueTypeAutocomplete.vue";
@@ -94,6 +104,7 @@ import { type DraftFields, type IssueTemplates, missingInput, withTemplate } fro
 import type { PropagationData } from "@/util/propagation/graphMapping";
 import { validateAndShowFirstError } from "@/util/scrollToFirstError";
 import { cloneJson } from "@/util/sync/syncMapping";
+import { useUnsavedChanges } from "@/util/useUnsavedChanges";
 import { withErrorMessage } from "@/util/withErrorMessage";
 import { type PropType, computed, ref, watch } from "vue";
 import SyncTargetsHint from "./SyncTargetsHint.vue";
@@ -137,6 +148,7 @@ watch(model, (open) => {
         fields.value = cloneJson(props.view.fields);
     }
 });
+const hasChanges = useUnsavedChanges(model, () => fields.value);
 
 const template = computed(() => props.templates.get(fields.value?.template ?? ""));
 const missing = computed(() => (fields.value != undefined ? missingInput(fields.value, props.templates) : []));
