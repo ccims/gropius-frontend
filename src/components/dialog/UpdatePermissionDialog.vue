@@ -10,7 +10,7 @@
                 </div>
                 <v-card-actions>
                     <v-spacer />
-                    <DefaultButton variant="text" color="" @click="!meta.dirty && cancelUpdatePermission()">
+                    <DefaultButton variant="text" color="" data-cancel @click="!meta.dirty && cancelUpdatePermission()">
                         Cancel
                         <ConfirmationDialog
                             v-if="meta.dirty"

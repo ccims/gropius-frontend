@@ -35,7 +35,7 @@
             </div>
             <v-card-actions>
                 <v-spacer />
-                <DefaultButton variant="text" color="" @click="cancel">Cancel</DefaultButton>
+                <DefaultButton variant="text" color="" data-cancel @click="cancel">Cancel</DefaultButton>
                 <DefaultButton variant="text" color="primary" :disabled="!selected" @click="confirm">
                     Move issue
                 </DefaultButton>

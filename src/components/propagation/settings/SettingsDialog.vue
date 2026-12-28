@@ -9,7 +9,7 @@
             </v-card-text>
             <v-card-actions>
                 <v-spacer />
-                <DefaultButton variant="text" color="" @click="model = false">Cancel</DefaultButton>
+                <DefaultButton variant="text" color="" data-cancel @click="model = false">Cancel</DefaultButton>
                 <DefaultButton variant="tonal" :loading="saving" @click="save">Save</DefaultButton>
             </v-card-actions>
         </v-card>

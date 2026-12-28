@@ -55,7 +55,12 @@
             <v-card-actions>
                 <DefaultButton variant="text" color="" :disabled="step == 1" @click="previous">Previous</DefaultButton>
                 <v-spacer />
-                <DefaultButton variant="text" color="" @click="!isDirty && (createPermissionDialog = false)">
+                <DefaultButton
+                    variant="text"
+                    color=""
+                    data-cancel
+                    @click="!isDirty && (createPermissionDialog = false)"
+                >
                     Cancel
                     <ConfirmationDialog
                         v-if="isDirty"

@@ -17,7 +17,7 @@
                     />
                 </DefaultButton>
                 <v-spacer />
-                <DefaultButton variant="text" color="" @click="!meta.dirty && $emit('cancel')">
+                <DefaultButton variant="text" color="" data-cancel @click="!meta.dirty && $emit('cancel')">
                     Cancel
                     <ConfirmationDialog
                         v-if="meta.dirty"

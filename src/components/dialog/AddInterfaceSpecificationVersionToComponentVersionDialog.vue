@@ -38,7 +38,7 @@
                 </div>
                 <v-card-actions>
                     <v-spacer />
-                    <DefaultButton variant="text" color="" @click="!isDirty && cancelDialog()">
+                    <DefaultButton variant="text" color="" data-cancel @click="!isDirty && cancelDialog()">
                         Cancel
                         <ConfirmationDialog
                             v-if="isDirty"

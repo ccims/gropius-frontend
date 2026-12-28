@@ -15,7 +15,7 @@
         </div>
         <v-card-actions>
             <v-spacer />
-            <DefaultButton variant="text" color="" @click="$emit('cancel')"> Cancel </DefaultButton>
+            <DefaultButton variant="text" color="" data-cancel @click="$emit('cancel')"> Cancel </DefaultButton>
             <DefaultButton
                 variant="text"
                 color="primary"

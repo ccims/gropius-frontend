@@ -24,7 +24,7 @@
             <span class="text-caption">More</span>
         </button>
         <!-- the page stays where it is, blocking its scrolling would move the header and this bar -->
-        <v-bottom-sheet v-model="showMore" scroll-strategy="none" :close-on-back="false" aria-label="More">
+        <v-bottom-sheet v-model="showMore" scroll-strategy="none" aria-label="More">
             <v-sheet color="surface-elevated-3" class="more pa-2">
                 <v-list class="area-list pa-0">
                     <v-list-item
@@ -48,9 +48,8 @@
     </nav>
 </template>
 <script setup lang="ts">
-import { useEventListener } from "@vueuse/core";
-import { computed, onScopeDispose, ref, watch } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { computed, ref, watch } from "vue";
+import { useRoute } from "vue-router";
 import { useDisplay } from "vuetify";
 import { type Area, areaOf, useAreas } from "@/util/areas";
 import AccountSettings from "./AccountSettings.vue";
@@ -80,25 +79,6 @@ const showMore = ref(false);
 watch(
     () => route.fullPath,
     () => (showMore.value = false)
-);
-
-// "back" closes the sheet. Vuetify does not do so if the previous page changed its address, e.g. by a filter.
-let cancelBack = false;
-useEventListener(
-    window,
-    "popstate",
-    () => {
-        cancelBack = showMore.value;
-        showMore.value = false;
-    },
-    { capture: true }
-);
-onScopeDispose(
-    useRouter().beforeEach(() => {
-        const proceed = !cancelBack;
-        cancelBack = false;
-        return proceed;
-    })
 );
 
 function onAreaClick(area: Area) {

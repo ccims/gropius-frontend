@@ -61,7 +61,7 @@
             </template>
             <v-card-actions>
                 <v-spacer />
-                <DefaultButton variant="text" color="" @click="!isDirty && $emit('cancel')">
+                <DefaultButton variant="text" color="" data-cancel @click="!isDirty && $emit('cancel')">
                     Cancel
                     <ConfirmationDialog
                         v-if="isDirty"

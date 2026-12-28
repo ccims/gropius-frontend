@@ -1,5 +1,6 @@
 // Composables
 import { onAnyEnter, onLoginEnter } from "@/router/navigationGuards";
+import { closeOverlaysOnBack } from "@/util/routing/closeOnBack";
 import { scrollBehavior } from "@/util/routing/scrollBehavior";
 import { templateRouteParam, type TemplateKind } from "@/util/templates";
 import Login from "@/views/Login.vue";
@@ -565,6 +566,7 @@ const router = createRouter({
     scrollBehavior
 });
 
+closeOverlaysOnBack(router);
 router.beforeEach(onAnyEnter);
 
 export default router;

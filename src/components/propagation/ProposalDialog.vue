@@ -73,7 +73,7 @@
                     Undo changes
                 </DefaultButton>
                 <v-spacer />
-                <DefaultButton variant="text" color="" @click="model = false">Cancel</DefaultButton>
+                <DefaultButton variant="text" color="" data-cancel @click="model = false">Cancel</DefaultButton>
                 <DefaultButton variant="text" color="" :disabled="uploading" @click="save(false)">
                     Keep for later
                 </DefaultButton>
