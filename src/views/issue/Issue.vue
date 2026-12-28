@@ -490,6 +490,7 @@
 import { computed, ref, useTemplateRef, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useDisplay } from "vuetify";
+import { markIssueRead } from "@/util/notifications/inbox";
 import { usePhone } from "@/util/usePageScroll";
 import { computedAsync } from "@vueuse/core";
 import TimelineItem from "@/components/timeline/TimelineItem";
@@ -869,11 +870,20 @@ const affectedEntities = computed(() => issue.value!.affects.nodes);
 
 const initialLabelName = ref("");
 
+watch(
+    () => issue.value?.id,
+    (id) => {
+        if (id != undefined) {
+            void markIssueRead(id);
+        }
+    }
+);
+
 const filteredTimeline = computed(() => {
     const includeComments = store.visibleTimelineItems.includes(0);
     const includeHistory = store.visibleTimelineItems.includes(1);
     return timeline.value.filter((item) => {
-        if (item.__typename === "Body") {
+        if (item.__typename === "Body" || item.id == selectedItem.value) {
             return true;
         } else if (item.__typename === "IssueComment") {
             return includeComments;
