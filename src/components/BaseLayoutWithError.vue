@@ -21,6 +21,11 @@ const props = defineProps({
         type: Array as PropType<SideBarItem[][]>,
         default: () => []
     },
+    /** See BaseLayout */
+    watchTarget: {
+        type: String,
+        required: false
+    },
     dataPresent: {
         type: Boolean
     },
@@ -42,6 +47,7 @@ const loadingTitleSegments = computed(() =>
         :tabs="tabs"
         :right-sidebar-items="rightSidebarItems"
         :left-sidebar-items="leftSidebarItems"
+        :watch-target="watchTarget"
     >
         <template #content>
             <slot name="content"></slot>

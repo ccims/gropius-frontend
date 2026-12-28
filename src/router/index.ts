@@ -544,10 +544,22 @@ const routes: RouteRecordRaw[] = [
         component: () => import("../views/notification/Root.vue"),
         children: [
             {
+                // of its own, so that the tab of the inbox is not active on the settings, too
                 path: "",
-                name: "notifications",
-                meta: { actionInHeader: true },
-                component: () => import("../views/notification/Inbox.vue")
+                component: () => import("../views/RouterOnly.vue"),
+                children: [
+                    {
+                        path: "",
+                        name: "notifications",
+                        meta: { actionInHeader: true },
+                        component: () => import("../views/notification/Inbox.vue")
+                    }
+                ]
+            },
+            {
+                path: "settings",
+                name: "notification-settings",
+                component: () => import("../views/notification/Settings.vue")
             }
         ]
     },

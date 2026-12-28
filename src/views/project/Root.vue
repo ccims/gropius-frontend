@@ -6,6 +6,7 @@
         :left-sidebar-items="leftSidebarItems"
         :data-present="!!project"
         :evaluating="evaluating"
+        :watch-target="projectId"
     >
         <template #content>
             <router-view />

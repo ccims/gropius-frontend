@@ -30,7 +30,10 @@ const titleSegments = [
     { name: "Notifications", path: "/notifications" }
 ];
 
-const tabs = [{ name: "Inbox", path: "/notifications" }];
+const tabs = [
+    { name: "Inbox", path: "/notifications" },
+    { name: "Settings", path: "/notifications/settings" }
+];
 
 const isInbox = computed(() => route.name == "notifications");
 const view = computed(() => parseView(route.query.view));

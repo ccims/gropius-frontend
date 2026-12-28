@@ -481,6 +481,7 @@
                         @save="updateTemplatedField(field.name, $event)"
                     />
                 </template>
+                <IssueNotificationCompartment :issue="issue.id" />
             </v-sheet>
         </div>
     </div>
@@ -542,6 +543,7 @@ import CreateLabelDialog from "@/components/dialog/CreateLabelDialog.vue";
 import { graphql } from "@/gql";
 import { request, queryNodeThrow, requestThrow } from "@/gql/client";
 import { useBlockingWithErrorMessage, withErrorMessage } from "@/util/withErrorMessage";
+import IssueNotificationCompartment from "@/components/notification/IssueNotificationCompartment.vue";
 import IssueSyncCompartment from "@/components/sync/IssueSyncCompartment.vue";
 import IssueSyncNotifications from "@/components/sync/IssueSyncNotifications.vue";
 import { useRouteParam } from "@/util/routing/useRouteParam";

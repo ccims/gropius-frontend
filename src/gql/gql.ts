@@ -208,6 +208,10 @@ type Documents = {
     "\n    mutation updateNotifications($ids: [String!]!, $state: NotificationState!) {\n        updateNotifications(input: { ids: $ids, state: $state }) {\n            unreadCount\n        }\n    }\n": typeof types.UpdateNotificationsDocument;
     "\n    mutation markAllNotificationsRead($until: DateTime!) {\n        markAllNotificationsRead(input: { until: $until }) {\n            unreadCount\n        }\n    }\n": typeof types.MarkAllNotificationsReadDocument;
     "\n    mutation markIssueNotificationsRead($issue: ID!) {\n        markIssueNotificationsRead(input: { issue: $issue }) {\n            unreadCount\n        }\n    }\n": typeof types.MarkIssueNotificationsReadDocument;
+    "\n    fragment NotificationSettingInfo on NotificationSetting {\n        target {\n            id\n            kind\n            name\n            parent {\n                id\n                kind\n                name\n            }\n        }\n        ownLevel\n        level\n        topics\n        inheritedFrom {\n            id\n            kind\n            name\n        }\n    }\n": typeof types.NotificationSettingInfoFragmentDoc;
+    "\n    query getNotificationSetting($target: ID!) {\n        notificationSetting(target: $target) {\n            ...NotificationSettingInfo\n        }\n    }\n": typeof types.GetNotificationSettingDocument;
+    "\n    query getNotificationSettings($search: String, $first: Int!, $skip: Int!) {\n        notificationSettings(search: $search, first: $first, skip: $skip) {\n            nodes {\n                ...NotificationSettingInfo\n            }\n            totalCount\n        }\n    }\n": typeof types.GetNotificationSettingsDocument;
+    "\n    mutation updateNotificationSetting($input: UpdateNotificationSettingInput!) {\n        updateNotificationSetting(input: $input) {\n            notificationSetting {\n                ...NotificationSettingInfo\n            }\n        }\n    }\n": typeof types.UpdateNotificationSettingDocument;
     "\n    query getPropagationProject($project: ID!) {\n        node(id: $project) {\n            __typename\n            ...PropagationProject\n        }\n    }\n": typeof types.GetPropagationProjectDocument;
     "\n    query getPropagationSourceIssue($issue: ID!) {\n        node(id: $issue) {\n            __typename\n            ...PropagationSourceIssue\n        }\n    }\n": typeof types.GetPropagationSourceIssueDocument;
     "\n    query getPropagationRelatedIssues($issue: ID!) {\n        node(id: $issue) {\n            __typename\n            ... on Issue {\n                outgoingRelations {\n                    nodes {\n                        type {\n                            id\n                        }\n                        relatedIssue {\n                            ...PropagationRelatedIssue\n                        }\n                    }\n                }\n                incomingRelations {\n                    nodes {\n                        type {\n                            id\n                        }\n                        issue {\n                            ...PropagationRelatedIssue\n                        }\n                    }\n                }\n            }\n        }\n    }\n": typeof types.GetPropagationRelatedIssuesDocument;
@@ -800,6 +804,14 @@ const documents: Documents = {
         types.MarkAllNotificationsReadDocument,
     "\n    mutation markIssueNotificationsRead($issue: ID!) {\n        markIssueNotificationsRead(input: { issue: $issue }) {\n            unreadCount\n        }\n    }\n":
         types.MarkIssueNotificationsReadDocument,
+    "\n    fragment NotificationSettingInfo on NotificationSetting {\n        target {\n            id\n            kind\n            name\n            parent {\n                id\n                kind\n                name\n            }\n        }\n        ownLevel\n        level\n        topics\n        inheritedFrom {\n            id\n            kind\n            name\n        }\n    }\n":
+        types.NotificationSettingInfoFragmentDoc,
+    "\n    query getNotificationSetting($target: ID!) {\n        notificationSetting(target: $target) {\n            ...NotificationSettingInfo\n        }\n    }\n":
+        types.GetNotificationSettingDocument,
+    "\n    query getNotificationSettings($search: String, $first: Int!, $skip: Int!) {\n        notificationSettings(search: $search, first: $first, skip: $skip) {\n            nodes {\n                ...NotificationSettingInfo\n            }\n            totalCount\n        }\n    }\n":
+        types.GetNotificationSettingsDocument,
+    "\n    mutation updateNotificationSetting($input: UpdateNotificationSettingInput!) {\n        updateNotificationSetting(input: $input) {\n            notificationSetting {\n                ...NotificationSettingInfo\n            }\n        }\n    }\n":
+        types.UpdateNotificationSettingDocument,
     "\n    query getPropagationProject($project: ID!) {\n        node(id: $project) {\n            __typename\n            ...PropagationProject\n        }\n    }\n":
         types.GetPropagationProjectDocument,
     "\n    query getPropagationSourceIssue($issue: ID!) {\n        node(id: $issue) {\n            __typename\n            ...PropagationSourceIssue\n        }\n    }\n":
@@ -2386,6 +2398,30 @@ export function graphql(
 export function graphql(
     source: "\n    mutation markIssueNotificationsRead($issue: ID!) {\n        markIssueNotificationsRead(input: { issue: $issue }) {\n            unreadCount\n        }\n    }\n"
 ): (typeof documents)["\n    mutation markIssueNotificationsRead($issue: ID!) {\n        markIssueNotificationsRead(input: { issue: $issue }) {\n            unreadCount\n        }\n    }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+    source: "\n    fragment NotificationSettingInfo on NotificationSetting {\n        target {\n            id\n            kind\n            name\n            parent {\n                id\n                kind\n                name\n            }\n        }\n        ownLevel\n        level\n        topics\n        inheritedFrom {\n            id\n            kind\n            name\n        }\n    }\n"
+): (typeof documents)["\n    fragment NotificationSettingInfo on NotificationSetting {\n        target {\n            id\n            kind\n            name\n            parent {\n                id\n                kind\n                name\n            }\n        }\n        ownLevel\n        level\n        topics\n        inheritedFrom {\n            id\n            kind\n            name\n        }\n    }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+    source: "\n    query getNotificationSetting($target: ID!) {\n        notificationSetting(target: $target) {\n            ...NotificationSettingInfo\n        }\n    }\n"
+): (typeof documents)["\n    query getNotificationSetting($target: ID!) {\n        notificationSetting(target: $target) {\n            ...NotificationSettingInfo\n        }\n    }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+    source: "\n    query getNotificationSettings($search: String, $first: Int!, $skip: Int!) {\n        notificationSettings(search: $search, first: $first, skip: $skip) {\n            nodes {\n                ...NotificationSettingInfo\n            }\n            totalCount\n        }\n    }\n"
+): (typeof documents)["\n    query getNotificationSettings($search: String, $first: Int!, $skip: Int!) {\n        notificationSettings(search: $search, first: $first, skip: $skip) {\n            nodes {\n                ...NotificationSettingInfo\n            }\n            totalCount\n        }\n    }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+    source: "\n    mutation updateNotificationSetting($input: UpdateNotificationSettingInput!) {\n        updateNotificationSetting(input: $input) {\n            notificationSetting {\n                ...NotificationSettingInfo\n            }\n        }\n    }\n"
+): (typeof documents)["\n    mutation updateNotificationSetting($input: UpdateNotificationSettingInput!) {\n        updateNotificationSetting(input: $input) {\n            notificationSetting {\n                ...NotificationSettingInfo\n            }\n        }\n    }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
