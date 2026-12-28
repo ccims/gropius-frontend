@@ -84,7 +84,7 @@
             <div v-if="navigation && !xs" class="left-bar">
                 <MobileNavigation v-model:light-mode="lightMode" vertical />
             </div>
-            <div v-else-if="!mobile || hasLeftBar" class="left-bar">
+            <div v-else-if="!mobile || (!navigation && hasLeftBar)" class="left-bar">
                 <slot name="left-bar">
                     <SideBar :items="leftSidebarItems" class="w-100" />
                 </slot>
