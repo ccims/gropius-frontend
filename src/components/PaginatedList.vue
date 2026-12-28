@@ -33,6 +33,7 @@
                     v-model="searchString"
                     label="Search"
                     class="search-field"
+                    :class="{ 'mr-3': !sortable && !compact }"
                     prepend-inner-icon="mdi-magnify"
                     clearable
                     :autofocus="searchOpened"
@@ -40,9 +41,9 @@
                 <v-btn v-if="compact" icon="mdi-close" variant="text" aria-label="Close search" @click="closeSearch" />
                 <template v-else>
                     <slot v-if="!phone" name="search-append" :compact="false" />
-                    <SortButton v-if="phone" v-show="transformedSearchQuery == undefined" class="mx-2" />
+                    <SortButton v-if="phone && sortable" v-show="transformedSearchQuery == undefined" class="mx-2" />
                     <div
-                        v-else
+                        v-else-if="sortable"
                         class="sort-container d-flex mr-3"
                         :class="{
                             hidden: transformedSearchQuery != undefined,
@@ -75,7 +76,7 @@
                     <slot name="additional-filter" />
                 </div>
                 <template v-if="compact">
-                    <SortButton />
+                    <SortButton v-if="sortable" />
                     <v-btn
                         icon="mdi-magnify"
                         variant="text"
@@ -91,16 +92,16 @@
                 The {{ name }} could not be loaded.
                 <DefaultButton variant="outlined" @click="updateItems(false)">Try again</DefaultButton>
             </div>
-            <div v-else-if="currentItems.length == 0 && loadedInitially" class="text-medium-emphasis">
-                No {{ name }} found
-            </div>
-            <CustomList :items="currentItems" :to="to">
+            <slot v-else-if="currentItems.length == 0 && loadedInitially" name="empty">
+                <div class="text-medium-emphasis">No {{ name }} found</div>
+            </slot>
+            <CustomList :items="currentItems" :to="to" @open="emit('open', $event)">
                 <template #item="{ item }">
                     <slot name="item" :item="item" />
                 </template>
             </CustomList>
             <div
-                v-if="pageCount > 1 && transformedSearchQuery == undefined"
+                v-if="pageCount > 1 && (plainSearch || transformedSearchQuery == undefined)"
                 class="d-flex justify-center pagination-container"
             >
                 <v-pagination v-model="currentPage" :length="pageCount" class="pagination flex-1-1"></v-pagination>
@@ -124,6 +125,7 @@ import { createReusableTemplate } from "@vueuse/core";
 import { usePageScroll, usePhone } from "@/util/usePageScroll";
 
 const props = defineProps({
+    /** Without any, the order is fixed */
     sortFields: {
         type: Object as PropType<Record<K, S | "ID" | (S | "ID")[]>>,
         required: true
@@ -157,13 +159,21 @@ const props = defineProps({
     queryParamPrefix: {
         type: String,
         required: false
+    },
+    /** The item manager gets the text as it was typed, and its results have pages like the whole list */
+    plainSearch: {
+        type: Boolean,
+        default: false
     }
 });
+
+const emit = defineEmits<{ open: [item: T] }>();
 
 const route = useRoute();
 const router = useRouter();
 
 const queryMode = computed(() => props.queryParamPrefix != undefined);
+const sortable = computed(() => Object.keys(props.sortFields as Record<K, unknown>).length > 0);
 const multipleSortFields = computed(() => Object.keys(props.sortFields as Record<K, unknown>).length > 1);
 
 const searchString = useQueryParam(
@@ -172,7 +182,9 @@ const searchString = useQueryParam(
     (value) => value,
     (value) => value
 );
-const transformedSearchQuery = computed(() => transformSearchQuery(searchString.value));
+const transformedSearchQuery = computed(() =>
+    props.plainSearch ? searchString.value.trim() || undefined : transformSearchQuery(searchString.value)
+);
 const currentSortField = useQueryParam<K>(
     "sort",
     Object.keys(props.sortFields as Record<K, unknown>)[0] as K,
@@ -253,12 +265,16 @@ watch(
     { deep: true }
 );
 
+/** The answers may arrive in another order than they were asked for */
+let lastUpdate = 0;
+
 async function updateItems(resetPage: boolean) {
+    const update = ++lastUpdate;
     if (resetPage) {
         currentPage.value = 1;
     }
     const sortField: S | S[] | "ID" = (props.sortFields as Record<K, S | S[]>)[currentSortField.value];
-    const sortFields = Array.isArray(sortField) ? sortField : [sortField];
+    const sortFields = Array.isArray(sortField) ? sortField : sortable.value ? [sortField] : [];
     const sortFieldsWithId = sortFields.includes("ID") ? sortFields : ([...sortFields, "ID"] as const);
 
     try {
@@ -271,11 +287,21 @@ async function updateItems(resetPage: boolean) {
             props.itemCount,
             currentPage.value - 1
         );
+        if (update != lastUpdate) {
+            return;
+        }
         loadedInitially.value = true;
         loadingFailed.value = false;
         currentItems.value = items;
         pageCount.value = Math.ceil(count / props.itemCount);
+        if (items.length == 0 && count > 0 && currentPage.value > pageCount.value) {
+            // the last item of the last page was removed
+            currentPage.value = pageCount.value;
+        }
     } catch (error) {
+        if (update != lastUpdate) {
+            return;
+        }
         // the items of the previous filter or page would look like the result
         loadingFailed.value = true;
         currentItems.value = [];

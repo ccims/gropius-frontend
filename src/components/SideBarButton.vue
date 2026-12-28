@@ -60,6 +60,12 @@ const props = defineProps({
     badge: {
         type: Number,
         required: false
+    },
+    /** For items that differ in more than their path */
+    active: {
+        type: Boolean as PropType<boolean | undefined>,
+        required: false,
+        default: undefined
     }
 });
 
@@ -74,6 +80,9 @@ function iconColor(isActive: boolean): string {
 }
 
 function chooseActive(isActive: boolean, isExactActive: boolean): boolean {
+    if (props.active != undefined) {
+        return props.active;
+    }
     if (props.exact) {
         return isExactActive;
     } else {

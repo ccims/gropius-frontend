@@ -17,6 +17,7 @@
                     :icon="item.icon"
                     :text="item.name"
                     :badge="item.badge"
+                    :active="item.active"
                     :color="item.color"
                     :to="item.to"
                     :disabled="item.disabled"
@@ -59,6 +60,8 @@ export interface IconSideBarItem extends BaseSideBarItem {
     heading?: string;
     /** A number to notice, e.g. of items that wait for the user */
     badge?: number;
+    /** Whether it is the current one, by default if the path is the same. Required if only the query differs. */
+    active?: boolean;
 }
 
 export type SideBarItem = FABSideBarItem | IconSideBarItem;
