@@ -241,9 +241,20 @@
             </DetailCompartment>
 
             <DetailCompartment name="Requested actions">
-                <div class="d-flex align-center mb-2">
+                <div class="d-flex align-center flex-wrap ga-2 mb-2">
                     <v-switch v-model="includeDone" label="Show completed" hide-details density="compact" />
                     <v-spacer />
+                    <div class="d-flex align-center ga-3">
+                        <HelpTip :text="actionKindInfo('RESYNC').description" />
+                        <DefaultButton
+                            size="small"
+                            variant="tonal"
+                            :disabled="busy || actions == undefined || resyncPending.has(null)"
+                            @click="confirmCompareAll = true"
+                        >
+                            {{ actionKindInfo("RESYNC").label }}
+                        </DefaultButton>
+                    </div>
                     <IconButton @click="reload">
                         <v-icon icon="mdi-refresh" />
                         <v-tooltip activator="parent" location="bottom">Reload</v-tooltip>
@@ -266,7 +277,9 @@
                                     {{ actionStateInfo(action.state).description }}
                                 </v-tooltip>
                             </v-chip>
-                            <span class="text-body-2 font-weight-medium">{{ actionKindInfo(action.kind).label }}</span>
+                            <span class="text-body-2 font-weight-medium">{{
+                                actionKindInfo(action.kind, action.issueId).label
+                            }}</span>
                             <SyncIssueRef v-if="action.issueId" :issue-id="action.issueId" class="text-body-2" />
                             <code v-if="Object.keys(action.args).length > 0" class="text-caption">
                                 {{ JSON.stringify(action.args) }}
@@ -282,6 +295,17 @@
                                 >: {{ resultMessage(action.result) }}</template
                             >
                         </div>
+                        <template v-if="action.id == running?.id && report?.summary.resync">
+                            <div class="text-caption">{{ resyncProgress(report.summary.resync) }}</div>
+                            <v-progress-linear
+                                :model-value="report.summary.resync.done"
+                                :max="report.summary.resync.total || 1"
+                                color="primary"
+                                rounded
+                                class="my-1"
+                                aria-label="Issues compared"
+                            />
+                        </template>
                     </div>
                     <div class="d-flex justify-end">
                         <DefaultButton
@@ -312,6 +336,18 @@
                     <v-spacer />
                     <DefaultButton variant="text" @click="confirmDetach = undefined">Cancel</DefaultButton>
                     <DefaultButton color="error" @click="detach">Detach</DefaultButton>
+                </v-card-actions>
+            </v-card>
+        </v-dialog>
+        <v-dialog v-model="confirmCompareAll" max-width="520">
+            <v-card title="Compare all issues?">
+                <v-card-text>
+                    This can take many sync cycles and requests to the IMS. It can be cancelled at any time.
+                </v-card-text>
+                <v-card-actions>
+                    <v-spacer />
+                    <DefaultButton variant="text" @click="confirmCompareAll = false">Cancel</DefaultButton>
+                    <DefaultButton @click="compareAll">Compare</DefaultButton>
                 </v-card-actions>
             </v-card>
         </v-dialog>
@@ -347,6 +383,7 @@
 </template>
 <script lang="ts" setup>
 import DetailCompartment from "@/components/DetailCompartment.vue";
+import HelpTip from "@/components/HelpTip.vue";
 import RelativeTimeWrapper from "@/components/RelativeTimeWrapper.vue";
 import SyncIssueRef from "@/components/sync/SyncIssueRef.vue";
 import SyncStateHoldRow from "@/components/sync/SyncStateHoldRow.vue";
@@ -364,7 +401,8 @@ import {
     actionStateInfo,
     heldReasonDescription,
     imagesNotUploaded,
-    projectionFieldLabel
+    projectionFieldLabel,
+    resyncProgress
 } from "@/util/sync/syncDisplay";
 import type { SyncReport } from "@/util/sync/syncReport";
 import { pushErrorMessage } from "@/util/withErrorMessage";
@@ -391,10 +429,16 @@ const props = defineProps({
     }
 });
 
+const emit = defineEmits<{
+    /** The report should be loaded again, too */
+    (event: "reload"): void;
+}>();
+
 const busy = ref(false);
 const includeDone = ref(true);
 const reloadDependency = ref(0);
 const confirmDetach = ref<string>();
+const confirmCompareAll = ref(false);
 const primaryIssue = ref<string>();
 const primaryChoice = ref<string>("auto");
 const primaryAssignments = ref<{ id: string; user: string; type: string | null }[]>([]);
@@ -474,12 +518,20 @@ const resyncPending = computed(
         new Set(
             (actions.value ?? [])
                 .filter((action) => action.kind == "RESYNC" && action.state == "PENDING")
-                .map((action) => action.issueId)
+                .map((action) => action.issueId ?? null)
         )
+);
+
+/** The resync of the whole project the report tells the progress of: the oldest one, a later one is refused */
+const running = computed(() =>
+    (actions.value ?? []).findLast(
+        (action) => action.kind == "RESYNC" && action.state == "PENDING" && action.issueId == undefined
+    )
 );
 
 function reload() {
     reloadDependency.value++;
+    emit("reload");
 }
 
 function resultMessage(result: unknown): string | undefined {
@@ -496,7 +548,7 @@ async function request(kind: string, issueId: string | null | undefined, args?: 
         reload();
     } catch (error) {
         console.error(error);
-        pushErrorMessage(`Error requesting "${actionKindInfo(kind).label}": ${syncErrorMessage(error)}`);
+        pushErrorMessage(`Error requesting "${actionKindInfo(kind, issueId).label}": ${syncErrorMessage(error)}`);
     } finally {
         busy.value = false;
     }
@@ -521,6 +573,11 @@ async function detach() {
     if (issueId != undefined) {
         await request("DETACH", issueId);
     }
+}
+
+async function compareAll() {
+    confirmCompareAll.value = false;
+    await request("RESYNC", null);
 }
 
 async function openPrimary(issueId: string) {

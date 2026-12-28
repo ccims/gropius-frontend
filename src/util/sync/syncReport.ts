@@ -26,6 +26,18 @@ export interface ReportSummary {
     budget: ReportBudget | null;
     /** Exact counts (also when the lists are truncated); unknown counts are kept */
     counts: Record<string, number>;
+    /** The resync of the whole project that is under way */
+    resync: ReportResync | null;
+}
+
+export interface ReportResync {
+    /** Issues compared so far */
+    done: number;
+    /** null until the engine counted the issues */
+    total: number | null;
+    since: string | null;
+    /** Why it did not go on in the last cycle: RATE_LIMIT, WRITE_BUDGET */
+    waiting: string | null;
 }
 
 export interface ReportMappingIssue {
@@ -271,6 +283,7 @@ export function readSyncReport(value: unknown): SyncReport | null {
     }
     const summary = isObject(raw.summary) ? raw.summary : {};
     const budget = isObject(summary.budget) ? summary.budget : undefined;
+    const resync = isObject(summary.resync) ? summary.resync : undefined;
     const mapping = isObject(raw.mapping) ? raw.mapping : undefined;
     const discovery = isObject(raw.discovery) ? raw.discovery : undefined;
     const held = isObject(raw.held) ? raw.held : undefined;
@@ -293,7 +306,16 @@ export function readSyncReport(value: unknown): SyncReport | null {
                           used: num(budget.used) ?? 0,
                           deferred: num(budget.deferred) ?? 0
                       },
-            counts: counts(summary.counts)
+            counts: counts(summary.counts),
+            resync:
+                resync == undefined
+                    ? null
+                    : {
+                          done: num(resync.done) ?? 0,
+                          total: num(resync.total),
+                          since: str(resync.since),
+                          waiting: str(resync.waiting)
+                      }
         },
         mapping:
             mapping == undefined

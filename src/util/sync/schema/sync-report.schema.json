@@ -120,6 +120,42 @@
      },
      "additionalProperties": true,
      "description": "exact counts, also when the lists below are truncated"
+    },
+    "resync": {
+     "type": "object",
+     "description": "RESYNC of the whole project that is under way; missing otherwise",
+     "properties": {
+      "done": {
+       "type": "integer",
+       "minimum": 0,
+       "description": "issues compared so far"
+      },
+      "total": {
+       "type": [
+        "integer",
+        "null"
+       ],
+       "minimum": 0,
+       "description": "null until the issues are counted; changes when issues are linked or gone meanwhile"
+      },
+      "since": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "waiting": {
+       "enum": [
+        "RATE_LIMIT",
+        "WRITE_BUDGET"
+       ],
+       "description": "why it did not go on in the last cycle"
+      }
+     },
+     "required": [
+      "done",
+      "total",
+      "since"
+     ],
+     "additionalProperties": false
     }
    },
    "additionalProperties": true,

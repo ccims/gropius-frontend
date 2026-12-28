@@ -7,10 +7,12 @@ import { test } from "node:test";
 import { validateJsonSchema } from "../jsonSchema";
 import reportSchema from "../schema/sync-report.schema.json";
 import {
+    actionKindInfo,
     heldReasonDescription,
     nativeNumberText,
     imagesNotUploaded,
     notificationCodeDescription,
+    resyncProgress,
     stateHoldStatuses,
     stateHoldText
 } from "../syncDisplay";
@@ -37,6 +39,34 @@ test("the reader reads the example", () => {
     assert.deepEqual(report.discovery!.scopeCandidates, ["cmp-new"]);
     assert.deepEqual(reportKeys(report), { "trackable:cmp-app": "app", "state:st-progress": "in-progress" });
     assert.equal(report.capabilities!.maxAssignees, 1);
+});
+
+test("the progress of a resync of the whole project", () => {
+    const read = (resync: unknown) => {
+        const raw = { ...example, summary: { ...example.summary, resync } };
+        return { errors: validateJsonSchema(raw, reportSchema as any), resync: readSyncReport(raw)!.summary.resync };
+    };
+    assert.equal(readSyncReport(example)!.summary.resync, null);
+    const since = "2026-12-28T06:00:00Z";
+    const running = read({ done: 120, total: 340, since });
+    assert.deepEqual(running, { errors: [], resync: { done: 120, total: 340, since, waiting: null } });
+    assert.equal(resyncProgress(running.resync!), "120 of 340 issues compared");
+    const waiting = read({ done: 120, total: 340, since, waiting: "RATE_LIMIT" });
+    assert.deepEqual(waiting.errors, []);
+    assert.match(resyncProgress(waiting.resync!), /^120 of 340 issues compared, waits for the request limit/);
+    assert.match(resyncProgress({ ...waiting.resync!, waiting: "WRITE_BUDGET" }), /writes left/);
+    // a reason of a newer engine
+    assert.equal(resyncProgress({ ...waiting.resync!, waiting: "OTHER" }), "120 of 340 issues compared");
+    const counting = read({ done: 0, total: null, since });
+    assert.deepEqual(counting.errors, []);
+    assert.equal(resyncProgress(counting.resync!), "starts with the next cycle");
+    assert.equal(read("soon").resync, null);
+});
+
+test("a full compare without an issue is about the whole project", () => {
+    assert.equal(actionKindInfo("RESYNC", null).label, "Compare all issues");
+    assert.equal(actionKindInfo("RESYNC", "iss-1").label, "Full compare");
+    assert.equal(actionKindInfo("REFRESH", null).label, "Refresh report");
 });
 
 test("the reader is lenient: summary-only, strings, unknown keys, wrong types", () => {

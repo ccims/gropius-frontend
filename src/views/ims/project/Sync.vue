@@ -20,6 +20,7 @@
             :report="report"
             :can-manage="canAcknowledge"
             :mode="report?.summary.mode ?? policyMode"
+            @reload="syncReport.reload()"
         />
         <template v-else>
             <DetailCompartment name="Sync status">

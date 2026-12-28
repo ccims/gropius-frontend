@@ -3,7 +3,7 @@
  * Terminology follows the website docs (docs/sync/identity.md, policies.md).
  */
 
-import { STATE_HOLD_REASON, type ReportStateHold } from "./syncReport";
+import { STATE_HOLD_REASON, type ReportResync, type ReportStateHold } from "./syncReport";
 
 export interface DisplayInfo {
     label: string;
@@ -456,8 +456,31 @@ const actionKinds: Record<string, { label: string; description: string }> = {
     }
 };
 
-export function actionKindInfo(kind: string): { label: string; description: string } {
-    return actionKinds[kind] ?? { label: kind, description: kind };
+/** RESYNC without an issue */
+const compareAll = {
+    label: "Compare all issues",
+    description:
+        "Compare every synced issue again, e.g. after a change of the mapping, without waiting for a change of each " +
+        "one. In a two-way sync, a field with different values on both sides is held, not overwritten."
+};
+
+export function actionKindInfo(kind: string, issueId?: string | null): { label: string; description: string } {
+    return kind == "RESYNC" && issueId == undefined
+        ? compareAll
+        : (actionKinds[kind] ?? { label: kind, description: kind });
+}
+
+/** Progress of the resync of a whole project, e.g. "120 of 340 issues compared, waits for the request limit" */
+export function resyncProgress(resync: ReportResync): string {
+    const waiting =
+        resync.waiting == "RATE_LIMIT"
+            ? ", waits for the request limit of the IMS"
+            : resync.waiting == "WRITE_BUDGET"
+              ? ", goes on when there are writes left in a cycle"
+              : "";
+    return resync.total == null
+        ? `starts with the next cycle${waiting}`
+        : `${resync.done} of ${resync.total} issues compared${waiting}`;
 }
 
 const actionStates: Record<string, DisplayInfo> = {
