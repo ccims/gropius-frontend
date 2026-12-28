@@ -466,6 +466,55 @@
                     </template>
                 </EditableCompartment>
                 <v-divider class="mx-2" />
+                <template v-if="artefacts.length > 0 || issue.manageIssues">
+                    <EditableCompartment name="Artefacts" :editable="!!issue.manageIssues">
+                        <template #display>
+                            <ArtefactListItem
+                                v-for="artefact in artefacts"
+                                :key="artefact.id"
+                                :artefact="artefact"
+                                :show-trackable="trackables.length > 1"
+                                copyable
+                                class="mb-1"
+                            />
+                        </template>
+                        <template #edit>
+                            <div v-for="artefact in artefacts" :key="artefact.id">
+                                <ArtefactListItem
+                                    :artefact="artefact"
+                                    :show-trackable="trackables.length > 1"
+                                    class="py-2"
+                                >
+                                    <template #append>
+                                        <IconButton aria-label="Remove artefact" @click="removeArtefact(artefact.id)">
+                                            <v-icon icon="mdi-close" />
+                                            <v-tooltip activator="parent"> Remove artefact </v-tooltip>
+                                        </IconButton>
+                                    </template>
+                                </ArtefactListItem>
+                                <v-divider />
+                            </div>
+                            <div class="d-flex align-center ga-2 mt-3 mb-2">
+                                <ArtefactAutocomplete
+                                    :issue="issueId"
+                                    :show-trackable="trackables.length > 1"
+                                    :dependency="[artefacts, trackables]"
+                                    menu-mode="repeating"
+                                    hide-details
+                                    label="Add artefact"
+                                    autofocus
+                                    auto-select-first
+                                    @selected-item="addArtefact"
+                                />
+                                <HelpTip>
+                                    Artefacts are files or lines of files. They are created in VS Code with the Gropius
+                                    extension.
+                                </HelpTip>
+                            </div>
+                        </template>
+                    </EditableCompartment>
+                    <v-divider class="mx-2" />
+                </template>
                 <IssueSyncCompartment
                     :issue="issue"
                     :can-publish="!!issue.manageIssues"
@@ -506,11 +555,14 @@ import Comment, { type Comment as CommentType } from "@/components/timeline/Comm
 import type { TimelineItemType } from "@/components/timeline/TimelineItemBase.vue";
 import { nextTick } from "vue";
 import EditableCompartment from "@/components/EditableCompartment.vue";
+import ArtefactListItem from "@/components/ArtefactListItem.vue";
+import HelpTip from "@/components/HelpTip.vue";
 import Label from "@/components/info/Label.vue";
 import IssueState from "@/components/info/IssueState.vue";
 import IssueType from "@/components/info/IssueType.vue";
 import IssuePriority from "@/components/info/IssuePriority.vue";
 import type {
+    ArtefactTimelineInfoFragment,
     AssignmentTimelineInfoFragment,
     DefaultAffectedByIssueInfoFragment,
     DefaultIssueInfoFragment,
@@ -532,6 +584,7 @@ import AssignmentTypeAutocomplete from "@/components/input/AssignmentTypeAutocom
 import GropiusUserAutocomplete from "@/components/input/GropiusUserAutocomplete.vue";
 import { inject } from "vue";
 import AffectedByIssueAutocomplete from "@/components/input/AffectedByIssueAutocomplete.vue";
+import ArtefactAutocomplete from "@/components/input/ArtefactAutocomplete.vue";
 import LabelAutocomplete from "@/components/input/LabelAutocomplete.vue";
 import AffectedByIssue from "@/components/info/AffectedByIssue.vue";
 import TemplatedFieldEditableCompartment from "@/components/TemplatedFieldEditableCompartment.vue";
@@ -675,6 +728,26 @@ const removeLabelFromIssueMutation = graphql(`
         removeLabelFromIssue(input: { issue: $issue, label: $label }) {
             removedLabelEvent {
                 ...RemovedLabelEventTimelineInfo
+            }
+        }
+    }
+`);
+
+const addArtefactToIssueMutation = graphql(`
+    mutation addArtefactToIssue($issue: ID!, $artefact: ID!) {
+        addArtefactToIssue(input: { issue: $issue, artefact: $artefact }) {
+            addedArtefactEvent {
+                ...AddedArtefactEventTimelineInfo
+            }
+        }
+    }
+`);
+
+const removeArtefactFromIssueMutation = graphql(`
+    mutation removeArtefactFromIssue($issue: ID!, $artefact: ID!) {
+        removeArtefactFromIssue(input: { issue: $issue, artefact: $artefact }) {
+            removedArtefactEvent {
+                ...RemovedArtefactEventTimelineInfo
             }
         }
     }
@@ -865,6 +938,7 @@ provide(issueKey, issue);
 
 const timeline = computed(() => issue.value!.timelineItems.nodes);
 const labels = computed(() => issue.value!.labels.nodes);
+const artefacts = computed(() => issue.value!.artefacts.nodes);
 const trackables = computed(() => issue.value!.trackables.nodes);
 const outgoingRelations = computed(() => issue.value!.outgoingRelations.nodes);
 const assignments = computed(() => issue.value!.assignments.nodes);
@@ -1031,6 +1105,34 @@ async function removeLabel(labelId: string) {
 function createLabel(name: string) {
     initialLabelName.value = name;
     eventBus?.emit("create-label");
+}
+
+async function addArtefact(artefact: ArtefactTimelineInfoFragment) {
+    const event = await withErrorMessage(async () => {
+        const res = await requestThrow(addArtefactToIssueMutation, { issue: issueId.value, artefact: artefact.id });
+        return res.addArtefactToIssue.addedArtefactEvent;
+    }, "Error adding artefact to issue");
+    addTimelineItem(event);
+    if (event != undefined) {
+        artefacts.value.push(event.addedArtefact!);
+    } else {
+        reloadIssue();
+    }
+}
+
+async function removeArtefact(artefactId: string) {
+    const event = await withErrorMessage(async () => {
+        const res = await requestThrow(removeArtefactFromIssueMutation, {
+            issue: issueId.value,
+            artefact: artefactId
+        });
+        return res.removeArtefactFromIssue.removedArtefactEvent;
+    }, "Error removing artefact from issue");
+    addTimelineItem(event);
+    const index = artefacts.value.findIndex((artefact) => artefact.id == artefactId);
+    if (index != -1) {
+        artefacts.value.splice(index, 1);
+    }
 }
 
 const editedAssignmentTypes = ref<Record<string, boolean>>({});
@@ -1295,6 +1397,8 @@ async function removeFromTrackable(trackableId: string) {
     if (index != -1) {
         trackables.value.splice(index, 1);
     }
+    // the backend removes them together with the component or project
+    issue.value!.artefacts.nodes = artefacts.value.filter((artefact) => artefact.trackable.id != trackableId);
 }
 </script>
 <style scoped lang="scss">
