@@ -109,7 +109,7 @@ export default createVuetify({
         },
         VSwitch: {
             color: "primary",
-            inset: true,
+            inset: "material",
             density: "comfortable",
             hideDetails: true
         }

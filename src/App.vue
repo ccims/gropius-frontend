@@ -123,18 +123,6 @@ html.page-scroll {
     flex-shrink: 0;
 }
 
-.v-switch .v-selection-control:not(.v-selection-control--dirty) .v-switch__track {
-    border: solid 2px rgb(var(--v-theme-outline));
-}
-
-.v-switch .v-selection-control:not(.v-selection-control--dirty) .v-switch__thumb {
-    background-color: rgb(var(--v-theme-outline));
-}
-
-.v-switch .v-selection-control.v-selection-control--dirty .v-switch__thumb {
-    background-color: rgb(var(--v-theme-on-primary));
-}
-
 .v-stepper .v-window {
     overflow-y: auto;
     margin: 10px;

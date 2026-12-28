@@ -37,7 +37,6 @@
                     :readonly="readonly"
                     color="primary"
                     hide-details
-                    inset
                     class="ml-3 flex-0-0"
                     @update:model-value="setSensitive(!!$event)"
                 />
