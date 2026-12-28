@@ -1,18 +1,5 @@
 <template>
-    <div v-if="horizontal" class="horizontal mobile-strip">
-        <template v-for="(item, index) in items.flat()" :key="index">
-            <SideBarButton
-                v-if="'name' in item"
-                :icon="item.icon"
-                :text="item.name"
-                :color="item.color"
-                :to="item.to"
-                :disabled="item.disabled"
-                class="horizontal-item"
-            />
-        </template>
-    </div>
-    <div v-else class="d-flex flex-column">
+    <div class="d-flex flex-column">
         <div v-for="(itemGroup, idx) in items" :key="idx" class="d-flex flex-column align-center w-100">
             <div v-if="idx > 0" class="mx-3 mb-3 mt-1 align-self-stretch">
                 <v-divider></v-divider>
@@ -85,27 +72,10 @@ const props = defineProps({
     items: {
         type: Array as PropType<SideBarItem[][]>,
         default: () => []
-    },
-    /** One row for the lower edge of small screens instead of a column, only for items with a name */
-    horizontal: {
-        type: Boolean,
-        default: false
     }
 });
 </script>
 <style scoped>
-.horizontal {
-    /* centered as long as everything fits */
-    justify-content: safe center;
-    gap: 8px;
-}
-
-.horizontal-item {
-    flex: 1 0 auto;
-    min-width: 56px;
-    max-width: 120px;
-}
-
 .fab-icon {
     --v-icon-size-multiplier: 1;
 }

@@ -18,23 +18,31 @@
             :class="{ 'mobile-header--hidden': headerHidden }"
             @focusin="headerHidden = false"
         >
-            <router-link to="/" class="mobile-logo" aria-label="Gropius">
+            <v-btn
+                v-if="navigation && hasBack"
+                icon="mdi-arrow-left"
+                variant="text"
+                aria-label="Back"
+                class="mx-n1"
+                @click="goBack"
+            />
+            <router-link v-else to="/" class="mobile-logo" aria-label="Gropius">
                 <img src="@/assets/logo.svg" width="36" alt="" />
             </router-link>
             <slot name="header-title">
-                <MobileTitlePath :segments="titleSegments" class="mobile-title" />
+                <MobileTitlePath :segments="navigation ? navigationTitle : titleSegments" class="mobile-title" />
             </slot>
             <div class="mobile-tabs">
                 <slot name="header-content">
-                    <LayoutTabs v-if="tabs.length > 0" :tabs="tabs" class="mobile-strip" />
+                    <LayoutTabs v-if="mobileTabs.length > 0" :tabs="mobileTabs" class="mobile-strip" />
                 </slot>
             </div>
-            <MobileActions :items="rightSidebarItems" :floating-action="floatingAction">
+            <MobileActions :items="showsSections ? [] : rightSidebarItems" :floating-action="floatingAction">
                 <template v-if="$slots['right-bar']" #default>
                     <slot name="right-bar" />
                 </template>
             </MobileActions>
-            <MobileAccountMenu v-model:light-mode="lightMode" />
+            <MobileAccountMenu v-if="!navigation" v-model:light-mode="lightMode" />
         </div>
         <div v-else class="header d-flex align-center my-2">
             <div class="ml-5">
@@ -73,7 +81,10 @@
             </div>
         </div>
         <div class="main h-0 d-flex flex-grow-1" :class="{ 'mb-3': !mobile }">
-            <div v-if="!mobile || (!xs && hasLeftBar)" class="left-bar">
+            <div v-if="navigation && !xs" class="left-bar">
+                <MobileNavigation v-model:light-mode="lightMode" vertical />
+            </div>
+            <div v-else-if="!mobile || hasLeftBar" class="left-bar">
                 <slot name="left-bar">
                     <SideBar :items="leftSidebarItems" class="w-100" />
                 </slot>
@@ -85,7 +96,8 @@
                 :class="{ 'content--below-action': floatingAction && directAction != undefined }"
                 rounded="xl"
             >
-                <slot name="content"></slot>
+                <SectionList v-if="showsSections" :items="sections" />
+                <slot v-else name="content"></slot>
             </v-sheet>
             <div v-if="!mobile" class="right-bar">
                 <slot name="right-bar">
@@ -104,10 +116,8 @@
             <v-icon :icon="directAction.icon" size="large" />
             <v-tooltip activator="parent" location="top">{{ itemName(directAction) }}</v-tooltip>
         </FAB>
-        <div v-if="xs && hasLeftBar" class="bottom-bar">
-            <slot name="left-bar">
-                <SideBar :items="leftSidebarItems" horizontal />
-            </slot>
+        <div v-if="navigation && xs" class="bottom-bar">
+            <MobileNavigation v-model:light-mode="lightMode" />
         </div>
         <div
             v-if="!mobile && (store.legalInformation?.length ?? 0) > 0"
@@ -126,7 +136,7 @@
             </RouterLink>
         </div>
     </div>
-    <ErrorSnackbar :class="{ 'snackbar--mobile': mobile, 'snackbar--raised': xs && hasLeftBar }" />
+    <ErrorSnackbar :class="{ 'snackbar--mobile': mobile, 'snackbar--raised': xs && navigation }" />
 </template>
 <script setup lang="ts">
 import { useElementSize, useLocalStorage } from "@vueuse/core";
@@ -140,8 +150,11 @@ import AccountCard from "./AccountCard.vue";
 import LayoutTabs from "./layout/LayoutTabs.vue";
 import MobileAccountMenu from "./layout/MobileAccountMenu.vue";
 import MobileActions from "./layout/MobileActions.vue";
+import MobileNavigation from "./layout/MobileNavigation.vue";
 import MobileTitlePath from "./layout/MobileTitlePath.vue";
+import SectionList from "./layout/SectionList.vue";
 import { useHiddenOnScroll, usePageScroll } from "@/util/usePageScroll";
+import { useMobileNavigation } from "@/util/useMobileNavigation";
 
 export type TitleSegment = {
     path: RouteLocationRaw;
@@ -195,7 +208,18 @@ const headerHidden = useHiddenOnScroll(pageScroll, headerHeight);
 // also for the scroll padding of the document
 watchEffect(() => document.documentElement.style.setProperty("--page-header-height", `${headerHeight.value}px`));
 
-const directAction = computed(() => directActionOf(props.rightSidebarItems));
+const {
+    active: navigation,
+    title: navigationTitle,
+    visibleTabs,
+    sections,
+    showsSections,
+    hasBack,
+    goBack
+} = useMobileNavigation(props);
+const mobileTabs = computed(() => (navigation.value ? visibleTabs.value : props.tabs));
+
+const directAction = computed(() => (showsSections.value ? undefined : directActionOf(props.rightSidebarItems)));
 /** The first action floats above the content if that scrolls below it */
 const floatingAction = computed(() => pageScroll.value && !route.meta.actionInHeader);
 
@@ -377,6 +401,12 @@ watch(lightMode, (value) => theme.change(value ? "light" : "dark"), { immediate:
     .bottom-bar {
         flex: 0 0 auto;
         padding-top: 4px;
+    }
+
+    // the keyboard leaves little room, and nobody changes the area while writing
+    &:has(.content :is(textarea, [contenteditable="true"], input:not([type="checkbox"], [type="radio"])):focus)
+        .bottom-bar {
+        display: none;
     }
 }
 </style>

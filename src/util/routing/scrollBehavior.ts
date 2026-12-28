@@ -1,4 +1,5 @@
 import type { RouterScrollBehavior } from "vue-router";
+import { sectionQuery } from "./mobileNavigation";
 
 const longestWait = 3000;
 
@@ -32,5 +33,6 @@ export const scrollBehavior: RouterScrollBehavior = async (to, from, savedPositi
     if (savedPosition != null) {
         return (await waitForHeight(savedPosition.top)) && savedPosition;
     }
-    return to.path != from.path && { top: 0 };
+    const samePage = to.path == from.path && to.query[sectionQuery] == from.query[sectionQuery];
+    return !samePage && { top: 0 };
 };

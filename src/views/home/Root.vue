@@ -12,8 +12,9 @@
 </template>
 
 <script lang="ts" setup>
-import BaseLayout, { type TabSegment } from "@/components/BaseLayout.vue";
+import BaseLayout from "@/components/BaseLayout.vue";
 import { useAppStore } from "@/store/app";
+import { useAreas } from "@/util/areas";
 import type { Events } from "@/util/eventBus";
 import { eventBusKey } from "@/util/keys";
 import { templateKindInfos, templateKinds } from "@/util/templates";
@@ -26,22 +27,7 @@ const store = useAppStore();
 
 const titleSegments = [{ name: "Gropius", path: "/" }];
 
-const tabs = computed(() => {
-    const tabs = [
-        { name: "Home", path: "/" },
-        { name: "Components", path: "/components" },
-        { name: "Projects", path: "/projects" }
-    ];
-    if (store.canAccessIMSs) {
-        tabs.push({ name: "IMSs", path: "/imss" });
-    }
-    tabs.push({ name: "Templates", path: "/templates" });
-    const user = store.user;
-    if (user?.__typename == "GropiusUser" && user.isAdmin) {
-        tabs.push({ name: "Admin", path: "/admin" });
-    }
-    return tabs;
-});
+const tabs = useAreas();
 
 const rightSidebarItems = computed(() => {
     if (route.name === "home" || route.name === "admin-graphiql") {
