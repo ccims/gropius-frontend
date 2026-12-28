@@ -46,9 +46,7 @@
         </div>
     </div>
 </template>
-<script setup lang="ts">
-import type { PropType } from "vue";
-import SideBarButton from "./SideBarButton.vue";
+<script lang="ts">
 import type { RouteLocationRaw } from "vue-router";
 
 export interface BaseSideBarItem {
@@ -69,6 +67,19 @@ export interface IconSideBarItem extends BaseSideBarItem {
 }
 
 export type SideBarItem = FABSideBarItem | IconSideBarItem;
+
+/** The first action that is allowed, it is always visible on small screens */
+export function directActionOf(items: SideBarItem[][]): FABSideBarItem | undefined {
+    return items.flat().find((item): item is FABSideBarItem => !item.disabled && "onClick" in item);
+}
+
+export function itemName(item: SideBarItem): string {
+    return ("name" in item ? item.name : item.description) ?? "Action";
+}
+</script>
+<script setup lang="ts">
+import type { PropType } from "vue";
+import SideBarButton from "./SideBarButton.vue";
 
 const props = defineProps({
     items: {

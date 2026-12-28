@@ -1,6 +1,23 @@
 <template>
-    <div class="root h-100 w-100 d-flex flex-column" :class="{ 'root--mobile': mobile, 'root--xs': xs }">
-        <div v-if="mobile" class="mobile-header">
+    <div
+        class="root h-100 w-100 d-flex flex-column"
+        :class="{
+            'root--mobile': mobile,
+            'root--xs': xs,
+            'root--page-scroll': pageScroll
+        }"
+        :style="{
+            '--page-top': headerHidden ? '0px' : `${headerHeight}px`,
+            '--page-bar-transform': headerHidden ? 'translateY(-100%)' : 'none'
+        }"
+    >
+        <div
+            v-if="mobile"
+            ref="mobileHeader"
+            class="mobile-header"
+            :class="{ 'mobile-header--hidden': headerHidden }"
+            @focusin="headerHidden = false"
+        >
             <router-link to="/" class="mobile-logo" aria-label="Gropius">
                 <img src="@/assets/logo.svg" width="36" alt="" />
             </router-link>
@@ -12,7 +29,7 @@
                     <LayoutTabs v-if="tabs.length > 0" :tabs="tabs" class="mobile-strip" />
                 </slot>
             </div>
-            <MobileActions :items="rightSidebarItems">
+            <MobileActions :items="rightSidebarItems" :floating-action="floatingAction">
                 <template v-if="$slots['right-bar']" #default>
                     <slot name="right-bar" />
                 </template>
@@ -62,7 +79,12 @@
                 </slot>
             </div>
             <!-- the content has to keep its place in the template, or rotating the device would reset the page -->
-            <v-sheet color="surface" class="content h-100 w-0 overflow-hidden flex-grow-1" rounded="xl">
+            <v-sheet
+                color="surface"
+                class="content h-100 w-0 overflow-hidden flex-grow-1"
+                :class="{ 'content--below-action': floatingAction && directAction != undefined }"
+                rounded="xl"
+            >
                 <slot name="content"></slot>
             </v-sheet>
             <div v-if="!mobile" class="right-bar">
@@ -71,6 +93,17 @@
                 </slot>
             </div>
         </div>
+        <FAB
+            v-if="floatingAction && directAction != undefined"
+            color="primary-container"
+            elevation="3"
+            class="floating-action"
+            :aria-label="itemName(directAction)"
+            @click="directAction.onClick()"
+        >
+            <v-icon :icon="directAction.icon" size="large" />
+            <v-tooltip activator="parent" location="top">{{ itemName(directAction) }}</v-tooltip>
+        </FAB>
         <div v-if="xs && hasLeftBar" class="bottom-bar">
             <slot name="left-bar">
                 <SideBar :items="leftSidebarItems" horizontal />
@@ -96,11 +129,11 @@
     <ErrorSnackbar :class="{ 'snackbar--mobile': mobile, 'snackbar--raised': xs && hasLeftBar }" />
 </template>
 <script setup lang="ts">
-import { useLocalStorage } from "@vueuse/core";
-import { computed, type PropType, useSlots, watch } from "vue";
-import type { RouteLocationRaw } from "vue-router";
+import { useElementSize, useLocalStorage } from "@vueuse/core";
+import { computed, type PropType, useSlots, useTemplateRef, watch, watchEffect } from "vue";
+import { type RouteLocationRaw, useRoute } from "vue-router";
 import { useDisplay, useTheme } from "vuetify";
-import SideBar, { type SideBarItem } from "./SideBar.vue";
+import SideBar, { directActionOf, itemName, type SideBarItem } from "./SideBar.vue";
 import ErrorSnackbar from "./ErrorSnackbar.vue";
 import { useAppStore } from "@/store/app";
 import AccountCard from "./AccountCard.vue";
@@ -108,6 +141,7 @@ import LayoutTabs from "./layout/LayoutTabs.vue";
 import MobileAccountMenu from "./layout/MobileAccountMenu.vue";
 import MobileActions from "./layout/MobileActions.vue";
 import MobileTitlePath from "./layout/MobileTitlePath.vue";
+import { useHiddenOnScroll, usePageScroll } from "@/util/usePageScroll";
 
 export type TitleSegment = {
     path: RouteLocationRaw;
@@ -153,6 +187,17 @@ const { mobile, xs } = useDisplay();
 const hasLeftBar = computed(
     () => slots["left-bar"] != undefined || props.leftSidebarItems.some((group) => group.length > 0)
 );
+
+const route = useRoute();
+const pageScroll = usePageScroll();
+const { height: headerHeight } = useElementSize(useTemplateRef("mobileHeader"), undefined, { box: "border-box" });
+const headerHidden = useHiddenOnScroll(pageScroll, headerHeight);
+// also for the scroll padding of the document
+watchEffect(() => document.documentElement.style.setProperty("--page-header-height", `${headerHeight.value}px`));
+
+const directAction = computed(() => directActionOf(props.rightSidebarItems));
+/** The first action floats above the content if that scrolls below it */
+const floatingAction = computed(() => pageScroll.value && !route.meta.actionInHeader);
 
 watch(lightMode, (value) => theme.change(value ? "light" : "dark"), { immediate: true });
 </script>
@@ -222,6 +267,82 @@ watch(lightMode, (value) => theme.change(value ? "light" : "dark"), { immediate:
 
     .content {
         border-radius: 16px 16px 0 0 !important;
+    }
+}
+
+// The document scrolls, the header moves out of the way and the navigation stays
+.root--page-scroll {
+    height: auto !important;
+    min-height: 100dvh;
+    padding-block: 0;
+
+    .mobile-header {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        padding-top: calc(4px + env(safe-area-inset-top));
+        background: inherit;
+        transition: transform 0.2s ease-out;
+    }
+
+    .mobile-header--hidden {
+        transform: translateY(-100%);
+    }
+
+    .main {
+        height: auto !important;
+    }
+
+    .content {
+        display: flex;
+        flex-direction: column;
+        height: auto !important;
+        // clips without becoming a scroll container, in which nothing could stick to the edge of the screen
+        overflow: clip visible;
+
+        > :deep(*) {
+            flex: 1 0 auto;
+        }
+    }
+
+    // the last lines can be scrolled above the button
+    .content--below-action {
+        padding-bottom: 80px;
+    }
+
+    .left-bar {
+        position: sticky;
+        top: var(--page-top);
+        align-self: flex-start;
+        height: auto;
+        max-height: calc(100dvh - var(--page-top));
+        transition: top 0.2s ease-out;
+    }
+
+    .bottom-bar {
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
+        padding-bottom: env(safe-area-inset-bottom);
+        background: inherit;
+    }
+
+    .floating-action {
+        position: fixed;
+        right: calc(16px + env(safe-area-inset-right));
+        bottom: calc(16px + env(safe-area-inset-bottom));
+        z-index: 4;
+    }
+
+    .floating-action:has(+ .bottom-bar) {
+        bottom: calc(76px + env(safe-area-inset-bottom));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mobile-header,
+    .left-bar {
+        transition: none !important;
     }
 }
 

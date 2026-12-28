@@ -1,6 +1,6 @@
 <template>
     <v-btn
-        v-if="directAction != undefined"
+        v-if="directAction != undefined && !floatingAction"
         icon
         variant="text"
         :aria-label="itemName(directAction)"
@@ -31,7 +31,7 @@
 </template>
 <script setup lang="ts">
 import { computed, type PropType, useSlots } from "vue";
-import type { SideBarItem } from "../SideBar.vue";
+import { directActionOf, itemName, type SideBarItem } from "../SideBar.vue";
 
 /**
  * The items of the right bar on small screens: the first action that is allowed is a button, all of them are in a menu
@@ -41,20 +41,18 @@ const props = defineProps({
     items: {
         type: Array as PropType<SideBarItem[][]>,
         required: true
+    },
+    /** The first action is somewhere else */
+    floatingAction: {
+        type: Boolean,
+        default: false
     }
 });
 
 const slots = useSlots();
 const allItems = computed(() => props.items.flat());
-const directAction = computed(() => {
-    const action = allItems.value.find((item) => !item.disabled && "onClick" in item);
-    return action != undefined && "onClick" in action ? action : undefined;
-});
+const directAction = computed(() => directActionOf(props.items));
 const hasMenu = computed(
     () => slots.default != undefined || allItems.value.length > (directAction.value != undefined ? 1 : 0)
 );
-
-function itemName(item: SideBarItem): string {
-    return ("name" in item ? item.name : item.description) ?? "Action";
-}
 </script>

@@ -5,11 +5,15 @@
 <script lang="ts" setup>
 import mitt from "mitt";
 import type { Events } from "./util/eventBus";
-import { provide } from "vue";
+import { provide, watchEffect } from "vue";
 import { eventBusKey } from "./util/keys";
+import { usePageScroll } from "./util/usePageScroll";
 
 const eventBus = mitt<Events>();
 provide(eventBusKey, eventBus);
+
+const pageScroll = usePageScroll();
+watchEffect(() => document.documentElement.classList.toggle("page-scroll", pageScroll.value));
 </script>
 <style>
 body,
@@ -27,6 +31,26 @@ html,
     position: relative;
     top: var(--visual-viewport-top, 0px);
     height: var(--visual-viewport-height, 100dvh);
+}
+
+/* On phones the document scrolls, see usePageScroll.ts */
+html.page-scroll {
+    height: auto;
+    overflow: hidden auto !important;
+    /* what is scrolled to must not end up below the header or the navigation at the bottom */
+    scroll-padding: calc(var(--page-header-height, 0px) + 8px) 0 80px;
+}
+
+.page-scroll body {
+    height: auto;
+    overflow: visible !important;
+}
+
+.page-scroll #app {
+    top: 0;
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible !important;
 }
 
 ::-webkit-scrollbar {

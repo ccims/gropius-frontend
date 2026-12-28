@@ -11,8 +11,8 @@
         <template #item="{ item }">
             <IssueListItem :item="item" />
         </template>
-        <template #search-append>
-            <IssueStateSegmentedButton v-model="issueStateIndices" class="ml-2" />
+        <template #search-append="{ compact }">
+            <IssueStateSegmentedButton v-model="issueStateIndices" :compact="compact" class="ml-2" />
         </template>
         <template #additional-filter>
             <IssueFilterDropdowns

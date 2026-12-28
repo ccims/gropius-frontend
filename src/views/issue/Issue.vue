@@ -7,12 +7,7 @@
         :initial-name="initialLabelName"
         @created-label="addLabel"
     />
-    <div
-        v-if="issue"
-        ref="page"
-        class="pl-3 pt-3 h-100 d-flex flex-column"
-        :class="{ 'issue-page--single-column': singleColumn }"
-    >
+    <div v-if="issue" class="pl-3 pt-3 h-100 d-flex flex-column" :class="{ 'issue-page--single-column': singleColumn }">
         <div class="mb-5">
             <div class="d-flex issue-header">
                 <IssueIcon :issue="issue" height="50px" class="mr-3"></IssueIcon>
@@ -495,6 +490,7 @@
 import { computed, ref, useTemplateRef, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useDisplay } from "vuetify";
+import { usePhone } from "@/util/usePageScroll";
 import { computedAsync } from "@vueuse/core";
 import TimelineItem from "@/components/timeline/TimelineItem";
 import IssueIcon from "@/components/IssueIcon.vue";
@@ -810,16 +806,15 @@ const selectedItem = computed(() => route.query.item as string | undefined);
  * On phones (portrait or landscape) there is no room for the details next to the timeline, so one of the two is shown.
  * The switch stays visible while scrolling, each of them keeps its scroll position.
  */
-const { mobile, xs, height } = useDisplay();
-const singleColumn = computed(() => xs.value || (mobile.value && height.value < 480));
+const { mobile } = useDisplay();
+const singleColumn = usePhone();
 const showDetails = ref(false);
-const page = useTemplateRef("page");
 let otherScrollPosition = 0;
 
 watch(showDetails, async () => {
-    const position = page.value?.scrollTop ?? 0;
+    const position = window.scrollY;
     await nextTick();
-    page.value?.scrollTo(0, otherScrollPosition);
+    window.scrollTo(0, otherScrollPosition);
     otherScrollPosition = position;
 });
 const trackable = inject(trackableKey);
@@ -1324,8 +1319,6 @@ async function removeFromTrackable(trackableId: string) {
 }
 
 .issue-page--single-column {
-    // everything scrolls, a fixed header would leave hardly any room
-    overflow-y: auto;
     padding-inline: 12px !important;
 
     .issue-header {
@@ -1336,12 +1329,13 @@ async function removeFromTrackable(trackableId: string) {
 
     .view-switch {
         position: sticky;
-        top: -12px;
+        top: var(--page-top);
         z-index: 2;
         flex: 0 0 auto;
         margin-inline: -12px;
         padding: 8px 12px;
         background: rgb(var(--v-theme-surface));
+        transition: top 0.2s ease-out;
     }
 
     .columns {

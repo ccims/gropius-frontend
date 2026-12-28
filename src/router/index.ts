@@ -1,5 +1,6 @@
 // Composables
 import { onAnyEnter, onLoginEnter } from "@/router/navigationGuards";
+import { scrollBehavior } from "@/util/routing/scrollBehavior";
 import { templateRouteParam, type TemplateKind } from "@/util/templates";
 import Login from "@/views/Login.vue";
 import { type RouteComponent, type RouteRecordRaw, createRouter, createWebHistory } from "vue-router";
@@ -143,6 +144,7 @@ const routes: RouteRecordRaw[] = [
                     {
                         path: "graphiql",
                         name: "admin-graphiql",
+                        meta: { fixedLayout: true },
                         component: () => import("../views/admin/GraphiQL.vue")
                     }
                 ]
@@ -329,6 +331,7 @@ const routes: RouteRecordRaw[] = [
                     {
                         path: ":issue",
                         name: "component-issue",
+                        meta: { actionInHeader: true },
                         component: () => import("../views/issue/Issue.vue")
                     }
                 ]
@@ -345,6 +348,7 @@ const routes: RouteRecordRaw[] = [
                     {
                         path: ":board",
                         name: "component-issue-board",
+                        meta: { fixedLayout: true },
                         component: () => import("../views/trackable/IssueBoard.vue")
                     }
                 ]
@@ -358,6 +362,7 @@ const routes: RouteRecordRaw[] = [
             {
                 path: "",
                 name: "project",
+                meta: { fixedLayout: true },
                 component: () => import("../views/project/Home.vue")
             }
         ]
@@ -424,6 +429,7 @@ const routes: RouteRecordRaw[] = [
                     {
                         path: ":issue",
                         name: "project-issue",
+                        meta: { actionInHeader: true },
                         component: () => import("../views/issue/Issue.vue")
                     }
                 ]
@@ -445,6 +451,7 @@ const routes: RouteRecordRaw[] = [
                     {
                         path: ":board",
                         name: "project-issue-board",
+                        meta: { fixedLayout: true },
                         component: () => import("../views/trackable/IssueBoard.vue")
                     }
                 ]
@@ -518,6 +525,7 @@ const routes: RouteRecordRaw[] = [
     },
     {
         path: "/graphiql",
+        meta: { fixedLayout: true },
         component: () => import("../views/graphiql/Root.vue"),
         children: [
             {
@@ -529,6 +537,7 @@ const routes: RouteRecordRaw[] = [
     {
         path: "/login",
         name: "login",
+        meta: { fixedLayout: true },
         // not loaded on demand, as it is also shown if there is no connection
         component: Login,
         beforeEnter: onLoginEnter
@@ -552,7 +561,8 @@ const routes: RouteRecordRaw[] = [
 
 const router = createRouter({
     history: createWebHistory(process.env.BASE_URL),
-    routes
+    routes,
+    scrollBehavior
 });
 
 router.beforeEach(onAnyEnter);
