@@ -147,4 +147,14 @@ test("the line of an issue says what it is and where it comes from", () => {
     assert.equal(issueSettingSummary({ ...setting, ownLevel: "IGNORE", level: "IGNORE" }), "Muted");
     assert.equal(issueSettingSummary(setting), "Everything, from another setting");
     assert.equal(issueSettingSummary({ ...setting, level: "PARTICIPATING" }), "Participating");
+    const inheritedFrom = [
+        { __typename: "NotificationPlace" as const, id: "c", kind: "COMPONENT" as const, name: "Shop", parent: null }
+    ];
+    assert.equal(issueSettingSummary({ ...setting, level: "IGNORE", inheritedFrom }), "Ignored, from Shop");
+    assert.match(issueSettingText({ ...setting, level: "PARTICIPATING", inheritedFrom }), /comes from Shop/);
+});
+
+test("ignoring a project says that its components are not ignored, as they do not follow that", () => {
+    assert.match(levelChoices(setting("PROJECT")).at(-1)!.description, /not its components/);
+    assert.doesNotMatch(levelChoices(setting("COMPONENT")).at(-1)!.description, /components/);
 });

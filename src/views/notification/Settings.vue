@@ -7,7 +7,7 @@
                     By default you are notified about what concerns you: mentions, assignments, issues you created or
                     take part in, and problems of a sync you are responsible for. Choose more or less with the eye at
                     the top of a component, project, IMS or IMS project, or in the details of an issue. Components
-                    follow their projects, and IMS projects their IMS.
+                    follow their projects, but not if these are ignored, and IMS projects follow their IMS.
                 </HelpTip>
             </div>
             <p v-if="unavailable" class="text-medium-emphasis">This backend does not support notifications.</p>

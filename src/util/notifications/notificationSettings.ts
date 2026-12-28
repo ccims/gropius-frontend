@@ -69,6 +69,9 @@ export function levelDescription(level: NotificationLevel, kind: NotificationPla
     if (isSync && level == "PARTICIPATING") {
         return "If you are responsible for the sync";
     }
+    if (kind == "PROJECT" && level == "IGNORE") {
+        return "Only the project, not its components";
+    }
     return isSync && level == "IGNORE" ? "" : notificationLevelInfos[level].description;
 }
 
@@ -152,7 +155,8 @@ export function issueSettingSummary(
         return setting.ownLevel == "IGNORE" ? "Muted" : "Subscribed";
     }
     const from = inheritedFromText(setting);
-    return from == undefined ? levelText(setting) : `${levelText(setting)}, ${from}`;
+    const text = setting.level == "IGNORE" ? "Ignored" : levelText(setting);
+    return from == undefined ? text : `${text}, ${from}`;
 }
 
 /** The same as an explanation */
@@ -175,7 +179,7 @@ export function issueSettingText(
         case "CUSTOM":
             return `You are notified if it concerns you, and about: ${levelText(setting)}.${because}`;
         case "PARTICIPATING":
-            return "You are notified if you take part in this issue, are assigned or mentioned.";
+            return `You are notified if you take part in this issue, are assigned or mentioned.${because}`;
     }
 }
 
