@@ -174,6 +174,9 @@ const notificationCodes: Record<string, string> = {
     ECHO_STANDS_IN:
         "This issue's copy in the project was made by another tool and is only linked by matching content. No copy of " +
         "its own is created there, and Gropius changes of the issue do not reach the project.",
+    COPY_RESTRICTED:
+        "The issue's copy is confidential (GitLab) or has a security level (Jira), and the settings of the IMS leave " +
+        "such issues out. Changes in Gropius are not written there; they are once everybody sees the copy again.",
     EDITS_DIVERGED:
         "The title or body was edited in two places at about the same time. Gropius keeps the later edit, but an " +
         "issue the sync may not edit keeps the other value until someone edits one of them.",
