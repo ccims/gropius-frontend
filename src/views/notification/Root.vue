@@ -17,6 +17,7 @@ import BaseLayout from "@/components/BaseLayout.vue";
 import type { SideBarItem } from "@/components/SideBar.vue";
 import { eventBusKey } from "@/util/keys";
 import { useUnreadCount } from "@/util/notifications/inbox";
+import { unreadCountText } from "@/util/notifications/inboxTexts";
 import { type InboxView, parseView } from "@/util/notifications/inboxView";
 import { usePhone } from "@/util/usePageScroll";
 
@@ -38,7 +39,7 @@ const tabs = [
 const isInbox = computed(() => route.name == "notifications");
 const view = computed(() => parseView(route.query.view));
 
-function viewItem(name: string, icon: string, itemView: InboxView, badge?: number) {
+function viewItem(name: string, icon: string, itemView: InboxView, badge?: string) {
     return {
         name,
         icon,
@@ -55,7 +56,12 @@ const leftSidebarItems = computed<SideBarItem[][]>(() =>
         ? [
               [
                   viewItem("Inbox", "mdi-inbox-outline", "inbox"),
-                  viewItem("Unread", "mdi-email-outline", "unread", count.value || undefined),
+                  viewItem(
+                      "Unread",
+                      "mdi-email-outline",
+                      "unread",
+                      count.value > 0 ? unreadCountText(count.value) : undefined
+                  ),
                   viewItem("Done", "mdi-check", "done")
               ]
           ]

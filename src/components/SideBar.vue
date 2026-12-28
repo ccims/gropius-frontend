@@ -58,8 +58,8 @@ export interface IconSideBarItem extends BaseSideBarItem {
     exact?: boolean;
     /** Shown above this item, for the items from here to the end of the group */
     heading?: string;
-    /** A number to notice, e.g. of items that wait for the user */
-    badge?: number;
+    /** A number to notice, e.g. of items that wait for the user, as text if it is not exact */
+    badge?: number | string;
     /** Whether it is the current one, by default if the path is the same. Required if only the query differs. */
     active?: boolean;
 }

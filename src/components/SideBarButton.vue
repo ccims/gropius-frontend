@@ -58,7 +58,7 @@ const props = defineProps({
         default: false
     },
     badge: {
-        type: Number,
+        type: [Number, String],
         required: false
     },
     /** For items that differ in more than their path */

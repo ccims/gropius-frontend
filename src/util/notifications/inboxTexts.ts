@@ -22,8 +22,13 @@ export const kindTexts: Record<NotificationKind, string> = {
     SYNC_PROBLEM: "Sync problem"
 };
 
+/** The backend counts up to 100, which stands for 100 or more */
+export function unreadCountText(count: number): string {
+    return count > 99 ? "99+" : `${count}`;
+}
+
 export function unreadText(count: number): string {
-    return `${count} unread notification${count == 1 ? "" : "s"}`;
+    return `${unreadCountText(count)} unread notification${count == 1 ? "" : "s"}`;
 }
 
 interface SyncText {

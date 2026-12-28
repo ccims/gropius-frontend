@@ -22,7 +22,7 @@
             @click="showMore = true"
         >
             <span class="pill">
-                <v-badge :model-value="unread > 0" :content="unread" :max="99" color="warning">
+                <v-badge :model-value="unread > 0" :content="unreadCountText(unread)" color="warning">
                     <v-icon icon="mdi-menu" />
                 </v-badge>
             </span>
@@ -45,7 +45,7 @@
                             <v-icon icon="mdi-bell-outline" />
                         </template>
                         <template v-if="unread > 0" #append>
-                            <v-badge :content="unread" :max="99" color="warning" inline />
+                            <v-badge :content="unreadCountText(unread)" color="warning" inline />
                         </template>
                     </v-list-item>
                     <v-list-item
@@ -74,7 +74,7 @@ import { useRoute } from "vue-router";
 import { useDisplay } from "vuetify";
 import { type Area, areaOf, useAreas } from "@/util/areas";
 import { useUnreadCount } from "@/util/notifications/inbox";
-import { unreadText } from "@/util/notifications/inboxTexts";
+import { unreadCountText, unreadText } from "@/util/notifications/inboxTexts";
 import AccountSettings from "./AccountSettings.vue";
 
 /** The areas of Gropius on phones, at the lower edge or, in landscape, at the left one */

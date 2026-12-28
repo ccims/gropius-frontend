@@ -8,7 +8,7 @@
         :active="false"
         :aria-label="count > 0 ? `Notifications, ${unreadText(count)}` : 'Notifications'"
     >
-        <v-badge :model-value="count > 0" :content="count" :max="99" color="warning">
+        <v-badge :model-value="count > 0" :content="unreadCountText(count)" color="warning">
             <v-icon icon="mdi-bell-outline" size="large" />
         </v-badge>
         <v-tooltip activator="parent" location="bottom">
@@ -19,7 +19,7 @@
 <script setup lang="ts">
 import { useAppStore } from "@/store/app";
 import { useUnreadCount } from "@/util/notifications/inbox";
-import { unreadText } from "@/util/notifications/inboxTexts";
+import { unreadCountText, unreadText } from "@/util/notifications/inboxTexts";
 
 const store = useAppStore();
 const { count, available } = useUnreadCount();

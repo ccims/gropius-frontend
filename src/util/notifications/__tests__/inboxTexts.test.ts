@@ -2,7 +2,7 @@ import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import type { InboxPlaceInfoFragment } from "@/gql/graphql";
 import type { InboxEntry } from "../inboxApi";
-import { entryRoute, entryText, isOwnAccountProblem } from "../inboxTexts";
+import { entryRoute, entryText, isOwnAccountProblem, unreadCountText, unreadText } from "../inboxTexts";
 
 const syncCodes = [
     "AUTH_FAILED",
@@ -142,4 +142,11 @@ test("without access to the IMS the sync of the component or project opens", () 
     assert.deepEqual(entryRoute(below("COMPONENT")), { name: "component-details-sync", params: { trackable: "t" } });
     assert.deepEqual(entryRoute(below("PROJECT")), { name: "project-details-sync", params: { trackable: "t" } });
     assert.equal(entryRoute(syncEntry("SYNC_STALE", { imsProjects: [{ ...imsProject, parent: null }] })), undefined);
+});
+
+test("100 unread ones stand for 100 or more", () => {
+    assert.equal(unreadCountText(99), "99");
+    assert.equal(unreadCountText(100), "99+");
+    assert.equal(unreadText(100), "99+ unread notifications");
+    assert.equal(unreadText(1), "1 unread notification");
 });
