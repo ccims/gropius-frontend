@@ -7,11 +7,13 @@ import { useRouteParam } from "../useRouteParam";
 /** Opens the page and records the values of the parameter the page sees */
 async function openPage(path: string, name: string) {
     const page = { template: "" };
+    const other = { template: "" };
     const router = createRouter({
         history: createMemoryHistory(),
         routes: [
             { path: "/projects/:trackable", component: page, children: [{ path: "boards/:board?", component: page }] },
-            { path: "/components/:trackable", component: page }
+            { path: "/projects/:trackable/details", component: page },
+            { path: "/components/:trackable", component: other }
         ]
     });
     await router.push(path);
@@ -46,4 +48,13 @@ test("an optional parameter becomes undefined when it is left out", async () => 
     await router.push("/projects/p1/boards");
     assert.equal(seen[0], "b1");
     assert.ok(!seen.at(-1));
+});
+
+test("a page that stays open for another route follows the parameters", async () => {
+    const trackable = await openPage("/projects/p1", "trackable");
+    await trackable.router.push("/projects/p2/details");
+    assert.deepEqual(trackable.seen, ["p1", "p2"]);
+    const board = await openPage("/projects/p1/boards/b1", "board");
+    await board.router.push("/projects/p1/details");
+    assert.deepEqual(board.seen, ["b1", undefined]);
 });
