@@ -265,8 +265,4 @@ function onSelectedState(state: { isOpen: boolean }) {
 .markdown {
     min-width: 0;
 }
-
-:deep(.markdown-field .v-field-label) {
-    top: 65px;
-}
 </style>

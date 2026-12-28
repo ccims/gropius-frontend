@@ -47,9 +47,8 @@
                     </div>
                 </div>
                 <v-btn-toggle
-                    v-show="!singleColumn || !showDetails"
-                    class="segmented-button mr-3 ml-10 timeline-filter"
-                    :class="{ 'w-100': xs }"
+                    v-if="!singleColumn"
+                    class="segmented-button mr-3 ml-10"
                     multiple
                     mandatory
                     v-model="store.visibleTimelineItems"
@@ -63,11 +62,37 @@
                 </v-btn-toggle>
             </div>
         </div>
-        <div v-if="singleColumn" class="view-switch">
-            <v-btn-toggle v-model="showDetails" class="segmented-button w-100" mandatory>
+        <div v-if="singleColumn" class="view-switch d-flex align-center ga-1">
+            <v-btn-toggle v-model="showDetails" class="segmented-button flex-1-1-0" mandatory>
                 <v-btn :value="false" prepend-icon="mdi-timeline-text-outline">Timeline</v-btn>
                 <v-btn :value="true" prepend-icon="mdi-card-text-outline">Details</v-btn>
             </v-btn-toggle>
+            <v-btn icon variant="text" class="mr-n2" aria-label="Filter timeline" :disabled="showDetails">
+                <v-badge :model-value="store.visibleTimelineItems.length < 2" dot color="primary">
+                    <v-icon icon="mdi-filter-variant" />
+                </v-badge>
+                <v-menu activator="parent" location="bottom end" :close-on-content-click="false">
+                    <v-list
+                        v-model:selected="store.visibleTimelineItems"
+                        select-strategy="leaf"
+                        mandatory
+                        rounded="lger"
+                        class="pa-2"
+                        bg-color="surface-elevated-3"
+                    >
+                        <v-list-item
+                            v-for="(name, index) in ['Comments', 'History']"
+                            :key="name"
+                            :title="name"
+                            :value="index"
+                        >
+                            <template #prepend="{ isSelected }">
+                                <v-icon :icon="isSelected ? 'mdi-checkbox-marked' : 'mdi-checkbox-blank-outline'" />
+                            </template>
+                        </v-list-item>
+                    </v-list>
+                </v-menu>
+            </v-btn>
         </div>
         <div class="overflow-auto position-relative d-flex flex-fill columns">
             <div v-show="!singleColumn || !showDetails" class="timeline">
@@ -1307,10 +1332,6 @@ async function removeFromTrackable(trackableId: string) {
         flex-wrap: wrap;
         gap: 8px 0;
         overflow-wrap: anywhere;
-    }
-
-    .timeline-filter {
-        margin-inline: 0 !important;
     }
 
     .view-switch {

@@ -2,8 +2,7 @@
     <v-btn
         v-if="directAction != undefined"
         icon
-        variant="flat"
-        :color="`${directAction.color ?? 'secondary'}-container`"
+        variant="text"
         :aria-label="itemName(directAction)"
         @click="directAction.onClick()"
     >

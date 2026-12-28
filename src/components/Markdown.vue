@@ -562,6 +562,11 @@ function getSourceRange(listItemPos: ListItemPos, source: string[]): SourceRange
     height: max(300px, 30vh);
 }
 
+// The label of a field around the editor is in its first line while it is empty
+.markdown-field .v-label.v-field-label {
+    top: 65px;
+}
+
 .md-editor .md-editor-resize-operate {
     border-left: 1px solid var(--md-border-color);
 }
@@ -680,6 +685,11 @@ function getSourceRange(listItemPos: ListItemPos, source: string[]): SourceRange
 }
 
 @media #{breakpoints.$mobile}, (pointer: coarse) {
+    // the toolbar is higher
+    .markdown-field .v-label.v-field-label {
+        top: 87px;
+    }
+
     .md-editor-toolbar-item {
         justify-content: center;
         min-width: 44px;

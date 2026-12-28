@@ -135,8 +135,4 @@ const submitChanges = handleSubmit(async (state) => {
 .markdown {
     min-width: 0;
 }
-
-:deep(.markdown-field .v-field-label) {
-    top: 65px;
-}
 </style>
