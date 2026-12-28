@@ -21,7 +21,8 @@ test("the code of the body decides, without one the status", () => {
         [415, "TYPE_NOT_ALLOWED"],
         [429, "TOO_MANY_UPLOADS"],
         [503, "STORAGE_UNAVAILABLE"],
-        [502, "NETWORK"],
+        [502, "NO_ANSWER"],
+        [504, "NO_ANSWER"],
         [507, "QUOTA"],
         [500, "UNKNOWN"]
     ];
@@ -47,6 +48,7 @@ test("messages for failed uploads", () => {
     assert.match(message("TOO_MANY_UPLOADS"), /Try again later\.$/);
     assert.match(message("QUOTA"), /storage of this server is full/);
     assert.match(message("UNAUTHENTICATED"), /no longer logged in/);
+    assert.doesNotMatch(message("NO_ANSWER"), /connection/);
     assert.match(uploadErrorMessage(["a", "b"], new AttachmentError("NETWORK"), null), /^2 files were not uploaded: /);
 });
 

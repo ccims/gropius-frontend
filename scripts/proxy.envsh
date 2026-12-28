@@ -1,0 +1,31 @@
+# Sourced by the entrypoint of the nginx image before it fills in nginx.conf (20-envsubst-on-templates.sh).
+# nginx looks up the hosts of its proxy_pass once, when it starts. A backend container that is restarted alone can get
+# another address, and its old one can go to another container. Under Docker's own DNS nginx therefore asks again: an address
+# with a variable in it is looked up while requests arrive. This is left out where it would break a setup that works: with
+# other DNS servers (nginx ignores the search domains Kubernetes needs) and for hosts from /etc/hosts (nginx does not read it).
+
+# proxy_can_reresolve <endpoint>
+proxy_can_reresolve() {
+    [ "$(awk '$1 == "nameserver" { print $2; exit }' /etc/resolv.conf)" = "127.0.0.11" ] || return 1
+    proxy_host="${1#*://}"
+    proxy_host="${proxy_host%%/*}"
+    proxy_host="${proxy_host%%:*}"
+    ! awk -v host="$proxy_host" '!/^#/ { for (i = 2; i <= NF; i++) if ($i == host) found = 1 } END { exit !found }' /etc/hosts
+}
+
+# What follows the endpoint in proxy_pass. With a variable nginx adds nothing by itself, neither the rest of the path nor
+# the query. Only an endpoint without a path gets the request as it came.
+API_PUBLIC_SUFFIX=""
+API_PUBLIC_ATTACHMENTS_SUFFIX=""
+LOGIN_SERVICE_SUFFIX=""
+if proxy_can_reresolve "${API_PUBLIC_ENDPOINT:-}"; then
+    API_PUBLIC_SUFFIX='$is_args$args'
+fi
+if proxy_can_reresolve "${API_PUBLIC_ATTACHMENTS_ENDPOINT:-}"; then
+    API_PUBLIC_ATTACHMENTS_SUFFIX='$attachment_path$is_args$args'
+fi
+case "${LOGIN_SERVICE_ENDPOINT#*://}" in
+    */*) ;;
+    *) if proxy_can_reresolve "$LOGIN_SERVICE_ENDPOINT"; then LOGIN_SERVICE_SUFFIX='$nothing'; fi ;;
+esac
+export API_PUBLIC_SUFFIX API_PUBLIC_ATTACHMENTS_SUFFIX LOGIN_SERVICE_SUFFIX
