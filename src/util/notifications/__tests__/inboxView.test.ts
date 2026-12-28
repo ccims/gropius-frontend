@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { parseChoices, parseView, seenUntil } from "../inboxView";
+import { isNewer, parseChoices, parseView, seenUntil } from "../inboxView";
 
 test("an unknown part of the inbox is the inbox", () => {
     assert.equal(parseView("done"), "done");
@@ -18,4 +18,11 @@ test("an entry that is shown was seen, also if the clock of the device is behind
     assert.deepEqual(seenUntil(loaded, []), loaded);
     assert.deepEqual(seenUntil(loaded, ["2026-12-28T09:00:00Z"]), loaded);
     assert.deepEqual(seenUntil(loaded, ["2026-12-28T10:05:00Z"]), new Date("2026-12-28T10:05:00Z"));
+});
+
+test("an entry is new if something happened since the list was loaded", () => {
+    assert.ok(isNewer("2026-12-28T10:00:00.500Z", "2026-12-28T10:00:00Z"));
+    assert.ok(isNewer("2026-12-28T10:00:00Z", undefined));
+    assert.ok(!isNewer("2026-12-28T10:00:00Z", "2026-12-28T10:00:00.000Z"));
+    assert.ok(!isNewer(undefined, "2026-12-28T10:00:00Z"));
 });

@@ -59,16 +59,13 @@ test("the number stays if there is no connection", async (context) => {
     assert.equal(available.value, true);
 });
 
-test("more than before is an arrival, but not the first number and not an own change", async () => {
-    const { arrivals, answer, set } = setup();
+test("every answer is a chance to look for something new, an own change is not", async () => {
+    const { refreshes, answer, set } = setup();
     await answer(3);
-    assert.equal(arrivals.value, 0);
-    set(5);
-    await answer(5);
-    await answer(2);
-    assert.equal(arrivals.value, 0);
     await answer(3);
-    assert.equal(arrivals.value, 1);
+    assert.equal(refreshes.value, 2);
+    set(2);
+    assert.equal(refreshes.value, 2);
 });
 
 test("the next user starts without the number of the previous one", async () => {

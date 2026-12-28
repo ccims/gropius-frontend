@@ -5,8 +5,11 @@ export function createUnreadCount(load: () => Promise<number>, isUnsupported: (e
     const count = ref(0);
     /** Whether the backend has notifications, undefined until it answered */
     const available = ref<boolean>();
-    /** Changes whenever there are more unread ones than before, without anything the user did here */
-    const arrivals = ref(0);
+    /**
+     * Changes whenever the number was asked for. The number does not tell whether something is new: an entry that is
+     * unread already may have got another event, and it ends at 100.
+     */
+    const refreshes = ref(0);
     /** Of two answers only the one that was asked for last counts, also if it is the faster one */
     let version = 0;
 
@@ -26,11 +29,9 @@ export function createUnreadCount(load: () => Promise<number>, isUnsupported: (e
         try {
             const value = await load();
             if (own == version) {
-                if (available.value && value > count.value) {
-                    arrivals.value++;
-                }
                 count.value = value;
                 available.value = true;
+                refreshes.value++;
             }
         } catch (error) {
             if (own == version && isUnsupported(error)) {
@@ -48,5 +49,5 @@ export function createUnreadCount(load: () => Promise<number>, isUnsupported: (e
         available.value = undefined;
     }
 
-    return { count, available, arrivals, set, refresh, reset };
+    return { count, available, refreshes, set, refresh, reset };
 }

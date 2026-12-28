@@ -25,6 +25,11 @@ export function parseChoices<T extends string>(query: unknown, possible: T[]): T
     return possible.filter((value) => values.includes(value));
 }
 
+/** The entries are ordered by their last event, so the first one tells whether there is something new */
+export function isNewer(updatedAt: string | undefined, seen: string | undefined): boolean {
+    return updatedAt != undefined && (seen == undefined || Date.parse(updatedAt) > Date.parse(seen));
+}
+
 /** Everything up to here was seen. The clock of this device may be behind the one of the backend. */
 export function seenUntil(loadedAt: Date, updateTimes: string[]): Date {
     return new Date(Math.max(loadedAt.getTime(), ...updateTimes.map((time) => new Date(time).getTime())));

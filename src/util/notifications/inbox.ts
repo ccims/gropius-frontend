@@ -19,7 +19,7 @@ onLogout(unread.reset);
 
 /** The number of unread notifications, `available` is false if the backend has none */
 export function useUnreadCount() {
-    return { count: unread.count, available: unread.available, arrivals: unread.arrivals };
+    return { count: unread.count, available: unread.available, refreshes: unread.refreshes };
 }
 
 /** Keeps the number up to date while somebody is logged in and looks at the page. For the app, once. */

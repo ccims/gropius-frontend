@@ -10,7 +10,7 @@
         plain-search
         :sort-fields="{}"
         :item-manager="itemManager"
-        :dependencies="[filter, reloadDependency]"
+        :dependencies="dependencies"
         :to="entryRoute"
         @open="onOpen"
     >
@@ -83,7 +83,7 @@
 </template>
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { type LocationQuery, useRoute, useRouter } from "vue-router";
 import { useDisplay } from "vuetify";
 import type { NotificationKind, NotificationReason, NotificationState } from "@/gql/graphql";
 import PaginatedList from "@/components/PaginatedList.vue";
@@ -95,7 +95,14 @@ import { ItemManager } from "@/util/itemManager";
 import { changeEntries, markAllRead, useUnreadCount } from "@/util/notifications/inbox";
 import { fetchInbox, type InboxEntry } from "@/util/notifications/inboxApi";
 import { entryRoute, kindTexts, reasonTexts } from "@/util/notifications/inboxTexts";
-import { type InboxView, parseChoices, parseView, seenUntil, viewStates } from "@/util/notifications/inboxView";
+import {
+    type InboxView,
+    isNewer,
+    parseChoices,
+    parseView,
+    seenUntil,
+    viewStates
+} from "@/util/notifications/inboxView";
 import { usePhone } from "@/util/usePageScroll";
 import { withErrorMessage } from "@/util/withErrorMessage";
 
@@ -103,7 +110,7 @@ const route = useRoute();
 const router = useRouter();
 const { mobile } = useDisplay();
 const phone = usePhone();
-const { available, arrivals } = useUnreadCount();
+const { available, refreshes } = useUnreadCount();
 
 const reasonChoices = Object.entries(reasonTexts).map(([value, title]) => ({
     value: value as NotificationReason,
@@ -125,20 +132,24 @@ const emptyTexts: Record<InboxView, { icon: string; title: string; text: string 
     }
 };
 
-const view = computed(() => parseView(route.query.view));
+/** The page that is opened next has another query, for which nothing should be loaded here */
+const query = computed<LocationQuery>((previous) =>
+    previous != undefined && route.name != "notifications" ? previous : route.query
+);
+const view = computed(() => parseView(query.value.view));
 const reasons = computed(() =>
     parseChoices(
-        route.query.reason,
+        query.value.reason,
         reasonChoices.map(({ value }) => value)
     )
 );
 const kinds = computed(() =>
     parseChoices(
-        route.query.kind,
+        query.value.kind,
         kindChoices.map(({ value }) => value)
     )
 );
-const isFiltered = computed(() => reasons.value.length > 0 || kinds.value.length > 0 || !!route.query.search);
+const isFiltered = computed(() => reasons.value.length > 0 || kinds.value.length > 0 || !!query.value.search);
 
 const filter = computed(() => ({
     states: viewStates[view.value],
@@ -152,8 +163,18 @@ function setQuery(change: Record<string, string | undefined>) {
 }
 
 let loadedAt = new Date();
+/** The last event of the newest entry that matches, also if another page is shown */
+let newest: string | undefined;
+let currentSearch: string | undefined;
 const hasNew = ref(false);
 const reloadDependency = ref(0);
+/** As text, because the filter is a new object whenever anything in the address changes */
+const dependencies = computed(() => [JSON.stringify(filter.value), reloadDependency.value]);
+
+async function fetchNewest(search: string | undefined): Promise<string | undefined> {
+    const [entries] = await fetchInbox({ ...filter.value, search }, 1, 0);
+    return entries.at(0)?.updatedAt;
+}
 
 const itemManager = new (class extends ItemManager<InboxEntry, "ID"> {
     protected async fetchItems(
@@ -163,14 +184,33 @@ const itemManager = new (class extends ItemManager<InboxEntry, "ID"> {
         page: number
     ): Promise<[InboxEntry[], number]> {
         const start = new Date();
-        const result = await fetchInbox({ ...filter.value, search }, count, page * count);
+        currentSearch = search;
+        const [result, first] = await Promise.all([
+            fetchInbox({ ...filter.value, search }, count, page * count),
+            page > 0 ? fetchNewest(search) : undefined
+        ]);
         loadedAt = start;
+        newest = page > 0 ? first : result[0].at(0)?.updatedAt;
         hasNew.value = false;
         return result;
     }
 })();
 
-watch(arrivals, () => (hasNew.value = true));
+watch(refreshes, async () => {
+    if (itemManager.cachedItems.value == undefined || hasNew.value || view.value == "done") {
+        return;
+    }
+    const known = newest;
+    try {
+        const updatedAt = await fetchNewest(currentSearch);
+        // otherwise the list was loaded meanwhile
+        if (known == newest) {
+            hasNew.value = isNewer(updatedAt, known);
+        }
+    } catch (error) {
+        console.warn(error);
+    }
+});
 
 function reload() {
     reloadDependency.value++;
