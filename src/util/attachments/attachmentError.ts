@@ -14,6 +14,8 @@ export type AttachmentErrorCode =
     | "STORAGE_UNAVAILABLE"
     /** No answer at all */
     | "NETWORK"
+    /** A proxy answered, because the backend did not, or not in time, e.g. as its storage hangs */
+    | "NO_ANSWER"
     /** An answer that is not part of the contract, e.g. from a proxy or an older backend */
     | "UNKNOWN";
 
@@ -25,12 +27,12 @@ const codeByStatus: Record<number, AttachmentErrorCode> = {
     413: "TOO_LARGE",
     415: "TYPE_NOT_ALLOWED",
     429: "TOO_MANY_UPLOADS",
-    502: "NETWORK",
+    502: "NO_ANSWER",
     503: "STORAGE_UNAVAILABLE",
-    504: "NETWORK",
+    504: "NO_ANSWER",
     507: "QUOTA"
 };
-const knownCodes = new Set<string>(Object.values(codeByStatus).filter((code) => code !== "NETWORK"));
+const knownCodes = new Set<string>(Object.values(codeByStatus).filter((code) => code !== "NO_ANSWER"));
 
 export interface AttachmentErrorDetails {
     /** Only for NO_CONTENT */
@@ -116,6 +118,8 @@ export function uploadErrorMessage(names: string[], error: AttachmentError, limi
             return what + "the image storage is not available. Try again later.";
         case "NETWORK":
             return what + "the server could not be reached. Check your connection and try again.";
+        case "NO_ANSWER":
+            return what + "the server or its image storage did not answer. Try again later.";
         default:
             return what + "the server did not accept it.";
     }
@@ -161,6 +165,8 @@ export function displayProblem(error: AttachmentError): DisplayProblem {
             return { text: "Log in again to see this image", retry: true };
         case "NETWORK":
             return { text: "Image could not be loaded, the server did not answer", retry: true };
+        case "NO_ANSWER":
+            return { text: "Image could not be loaded, the server or its image storage did not answer", retry: true };
         case "TOO_MANY_UPLOADS":
             return { text: "Image could not be loaded, too many requests at the moment", retry: true };
         case "STORAGE_UNAVAILABLE":
