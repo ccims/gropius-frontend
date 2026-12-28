@@ -31,6 +31,9 @@ export interface AttachmentImageHandle {
     release(): void;
 }
 
+/** What the server says about an image that was removed */
+const removedError = new AttachmentError("NO_CONTENT", { state: "REMOVED" });
+
 interface Entry {
     readonly id: string;
     image: AttachmentImage;
@@ -43,6 +46,7 @@ export class AttachmentCache {
     /** In the order in which they were last used */
     private readonly entries = new Map<string, Entry>();
     private readonly waiting: Entry[] = [];
+    private readonly removed = new Set<string>();
     private loading = 0;
     private readonly createUrl: (blob: Blob) => string;
     private readonly revokeUrl: (url: string) => void;
@@ -66,7 +70,11 @@ export class AttachmentCache {
         const entry = this.entries.get(id) ?? { id, image: {}, bytes: 0, users: new Set() };
         if (!this.entries.has(id)) {
             this.entries.set(id, entry);
-            this.enqueue(entry);
+            if (this.removed.has(id)) {
+                entry.image = { error: removedError };
+            } else {
+                this.enqueue(entry);
+            }
         }
         clearTimeout(entry.timer);
         // one function per user, the same callback may be used twice
@@ -77,7 +85,7 @@ export class AttachmentCache {
                 return entry.image;
             },
             retry: () => {
-                if (entry.image.error != undefined && entry.users.has(user)) {
+                if (entry.image.error != undefined && entry.users.has(user) && !this.removed.has(id)) {
                     this.change(entry, {});
                     this.enqueue(entry);
                 }
@@ -104,6 +112,25 @@ export class AttachmentCache {
         entry.bytes = 0;
         this.change(entry, { error });
         this.revokeUrl(url);
+    }
+
+    /** Somebody has just removed the image for good: it is not shown any more, even if it is still being loaded */
+    remove(id: string): void {
+        this.removed.add(id);
+        const entry = this.entries.get(id);
+        if (entry == undefined) {
+            return;
+        }
+        const position = this.waiting.indexOf(entry);
+        if (position >= 0) {
+            this.waiting.splice(position, 1);
+        }
+        const url = entry.image.url;
+        entry.bytes = 0;
+        this.change(entry, { error: removedError });
+        if (url != undefined) {
+            this.revokeUrl(url);
+        }
     }
 
     private keepIdle(entry: Entry): void {
@@ -171,8 +198,12 @@ export class AttachmentCache {
         let image: AttachmentImage;
         try {
             const blob = await this.options.load(entry.id);
-            image = { url: this.createUrl(blob) };
-            entry.bytes = blob.size;
+            if (this.removed.has(entry.id)) {
+                image = { error: removedError };
+            } else {
+                image = { url: this.createUrl(blob) };
+                entry.bytes = blob.size;
+            }
         } catch (error) {
             image = { error: error instanceof AttachmentError ? error : new AttachmentError("UNKNOWN") };
         }

@@ -4,27 +4,40 @@ import { safeHttpUrl } from "@/util/sync/safeUrl";
 import { AttachmentCache, type AttachmentImageHandle } from "./attachmentCache";
 import { downloadAttachment } from "./attachmentClient";
 import { AttachmentError, displayProblem } from "./attachmentError";
+import { AttachmentPageLink } from "./attachmentPageLink";
 import { isAttachmentId } from "./attachmentReference";
 
 /** One for the whole app, so that an image shown in several places is loaded once */
 export const attachmentCache = new AttachmentCache({
     load: downloadAttachment,
     parallel: 4,
-    idleMs: 5 * 60 * 1000,
+    // not longer: afterwards the server is asked again whether the image is still there and may be seen
+    idleMs: 60 * 1000,
     idleErrorMs: 10 * 1000,
     maxIdleBytes: 100 * 1024 * 1024
 });
+
+const removals = new BroadcastChannel("gropius-removed-attachments");
+removals.onmessage = ({ data }) => attachmentCache.remove(String(data));
+
+/** The user has removed the image: no open tab of this browser shows it any more */
+export function forgetRemovedAttachment(id: string): void {
+    attachmentCache.remove(id);
+    removals.postMessage(id);
+}
 
 /** One `<img data-attachment>`. A problem is shown by an element in its place, so the number of elements never changes */
 class ShownImage {
     private handle?: AttachmentImageHandle;
     private problem?: HTMLElement;
+    private readonly pageLink: AttachmentPageLink;
 
     constructor(
         readonly img: HTMLImageElement,
         private readonly id: string
     ) {
         img.dataset.attachmentState = "loading";
+        this.pageLink = new AttachmentPageLink(img, id);
     }
 
     get element(): HTMLElement {
@@ -41,6 +54,7 @@ class ShownImage {
     release(): void {
         this.handle?.release();
         this.handle = undefined;
+        this.pageLink.hide();
     }
 
     private update(): void {

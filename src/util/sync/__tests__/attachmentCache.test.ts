@@ -160,3 +160,49 @@ test("an image the server lost is not shown from memory", async () => {
     assert.equal(cache.has("2"), false);
     assert.equal(live.size, 0);
 });
+
+test("a removed image never comes back", async () => {
+    mock.timers.enable({ apis: ["setTimeout"] });
+    try {
+        const { cache, loads, live } = setup({ parallel: 2 });
+        const states: string[] = [];
+        const show = (id: string) => {
+            const handle = cache.acquire(id, () => states.push(`${id} ${handle.image.error?.details.state}`));
+            return handle;
+        };
+        // shown, being loaded, waiting, not shown any more, and never shown
+        const idle = show("idle");
+        await loads[0].resolve(1);
+        idle.release();
+        const shown = show("shown");
+        await loads[1].resolve(1);
+        const loading = show("loading");
+        const other = show("other");
+        const waiting = show("waiting");
+        states.length = 0;
+        for (const id of ["shown", "loading", "waiting", "idle", "new"]) {
+            cache.remove(id);
+        }
+        assert.deepEqual(states, ["shown REMOVED", "loading REMOVED", "waiting REMOVED"]);
+        assert.equal(live.size, 0);
+        // the content arrives after all
+        await loads[2].resolve(1);
+        await loads[3].resolve(1);
+        assert.equal(loads.length, 4, "neither the waiting one nor any other is loaded");
+        assert.equal(loading.image.error?.details.state, "REMOVED");
+        assert.ok(other.image.url);
+        for (const handle of [shown, loading, waiting]) {
+            handle.retry();
+            handle.release();
+        }
+        mock.timers.tick(5000);
+        for (const id of ["shown", "loading", "waiting", "idle", "new"]) {
+            assert.equal(show(id).image.error?.details.state, "REMOVED");
+            assert.ok(!cache.has(id));
+        }
+        assert.equal(loads.length, 4);
+        assert.equal(live.size, 1);
+    } finally {
+        mock.timers.reset();
+    }
+});
