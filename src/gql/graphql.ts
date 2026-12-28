@@ -22628,6 +22628,8 @@ export type UpdateImsProjectSyncFieldMutation = {
 
 export type GetImsSyncMappingsQueryVariables = Exact<{
     id: string;
+    count: number;
+    filter: ImsProjectFilterInput;
 }>;
 
 export type GetImsSyncMappingsQuery = {
@@ -76290,6 +76292,19 @@ export const GetImsSyncMappingsDocument = {
                     kind: "VariableDefinition",
                     variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
                     type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                },
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "count" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "Int" } } }
+                },
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "filter" } },
+                    type: {
+                        kind: "NonNullType",
+                        type: { kind: "NamedType", name: { kind: "Name", value: "IMSProjectFilterInput" } }
+                    }
                 }
             ],
             selectionSet: {
@@ -76325,7 +76340,18 @@ export const GetImsSyncMappingsDocument = {
                                                     {
                                                         kind: "Argument",
                                                         name: { kind: "Name", value: "first" },
-                                                        value: { kind: "IntValue", value: "200" }
+                                                        value: {
+                                                            kind: "Variable",
+                                                            name: { kind: "Name", value: "count" }
+                                                        }
+                                                    },
+                                                    {
+                                                        kind: "Argument",
+                                                        name: { kind: "Name", value: "filter" },
+                                                        value: {
+                                                            kind: "Variable",
+                                                            name: { kind: "Name", value: "filter" }
+                                                        }
                                                     },
                                                     {
                                                         kind: "Argument",

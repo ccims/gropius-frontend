@@ -18,6 +18,7 @@
 import { graphql } from "@/gql";
 import { requestThrow } from "@/gql/client";
 import type {
+    ImsProjectFilterInput,
     ImsProjectSyncStatusBaseInfoFragment,
     ImsProjectSyncStatusInfoFragment,
     IssueSyncLinkInfoFragment,
@@ -26,7 +27,7 @@ import type {
     SyncNotificationInfoFragment,
     SyncScopeInfoFragment
 } from "@/gql/graphql";
-import type { MappingCatalog } from "./syncMapping";
+import { SYNC_MAPPING_FIELD, type MappingCatalog } from "./syncMapping";
 import { readSyncReport, type SyncReport } from "./syncReport";
 
 export { requestErrorMessage as syncErrorMessage } from "@/util/requestError";
@@ -720,11 +721,11 @@ const updateIMSProjectSyncFieldMutation = graphql(`
 `);
 
 const getIMSSyncMappingsQuery = graphql(`
-    query getIMSSyncMappings($id: ID!) {
+    query getIMSSyncMappings($id: ID!, $count: Int!, $filter: IMSProjectFilterInput!) {
         node(id: $id) {
             id
             ... on IMS {
-                projects(first: 200, orderBy: { field: NAME }) {
+                projects(first: $count, filter: $filter, orderBy: { field: NAME }) {
                     nodes {
                         id
                         name
@@ -996,20 +997,38 @@ export async function saveProjectSyncField(imsProjectId: string, name: string, v
     await requestThrow(updateIMSProjectSyncFieldMutation, { id: imsProjectId, name, value });
 }
 
-/** `sync-mapping` of the other IMSProjects of an IMS ("copy mapping from…"), only those with a mapping */
-export async function fetchImsSyncMappings(imsId: string): Promise<{ id: string; name: string; mapping: unknown }[]> {
-    const res = await requestThrow(getIMSSyncMappingsQuery, { id: imsId });
-    const node = res.node;
+/** An IMSProject whose mapping can be copied */
+export interface SyncMappingSource {
+    id: string;
+    name: string;
+    mapping: unknown;
+}
+
+/** The first IMSProjects of an IMS that have a mapping and contain the text in their name, except of one */
+export async function searchSyncMappings(
+    imsId: string,
+    text: string,
+    count: number,
+    except?: string
+): Promise<SyncMappingSource[]> {
+    const excluded: ImsProjectFilterInput[] = [{ templatedFields: [{ name: SYNC_MAPPING_FIELD, value: null }] }];
+    if (except != undefined) {
+        excluded.push({ id: { eq: except } });
+    }
+    const filter: ImsProjectFilterInput = { not: { or: excluded } };
+    if (text.trim() != "") {
+        // not the search index: it knows only whole words, and names of repositories consist of several
+        filter.name = { matches: `(?i).*${text.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}.*` };
+    }
+    const { node } = await requestThrow(getIMSSyncMappingsQuery, { id: imsId, count, filter });
     if (node == undefined || !("projects" in node)) {
         return [];
     }
-    return node.projects.nodes
-        .map((project) => ({
-            id: project.id,
-            name: project.name,
-            mapping: project.templatedFields.find((field) => field.name == "sync-mapping")?.value ?? null
-        }))
-        .filter((project) => project.mapping != null);
+    return node.projects.nodes.map((project) => ({
+        id: project.id,
+        name: project.name,
+        mapping: project.templatedFields.find((field) => field.name == SYNC_MAPPING_FIELD)?.value ?? null
+    }));
 }
 
 /** Title and a route target of an Issue referenced by id (reports and actions carry ids only) */

@@ -35,6 +35,7 @@
                 :capabilities="report?.capabilities ?? null"
                 :keys="keys"
                 :ims-id="fields.imsId ?? undefined"
+                :ims-project-id="imsProjectId"
                 :can-apply-policy="fields.canEdit && fields.policy.schema != null"
                 @apply-policy="applyPolicy"
                 @invalid="invalid = $event"

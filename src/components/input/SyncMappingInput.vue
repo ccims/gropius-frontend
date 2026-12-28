@@ -40,28 +40,15 @@
                     />
                 </v-list>
             </v-menu>
-            <v-menu v-if="!readonly && imsId != undefined" @update:model-value="$event && loadOtherMappings()">
-                <template #activator="{ props: menuProps }">
-                    <DefaultButton v-bind="menuProps" variant="tonal" size="small" prepend-icon="mdi-content-copy">
-                        Copy from…
-                    </DefaultButton>
-                </template>
-                <v-list max-width="420">
-                    <v-list-item v-if="otherMappings == undefined" title="Loading..." />
-                    <v-list-item
-                        v-else-if="otherMappings.length == 0"
-                        title="No other IMS project of this IMS has a mapping"
-                    />
-                    <v-list-item
-                        v-for="other in otherMappings ?? []"
-                        :key="other.id"
-                        :title="other.name"
-                        subtitle="Copies the vocabulary; routing aliases and ids of other templates may not apply here"
-                        lines="two"
-                        @click="copyFrom(other.mapping)"
-                    />
-                </v-list>
-            </v-menu>
+            <DefaultButton
+                v-if="!readonly && imsId != undefined"
+                variant="tonal"
+                size="small"
+                prepend-icon="mdi-content-copy"
+                @click="showCopyDialog = true"
+            >
+                Copy from…
+            </DefaultButton>
             <DefaultButton
                 v-if="!readonly && model != null"
                 variant="text"
@@ -621,6 +608,13 @@
             />
         </template>
 
+        <SyncMappingCopyDialog
+            v-if="imsId != undefined"
+            v-model="showCopyDialog"
+            :ims-id="imsId"
+            :ims-project-id="imsProjectId"
+            @copy="copyFrom"
+        />
         <v-dialog v-model="confirmPresetOpen" max-width="520">
             <v-card :title="`Replace the mapping with “${pendingPreset?.title}”?`">
                 <v-card-text>The current mapping is replaced. Nothing is saved until you save.</v-card-text>
@@ -649,11 +643,11 @@
 <script lang="ts" setup>
 import SyncAliasTable from "@/components/sync/SyncAliasTable.vue";
 import SyncJsonEditor from "@/components/sync/SyncJsonEditor.vue";
+import SyncMappingCopyDialog from "@/components/sync/SyncMappingCopyDialog.vue";
 import SyncMappingTemplateCard from "@/components/sync/SyncMappingTemplateCard.vue";
 import SyncNativeValueTable from "@/components/sync/SyncNativeValueTable.vue";
 import SyncPairButton from "@/components/sync/SyncPairButton.vue";
 import SyncTransitionRules from "@/components/sync/SyncTransitionRules.vue";
-import { fetchImsSyncMappings } from "@/util/sync/syncApi";
 import {
     buildPreset,
     cloneJson,
@@ -725,6 +719,11 @@ const props = defineProps({
     },
     /** The IMS, for "Copy from…" */
     imsId: {
+        type: String,
+        required: false
+    },
+    /** The IMS project the mapping belongs to */
+    imsProjectId: {
         type: String,
         required: false
     },
@@ -950,19 +949,7 @@ function removeMapping() {
     update(null);
 }
 
-const otherMappings = ref<{ id: string; name: string; mapping: unknown }[]>();
-
-async function loadOtherMappings() {
-    if (props.imsId == undefined || otherMappings.value != undefined) {
-        return;
-    }
-    try {
-        otherMappings.value = await fetchImsSyncMappings(props.imsId);
-    } catch (error) {
-        console.warn(error);
-        otherMappings.value = [];
-    }
-}
+const showCopyDialog = ref(false);
 
 function copyFrom(mapping: unknown) {
     const value = typeof mapping === "string" ? mapping : cloneJson(mapping);
