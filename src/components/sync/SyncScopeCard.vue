@@ -2,17 +2,19 @@
     <DetailCompartment name="Sync scope">
         <div v-if="scope == undefined" class="text-medium-emphasis">Loading...</div>
         <template v-else>
-            <div class="text-body-2 text-medium-emphasis mb-3">
-                The trackables whose issues this IMS project syncs. Adding one exports its issues to the IMS project, so
-                it needs MANAGE_IMS on this IMS project's trackable and MANAGE_IMS and EXPORT_ISSUES on the added one.
-                New components are proposed here, never added automatically.
-            </div>
             <div class="scope-grid">
                 <div class="text-medium-emphasis">Primary</div>
                 <div>
                     <v-chip size="small" :prepend-icon="kindIcon(scope.primary.kind)">{{ scope.primary.name }}</v-chip>
                 </div>
-                <div class="text-medium-emphasis">Also synced</div>
+                <div class="text-medium-emphasis">
+                    Also synced
+                    <HelpTip class="ml-1">
+                        The issues of these are exported here, too. To add one, you need MANAGE_IMS on the trackable of
+                        this IMS project, and MANAGE_IMS and EXPORT_ISSUES on the one you add. New components are only
+                        proposed.
+                    </HelpTip>
+                </div>
                 <div class="chips d-flex flex-wrap ga-1">
                     <v-chip
                         v-for="trackable in scope.scope"
@@ -99,6 +101,7 @@
     </DetailCompartment>
 </template>
 <script lang="ts" setup>
+import HelpTip from "@/components/HelpTip.vue";
 import DetailCompartment from "@/components/DetailCompartment.vue";
 import {
     addTrackableToSyncScope,

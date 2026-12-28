@@ -1,342 +1,329 @@
 <template>
-    <div class="sync-policy-input w-100">
-        <div class="text-subtitle-1 mb-1">{{ label }}</div>
-        <div class="text-body-2 text-medium-emphasis mb-3">
-            What the sync may write to this IMS project and forward from it. Unset options use their defaults.
+    <div class="sync-policy-input w-100 d-flex flex-column ga-5">
+        <div class="d-flex align-center ga-2">
+            <span class="text-h6">{{ label }}</span>
+            <HelpTip>What the sync may write to this IMS project, and what it may pass on from it.</HelpTip>
         </div>
-        <v-alert v-if="errors.length > 0" type="error" variant="tonal" density="compact" class="mb-4">
+        <v-alert v-if="errors.length > 0" type="error" variant="tonal" density="compact">
             <div class="font-weight-medium">This sync policy is invalid, the IMS project is not synced</div>
-            <div class="text-body-2">
-                The sync does not fall back to defaults: it stops syncing this IMS project and reports CONFIG_INVALID
-                until the policy is fixed.
-            </div>
             <ul class="text-body-2 ml-4 mt-1">
                 <li v-for="(error, index) in errors" :key="index">{{ syncPolicyErrorText(error) }}</li>
             </ul>
             <div class="text-body-2 mt-1">
-                The options below show the defaults in place of the invalid values. Choose a value for each invalid
-                option{{ readonly ? "" : ', or use "Reset to defaults"' }}, then save.
+                The invalid options show their defaults below. Choose a value for each option{{
+                    readonly ? "" : ', or use "Reset to defaults"'
+                }}, then save.
             </div>
         </v-alert>
         <v-sheet
-            class="sensitive-card pa-3 mb-4"
-            rounded="lg"
-            :color="isSensitive ? 'primary-container' : 'surface-container-high'"
+            class="sensitive py-2 px-4 d-flex align-center ga-3"
+            rounded="lger"
+            :color="isSensitive ? 'primary-container' : 'transparent'"
         >
-            <div class="d-flex align-center">
-                <v-icon icon="mdi-shield-lock-outline" class="mr-3" />
-                <div class="flex-1-1">
-                    <div class="text-subtitle-2">Sensitive project</div>
-                    <div class="text-body-2 text-medium-emphasis">
-                        Only content made by users of this Gropius instance (and issues explicitly published here) is
-                        written to this project, never content the sync imported from elsewhere.
-                    </div>
-                </div>
-                <v-switch
-                    :model-value="isSensitive"
-                    :readonly="readonly"
-                    color="primary"
-                    hide-details
-                    class="ml-3 flex-0-0"
-                    @update:model-value="setSensitive(!!$event)"
-                />
-            </div>
+            <v-icon icon="mdi-shield-lock-outline" />
+            <span class="text-body-1">Sensitive project</span>
+            <HelpTip>
+                Only what users of this Gropius instance write, and issues that are explicitly published here, is
+                written to this project. Nothing the sync imported from elsewhere.
+            </HelpTip>
+            <v-spacer />
+            <v-switch
+                :model-value="isSensitive"
+                :readonly="readonly"
+                color="primary"
+                hide-details
+                aria-label="Sensitive project"
+                class="flex-0-0"
+                @update:model-value="setSensitive(!!$event)"
+            />
         </v-sheet>
-        <template v-if="showCohortKeys">
+        <div class="fields">
             <v-select
+                v-if="showCohortKeys"
                 :model-value="policy.mode"
                 :items="syncModeOptions"
                 item-title="title"
                 item-value="value"
                 label="Mode"
                 :readonly="readonly"
-                :hint="(selectedMode?.description ?? '') + ' ' + defaultHint('mode') + wideningHint('mode')"
+                :hint="wideningHint('mode')"
                 persistent-hint
                 :error-messages="keyErrors('mode')"
-                class="mb-4"
                 @update:model-value="set('mode', $event)"
             >
                 <template #item="{ props: itemProps, item }">
-                    <v-list-item v-bind="itemProps" :subtitle="item.description" lines="two" />
+                    <v-list-item v-bind="itemProps" :subtitle="item.description" lines="three" />
                 </template>
+                <template #append><HelpTip :text="selectedMode?.description" /></template>
             </v-select>
-            <v-alert v-if="modeWarning" type="warning" variant="tonal" density="compact" class="mb-4">
-                {{ modeWarning }}
-            </v-alert>
-            <v-alert v-else-if="modeNote" type="info" variant="tonal" density="compact" class="mb-4">
-                {{ modeNote }}
-            </v-alert>
-        </template>
-        <v-select
-            :model-value="policy.exportPolicy"
-            :items="exportPolicyOptions"
-            item-title="title"
-            item-value="value"
-            :label="xs ? 'Export policy' : 'Export policy: what may be written to this project'"
-            :readonly="readonly"
-            :hint="defaultHint('exportPolicy') + wideningHint('exportPolicy')"
-            persistent-hint
-            :error-messages="keyErrors('exportPolicy')"
-            class="mb-4"
-            @update:model-value="set('exportPolicy', $event)"
-        >
-            <template #item="{ props: itemProps, item }">
-                <v-list-item v-bind="itemProps" :subtitle="item.description" lines="three" />
-            </template>
-        </v-select>
-        <div class="text-body-2 text-medium-emphasis mb-2">{{ selectedExportPolicy?.description }}</div>
-        <v-alert v-if="policy.exportPolicy == 'ALL'" type="warning" variant="tonal" density="compact" class="mb-3">
-            Everything relays copies of copies. If several Gropius instances or other sync tools connect the same
-            projects, issues can be copied around in a cycle again and again. Only choose this if this project is not
-            part of such a cycle.
-        </v-alert>
-        <v-alert
-            v-else-if="policy.exportPolicy == 'LOCAL_ONLY' && policy.forwardImported"
-            type="info"
-            variant="tonal"
-            density="compact"
-            class="mb-3"
-        >
-            A sensitive project blocks relaying <em>into</em> this project. To also stop issues imported from it being
-            relayed to other projects, turn off "Forward imported issues" below.
-        </v-alert>
-        <v-select
-            :model-value="policy.direction"
-            :items="directionOptions"
-            item-title="title"
-            item-value="value"
-            label="Direction"
-            :readonly="readonly"
-            :hint="selectedDirection?.description"
-            persistent-hint
-            :error-messages="keyErrors('direction')"
-            class="mb-3"
-            @update:model-value="set('direction', $event)"
-        >
-            <template #item="{ props: itemProps, item }">
-                <v-list-item v-bind="itemProps" :subtitle="item.description" />
-            </template>
-        </v-select>
-        <v-checkbox
-            :model-value="policy.forwardImported"
-            :readonly="readonly"
-            label="Forward imported issues"
-            :hint="
-                'Issues and changes imported from this project may be exported to other IMS projects. ' +
-                defaultHint('forwardImported')
-            "
-            persistent-hint
-            :error-messages="keyErrors('forwardImported')"
-            class="mb-4"
-            @update:model-value="set('forwardImported', !!$event)"
-        />
-        <template v-if="showAttachmentKeys">
             <v-select
+                :model-value="policy.direction"
+                :items="directionOptions"
+                item-title="title"
+                item-value="value"
+                label="Direction"
+                :readonly="readonly"
+                :hint="wideningHint('direction')"
+                persistent-hint
+                :error-messages="keyErrors('direction')"
+                @update:model-value="set('direction', $event)"
+            >
+                <template #item="{ props: itemProps, item }">
+                    <v-list-item v-bind="itemProps" :subtitle="item.description" lines="three" />
+                </template>
+                <template #append><HelpTip :text="selectedDirection?.description" /></template>
+            </v-select>
+            <v-select
+                :model-value="policy.exportPolicy"
+                :items="exportPolicyOptions"
+                item-title="title"
+                item-value="value"
+                label="Export policy"
+                :readonly="readonly"
+                :hint="wideningHint('exportPolicy')"
+                persistent-hint
+                :error-messages="keyErrors('exportPolicy')"
+                @update:model-value="set('exportPolicy', $event)"
+            >
+                <template #item="{ props: itemProps, item }">
+                    <v-list-item v-bind="itemProps" :subtitle="item.description" lines="three" />
+                </template>
+                <template #append><HelpTip :text="selectedExportPolicy?.description" /></template>
+            </v-select>
+            <v-combobox
+                :model-value="policy.trustedSyncAccounts"
+                :readonly="readonly"
+                label="Trusted sync accounts"
+                :error-messages="keyErrors('trustedSyncAccounts')"
+                multiple
+                chips
+                closable-chips
+                @update:model-value="set('trustedSyncAccounts', normalizeAccounts($event))"
+            >
+                <template #append>
+                    <HelpTip>
+                        User names of the sync accounts of partners in the IMS, for example of another Gropius instance.
+                        Their sync markers are trusted. Press enter to add a name.
+                    </HelpTip>
+                </template>
+            </v-combobox>
+            <v-select
+                v-if="showAttachmentKeys"
                 :model-value="policy.importAttachments"
                 :items="importAttachmentsOptions"
                 item-title="title"
                 item-value="value"
                 label="Images from this project"
                 :readonly="readonly"
-                :hint="
-                    (selectedImportAttachments?.description ?? '') +
-                    ' ' +
-                    defaultHint('importAttachments') +
-                    wideningHint('importAttachments')
-                "
+                :hint="wideningHint('importAttachments')"
                 persistent-hint
                 :error-messages="keyErrors('importAttachments')"
-                class="mb-4"
                 @update:model-value="set('importAttachments', $event)"
             >
                 <template #item="{ props: itemProps, item }">
                     <v-list-item v-bind="itemProps" :subtitle="item.description" lines="three" />
                 </template>
+                <template #append><HelpTip :text="selectedImportAttachments?.description" /></template>
             </v-select>
             <v-select
+                v-if="showAttachmentKeys"
                 :model-value="policy.exportAttachments"
                 :items="exportAttachmentsOptions"
                 item-title="title"
                 item-value="value"
                 label="Images from Gropius"
                 :readonly="readonly"
-                :hint="
-                    (selectedExportAttachments?.description ?? '') +
-                    ' ' +
-                    defaultHint('exportAttachments') +
-                    wideningHint('exportAttachments')
-                "
+                :hint="wideningHint('exportAttachments')"
                 persistent-hint
                 :error-messages="keyErrors('exportAttachments')"
-                class="mb-4"
                 @update:model-value="set('exportAttachments', $event)"
             >
                 <template #item="{ props: itemProps, item }">
                     <v-list-item v-bind="itemProps" :subtitle="item.description" lines="three" />
                 </template>
+                <template #append><HelpTip :text="selectedExportAttachments?.description" /></template>
             </v-select>
-        </template>
-        <v-checkbox
-            :model-value="policy.identityPreserving"
-            :readonly="readonly"
-            label="Identity preserving"
-            :hint="
-                'Turn off if tools between Gropius and this project strip the hidden sync markers: then unmarked ' +
-                'items are matched by content and held back before they are exported. ' +
-                defaultHint('identityPreserving')
-            "
-            persistent-hint
-            :error-messages="keyErrors('identityPreserving')"
-            class="mb-4"
-            @update:model-value="set('identityPreserving', !!$event)"
-        />
-        <v-combobox
-            :model-value="policy.trustedSyncAccounts"
-            :readonly="readonly"
-            label="Trusted sync accounts"
-            hint="Native usernames of partner sync accounts (e.g. another Gropius instance's sync bot) whose sync markers are trusted. Press enter to add."
-            persistent-hint
-            :error-messages="keyErrors('trustedSyncAccounts')"
-            multiple
-            chips
-            closable-chips
-            class="mt-2 mb-2"
-            @update:model-value="set('trustedSyncAccounts', normalizeAccounts($event))"
-        />
-        <v-expansion-panels class="mt-3" variant="accordion" bg-color="surface-container-high">
+            <div class="d-flex align-center ga-3">
+                <v-checkbox
+                    :model-value="policy.forwardImported"
+                    :readonly="readonly"
+                    label="Forward imported issues"
+                    :error-messages="keyErrors('forwardImported')"
+                    class="flex-0-1"
+                    @update:model-value="set('forwardImported', !!$event)"
+                />
+                <HelpTip
+                    :text="`Issues and changes imported from this project may be exported to other IMS projects. ${defaultText('forwardImported')}`"
+                />
+            </div>
+            <div class="d-flex align-center ga-3">
+                <v-checkbox
+                    :model-value="policy.identityPreserving"
+                    :readonly="readonly"
+                    label="Identity preserving"
+                    :error-messages="keyErrors('identityPreserving')"
+                    class="flex-0-1"
+                    @update:model-value="set('identityPreserving', !!$event)"
+                />
+                <HelpTip
+                    :text="`Turn this off if a tool between Gropius and this project removes the hidden sync markers. Items without them are then compared by content before they are exported. ${defaultText('identityPreserving')}`"
+                />
+            </div>
+        </div>
+        <v-alert v-if="showCohortKeys && modeWarning" type="warning" variant="tonal" density="compact">
+            {{ modeWarning }}
+        </v-alert>
+        <v-alert v-else-if="showCohortKeys && modeNote" type="info" variant="tonal" density="compact">
+            {{ modeNote }}
+        </v-alert>
+        <v-alert v-if="policy.exportPolicy == 'ALL'" type="warning" variant="tonal" density="compact">
+            Copies of copies are exported, too. Do not use this if other sync tools connect the same projects: issues
+            could be copied in a circle.
+        </v-alert>
+        <v-alert
+            v-else-if="policy.exportPolicy == 'LOCAL_ONLY' && policy.forwardImported"
+            type="info"
+            variant="tonal"
+            density="compact"
+        >
+            Issues from this project still go to other projects. Turn off "Forward imported issues" to stop that.
+        </v-alert>
+        <v-expansion-panels>
             <v-expansion-panel title="Advanced">
                 <v-expansion-panel-text>
-                    <div class="text-body-2 text-medium-emphasis mb-3">
-                        Brakes stop runaway copying. The defaults are safe for most setups.
+                    <div class="fields">
+                        <v-text-field
+                            v-for="field in visibleBrakeFields"
+                            :key="field.key"
+                            type="number"
+                            :model-value="policy[field.key]"
+                            :label="field.title"
+                            :hint="wideningHint(field.key)"
+                            persistent-hint
+                            :readonly="readonly"
+                            :min="field.min"
+                            :rules="[integerRule(field.min)]"
+                            :error-messages="keyErrors(field.key)"
+                            @update:model-value="setInteger(field.key, $event)"
+                        >
+                            <template #append>
+                                <HelpTip :text="`${field.description} ${defaultText(field.key)}`" />
+                            </template>
+                        </v-text-field>
+                        <v-select
+                            :model-value="policy.originMode"
+                            :items="originModeOptions"
+                            item-title="title"
+                            item-value="value"
+                            label="Origin ids"
+                            :readonly="readonly"
+                            :hint="wideningHint('originMode')"
+                            persistent-hint
+                            :error-messages="keyErrors('originMode')"
+                            @update:model-value="set('originMode', $event)"
+                        >
+                            <template #item="{ props: itemProps, item }">
+                                <v-list-item v-bind="itemProps" :subtitle="item.description" lines="three" />
+                            </template>
+                            <template #append><HelpTip :text="selectedOriginMode?.description" /></template>
+                        </v-select>
+                        <v-select
+                            :model-value="policy.untrustedComments"
+                            :items="untrustedCommentsOptions"
+                            item-title="title"
+                            item-value="value"
+                            label="Comments on untrusted copies"
+                            :readonly="readonly"
+                            :hint="wideningHint('untrustedComments')"
+                            persistent-hint
+                            :error-messages="keyErrors('untrustedComments')"
+                            @update:model-value="set('untrustedComments', $event)"
+                        >
+                            <template #item="{ props: itemProps, item }">
+                                <v-list-item v-bind="itemProps" :subtitle="item.description" lines="three" />
+                            </template>
+                            <template #append><HelpTip :text="selectedUntrustedComments?.description" /></template>
+                        </v-select>
+                        <v-select
+                            :model-value="policy.editForeignIssues"
+                            :items="foreignIssueEditsItems"
+                            item-title="title"
+                            item-value="value"
+                            label="Edit issues of others"
+                            :readonly="readonly"
+                            :hint="wideningHint('editForeignIssues')"
+                            persistent-hint
+                            :error-messages="keyErrors('editForeignIssues')"
+                            @update:model-value="set('editForeignIssues', $event)"
+                        >
+                            <template #item="{ props: itemProps, item }">
+                                <v-list-item v-bind="itemProps" :subtitle="item.description" lines="three" />
+                            </template>
+                            <template #append
+                                ><HelpTip
+                                    :text="`Issues the sync did not create. ${selectedForeignIssueEdits?.description ?? ''}`"
+                            /></template>
+                        </v-select>
+                        <v-select
+                            v-if="showCohortKeys"
+                            :model-value="policy.foreignCommentEdits"
+                            :items="foreignCommentEditsOptions"
+                            item-title="title"
+                            item-value="value"
+                            label="Edits of comments by others"
+                            :readonly="readonly"
+                            :hint="wideningHint('foreignCommentEdits')"
+                            persistent-hint
+                            :error-messages="keyErrors('foreignCommentEdits')"
+                            @update:model-value="set('foreignCommentEdits', $event)"
+                        >
+                            <template #item="{ props: itemProps, item }">
+                                <v-list-item v-bind="itemProps" :subtitle="item.description" lines="three" />
+                            </template>
+                            <template #append
+                                ><HelpTip
+                                    :text="`Comments the sync did not write, edited in Gropius. ${selectedForeignCommentEdits?.description ?? ''}`"
+                            /></template>
+                        </v-select>
+                        <div class="d-flex align-center ga-3">
+                            <v-checkbox
+                                :model-value="policy.echoMatching"
+                                :readonly="readonly"
+                                label="Echo matching"
+                                :error-messages="keyErrors('echoMatching')"
+                                class="flex-0-1"
+                                @update:model-value="set('echoMatching', !!$event)"
+                            />
+                            <HelpTip
+                                :text="`Items of bots without a sync marker are compared with recently synced issues. ${defaultText('echoMatching')}`"
+                            />
+                        </div>
+                        <div class="d-flex align-center ga-3">
+                            <v-checkbox
+                                :model-value="policy.resolveRaces"
+                                :readonly="readonly"
+                                label="Resolve races"
+                                :error-messages="keyErrors('resolveRaces')"
+                                class="flex-0-1"
+                                @update:model-value="set('resolveRaces', !!$event)"
+                            />
+                            <HelpTip
+                                :text="`If the sync created several copies of one issue, it closes the surplus ones. ${defaultText('resolveRaces')}`"
+                            />
+                        </div>
                     </div>
-                    <v-text-field
-                        v-for="field in visibleBrakeFields"
-                        :key="field.key"
-                        type="number"
-                        :model-value="policy[field.key]"
-                        :label="field.title"
-                        :hint="field.description + ' ' + defaultHint(field.key) + wideningHint(field.key)"
-                        persistent-hint
-                        :readonly="readonly"
-                        :min="field.min"
-                        :rules="[integerRule(field.min)]"
-                        :error-messages="keyErrors(field.key)"
-                        class="mb-4"
-                        @update:model-value="setInteger(field.key, $event)"
-                    />
-                    <v-select
-                        :model-value="policy.originMode"
-                        :items="originModeOptions"
-                        item-title="title"
-                        item-value="value"
-                        label="Origin ids"
-                        :hint="selectedOriginMode?.description"
-                        persistent-hint
-                        :readonly="readonly"
-                        :error-messages="keyErrors('originMode')"
-                        class="mb-4"
-                        @update:model-value="set('originMode', $event)"
-                    />
-                    <v-select
-                        :model-value="policy.untrustedComments"
-                        :items="untrustedCommentsOptions"
-                        item-title="title"
-                        item-value="value"
-                        label="Comments on untrusted copies"
-                        :hint="(selectedUntrustedComments?.description ?? '') + ' ' + defaultHint('untrustedComments')"
-                        persistent-hint
-                        :readonly="readonly"
-                        :error-messages="keyErrors('untrustedComments')"
-                        class="mb-4"
-                        @update:model-value="set('untrustedComments', $event)"
-                    >
-                        <template #item="{ props: itemProps, item }">
-                            <v-list-item v-bind="itemProps" :subtitle="item.description" lines="two" />
-                        </template>
-                    </v-select>
-                    <v-select
-                        :model-value="policy.editForeignIssues"
-                        :items="foreignIssueEditsItems"
-                        item-title="title"
-                        item-value="value"
-                        label="Edit issues the sync did not create"
-                        :hint="
-                            (selectedForeignIssueEdits?.description ?? '') +
-                            ' ' +
-                            defaultHint('editForeignIssues') +
-                            wideningHint('editForeignIssues')
-                        "
-                        persistent-hint
-                        :readonly="readonly"
-                        :error-messages="keyErrors('editForeignIssues')"
-                        class="mb-4"
-                        @update:model-value="set('editForeignIssues', $event)"
-                    >
-                        <template #item="{ props: itemProps, item }">
-                            <v-list-item v-bind="itemProps" :subtitle="item.description" lines="three" />
-                        </template>
-                    </v-select>
-                    <v-select
-                        v-if="showCohortKeys"
-                        :model-value="policy.foreignCommentEdits"
-                        :items="foreignCommentEditsOptions"
-                        item-title="title"
-                        item-value="value"
-                        :label="xs ? 'Edits of comments by others' : 'Gropius edits of comments the sync did not write'"
-                        :hint="
-                            (selectedForeignCommentEdits?.description ?? '') +
-                            ' ' +
-                            defaultHint('foreignCommentEdits') +
-                            wideningHint('foreignCommentEdits')
-                        "
-                        persistent-hint
-                        :readonly="readonly"
-                        :error-messages="keyErrors('foreignCommentEdits')"
-                        class="mb-4"
-                        @update:model-value="set('foreignCommentEdits', $event)"
-                    >
-                        <template #item="{ props: itemProps, item }">
-                            <v-list-item v-bind="itemProps" :subtitle="item.description" lines="two" />
-                        </template>
-                    </v-select>
-                    <v-checkbox
-                        :model-value="policy.echoMatching"
-                        :readonly="readonly"
-                        label="Echo matching"
-                        :hint="
-                            'Match unmarked bot-authored items by content against recently synced issues. ' +
-                            defaultHint('echoMatching')
-                        "
-                        persistent-hint
-                        :error-messages="keyErrors('echoMatching')"
-                        class="mb-4"
-                        @update:model-value="set('echoMatching', !!$event)"
-                    />
-                    <v-checkbox
-                        :model-value="policy.resolveRaces"
-                        :readonly="readonly"
-                        label="Resolve races"
-                        :hint="
-                            'Close surplus copies the sync created itself when several copies of one issue exist. ' +
-                            defaultHint('resolveRaces')
-                        "
-                        persistent-hint
-                        :error-messages="keyErrors('resolveRaces')"
-                        class="mb-4"
-                        @update:model-value="set('resolveRaces', !!$event)"
-                    />
                 </v-expansion-panel-text>
             </v-expansion-panel>
         </v-expansion-panels>
-        <v-alert v-if="!readonly && widened.length > 0" type="info" variant="tonal" density="compact" class="mt-3">
-            <div class="font-weight-medium">This change widens the policy</div>
+        <v-alert v-if="!readonly && widened.length > 0" type="info" variant="tonal" density="compact">
+            <div class="font-weight-medium">More data may leave Gropius or reach this project</div>
             <div class="text-body-2">
-                {{ widened.join(", ") }}: more data may leave Gropius or reach this project. Saving it needs ADMIN
-                permission on the IMS{{ imsAdmin === false ? ", which you do not have" : "" }}.
+                {{ widened.join(", ") }}: saving this needs ADMIN on the IMS{{
+                    imsAdmin === false ? ", which you do not have" : ""
+                }}.
             </div>
         </v-alert>
-        <div v-if="!readonly" class="d-flex mt-3">
-            <v-spacer />
+        <div v-if="!readonly" class="d-flex justify-end">
             <DefaultButton variant="text" color="" size="small" :disabled="isDefault" @click="resetToDefaults">
                 Reset to defaults
             </DefaultButton>
@@ -344,6 +331,7 @@
     </div>
 </template>
 <script lang="ts" setup>
+import HelpTip from "@/components/HelpTip.vue";
 import { fetchProjectSyncReport } from "@/util/sync/syncApi";
 import {
     attachmentPolicyKeys,
@@ -376,7 +364,6 @@ import {
 import type { SyncReport } from "@/util/sync/syncReport";
 import { computedAsync } from "@vueuse/core";
 import { computed, type PropType } from "vue";
-import { useDisplay } from "vuetify";
 
 const props = defineProps({
     label: {
@@ -415,8 +402,6 @@ const props = defineProps({
         default: undefined
     }
 });
-
-const { xs } = useDisplay();
 
 const model = defineModel({
     // a stored value that is not an object is invalid, but has to be shown (and replaced) as well
@@ -488,7 +473,7 @@ const foreignIssueEditsItems = computed(() =>
 const widened = computed(() => syncPolicyWideningKeys(model.value, props.savedValue ?? null));
 
 function wideningHint(key: SyncPolicyKey): string {
-    return widened.value.includes(key) ? " Widening: saving needs ADMIN on the IMS." : "";
+    return widened.value.includes(key) ? "Saving this needs ADMIN on the IMS" : "";
 }
 
 const fetchedReport = computedAsync(
@@ -590,12 +575,10 @@ function normalizeAccounts(value: unknown): string[] {
     return [...new Set(accounts)];
 }
 
-function defaultHint(key: SyncPolicyKey): string {
-    if (isPolicyKeySet(model.value, key)) {
-        return "";
-    }
+/** The options of the lists are marked as default themselves */
+function defaultText(key: SyncPolicyKey): string {
     const value = defaultSyncPolicy[key];
-    return `(default${typeof value === "boolean" ? (value ? ": on" : ": off") : ""})`;
+    return `Default: ${typeof value == "boolean" ? (value ? "on" : "off") : value}.`;
 }
 
 function resetToDefaults() {
@@ -605,7 +588,17 @@ function resetToDefaults() {
 }
 </script>
 <style scoped>
-.sync-policy-input {
-    max-width: 700px;
+/* like expandable parts, see styles/expansion.scss */
+.sensitive.bg-transparent {
+    background: rgba(var(--v-theme-on-surface), 0.06) !important;
+}
+
+.fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+    column-gap: 24px;
+    row-gap: 20px;
+    /* a message below one field does not stretch the one next to it */
+    align-items: start;
 }
 </style>

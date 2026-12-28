@@ -36,7 +36,7 @@
                 persistent-clear
                 @update:model-value="setDependencyName"
             />
-            <v-expansion-panels variant="accordion" class="mt-2" bg-color="surface-container" elevation="0">
+            <v-expansion-panels class="mt-2">
                 <FilterInput
                     v-for="filter in filters"
                     :key="filter.key"

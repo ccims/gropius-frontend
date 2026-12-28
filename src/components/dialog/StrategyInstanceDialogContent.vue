@@ -22,7 +22,7 @@
                 </div>
             </div>
             <template v-if="strategy">
-                <div class="px-4">
+                <div class="px-4 d-flex flex-column ga-5 pb-5">
                     <MetaForm
                         v-for="key in Object.keys(strategy.instanceConfigSchema)"
                         :key="key"

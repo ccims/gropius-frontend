@@ -1,7 +1,9 @@
 <template>
-    <v-field variant="outlined" class="px-3 pt-4 mb-3 wrapper-field" :label="name" :active="false">
-        <slot v-if="!isNull" />
-        <DefaultButton class="mb-4 mx-auto" variant="tonal" v-else @click="$emit('addValue')">Add value</DefaultButton>
+    <v-field variant="outlined" class="px-3 py-4 wrapper-field" :label="name" :active="false">
+        <v-defaults-provider v-if="!isNull" :defaults="{ global: { hideDetails: 'auto' } }">
+            <slot />
+        </v-defaults-provider>
+        <DefaultButton class="mx-auto" variant="tonal" v-else @click="$emit('addValue')">Add value</DefaultButton>
     </v-field>
 </template>
 <script setup lang="ts">

@@ -1,10 +1,12 @@
 <template>
     <div class="sync-mapping-input w-100">
-        <div class="text-subtitle-1 mb-1">{{ label }}</div>
-        <div class="text-body-2 text-medium-emphasis mb-3">
-            How Gropius components, states, types, priorities, enum fields, assignments and relations are represented in
-            the IMS (labels, native fields and links, a section in the description). Without a mapping the sync only
-            syncs title, description, open/closed, labels, assignees and comments.
+        <div class="d-flex align-center ga-2 mb-3">
+            <span class="text-h6">{{ label }}</span>
+            <HelpTip>
+                How states, types, priorities, fields, assignments and relations of Gropius look in the IMS, for example
+                as labels. Without a mapping, only title, description, open/closed, labels, assignees and comments are
+                synced.
+            </HelpTip>
         </div>
         <v-alert v-if="structureErrors.length > 0" type="error" variant="tonal" density="compact" class="mb-4">
             <div class="font-weight-medium">This mapping is invalid, the IMS project is not synced</div>
@@ -90,11 +92,7 @@
             <div v-if="profile != null" class="text-body-2 mb-2">
                 <div v-for="line in summaryLines" :key="line">{{ line }}</div>
             </div>
-            <div v-if="editorRoute" class="text-body-2 mb-2">
-                <router-link :to="editorRoute" class="editor-link">Open the mapping editor</router-link>
-                for template policies, aliases, the label preview and the checks against this IMS.
-            </div>
-            <v-expansion-panels variant="accordion" bg-color="surface-container-high">
+            <v-expansion-panels>
                 <v-expansion-panel title="JSON">
                     <v-expansion-panel-text>
                         <SyncJsonEditor
@@ -128,13 +126,9 @@
             </v-alert>
             <div v-if="contextNote" class="text-caption text-medium-emphasis mb-3">{{ contextNote }}</div>
 
-            <v-expansion-panels v-model="openPanels" multiple variant="accordion" bg-color="surface-container-high">
+            <v-expansion-panels v-model="openPanels" multiple>
                 <v-expansion-panel value="routing" title="Routing to components">
                     <v-expansion-panel-text>
-                        <div class="text-body-2 text-medium-emphasis mb-3">
-                            In a repository shared by several components, labels say which components an issue belongs
-                            to. Only trackables in the sync scope are routed.
-                        </div>
                         <div class="grid-2">
                             <v-select
                                 :model-value="profile.routing.components.carrier"
@@ -142,7 +136,14 @@
                                 label="Carrier"
                                 :readonly="readonly"
                                 @update:model-value="setCarrier(['routing', 'components'], $event, 'component/')"
-                            />
+                            >
+                                <template #append>
+                                    <HelpTip>
+                                        In a repository shared by several components, labels say which components an
+                                        issue belongs to. Only what is in the sync scope is routed.
+                                    </HelpTip>
+                                </template>
+                            </v-select>
                             <v-text-field
                                 v-if="profile.routing.components.carrier == 'label'"
                                 :model-value="profile.routing.components.prefix ?? ''"
@@ -223,10 +224,12 @@
                         </div>
                         <div v-if="profile.vocabulary.state.carrier == 'native-status'" class="mb-6">
                             <div class="text-body-2 text-medium-emphasis mb-2">
-                                The native status each Gropius state stands for. Several states may share one status:
-                                moving between them changes nothing in the IMS, and an issue that gets the status in the
-                                IMS takes the default state. If the IMS does not allow a status change, only the state
-                                is held; everything else is still synced.
+                                The status in the IMS for each state.
+                                <HelpTip class="ml-1">
+                                    Several states may share one status: moving between them changes nothing in the IMS,
+                                    and an issue that gets the status there takes the default state. If the IMS does not
+                                    allow a change, only the state is held.
+                                </HelpTip>
                             </div>
                             <SyncPairButton
                                 v-if="!readonly"
@@ -277,7 +280,7 @@
                             >
                                 {{ message }}
                             </div>
-                            <v-expansion-panels variant="accordion" class="mt-2">
+                            <v-expansion-panels class="mt-2">
                                 <v-expansion-panel title="Advanced: how a status is reached">
                                     <v-expansion-panel-text>
                                         <SyncTransitionRules
@@ -380,9 +383,6 @@
 
                 <v-expansion-panel value="templates" title="Templates">
                     <v-expansion-panel-text>
-                        <div class="text-body-2 text-medium-emphasis mb-3">
-                            Issues of a template without a policy are held while the mapping projects vocabulary.
-                        </div>
                         <v-alert
                             v-if="templatesWithoutPolicy.length > 0"
                             type="warning"
@@ -537,25 +537,31 @@
                             :model-value="profile.labels.ignorePrefixes"
                             :readonly="readonly"
                             label="Ignored label prefixes"
-                            hint="Labels with these prefixes are neither imported nor exported, e.g. the projection labels of a partner instance. Press enter to add."
-                            persistent-hint
                             multiple
                             chips
                             closable-chips
                             class="mt-3"
                             @update:model-value="setList(['labels', 'ignorePrefixes'], $event)"
-                        />
+                        >
+                            <template #append>
+                                <HelpTip>
+                                    Labels with these prefixes are neither imported nor exported, for example those of
+                                    another Gropius instance. Press enter to add a prefix.
+                                </HelpTip>
+                            </template>
+                        </v-combobox>
                     </v-expansion-panel-text>
                 </v-expansion-panel>
 
                 <v-expansion-panel value="preview" :title="`Label preview (${labels.length})`">
                     <v-expansion-panel-text>
                         <div class="text-body-2 text-medium-emphasis mb-2">
-                            The native labels this mapping manages. The sync creates them and reserves their prefixes:
-                            such labels are never synced as ordinary labels.
+                            The sync creates these labels.
+                            <HelpTip class="mx-1">
+                                Their prefixes are reserved: such labels are never synced as ordinary labels.
+                            </HelpTip>
                             <template v-if="labels.some((label) => label.suffixSource == 'expected-key')">
-                                Labels marked "expected" use a key the sync derives on first sight; the report shows the
-                                real ones.
+                                Those marked "expected" can still change.
                             </template>
                         </div>
                         <v-table density="compact" class="card-table">
@@ -641,6 +647,7 @@
     </div>
 </template>
 <script lang="ts" setup>
+import HelpTip from "@/components/HelpTip.vue";
 import SyncAliasTable from "@/components/sync/SyncAliasTable.vue";
 import SyncJsonEditor from "@/components/sync/SyncJsonEditor.vue";
 import SyncMappingCopyDialog from "@/components/sync/SyncMappingCopyDialog.vue";
@@ -681,7 +688,6 @@ import {
     type StoredSyncMapping
 } from "@/util/sync/syncMapping";
 import { computed, ref, watch, type PropType } from "vue";
-import type { RouteLocationRaw } from "vue-router";
 
 const props = defineProps({
     label: {
@@ -696,11 +702,6 @@ const props = defineProps({
     compact: {
         type: Boolean,
         default: false
-    },
-    /** Where the full editor is (compact mode) */
-    editorRoute: {
-        type: [String, Object] as PropType<RouteLocationRaw>,
-        required: false
     },
     /** The Gropius vocabulary (catalog); unknown: no id checks and no pickers */
     catalog: {
@@ -1227,6 +1228,11 @@ const sectionItems = [
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: 12px;
     margin-bottom: 8px;
+
+    /* a group of its own */
+    &:not(:first-child) {
+        margin-top: 20px;
+    }
 }
 
 .rule-row {
@@ -1263,9 +1269,5 @@ const sectionItems = [
 
 .label-cell {
     font-family: monospace;
-}
-
-.editor-link {
-    color: rgb(var(--v-theme-primary));
 }
 </style>

@@ -75,6 +75,10 @@ export default createVuetify({
         VTooltip: {
             openDelay: 250
         },
+        VExpansionPanels: {
+            variant: "accordion",
+            elevation: 0
+        },
         DefaultButton: {
             height: "40px",
             color: "primary",

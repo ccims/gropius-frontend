@@ -1,7 +1,7 @@
 <template>
     <BaseObjectForm :name="name" :is-null="model == undefined" @add-value="model = {}">
-        <div class="w-100">
-            <div v-if="!readonly" class="d-flex align-center mb-3">
+        <div class="w-100 d-flex flex-column ga-4">
+            <div v-if="!readonly" class="d-flex align-center">
                 <v-text-field
                     v-model="addName"
                     label="Add value"
@@ -21,7 +21,7 @@
                     <v-tooltip activator="parent" location="bottom"> Set to null </v-tooltip>
                 </IconButton>
             </div>
-            <v-divider v-if="Object.keys(model ?? {}).length > 0 && !readonly" class="mb-3" />
+            <v-divider v-if="Object.keys(model ?? {}).length > 0 && !readonly" />
             <div v-for="property in Object.keys(model ?? {})" class="d-flex">
                 <MetaForm
                     :key="property"

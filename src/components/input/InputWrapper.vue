@@ -1,7 +1,9 @@
 <template>
-    <div class="d-flex input-wrapper mb-1">
+    <div class="d-flex input-wrapper">
         <v-form ref="editForm" v-model="formValid" class="flex-1-1-0">
-            <slot :modelValue="valueCopy" />
+            <v-defaults-provider :defaults="{ global: { hideDetails: 'auto' } }">
+                <slot :modelValue="valueCopy" />
+            </v-defaults-provider>
         </v-form>
         <IconButton v-if="!readonly" class="mt-1 ml-1" :disabled="!hasUnsavedChanges" @click="save">
             <v-icon icon="mdi-content-save" />
@@ -67,8 +69,13 @@ function save() {
     }
 }
 </script>
-<style scoped>
+<style scoped lang="scss">
 .input-wrapper {
-    max-width: 500px;
+    max-width: 800px;
+
+    /* not by the empty line for messages below a field, as not every content ends with a field */
+    &:not(:last-child) {
+        margin-bottom: 20px;
+    }
 }
 </style>

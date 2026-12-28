@@ -2,6 +2,8 @@
 const HOLD_DURATION = 500;
 /** Elements that do something on a tap, also for the tooltips inside of them */
 const INTERACTIVE = 'a[href], button, input, label, [role="button"], [tabindex="0"]';
+/** Can be focused, but only to read its tooltip (see components/HelpTip.vue) */
+const EXPLANATION = "[data-help-tip]";
 /** Vuetify connects the element a tooltip belongs to with the tooltip by this attribute */
 const ACTIVATOR = '[aria-describedby^="v-tooltip"]';
 /** How far the finger may move meanwhile, more is scrolling */
@@ -59,7 +61,13 @@ export function enableTouchTooltips() {
     listen("pointercancel", cancel);
     listen("mouseenter", (event) => {
         const element = event.target as Element | null;
-        if (touch && event.isTrusted && element?.matches?.(ACTIVATOR) && element.closest(INTERACTIVE)) {
+        if (
+            touch &&
+            event.isTrusted &&
+            element?.matches?.(ACTIVATOR) &&
+            !element.matches(EXPLANATION) &&
+            element.closest(INTERACTIVE)
+        ) {
             event.stopPropagation();
         }
     });

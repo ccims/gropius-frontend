@@ -8,7 +8,7 @@
         <div v-if="targets.length == 0" class="text-body-2 text-medium-emphasis">
             Map states to native statuses first.
         </div>
-        <v-expansion-panels v-else multiple variant="accordion">
+        <v-expansion-panels v-else multiple>
             <v-expansion-panel v-for="target in targets" :key="target.status">
                 <v-expansion-panel-title>
                     <span class="font-weight-medium">{{ target.status }}</span>

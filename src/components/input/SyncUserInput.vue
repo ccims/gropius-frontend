@@ -1,14 +1,13 @@
 <template>
     <div class="sync-user-input w-100">
-        <div class="text-subtitle-1 mb-1">{{ label }}</div>
-        <div v-if="isSyncUser" class="text-body-2 text-medium-emphasis mb-3">
-            The account the sync uses on this IMS: it reads the IMS projects and writes issues and comments as this
-            user. Choose an IMS user of this IMS that is linked to a Gropius user in the login service (its owner has
-            signed in with, or linked, this IMS account in Gropius). The sync gets the account's token from the login
-            service, and only after the owner allowed it ("Allow sync others" in the Danger tab of this IMS). Without a
-            usable account the sync reports AUTH_FAILED and does not sync.
+        <div class="d-flex align-center ga-2 mb-3">
+            <span class="text-subtitle-1">{{ label }}</span>
+            <HelpTip v-if="isSyncUser">
+                The sync reads and writes this IMS with this account. It has to be linked to a Gropius user, and its
+                owner has to turn on "Allow sync others" on the Danger page of this IMS. Otherwise nothing is synced
+                (AUTH_FAILED).
+            </HelpTip>
         </div>
-        <div v-else class="text-body-2 text-medium-emphasis mb-3">A user of this IMS.</div>
         <div v-if="imsId == undefined" class="text-body-2 text-medium-emphasis">
             Can be chosen after the IMS is created: its users are created when someone links their account of this IMS
             in the login service, or by the sync.
@@ -56,9 +55,8 @@
                 density="compact"
                 class="mt-1"
             >
-                {{ current.displayName }} is not linked to a Gropius user, so the login service has no token for it. The
-                owner of the account has to link it in Gropius first (sign in with this IMS, or add it to their
-                account).
+                {{ current.displayName }} is not linked to a Gropius user. The owner of the account has to link it
+                first.
             </v-alert>
             <div v-else-if="current?.gropiusUser" class="text-body-2 text-medium-emphasis mt-1">
                 Linked to the Gropius user {{ current.gropiusUser.displayName }}
@@ -80,6 +78,7 @@ import { withErrorMessage } from "@/util/withErrorMessage";
 import { computedAsync } from "@vueuse/core";
 import { computed, ref, type PropType } from "vue";
 import User from "../info/User.vue";
+import HelpTip from "@/components/HelpTip.vue";
 import FetchingAutocomplete from "./FetchingAutocomplete.vue";
 
 const searchImsUsersQuery = graphql(`
@@ -203,8 +202,3 @@ async function searchImsUsers(filter: string, count: number): Promise<SyncImsUse
     }, "Error searching the users of the IMS");
 }
 </script>
-<style scoped>
-.sync-user-input {
-    max-width: 700px;
-}
-</style>
