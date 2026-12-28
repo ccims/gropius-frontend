@@ -61,3 +61,15 @@ test("only the pages of the tabs are main pages", () => {
     assert.ok(!isMainPage({ ...project, path: "/projects/p/details", sectionList: "/projects/p/details" }));
     assert.ok(!isMainPage({ ...project, path: "/projects/p/issues/i" }));
 });
+
+test("the notifications lead to where they were opened, or home", () => {
+    const inbox = {
+        path: "/notifications",
+        tabs: ["/notifications", "/notifications/settings"],
+        title: ["/notifications", "/notifications"]
+    };
+    assert.equal(backStep({ ...inbox, previous: "/projects/p?item=1" }), "history");
+    assert.deepEqual(backStep({ ...inbox, previous: "/notifications/settings" }), { to: "/" });
+    assert.deepEqual(backStep(inbox), { to: "/" });
+    assert.deepEqual(backStep({ ...inbox, path: "/notifications/settings", previous: "/" }), { to: "/notifications" });
+});

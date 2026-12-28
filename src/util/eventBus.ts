@@ -32,6 +32,7 @@ export type Events = {
     "create-issue-board-column": undefined;
     "add-issue-to-board": undefined;
     "edit-issue-board": undefined;
+    "mark-all-notifications-read": undefined;
 };
 
 export function onEvent(event: keyof Events, handler: (event: Events[keyof Events]) => void) {

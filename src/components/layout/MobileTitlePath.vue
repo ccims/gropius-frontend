@@ -52,7 +52,8 @@ function overviewName(segment: TitleSegment): string {
         components: "Components",
         projects: "Projects",
         imss: "IMSs",
-        templates: "Templates"
+        templates: "Templates",
+        notifications: "Notifications"
     };
     return overviewNames[root] ?? "Overview";
 }

@@ -42,6 +42,11 @@ export function backStep(state: NavigationState): BackStep {
         return cameFromList ? "history" : { to: state.sectionList };
     }
     const parent = state.title.at(-2) ?? "/";
+    if (isMainPage(state) && parent == state.path) {
+        // it can be opened from everywhere and is in no list, so there is no level above
+        const cameFromOutside = previous != undefined && previous.path != parent && !isBelow(previous.path, parent);
+        return cameFromOutside ? "history" : { to: "/" };
+    }
     if (isMainPage(state)) {
         const own = state.title.at(-1) ?? state.path;
         const cameFromParent =
