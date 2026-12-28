@@ -194,7 +194,7 @@ export const AttachmentState = {
     Missing: "MISSING",
     /** The content was not stored yet */
     Pending: "PENDING",
-    /** The content was removed because no text referred to it any more */
+    /** The content was removed: by a person, or because no text referred to it any more */
     Removed: "REMOVED",
     /** The content can be downloaded */
     Stored: "STORED"

@@ -653,6 +653,17 @@ export type AttachmentListFilterInput = {
     none?: AttachmentFilterInput | null | undefined;
 };
 
+/** State of the content of an Attachment */
+export type AttachmentState =
+    /** The content could not be fetched from the IMS, see the reason */
+    | "MISSING"
+    /** The content was not stored yet */
+    | "PENDING"
+    /** The content was removed: by a person, or because no text referred to it any more */
+    | "REMOVED"
+    /** The content can be downloaded */
+    | "STORED";
+
 /** Filter used to filter AuditedNode */
 export type AuditedNodeFilterInput = {
     /** Connects all subformulas via and */
@@ -5576,7 +5587,9 @@ export type UpdateProjectInput = {
     name?: string | null | undefined;
     /**
      * The new issue propagation rules of the project, replaces all existing rules, null removes them.
-     *         Must be a JSON document of version 1 of at most 256 KiB, unknown keys are not allowed.
+     *         Must be a JSON document of version 1, unknown keys are not allowed.
+     *         At most 256 KiB, 200 rules, 100 schemas, and 2000 filter parts in all rules together.
+     *         Names, titles, characteristics and the fields of a schema are limited, too.
      */
     propagationConfig?: any;
     /** Defines the new layout of a set of Relations */
@@ -23613,6 +23626,8 @@ export type GetAttachmentQuery = {
               size: number | null;
               width: number | null;
               height: number | null;
+              state: AttachmentState;
+              removal: { __typename: "AttachmentRemoval"; isOnIMS: boolean } | null;
               issues: {
                   __typename: "IssueConnection";
                   nodes: Array<{
@@ -23697,6 +23712,15 @@ export type GetAttachmentQuery = {
         | { __typename: "TypeChangedEvent" }
         | { __typename: "View" }
         | null;
+};
+
+export type RemoveAttachmentMutationVariables = Exact<{
+    id: string;
+}>;
+
+export type RemoveAttachmentMutation = {
+    __typename: "Mutation";
+    removeAttachment: { __typename: "RemoveAttachmentPayload" };
 };
 
 export type GetLegalInformationQueryVariables = Exact<{
@@ -80126,6 +80150,18 @@ export const GetAttachmentDocument = {
                                             { kind: "Field", name: { kind: "Name", value: "size" } },
                                             { kind: "Field", name: { kind: "Name", value: "width" } },
                                             { kind: "Field", name: { kind: "Name", value: "height" } },
+                                            { kind: "Field", name: { kind: "Name", value: "state" } },
+                                            {
+                                                kind: "Field",
+                                                name: { kind: "Name", value: "removal" },
+                                                selectionSet: {
+                                                    kind: "SelectionSet",
+                                                    selections: [
+                                                        { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                                        { kind: "Field", name: { kind: "Name", value: "isOnIMS" } }
+                                                    ]
+                                                }
+                                            },
                                             {
                                                 kind: "Field",
                                                 name: { kind: "Name", value: "issues" },
@@ -80224,6 +80260,53 @@ export const GetAttachmentDocument = {
         }
     ]
 } as unknown as DocumentNode<GetAttachmentQuery, GetAttachmentQueryVariables>;
+export const RemoveAttachmentDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "mutation",
+            name: { kind: "Name", value: "removeAttachment" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "removeAttachment" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "input" },
+                                value: {
+                                    kind: "ObjectValue",
+                                    fields: [
+                                        {
+                                            kind: "ObjectField",
+                                            name: { kind: "Name", value: "attachment" },
+                                            value: { kind: "Variable", name: { kind: "Name", value: "id" } }
+                                        }
+                                    ]
+                                }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [{ kind: "Field", name: { kind: "Name", value: "__typename" } }]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<RemoveAttachmentMutation, RemoveAttachmentMutationVariables>;
 export const GetLegalInformationDocument = {
     kind: "Document",
     definitions: [

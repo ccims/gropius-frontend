@@ -31,3 +31,9 @@ export function unavailableAttachmentsMessage(text: string, ids: string[]): stri
         : `Your text was saved, but ${ids.length} images in it are not available: ${names}. They were uploaded too ` +
               "long ago and deleted, or you may not see them. Edit the text and add the images again.";
 }
+
+/** What to know before an image is removed. Where else it is used is not told, the user may not see it */
+export function removalMessage(isOnIMS: boolean): string {
+    const message = "It is deleted for everybody and in every text that shows it. This cannot be undone.";
+    return isOnIMS ? `${message} The issue tracker has this image, too. It is not deleted there.` : message;
+}

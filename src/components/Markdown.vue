@@ -601,6 +601,24 @@ function getSourceRange(listItemPos: ListItemPos, source: string[]): SourceRange
     background: rgb(var(--v-theme-secondary-container));
 }
 
+// on top of an enlarged image, whatever its colors are
+.attachment-page-link {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    z-index: 100002;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    color: white;
+    background: rgba(0, 0, 0, 0.6);
+    font-size: 24px;
+    text-decoration: none;
+}
+
 .md-editor-preview {
     font-family: "Roboto", sans-serif !important;
 
