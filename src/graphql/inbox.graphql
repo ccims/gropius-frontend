@@ -1,0 +1,37 @@
+fragment InboxPlaceInfo on NotificationPlace {
+    id
+    kind
+    name
+}
+
+fragment InboxEntryInfo on UserNotification {
+    id
+    kind
+    reason
+    state
+    count
+    updatedAt
+    actor {
+        ...DefaultUserInfo
+    }
+    issue {
+        id
+        title
+        isOpen
+        stateName
+        iconPath
+        trackable {
+            ...InboxPlaceInfo
+        }
+    }
+    commentId
+    syncCode
+    imsProjects {
+        ...InboxPlaceInfo
+        parent {
+            ...InboxPlaceInfo
+        }
+    }
+    openProblems
+    resolvedAt
+}

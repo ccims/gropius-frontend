@@ -3442,6 +3442,50 @@ export type NodePermissionFilterInput = {
     users?: GropiusUserListFilterInput | null | undefined;
 };
 
+/** The last thing that happened in a UserNotification */
+export type NotificationKind =
+    /** The user was assigned */
+    | "ASSIGNMENT"
+    /** Somebody commented */
+    | "COMMENT"
+    /** The user was mentioned in an edited text */
+    | "MENTION"
+    /** An Issue was created, or added to another Trackable */
+    | "NEW_ISSUE"
+    /** The state of the Issue changed */
+    | "STATE_CHANGE"
+    /** The sync has a problem, see syncCode */
+    | "SYNC_PROBLEM";
+
+/** Kind of a NotificationPlace */
+export type NotificationPlaceKind = "COMPONENT" | "IMS" | "IMS_PROJECT" | "ISSUE" | "PROJECT";
+
+/** Why the user got a UserNotification */
+export type NotificationReason =
+    /** The user is assigned to the Issue */
+    | "ASSIGNED"
+    /** The user created the Issue */
+    | "AUTHOR"
+    /** The user was mentioned with @username */
+    | "MENTIONED"
+    /** The user participated in the Issue */
+    | "PARTICIPATING"
+    /** The user requested the sync action */
+    | "REQUESTED"
+    /** The user manages the IMSProject, or the sync uses an account of the user */
+    | "RESPONSIBLE"
+    /** The user watches the Issue, the Trackable, the IMS or the IMSProject */
+    | "WATCHING";
+
+/** State of a UserNotification */
+export type NotificationState =
+    /** No longer in the inbox. A new event brings it back. */
+    | "DONE"
+    /** Read, still in the inbox */
+    | "READ"
+    /** New */
+    | "UNREAD";
+
 /** Filter which can be used to filter for Nodes with a specific Int field */
 export type NullableIntFilterInput = {
     /** Matches values which are equal to the provided value */
@@ -5626,6 +5670,18 @@ export type UserListFilterInput = {
     any?: UserFilterInput | null | undefined;
     /** Filters for nodes where none of the related nodes match this filter */
     none?: UserFilterInput | null | undefined;
+};
+
+/** Filter for the notifications of the current user, all conditions must match */
+export type UserNotificationFilterInput = {
+    /** The kind is one of these */
+    kinds?: Array<NotificationKind> | null | undefined;
+    /** The reason is one of these */
+    reasons?: Array<NotificationReason> | null | undefined;
+    /** The title of the Issue or the name of an IMSProject contains this text, ignoring case */
+    search?: string | null | undefined;
+    /** The state is one of these, by default UNREAD or READ */
+    states?: Array<NotificationState> | null | undefined;
 };
 
 /** Filter used to filter View */
@@ -13996,6 +14052,60 @@ export type DefaultImsProjectTemplateInfoFragment = {
     templateFieldSpecifications: Array<{ __typename: "JSONField"; name: string; value: any }>;
 };
 
+export type InboxPlaceInfoFragment = {
+    __typename: "NotificationPlace";
+    id: string;
+    kind: NotificationPlaceKind;
+    name: string;
+};
+
+export type InboxEntryInfoFragment = {
+    __typename: "UserNotification";
+    id: string;
+    kind: NotificationKind;
+    reason: NotificationReason;
+    state: NotificationState;
+    count: number;
+    updatedAt: any;
+    commentId: string | null;
+    syncCode: string | null;
+    openProblems: number | null;
+    resolvedAt: any;
+    actor:
+        | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
+        | {
+              __typename: "IMSUser";
+              id: string;
+              username: string | null;
+              displayName: string;
+              avatar: any;
+              gropiusUser: {
+                  __typename: "GropiusUser";
+                  id: string;
+                  username: string;
+                  displayName: string;
+                  avatar: any;
+              } | null;
+          }
+        | null;
+    issue: {
+        __typename: "NotificationIssue";
+        id: string;
+        title: string;
+        isOpen: boolean;
+        stateName: string;
+        iconPath: string;
+        trackable: { __typename: "NotificationPlace"; id: string; kind: NotificationPlaceKind; name: string } | null;
+    } | null;
+    imsProjects: Array<{
+        __typename: "NotificationPlace";
+        id: string;
+        kind: NotificationPlaceKind;
+        name: string;
+        parent: { __typename: "NotificationPlace"; id: string; kind: NotificationPlaceKind; name: string } | null;
+    }>;
+};
+
 export type DefaultInterfaceDefinitionInfoFragment = {
     __typename: "InterfaceDefinition";
     id: string;
@@ -20019,6 +20129,108 @@ export type RemoveIssueStateFromBoardColumnMutationVariables = Exact<{
 export type RemoveIssueStateFromBoardColumnMutation = {
     __typename: "Mutation";
     removeIssueStateFromBoardColumn: { __typename: "IssueBoardColumn"; id: string };
+};
+
+export type GetInboxQueryVariables = Exact<{
+    filter?: UserNotificationFilterInput | null | undefined;
+    count: number;
+    skip: number;
+}>;
+
+export type GetInboxQuery = {
+    __typename: "Query";
+    notifications: {
+        __typename: "UserNotificationPage";
+        totalCount: number;
+        nodes: Array<{
+            __typename: "UserNotification";
+            id: string;
+            kind: NotificationKind;
+            reason: NotificationReason;
+            state: NotificationState;
+            count: number;
+            updatedAt: any;
+            commentId: string | null;
+            syncCode: string | null;
+            openProblems: number | null;
+            resolvedAt: any;
+            actor:
+                | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
+                | {
+                      __typename: "IMSUser";
+                      id: string;
+                      username: string | null;
+                      displayName: string;
+                      avatar: any;
+                      gropiusUser: {
+                          __typename: "GropiusUser";
+                          id: string;
+                          username: string;
+                          displayName: string;
+                          avatar: any;
+                      } | null;
+                  }
+                | null;
+            issue: {
+                __typename: "NotificationIssue";
+                id: string;
+                title: string;
+                isOpen: boolean;
+                stateName: string;
+                iconPath: string;
+                trackable: {
+                    __typename: "NotificationPlace";
+                    id: string;
+                    kind: NotificationPlaceKind;
+                    name: string;
+                } | null;
+            } | null;
+            imsProjects: Array<{
+                __typename: "NotificationPlace";
+                id: string;
+                kind: NotificationPlaceKind;
+                name: string;
+                parent: {
+                    __typename: "NotificationPlace";
+                    id: string;
+                    kind: NotificationPlaceKind;
+                    name: string;
+                } | null;
+            }>;
+        }>;
+    };
+};
+
+export type GetUnreadNotificationCountQueryVariables = Exact<{ [key: string]: never }>;
+
+export type GetUnreadNotificationCountQuery = { __typename: "Query"; unreadNotificationCount: number };
+
+export type UpdateNotificationsMutationVariables = Exact<{
+    ids: Array<string> | string;
+    state: NotificationState;
+}>;
+
+export type UpdateNotificationsMutation = {
+    __typename: "Mutation";
+    updateNotifications: { __typename: "UpdateNotificationsPayload"; unreadCount: number };
+};
+
+export type MarkAllNotificationsReadMutationVariables = Exact<{
+    until: any;
+}>;
+
+export type MarkAllNotificationsReadMutation = {
+    __typename: "Mutation";
+    markAllNotificationsRead: { __typename: "MarkAllNotificationsReadPayload"; unreadCount: number };
+};
+
+export type MarkIssueNotificationsReadMutationVariables = Exact<{
+    issue: string;
+}>;
+
+export type MarkIssueNotificationsReadMutation = {
+    __typename: "Mutation";
+    markIssueNotificationsRead: { __typename: "MarkIssueNotificationsReadPayload"; unreadCount: number };
 };
 
 export type GetPropagationProjectQueryVariables = Exact<{
@@ -37029,6 +37241,207 @@ export const DefaultImsProjectTemplateInfoFragmentDoc = {
         }
     ]
 } as unknown as DocumentNode<DefaultImsProjectTemplateInfoFragment, unknown>;
+export const DefaultUserInfoFragmentDoc = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "DefaultUserInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "User" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "username" } },
+                    { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                    { kind: "Field", name: { kind: "Name", value: "avatar" } },
+                    {
+                        kind: "InlineFragment",
+                        typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSUser" } },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "gropiusUser" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "id" } },
+                                            { kind: "Field", name: { kind: "Name", value: "username" } },
+                                            { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                                            { kind: "Field", name: { kind: "Name", value: "avatar" } }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<DefaultUserInfoFragment, unknown>;
+export const InboxPlaceInfoFragmentDoc = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "InboxPlaceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "NotificationPlace" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<InboxPlaceInfoFragment, unknown>;
+export const InboxEntryInfoFragmentDoc = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "InboxEntryInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "UserNotification" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "reason" } },
+                    { kind: "Field", name: { kind: "Name", value: "state" } },
+                    { kind: "Field", name: { kind: "Name", value: "count" } },
+                    { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "actor" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "DefaultUserInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "issue" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "title" } },
+                                { kind: "Field", name: { kind: "Name", value: "isOpen" } },
+                                { kind: "Field", name: { kind: "Name", value: "stateName" } },
+                                { kind: "Field", name: { kind: "Name", value: "iconPath" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "trackable" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "FragmentSpread", name: { kind: "Name", value: "InboxPlaceInfo" } }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    { kind: "Field", name: { kind: "Name", value: "commentId" } },
+                    { kind: "Field", name: { kind: "Name", value: "syncCode" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "imsProjects" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "InboxPlaceInfo" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "parent" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "FragmentSpread", name: { kind: "Name", value: "InboxPlaceInfo" } }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    { kind: "Field", name: { kind: "Name", value: "openProblems" } },
+                    { kind: "Field", name: { kind: "Name", value: "resolvedAt" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "DefaultUserInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "User" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "username" } },
+                    { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                    { kind: "Field", name: { kind: "Name", value: "avatar" } },
+                    {
+                        kind: "InlineFragment",
+                        typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSUser" } },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "gropiusUser" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "id" } },
+                                            { kind: "Field", name: { kind: "Name", value: "username" } },
+                                            { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                                            { kind: "Field", name: { kind: "Name", value: "avatar" } }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "InboxPlaceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "NotificationPlace" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<InboxEntryInfoFragment, unknown>;
 export const DefaultInterfaceDefinitionInfoFragmentDoc = {
     kind: "Document",
     definitions: [
@@ -37235,50 +37648,6 @@ export const DefaultInterfaceSpecificationVersionInfoFragmentDoc = {
         }
     ]
 } as unknown as DocumentNode<DefaultInterfaceSpecificationVersionInfoFragment, unknown>;
-export const DefaultUserInfoFragmentDoc = {
-    kind: "Document",
-    definitions: [
-        {
-            kind: "FragmentDefinition",
-            name: { kind: "Name", value: "DefaultUserInfo" },
-            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "User" } },
-            selectionSet: {
-                kind: "SelectionSet",
-                selections: [
-                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
-                    { kind: "Field", name: { kind: "Name", value: "id" } },
-                    { kind: "Field", name: { kind: "Name", value: "username" } },
-                    { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                    { kind: "Field", name: { kind: "Name", value: "avatar" } },
-                    {
-                        kind: "InlineFragment",
-                        typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSUser" } },
-                        selectionSet: {
-                            kind: "SelectionSet",
-                            selections: [
-                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
-                                {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "gropiusUser" },
-                                    selectionSet: {
-                                        kind: "SelectionSet",
-                                        selections: [
-                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
-                                            { kind: "Field", name: { kind: "Name", value: "id" } },
-                                            { kind: "Field", name: { kind: "Name", value: "username" } },
-                                            { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                                            { kind: "Field", name: { kind: "Name", value: "avatar" } }
-                                        ]
-                                    }
-                                }
-                            ]
-                        }
-                    }
-                ]
-            }
-        }
-    ]
-} as unknown as DocumentNode<DefaultUserInfoFragment, unknown>;
 export const DefaultIssueIconInfoFragmentDoc = {
     kind: "Document",
     definitions: [
@@ -71338,6 +71707,403 @@ export const RemoveIssueStateFromBoardColumnDocument = {
         }
     ]
 } as unknown as DocumentNode<RemoveIssueStateFromBoardColumnMutation, RemoveIssueStateFromBoardColumnMutationVariables>;
+export const GetInboxDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "query",
+            name: { kind: "Name", value: "getInbox" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "filter" } },
+                    type: { kind: "NamedType", name: { kind: "Name", value: "UserNotificationFilterInput" } }
+                },
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "count" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "Int" } } }
+                },
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "skip" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "Int" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "notifications" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "filter" },
+                                value: { kind: "Variable", name: { kind: "Name", value: "filter" } }
+                            },
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "first" },
+                                value: { kind: "Variable", name: { kind: "Name", value: "count" } }
+                            },
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "skip" },
+                                value: { kind: "Variable", name: { kind: "Name", value: "skip" } }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "nodes" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "FragmentSpread", name: { kind: "Name", value: "InboxEntryInfo" } }
+                                        ]
+                                    }
+                                },
+                                { kind: "Field", name: { kind: "Name", value: "totalCount" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "DefaultUserInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "User" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "username" } },
+                    { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                    { kind: "Field", name: { kind: "Name", value: "avatar" } },
+                    {
+                        kind: "InlineFragment",
+                        typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSUser" } },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "gropiusUser" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "id" } },
+                                            { kind: "Field", name: { kind: "Name", value: "username" } },
+                                            { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                                            { kind: "Field", name: { kind: "Name", value: "avatar" } }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "InboxPlaceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "NotificationPlace" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "InboxEntryInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "UserNotification" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "reason" } },
+                    { kind: "Field", name: { kind: "Name", value: "state" } },
+                    { kind: "Field", name: { kind: "Name", value: "count" } },
+                    { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "actor" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "DefaultUserInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "issue" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "title" } },
+                                { kind: "Field", name: { kind: "Name", value: "isOpen" } },
+                                { kind: "Field", name: { kind: "Name", value: "stateName" } },
+                                { kind: "Field", name: { kind: "Name", value: "iconPath" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "trackable" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "FragmentSpread", name: { kind: "Name", value: "InboxPlaceInfo" } }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    { kind: "Field", name: { kind: "Name", value: "commentId" } },
+                    { kind: "Field", name: { kind: "Name", value: "syncCode" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "imsProjects" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "InboxPlaceInfo" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "parent" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "FragmentSpread", name: { kind: "Name", value: "InboxPlaceInfo" } }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    { kind: "Field", name: { kind: "Name", value: "openProblems" } },
+                    { kind: "Field", name: { kind: "Name", value: "resolvedAt" } }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<GetInboxQuery, GetInboxQueryVariables>;
+export const GetUnreadNotificationCountDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "query",
+            name: { kind: "Name", value: "getUnreadNotificationCount" },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "unreadNotificationCount" } }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<GetUnreadNotificationCountQuery, GetUnreadNotificationCountQueryVariables>;
+export const UpdateNotificationsDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "mutation",
+            name: { kind: "Name", value: "updateNotifications" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "ids" } },
+                    type: {
+                        kind: "NonNullType",
+                        type: {
+                            kind: "ListType",
+                            type: {
+                                kind: "NonNullType",
+                                type: { kind: "NamedType", name: { kind: "Name", value: "String" } }
+                            }
+                        }
+                    }
+                },
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "state" } },
+                    type: {
+                        kind: "NonNullType",
+                        type: { kind: "NamedType", name: { kind: "Name", value: "NotificationState" } }
+                    }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "updateNotifications" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "input" },
+                                value: {
+                                    kind: "ObjectValue",
+                                    fields: [
+                                        {
+                                            kind: "ObjectField",
+                                            name: { kind: "Name", value: "ids" },
+                                            value: { kind: "Variable", name: { kind: "Name", value: "ids" } }
+                                        },
+                                        {
+                                            kind: "ObjectField",
+                                            name: { kind: "Name", value: "state" },
+                                            value: { kind: "Variable", name: { kind: "Name", value: "state" } }
+                                        }
+                                    ]
+                                }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "unreadCount" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<UpdateNotificationsMutation, UpdateNotificationsMutationVariables>;
+export const MarkAllNotificationsReadDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "mutation",
+            name: { kind: "Name", value: "markAllNotificationsRead" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "until" } },
+                    type: {
+                        kind: "NonNullType",
+                        type: { kind: "NamedType", name: { kind: "Name", value: "DateTime" } }
+                    }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "markAllNotificationsRead" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "input" },
+                                value: {
+                                    kind: "ObjectValue",
+                                    fields: [
+                                        {
+                                            kind: "ObjectField",
+                                            name: { kind: "Name", value: "until" },
+                                            value: { kind: "Variable", name: { kind: "Name", value: "until" } }
+                                        }
+                                    ]
+                                }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "unreadCount" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<MarkAllNotificationsReadMutation, MarkAllNotificationsReadMutationVariables>;
+export const MarkIssueNotificationsReadDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "mutation",
+            name: { kind: "Name", value: "markIssueNotificationsRead" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "issue" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "markIssueNotificationsRead" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "input" },
+                                value: {
+                                    kind: "ObjectValue",
+                                    fields: [
+                                        {
+                                            kind: "ObjectField",
+                                            name: { kind: "Name", value: "issue" },
+                                            value: { kind: "Variable", name: { kind: "Name", value: "issue" } }
+                                        }
+                                    ]
+                                }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "unreadCount" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<MarkIssueNotificationsReadMutation, MarkIssueNotificationsReadMutationVariables>;
 export const GetPropagationProjectDocument = {
     kind: "Document",
     definitions: [

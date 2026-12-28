@@ -755,6 +755,91 @@ export const MarkerType = {
 } as const;
 
 export type MarkerType = (typeof MarkerType)[keyof typeof MarkerType];
+/** The last thing that happened in a UserNotification */
+export const NotificationKind = {
+    /** The user was assigned */
+    Assignment: "ASSIGNMENT",
+    /** Somebody commented */
+    Comment: "COMMENT",
+    /** The user was mentioned in an edited text */
+    Mention: "MENTION",
+    /** An Issue was created, or added to another Trackable */
+    NewIssue: "NEW_ISSUE",
+    /** The state of the Issue changed */
+    StateChange: "STATE_CHANGE",
+    /** The sync has a problem, see syncCode */
+    SyncProblem: "SYNC_PROBLEM"
+} as const;
+
+export type NotificationKind = (typeof NotificationKind)[keyof typeof NotificationKind];
+/** What a user wants to be notified about */
+export const NotificationLevel = {
+    /** Everything */
+    All: "ALL",
+    /** As PARTICIPATING, and everything about the chosen topics */
+    Custom: "CUSTOM",
+    /** Nothing */
+    Ignore: "IGNORE",
+    /** Only what concerns the user: mentions, assignments, Issues they participate in, sync problems they are responsible for */
+    Participating: "PARTICIPATING"
+} as const;
+
+export type NotificationLevel = (typeof NotificationLevel)[keyof typeof NotificationLevel];
+/** Kind of a NotificationPlace */
+export const NotificationPlaceKind = {
+    Component: "COMPONENT",
+    Ims: "IMS",
+    ImsProject: "IMS_PROJECT",
+    Issue: "ISSUE",
+    Project: "PROJECT"
+} as const;
+
+export type NotificationPlaceKind = (typeof NotificationPlaceKind)[keyof typeof NotificationPlaceKind];
+/** Why the user got a UserNotification */
+export const NotificationReason = {
+    /** The user is assigned to the Issue */
+    Assigned: "ASSIGNED",
+    /** The user created the Issue */
+    Author: "AUTHOR",
+    /** The user was mentioned with @username */
+    Mentioned: "MENTIONED",
+    /** The user participated in the Issue */
+    Participating: "PARTICIPATING",
+    /** The user requested the sync action */
+    Requested: "REQUESTED",
+    /** The user manages the IMSProject, or the sync uses an account of the user */
+    Responsible: "RESPONSIBLE",
+    /** The user watches the Issue, the Trackable, the IMS or the IMSProject */
+    Watching: "WATCHING"
+} as const;
+
+export type NotificationReason = (typeof NotificationReason)[keyof typeof NotificationReason];
+/** State of a UserNotification */
+export const NotificationState = {
+    /** No longer in the inbox. A new event brings it back. */
+    Done: "DONE",
+    /** Read, still in the inbox */
+    Read: "READ",
+    /** New */
+    Unread: "UNREAD"
+} as const;
+
+export type NotificationState = (typeof NotificationState)[keyof typeof NotificationState];
+/** Topics a user can choose with the level CUSTOM */
+export const NotificationTopic = {
+    /** Comments, for Components and Projects */
+    Comments: "COMMENTS",
+    /** New Issues, for Components and Projects */
+    NewIssues: "NEW_ISSUES",
+    /** Changes of the state, for Components and Projects */
+    StateChanges: "STATE_CHANGES",
+    /** The sync does not work or was not set up correctly, for IMSs and IMSProjects */
+    SyncFailures: "SYNC_FAILURES",
+    /** Single Issues cannot be synced completely, for IMSs and IMSProjects */
+    SyncIssues: "SYNC_ISSUES"
+} as const;
+
+export type NotificationTopic = (typeof NotificationTopic)[keyof typeof NotificationTopic];
 /** Possible direction in which a list of nodes can be ordered */
 export const OrderDirection = {
     /** Ascending */

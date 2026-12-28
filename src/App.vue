@@ -7,10 +7,13 @@ import mitt from "mitt";
 import type { Events } from "./util/eventBus";
 import { provide, watchEffect } from "vue";
 import { eventBusKey } from "./util/keys";
+import { useUnreadCountUpdates } from "./util/notifications/inbox";
 import { usePageScroll } from "./util/usePageScroll";
 
 const eventBus = mitt<Events>();
 provide(eventBusKey, eventBus);
+
+useUnreadCountUpdates();
 
 const pageScroll = usePageScroll();
 watchEffect(() => document.documentElement.classList.toggle("page-scroll", pageScroll.value));

@@ -172,6 +172,7 @@ type Documents = {
     "fragment DefaultIMSPermissionInfo on IMSPermission {\n  id\n  name\n  description\n  entries\n  allUsers\n  users {\n    totalCount\n    nodes {\n      id\n      name: displayName\n    }\n  }\n}": typeof types.DefaultImsPermissionInfoFragmentDoc;
     "fragment DefaultIMSProjectInfo on IMSProject {\n  id\n  name\n  description\n  ims {\n    id\n    name\n    template {\n      id\n      name\n      description\n    }\n  }\n  ...DefaultSyncPermissionTargetInfo\n}": typeof types.DefaultImsProjectInfoFragmentDoc;
     "fragment DefaultIMSTemplateInfo on IMSTemplate {\n  id\n  name\n  description\n  templateFieldSpecifications {\n    name\n    value\n  }\n}\n\nfragment DefaultIMSProjectTemplateInfo on IMSProjectTemplate {\n  id\n  name\n  description\n  templateFieldSpecifications {\n    name\n    value\n  }\n}": typeof types.DefaultImsTemplateInfoFragmentDoc;
+    "fragment InboxPlaceInfo on NotificationPlace {\n  id\n  kind\n  name\n}\n\nfragment InboxEntryInfo on UserNotification {\n  id\n  kind\n  reason\n  state\n  count\n  updatedAt\n  actor {\n    ...DefaultUserInfo\n  }\n  issue {\n    id\n    title\n    isOpen\n    stateName\n    iconPath\n    trackable {\n      ...InboxPlaceInfo\n    }\n  }\n  commentId\n  syncCode\n  imsProjects {\n    ...InboxPlaceInfo\n    parent {\n      ...InboxPlaceInfo\n    }\n  }\n  openProblems\n  resolvedAt\n}": typeof types.InboxPlaceInfoFragmentDoc;
     "fragment DefaultInterfaceDefinitionInfo on InterfaceDefinition {\n  id\n  visibleSelfDefined\n  invisibleSelfDefined\n  visibleDerivedBy {\n    totalCount\n  }\n  invisibleDerivedBy {\n    totalCount\n  }\n}": typeof types.DefaultInterfaceDefinitionInfoFragmentDoc;
     "fragment InterfaceSpecificationListItemInfo on InterfaceSpecification {\n  id\n  name\n  description\n  template {\n    id\n    name\n    description\n  }\n}\n\nfragment DefaultInterfaceSpecificationInfo on InterfaceSpecification {\n  id\n  name\n  description\n}": typeof types.InterfaceSpecificationListItemInfoFragmentDoc;
     "fragment DefaultInterfaceSpecificationTemplateInfo on InterfaceSpecificationTemplate {\n  id\n  name\n  description\n  templateFieldSpecifications {\n    name\n    value\n  }\n}\n\nfragment DefaultInterfaceSpecificationVersionTemplateInfo on InterfaceSpecificationVersionTemplate {\n  id\n  name\n  description\n  templateFieldSpecifications {\n    name\n    value\n  }\n}": typeof types.DefaultInterfaceSpecificationTemplateInfoFragmentDoc;
@@ -202,6 +203,11 @@ type Documents = {
     "\n    query attachmentLimits {\n        attachmentLimits {\n            maxBytes\n            contentTypes\n        }\n    }\n": typeof types.AttachmentLimitsDocument;
     "\n    mutation addIssueStateToBoardColumn($column: ID!, $state: ID!) {\n        addIssueStateToBoardColumn(input: { column: $column, state: $state }) {\n            id\n        }\n    }\n": typeof types.AddIssueStateToBoardColumnDocument;
     "\n    mutation removeIssueStateFromBoardColumn($column: ID!, $state: ID!) {\n        removeIssueStateFromBoardColumn(input: { column: $column, state: $state }) {\n            id\n        }\n    }\n": typeof types.RemoveIssueStateFromBoardColumnDocument;
+    "\n    query getInbox($filter: UserNotificationFilterInput, $count: Int!, $skip: Int!) {\n        notifications(filter: $filter, first: $count, skip: $skip) {\n            nodes {\n                ...InboxEntryInfo\n            }\n            totalCount\n        }\n    }\n": typeof types.GetInboxDocument;
+    "\n    query getUnreadNotificationCount {\n        unreadNotificationCount\n    }\n": typeof types.GetUnreadNotificationCountDocument;
+    "\n    mutation updateNotifications($ids: [String!]!, $state: NotificationState!) {\n        updateNotifications(input: { ids: $ids, state: $state }) {\n            unreadCount\n        }\n    }\n": typeof types.UpdateNotificationsDocument;
+    "\n    mutation markAllNotificationsRead($until: DateTime!) {\n        markAllNotificationsRead(input: { until: $until }) {\n            unreadCount\n        }\n    }\n": typeof types.MarkAllNotificationsReadDocument;
+    "\n    mutation markIssueNotificationsRead($issue: ID!) {\n        markIssueNotificationsRead(input: { issue: $issue }) {\n            unreadCount\n        }\n    }\n": typeof types.MarkIssueNotificationsReadDocument;
     "\n    query getPropagationProject($project: ID!) {\n        node(id: $project) {\n            __typename\n            ...PropagationProject\n        }\n    }\n": typeof types.GetPropagationProjectDocument;
     "\n    query getPropagationSourceIssue($issue: ID!) {\n        node(id: $issue) {\n            __typename\n            ...PropagationSourceIssue\n        }\n    }\n": typeof types.GetPropagationSourceIssueDocument;
     "\n    query getPropagationRelatedIssues($issue: ID!) {\n        node(id: $issue) {\n            __typename\n            ... on Issue {\n                outgoingRelations {\n                    nodes {\n                        type {\n                            id\n                        }\n                        relatedIssue {\n                            ...PropagationRelatedIssue\n                        }\n                    }\n                }\n                incomingRelations {\n                    nodes {\n                        type {\n                            id\n                        }\n                        issue {\n                            ...PropagationRelatedIssue\n                        }\n                    }\n                }\n            }\n        }\n    }\n": typeof types.GetPropagationRelatedIssuesDocument;
@@ -723,6 +729,8 @@ const documents: Documents = {
         types.DefaultImsProjectInfoFragmentDoc,
     "fragment DefaultIMSTemplateInfo on IMSTemplate {\n  id\n  name\n  description\n  templateFieldSpecifications {\n    name\n    value\n  }\n}\n\nfragment DefaultIMSProjectTemplateInfo on IMSProjectTemplate {\n  id\n  name\n  description\n  templateFieldSpecifications {\n    name\n    value\n  }\n}":
         types.DefaultImsTemplateInfoFragmentDoc,
+    "fragment InboxPlaceInfo on NotificationPlace {\n  id\n  kind\n  name\n}\n\nfragment InboxEntryInfo on UserNotification {\n  id\n  kind\n  reason\n  state\n  count\n  updatedAt\n  actor {\n    ...DefaultUserInfo\n  }\n  issue {\n    id\n    title\n    isOpen\n    stateName\n    iconPath\n    trackable {\n      ...InboxPlaceInfo\n    }\n  }\n  commentId\n  syncCode\n  imsProjects {\n    ...InboxPlaceInfo\n    parent {\n      ...InboxPlaceInfo\n    }\n  }\n  openProblems\n  resolvedAt\n}":
+        types.InboxPlaceInfoFragmentDoc,
     "fragment DefaultInterfaceDefinitionInfo on InterfaceDefinition {\n  id\n  visibleSelfDefined\n  invisibleSelfDefined\n  visibleDerivedBy {\n    totalCount\n  }\n  invisibleDerivedBy {\n    totalCount\n  }\n}":
         types.DefaultInterfaceDefinitionInfoFragmentDoc,
     "fragment InterfaceSpecificationListItemInfo on InterfaceSpecification {\n  id\n  name\n  description\n  template {\n    id\n    name\n    description\n  }\n}\n\nfragment DefaultInterfaceSpecificationInfo on InterfaceSpecification {\n  id\n  name\n  description\n}":
@@ -782,6 +790,16 @@ const documents: Documents = {
         types.AddIssueStateToBoardColumnDocument,
     "\n    mutation removeIssueStateFromBoardColumn($column: ID!, $state: ID!) {\n        removeIssueStateFromBoardColumn(input: { column: $column, state: $state }) {\n            id\n        }\n    }\n":
         types.RemoveIssueStateFromBoardColumnDocument,
+    "\n    query getInbox($filter: UserNotificationFilterInput, $count: Int!, $skip: Int!) {\n        notifications(filter: $filter, first: $count, skip: $skip) {\n            nodes {\n                ...InboxEntryInfo\n            }\n            totalCount\n        }\n    }\n":
+        types.GetInboxDocument,
+    "\n    query getUnreadNotificationCount {\n        unreadNotificationCount\n    }\n":
+        types.GetUnreadNotificationCountDocument,
+    "\n    mutation updateNotifications($ids: [String!]!, $state: NotificationState!) {\n        updateNotifications(input: { ids: $ids, state: $state }) {\n            unreadCount\n        }\n    }\n":
+        types.UpdateNotificationsDocument,
+    "\n    mutation markAllNotificationsRead($until: DateTime!) {\n        markAllNotificationsRead(input: { until: $until }) {\n            unreadCount\n        }\n    }\n":
+        types.MarkAllNotificationsReadDocument,
+    "\n    mutation markIssueNotificationsRead($issue: ID!) {\n        markIssueNotificationsRead(input: { issue: $issue }) {\n            unreadCount\n        }\n    }\n":
+        types.MarkIssueNotificationsReadDocument,
     "\n    query getPropagationProject($project: ID!) {\n        node(id: $project) {\n            __typename\n            ...PropagationProject\n        }\n    }\n":
         types.GetPropagationProjectDocument,
     "\n    query getPropagationSourceIssue($issue: ID!) {\n        node(id: $issue) {\n            __typename\n            ...PropagationSourceIssue\n        }\n    }\n":
@@ -2156,6 +2174,12 @@ export function graphql(
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(
+    source: "fragment InboxPlaceInfo on NotificationPlace {\n  id\n  kind\n  name\n}\n\nfragment InboxEntryInfo on UserNotification {\n  id\n  kind\n  reason\n  state\n  count\n  updatedAt\n  actor {\n    ...DefaultUserInfo\n  }\n  issue {\n    id\n    title\n    isOpen\n    stateName\n    iconPath\n    trackable {\n      ...InboxPlaceInfo\n    }\n  }\n  commentId\n  syncCode\n  imsProjects {\n    ...InboxPlaceInfo\n    parent {\n      ...InboxPlaceInfo\n    }\n  }\n  openProblems\n  resolvedAt\n}"
+): (typeof documents)["fragment InboxPlaceInfo on NotificationPlace {\n  id\n  kind\n  name\n}\n\nfragment InboxEntryInfo on UserNotification {\n  id\n  kind\n  reason\n  state\n  count\n  updatedAt\n  actor {\n    ...DefaultUserInfo\n  }\n  issue {\n    id\n    title\n    isOpen\n    stateName\n    iconPath\n    trackable {\n      ...InboxPlaceInfo\n    }\n  }\n  commentId\n  syncCode\n  imsProjects {\n    ...InboxPlaceInfo\n    parent {\n      ...InboxPlaceInfo\n    }\n  }\n  openProblems\n  resolvedAt\n}"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
     source: "fragment DefaultInterfaceDefinitionInfo on InterfaceDefinition {\n  id\n  visibleSelfDefined\n  invisibleSelfDefined\n  visibleDerivedBy {\n    totalCount\n  }\n  invisibleDerivedBy {\n    totalCount\n  }\n}"
 ): (typeof documents)["fragment DefaultInterfaceDefinitionInfo on InterfaceDefinition {\n  id\n  visibleSelfDefined\n  invisibleSelfDefined\n  visibleDerivedBy {\n    totalCount\n  }\n  invisibleDerivedBy {\n    totalCount\n  }\n}"];
 /**
@@ -2332,6 +2356,36 @@ export function graphql(
 export function graphql(
     source: "\n    mutation removeIssueStateFromBoardColumn($column: ID!, $state: ID!) {\n        removeIssueStateFromBoardColumn(input: { column: $column, state: $state }) {\n            id\n        }\n    }\n"
 ): (typeof documents)["\n    mutation removeIssueStateFromBoardColumn($column: ID!, $state: ID!) {\n        removeIssueStateFromBoardColumn(input: { column: $column, state: $state }) {\n            id\n        }\n    }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+    source: "\n    query getInbox($filter: UserNotificationFilterInput, $count: Int!, $skip: Int!) {\n        notifications(filter: $filter, first: $count, skip: $skip) {\n            nodes {\n                ...InboxEntryInfo\n            }\n            totalCount\n        }\n    }\n"
+): (typeof documents)["\n    query getInbox($filter: UserNotificationFilterInput, $count: Int!, $skip: Int!) {\n        notifications(filter: $filter, first: $count, skip: $skip) {\n            nodes {\n                ...InboxEntryInfo\n            }\n            totalCount\n        }\n    }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+    source: "\n    query getUnreadNotificationCount {\n        unreadNotificationCount\n    }\n"
+): (typeof documents)["\n    query getUnreadNotificationCount {\n        unreadNotificationCount\n    }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+    source: "\n    mutation updateNotifications($ids: [String!]!, $state: NotificationState!) {\n        updateNotifications(input: { ids: $ids, state: $state }) {\n            unreadCount\n        }\n    }\n"
+): (typeof documents)["\n    mutation updateNotifications($ids: [String!]!, $state: NotificationState!) {\n        updateNotifications(input: { ids: $ids, state: $state }) {\n            unreadCount\n        }\n    }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+    source: "\n    mutation markAllNotificationsRead($until: DateTime!) {\n        markAllNotificationsRead(input: { until: $until }) {\n            unreadCount\n        }\n    }\n"
+): (typeof documents)["\n    mutation markAllNotificationsRead($until: DateTime!) {\n        markAllNotificationsRead(input: { until: $until }) {\n            unreadCount\n        }\n    }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+    source: "\n    mutation markIssueNotificationsRead($issue: ID!) {\n        markIssueNotificationsRead(input: { issue: $issue }) {\n            unreadCount\n        }\n    }\n"
+): (typeof documents)["\n    mutation markIssueNotificationsRead($issue: ID!) {\n        markIssueNotificationsRead(input: { issue: $issue }) {\n            unreadCount\n        }\n    }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
