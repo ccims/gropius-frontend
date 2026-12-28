@@ -2,7 +2,7 @@
     <router-link v-slot="{ isActive, href, navigate, isExactActive }" :to="to" custom>
         <button
             class="sidebar-button d-flex align-center flex-column"
-            :class="{ active: isActive }"
+            :class="{ active: chooseActive(isActive, isExactActive) }"
             :disabled="disabled"
             @click="navigate"
         >
@@ -16,6 +16,7 @@
                 </v-expand-x-transition>
                 <div class="icon-pill overlay-pill"></div>
                 <v-icon :color="iconColor(chooseActive(isActive, isExactActive))" :icon="icon" />
+                <v-badge v-if="badge" :content="badge" color="warning" inline class="button-badge" />
             </div>
             <div class="button-label text-caption">
                 {{ text }}
@@ -55,6 +56,10 @@ const props = defineProps({
         type: Boolean,
         required: false,
         default: false
+    },
+    badge: {
+        type: Number,
+        required: false
     }
 });
 
@@ -113,6 +118,12 @@ function chooseActive(isActive: boolean, isExactActive: boolean): boolean {
     opacity: 0;
     background-color: currentColor;
     color: inherit;
+}
+
+.button-badge {
+    position: absolute;
+    right: 0;
+    top: 0;
 }
 
 .button-label {

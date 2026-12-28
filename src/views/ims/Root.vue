@@ -17,11 +17,13 @@
 import { queryNodeThrow } from "@/gql/client";
 import { graphql } from "@/gql";
 import { computedAsync } from "@vueuse/core";
-import { computed, inject, ref, shallowRef } from "vue";
+import { computed, inject, provide, ref, shallowRef } from "vue";
 import { type RouteLocationRaw, useRoute } from "vue-router";
 import { eventBusKey } from "@/util/keys";
 import { onEvent } from "@/util/eventBus";
 import BaseLayoutWithError from "@/components/BaseLayoutWithError.vue";
+import type { SideBarItem } from "@/components/SideBar.vue";
+import { projectSyncReportKey, useProjectSyncReport } from "@/util/sync/projectSyncReport";
 import { withErrorMessage } from "@/util/withErrorMessage";
 import { useRouteParam } from "@/util/routing/useRouteParam";
 
@@ -89,6 +91,9 @@ const project = computedAsync(
     { shallow: false }
 );
 
+const syncReport = useProjectSyncReport(imsProjectId);
+provide(projectSyncReportKey, syncReport);
+
 function imsPath(name: string): RouteLocationRaw {
     return {
         name,
@@ -125,7 +130,42 @@ const tabs = computed(() => {
     ];
 });
 
-const leftSidebarItems = computed(() => {
+const syncItems = computed<SideBarItem[]>(() => {
+    const status = {
+        icon: "mdi-sync",
+        name: "Status",
+        heading: "Sync",
+        color: "secondary",
+        to: imsPath("ims-project-sync")
+    };
+    if (syncReport.available.value == false) {
+        return [status];
+    }
+    return [
+        status,
+        {
+            icon: "mdi-swap-horizontal",
+            name: "Mapping",
+            color: "secondary",
+            to: imsPath("ims-project-sync-mapping")
+        },
+        {
+            icon: "mdi-eye",
+            name: "Preview",
+            color: "secondary",
+            to: imsPath("ims-project-sync-preview")
+        },
+        {
+            icon: "mdi-wrench",
+            name: "Actions",
+            color: "secondary",
+            to: imsPath("ims-project-sync-actions"),
+            badge: syncReport.heldTotal.value
+        }
+    ];
+});
+
+const leftSidebarItems = computed<SideBarItem[][]>(() => {
     if (route.path.includes("/details")) {
         return [
             [
@@ -161,14 +201,9 @@ const leftSidebarItems = computed(() => {
                     name: "General",
                     color: "secondary",
                     to: imsPath("ims-project-general")
-                },
-                {
-                    icon: "mdi-sync",
-                    name: "Sync",
-                    color: "secondary",
-                    to: imsPath("ims-project-sync")
                 }
             ],
+            syncItems.value,
             [
                 {
                     icon: "mdi-alert",

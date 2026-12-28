@@ -487,6 +487,21 @@ const routes: RouteRecordRaw[] = [
                                 component: () => import("../views/ims/project/Sync.vue")
                             },
                             {
+                                path: "sync/mapping",
+                                name: "ims-project-sync-mapping",
+                                component: () => import("../views/ims/project/Sync.vue")
+                            },
+                            {
+                                path: "sync/preview",
+                                name: "ims-project-sync-preview",
+                                component: () => import("../views/ims/project/Sync.vue")
+                            },
+                            {
+                                path: "sync/actions",
+                                name: "ims-project-sync-actions",
+                                component: () => import("../views/ims/project/Sync.vue")
+                            },
+                            {
                                 path: "danger",
                                 name: "ims-project-danger",
                                 component: () => import("../views/ims/project/Danger.vue")

@@ -3,22 +3,27 @@
         <v-list class="section-list pa-0">
             <template v-for="(group, groupIndex) in items" :key="groupIndex">
                 <v-divider v-if="groupIndex > 0" class="my-2 mx-4" />
-                <v-list-item
-                    v-for="item in group"
-                    :key="item.name"
-                    :title="item.name"
-                    :to="sectionLocation(item)"
-                    :disabled="item.disabled"
-                    :active="false"
-                    :base-color="item.color == 'error' ? 'error' : undefined"
-                    rounded="lger"
-                    min-height="56"
-                    append-icon="mdi-chevron-right"
-                >
-                    <template #prepend>
-                        <v-icon :icon="item.icon" />
-                    </template>
-                </v-list-item>
+                <template v-for="item in group" :key="item.name">
+                    <v-list-subheader v-if="item.heading">{{ item.heading }}</v-list-subheader>
+                    <v-list-item
+                        :title="item.name"
+                        :to="sectionLocation(item)"
+                        :disabled="item.disabled"
+                        :active="false"
+                        :base-color="item.color == 'error' ? 'error' : undefined"
+                        rounded="lger"
+                        min-height="56"
+                        append-icon="mdi-chevron-right"
+                    >
+                        <template #prepend>
+                            <v-icon :icon="item.icon" />
+                        </template>
+                        <template v-if="item.badge" #append>
+                            <v-badge :content="item.badge" color="warning" inline />
+                            <v-icon icon="mdi-chevron-right" />
+                        </template>
+                    </v-list-item>
+                </template>
             </template>
         </v-list>
     </nav>

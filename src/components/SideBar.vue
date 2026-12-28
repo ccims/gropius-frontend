@@ -7,12 +7,16 @@
             <div
                 v-for="(item, index) in itemGroup"
                 :key="index"
-                class="sidebar-item mb-2 d-flex align-center justify-center"
+                class="sidebar-item mb-2 d-flex flex-column align-center justify-center"
             >
+                <div v-if="'name' in item && item.heading" class="text-caption text-medium-emphasis mb-2">
+                    {{ item.heading }}
+                </div>
                 <SideBarButton
                     v-if="'name' in item"
                     :icon="item.icon"
                     :text="item.name"
+                    :badge="item.badge"
                     :color="item.color"
                     :to="item.to"
                     :disabled="item.disabled"
@@ -51,6 +55,10 @@ export interface IconSideBarItem extends BaseSideBarItem {
     name: string;
     to: RouteLocationRaw;
     exact?: boolean;
+    /** Shown above this item, for the items from here to the end of the group */
+    heading?: string;
+    /** A number to notice, e.g. of items that wait for the user */
+    badge?: number;
 }
 
 export type SideBarItem = FABSideBarItem | IconSideBarItem;

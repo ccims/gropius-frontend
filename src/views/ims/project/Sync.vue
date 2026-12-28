@@ -1,28 +1,21 @@
 <template>
-    <div class="pa-4 h-100 overflow-y-auto">
-        <v-tabs v-if="cohortAvailable" v-model="tab" color="primary" class="mb-4" show-arrows>
-            <v-tab value="status">Status</v-tab>
-            <v-tab value="mapping">Mapping</v-tab>
-            <v-tab value="preview">Preview</v-tab>
-            <v-tab value="actions">
-                Actions
-                <v-badge v-if="heldTotal > 0" :content="heldTotal" color="warning" inline />
-            </v-tab>
-        </v-tabs>
+    <!-- each section starts at its top -->
+    <div :key="section" class="pa-4 h-100 overflow-y-auto">
+        <div v-if="section != 'status' && cohortAvailable == undefined" class="text-medium-emphasis">Loading...</div>
         <SyncMappingTab
-            v-if="cohortAvailable && tab == 'mapping'"
+            v-else-if="section == 'mapping'"
             :ims-project-id="imsProjectId"
             :report="report"
             @saved="reload"
         />
         <SyncPreviewTab
-            v-else-if="cohortAvailable && tab == 'preview'"
+            v-else-if="section == 'preview'"
             :ims-project-id="imsProjectId"
             :report="report"
             :can-manage="canAcknowledge"
         />
         <SyncActionsTab
-            v-else-if="cohortAvailable && tab == 'actions'"
+            v-else-if="section == 'actions'"
             :ims-project-id="imsProjectId"
             :report="report"
             :can-manage="canAcknowledge"
@@ -185,18 +178,17 @@ import {
     acknowledgeSyncNotification,
     fetchProjectSyncFields,
     fetchProjectSyncNotifications,
-    fetchProjectSyncReport,
     fetchProjectSyncScope,
     fetchProjectSyncStatus,
     type SyncNotificationView
 } from "@/util/sync/syncApi";
 import { effectiveSyncPolicy } from "@/util/sync/syncPolicy";
-import { heldCount } from "@/util/sync/syncReport";
+import { projectSyncReportKey } from "@/util/sync/projectSyncReport";
 import { linkStateInfo, syncHealthInfo } from "@/util/sync/syncDisplay";
 import { pushErrorMessage, useBlockingWithErrorMessage, withErrorMessage } from "@/util/withErrorMessage";
 import { computedAsync } from "@vueuse/core";
-import { computed, ref } from "vue";
-import { useRoute, useRouter, type RouteLocationRaw } from "vue-router";
+import { computed, inject, ref } from "vue";
+import { useRoute, type RouteLocationRaw } from "vue-router";
 import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const getIMSProjectSyncPermissionsQuery = graphql(`
@@ -215,19 +207,15 @@ const getIMSProjectSyncPermissionsQuery = graphql(`
 `);
 
 const route = useRoute();
-const router = useRouter();
 const imsProjectId = useRouteParam("project");
 
-const tabs = ["status", "mapping", "preview", "actions"];
-/** The tab, kept in the query (`?tab=mapping`) so it can be linked */
-const tab = computed({
-    get: () => {
-        const value = route.query.tab;
-        return typeof value === "string" && tabs.includes(value) ? value : "status";
-    },
-    set: (value: string) => {
-        router.replace({ query: { ...route.query, tab: value == "status" ? undefined : value } });
-    }
+const syncReport = inject(projectSyncReportKey)!;
+const { available: cohortAvailable, report } = syncReport;
+
+/** Each section has its own address, an api-public without cohort sync only has the status */
+const section = computed(() => {
+    const name = route.name?.toString().replace(/^ims-project-sync-?/, "") || "status";
+    return cohortAvailable.value == false ? "status" : name;
 });
 const reloadDependency = ref(0);
 const includeAcknowledged = ref(false);
@@ -260,25 +248,6 @@ const status = computedAsync(
     undefined,
     { shallow: false }
 );
-
-// cohort sync: report and scope; an api-public without them hides the cohort tabs and cards
-const reportResult = computedAsync(
-    async () => {
-        if (!imsProjectId.value) {
-            return undefined;
-        }
-        reloadDependency.value;
-        return await withErrorMessage(
-            () => fetchProjectSyncReport(imsProjectId.value),
-            "Error loading the sync report"
-        );
-    },
-    undefined,
-    { shallow: false }
-);
-const cohortAvailable = computed(() => reportResult.value?.available == true);
-const report = computed(() => (reportResult.value?.available ? reportResult.value.value : null));
-const heldTotal = computed(() => (report.value == null ? 0 : heldCount(report.value)));
 
 const scope = computedAsync(
     async () => {
@@ -336,6 +305,7 @@ const fallback = computed(
 
 function reload() {
     reloadDependency.value++;
+    syncReport.reload();
 }
 
 async function acknowledge(notification: SyncNotificationView) {

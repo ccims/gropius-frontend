@@ -22,7 +22,7 @@
                 v-model="modelValue.value"
                 :readonly="readonly"
                 compact
-                :editor-route="imsProjectId ? { name: 'ims-project-sync', query: { tab: 'mapping' } } : undefined"
+                :editor-route="imsProjectId ? { name: 'ims-project-sync-mapping' } : undefined"
             />
             <SyncUserInput
                 v-else-if="imsId != undefined && isImsUserFieldSchema(templatedField.schema)"
