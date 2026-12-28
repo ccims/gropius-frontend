@@ -330,7 +330,13 @@ fragment AffectedByIssueTimelineInfo on AffectedByIssue {
 
 fragment ArtefactTimelineInfo on Artefact {
     file
+    from
     id
+    to
+    trackable {
+        id
+        name
+    }
 }
 
 fragment UserTimelineInfo on User {

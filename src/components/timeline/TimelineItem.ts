@@ -2,6 +2,8 @@ import { type Component, type SetupContext, h } from "vue";
 import Comment from "./Comment.vue";
 import AddedLabelEvent from "./AddedLabelEvent.vue";
 import RemovedLabelEvent from "./RemovedLabelEvent.vue";
+import AddedArtefactEvent from "./AddedArtefactEvent.vue";
+import RemovedArtefactEvent from "./RemovedArtefactEvent.vue";
 import TitleChangedEvent from "./TitleChangedEvent.vue";
 import TypeChangedEvent from "./TypeChangedEvent.vue";
 import StateChangedEvent from "./StateChangedEvent.vue";
@@ -35,6 +37,8 @@ const timelineItems: Record<string, Component> = {
     Body: Comment,
     AddedLabelEvent: AddedLabelEvent,
     RemovedLabelEvent: RemovedLabelEvent,
+    AddedArtefactEvent: AddedArtefactEvent,
+    RemovedArtefactEvent: RemovedArtefactEvent,
     TitleChangedEvent: TitleChangedEvent,
     TypeChangedEvent: TypeChangedEvent,
     StateChangedEvent: StateChangedEvent,

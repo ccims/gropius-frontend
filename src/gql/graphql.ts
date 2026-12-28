@@ -8948,6 +8948,141 @@ export type FirstTrackablesForAutocompleteQuery = {
     };
 };
 
+export type SearchArtefactsForIssueQueryVariables = Exact<{
+    issue: string;
+    pattern: string;
+    count: number;
+}>;
+
+export type SearchArtefactsForIssueQuery = {
+    __typename: "Query";
+    node:
+        | { __typename: "AddedAffectedEntityEvent"; id: string }
+        | { __typename: "AddedArtefactEvent"; id: string }
+        | { __typename: "AddedLabelEvent"; id: string }
+        | { __typename: "AddedToPinnedIssuesEvent"; id: string }
+        | { __typename: "AddedToTrackableEvent"; id: string }
+        | { __typename: "AggregatedIssue"; id: string }
+        | { __typename: "AggregatedIssueRelation"; id: string }
+        | { __typename: "Artefact"; id: string }
+        | { __typename: "ArtefactTemplate"; id: string }
+        | { __typename: "Assignment"; id: string }
+        | { __typename: "AssignmentType"; id: string }
+        | { __typename: "AssignmentTypeChangedEvent"; id: string }
+        | { __typename: "Attachment"; id: string }
+        | { __typename: "Body"; id: string }
+        | { __typename: "Component"; id: string }
+        | { __typename: "ComponentPermission"; id: string }
+        | { __typename: "ComponentTemplate"; id: string }
+        | { __typename: "ComponentVersion"; id: string }
+        | { __typename: "ComponentVersionTemplate"; id: string }
+        | { __typename: "FillStyle"; id: string }
+        | { __typename: "GlobalPermission"; id: string }
+        | { __typename: "GropiusUser"; id: string }
+        | { __typename: "IMS"; id: string }
+        | { __typename: "IMSIssue"; id: string }
+        | { __typename: "IMSIssueTemplate"; id: string }
+        | { __typename: "IMSPermission"; id: string }
+        | { __typename: "IMSProject"; id: string }
+        | { __typename: "IMSProjectTemplate"; id: string }
+        | { __typename: "IMSTemplate"; id: string }
+        | { __typename: "IMSUser"; id: string }
+        | { __typename: "IMSUserTemplate"; id: string }
+        | { __typename: "IncomingRelationTypeChangedEvent"; id: string }
+        | { __typename: "Interface"; id: string }
+        | { __typename: "InterfaceDefinition"; id: string }
+        | { __typename: "InterfacePart"; id: string }
+        | { __typename: "InterfacePartTemplate"; id: string }
+        | { __typename: "InterfaceSpecification"; id: string }
+        | { __typename: "InterfaceSpecificationDerivationCondition"; id: string }
+        | { __typename: "InterfaceSpecificationTemplate"; id: string }
+        | { __typename: "InterfaceSpecificationVersion"; id: string }
+        | { __typename: "InterfaceSpecificationVersionTemplate"; id: string }
+        | { __typename: "IntraComponentDependencyParticipant"; id: string }
+        | { __typename: "IntraComponentDependencySpecification"; id: string }
+        | { __typename: "IntraComponentDependencySpecificationType"; id: string }
+        | {
+              __typename: "Issue";
+              id: string;
+              trackables: {
+                  __typename: "TrackableConnection";
+                  nodes: Array<
+                      | {
+                            __typename: "Component";
+                            artefacts: {
+                                __typename: "ArtefactConnection";
+                                nodes: Array<{
+                                    __typename: "Artefact";
+                                    file: any;
+                                    from: number | null;
+                                    id: string;
+                                    to: number | null;
+                                    trackable:
+                                        | { __typename: "Component"; id: string; name: string }
+                                        | { __typename: "Project"; id: string; name: string };
+                                }>;
+                            };
+                        }
+                      | {
+                            __typename: "Project";
+                            artefacts: {
+                                __typename: "ArtefactConnection";
+                                nodes: Array<{
+                                    __typename: "Artefact";
+                                    file: any;
+                                    from: number | null;
+                                    id: string;
+                                    to: number | null;
+                                    trackable:
+                                        | { __typename: "Component"; id: string; name: string }
+                                        | { __typename: "Project"; id: string; name: string };
+                                }>;
+                            };
+                        }
+                  >;
+              };
+          }
+        | { __typename: "IssueBoard"; id: string }
+        | { __typename: "IssueBoardColumn"; id: string }
+        | { __typename: "IssueBoardItem"; id: string }
+        | { __typename: "IssueComment"; id: string }
+        | { __typename: "IssuePriority"; id: string }
+        | { __typename: "IssueRelation"; id: string }
+        | { __typename: "IssueRelationType"; id: string }
+        | { __typename: "IssueState"; id: string }
+        | { __typename: "IssueTemplate"; id: string }
+        | { __typename: "IssueType"; id: string }
+        | { __typename: "Label"; id: string }
+        | { __typename: "LegalInformation"; id: string }
+        | { __typename: "OutgoingRelationTypeChangedEvent"; id: string }
+        | { __typename: "PriorityChangedEvent"; id: string }
+        | { __typename: "Project"; id: string }
+        | { __typename: "ProjectPermission"; id: string }
+        | { __typename: "RelatedByIssueEvent"; id: string }
+        | { __typename: "Relation"; id: string }
+        | { __typename: "RelationCondition"; id: string }
+        | { __typename: "RelationLayout"; id: string }
+        | { __typename: "RelationPartnerLayout"; id: string }
+        | { __typename: "RelationTemplate"; id: string }
+        | { __typename: "RemovedAffectedEntityEvent"; id: string }
+        | { __typename: "RemovedArtefactEvent"; id: string }
+        | { __typename: "RemovedAssignmentEvent"; id: string }
+        | { __typename: "RemovedFromPinnedIssuesEvent"; id: string }
+        | { __typename: "RemovedFromTrackableEvent"; id: string }
+        | { __typename: "RemovedIncomingRelationEvent"; id: string }
+        | { __typename: "RemovedLabelEvent"; id: string }
+        | { __typename: "RemovedOutgoingRelationEvent"; id: string }
+        | { __typename: "RemovedTemplatedFieldEvent"; id: string }
+        | { __typename: "StateChangedEvent"; id: string }
+        | { __typename: "StrokeStyle"; id: string }
+        | { __typename: "TemplateChangedEvent"; id: string }
+        | { __typename: "TemplatedFieldChangedEvent"; id: string }
+        | { __typename: "TitleChangedEvent"; id: string }
+        | { __typename: "TypeChangedEvent"; id: string }
+        | { __typename: "View"; id: string }
+        | null;
+};
+
 export type SearchAssignmentTypesQueryVariables = Exact<{
     template: string;
     query: string;
@@ -15636,7 +15771,15 @@ type DefaultTimelineItemInfo_AddedArtefactEvent_Fragment = {
     __typename: "AddedArtefactEvent";
     id: string;
     createdAt: any;
-    addedArtefact: { __typename: "Artefact"; file: any; id: string } | null;
+    addedArtefact: {
+        __typename: "Artefact";
+        file: any;
+        from: number | null;
+        id: string;
+        to: number | null;
+        trackable:
+            { __typename: "Component"; id: string; name: string } | { __typename: "Project"; id: string; name: string };
+    } | null;
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | {
@@ -16470,7 +16613,15 @@ type DefaultTimelineItemInfo_RemovedArtefactEvent_Fragment = {
     __typename: "RemovedArtefactEvent";
     id: string;
     createdAt: any;
-    removedArtefact: { __typename: "Artefact"; file: any; id: string } | null;
+    removedArtefact: {
+        __typename: "Artefact";
+        file: any;
+        from: number | null;
+        id: string;
+        to: number | null;
+        trackable:
+            { __typename: "Component"; id: string; name: string } | { __typename: "Project"; id: string; name: string };
+    } | null;
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | {
@@ -18176,7 +18327,15 @@ export type AddedArtefactEventTimelineInfoFragment = {
     __typename: "AddedArtefactEvent";
     id: string;
     createdAt: any;
-    addedArtefact: { __typename: "Artefact"; file: any; id: string } | null;
+    addedArtefact: {
+        __typename: "Artefact";
+        file: any;
+        from: number | null;
+        id: string;
+        to: number | null;
+        trackable:
+            { __typename: "Component"; id: string; name: string } | { __typename: "Project"; id: string; name: string };
+    } | null;
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | {
@@ -19112,7 +19271,15 @@ export type RemovedArtefactEventTimelineInfoFragment = {
     __typename: "RemovedArtefactEvent";
     id: string;
     createdAt: any;
-    removedArtefact: { __typename: "Artefact"; file: any; id: string } | null;
+    removedArtefact: {
+        __typename: "Artefact";
+        file: any;
+        from: number | null;
+        id: string;
+        to: number | null;
+        trackable:
+            { __typename: "Component"; id: string; name: string } | { __typename: "Project"; id: string; name: string };
+    } | null;
     createdBy:
         | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
         | {
@@ -19777,7 +19944,15 @@ export type AffectedByIssueTimelineInfoFragment =
     | AffectedByIssueTimelineInfo_InterfaceSpecificationVersion_Fragment
     | AffectedByIssueTimelineInfo_Project_Fragment;
 
-export type ArtefactTimelineInfoFragment = { __typename: "Artefact"; file: any; id: string };
+export type ArtefactTimelineInfoFragment = {
+    __typename: "Artefact";
+    file: any;
+    from: number | null;
+    id: string;
+    to: number | null;
+    trackable:
+        { __typename: "Component"; id: string; name: string } | { __typename: "Project"; id: string; name: string };
+};
 
 type UserTimelineInfo_GropiusUser_Fragment = {
     __typename: "GropiusUser";
@@ -28848,7 +29023,16 @@ export type GetIssueQuery = {
                             __typename: "AddedArtefactEvent";
                             id: string;
                             createdAt: any;
-                            addedArtefact: { __typename: "Artefact"; file: any; id: string } | null;
+                            addedArtefact: {
+                                __typename: "Artefact";
+                                file: any;
+                                from: number | null;
+                                id: string;
+                                to: number | null;
+                                trackable:
+                                    | { __typename: "Component"; id: string; name: string }
+                                    | { __typename: "Project"; id: string; name: string };
+                            } | null;
                             createdBy:
                                 | {
                                       __typename: "GropiusUser";
@@ -29828,7 +30012,16 @@ export type GetIssueQuery = {
                             __typename: "RemovedArtefactEvent";
                             id: string;
                             createdAt: any;
-                            removedArtefact: { __typename: "Artefact"; file: any; id: string } | null;
+                            removedArtefact: {
+                                __typename: "Artefact";
+                                file: any;
+                                from: number | null;
+                                id: string;
+                                to: number | null;
+                                trackable:
+                                    | { __typename: "Component"; id: string; name: string }
+                                    | { __typename: "Project"; id: string; name: string };
+                            } | null;
                             createdBy:
                                 | {
                                       __typename: "GropiusUser";
@@ -30542,7 +30735,16 @@ export type GetIssueQuery = {
               };
               artefacts: {
                   __typename: "ArtefactConnection";
-                  nodes: Array<{ __typename: "Artefact"; file: any; id: string }>;
+                  nodes: Array<{
+                      __typename: "Artefact";
+                      file: any;
+                      from: number | null;
+                      id: string;
+                      to: number | null;
+                      trackable:
+                          | { __typename: "Component"; id: string; name: string }
+                          | { __typename: "Project"; id: string; name: string };
+                  }>;
               };
               outgoingRelations: {
                   __typename: "IssueRelationConnection";
@@ -31045,6 +31247,118 @@ export type RemoveLabelFromIssueMutation = {
             id: string;
             createdAt: any;
             removedLabel: { __typename: "Label"; id: string; name: string; description: string; color: any } | null;
+            createdBy:
+                | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
+                | {
+                      __typename: "IMSUser";
+                      id: string;
+                      username: string | null;
+                      displayName: string;
+                      avatar: any;
+                      gropiusUser: {
+                          __typename: "GropiusUser";
+                          id: string;
+                          username: string;
+                          displayName: string;
+                          avatar: any;
+                      } | null;
+                  };
+            provenance: {
+                __typename: "SyncProvenance";
+                kind: ProvenanceKind;
+                projectId: string | null;
+                nativeId: string | null;
+                hops: number;
+            };
+            importedFrom: {
+                __typename: "IMSProject";
+                id: string;
+                name: string;
+                ims: { __typename: "IMS"; id: string; name: string } | null;
+            } | null;
+        } | null;
+    };
+};
+
+export type AddArtefactToIssueMutationVariables = Exact<{
+    issue: string;
+    artefact: string;
+}>;
+
+export type AddArtefactToIssueMutation = {
+    __typename: "Mutation";
+    addArtefactToIssue: {
+        __typename: "AddArtefactToIssuePayload";
+        addedArtefactEvent: {
+            __typename: "AddedArtefactEvent";
+            id: string;
+            createdAt: any;
+            addedArtefact: {
+                __typename: "Artefact";
+                file: any;
+                from: number | null;
+                id: string;
+                to: number | null;
+                trackable:
+                    | { __typename: "Component"; id: string; name: string }
+                    | { __typename: "Project"; id: string; name: string };
+            } | null;
+            createdBy:
+                | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
+                | {
+                      __typename: "IMSUser";
+                      id: string;
+                      username: string | null;
+                      displayName: string;
+                      avatar: any;
+                      gropiusUser: {
+                          __typename: "GropiusUser";
+                          id: string;
+                          username: string;
+                          displayName: string;
+                          avatar: any;
+                      } | null;
+                  };
+            provenance: {
+                __typename: "SyncProvenance";
+                kind: ProvenanceKind;
+                projectId: string | null;
+                nativeId: string | null;
+                hops: number;
+            };
+            importedFrom: {
+                __typename: "IMSProject";
+                id: string;
+                name: string;
+                ims: { __typename: "IMS"; id: string; name: string } | null;
+            } | null;
+        } | null;
+    };
+};
+
+export type RemoveArtefactFromIssueMutationVariables = Exact<{
+    issue: string;
+    artefact: string;
+}>;
+
+export type RemoveArtefactFromIssueMutation = {
+    __typename: "Mutation";
+    removeArtefactFromIssue: {
+        __typename: "RemoveArtefactFromIssuePayload";
+        removedArtefactEvent: {
+            __typename: "RemovedArtefactEvent";
+            id: string;
+            createdAt: any;
+            removedArtefact: {
+                __typename: "Artefact";
+                file: any;
+                from: number | null;
+                id: string;
+                to: number | null;
+                trackable:
+                    | { __typename: "Component"; id: string; name: string }
+                    | { __typename: "Project"; id: string; name: string };
+            } | null;
             createdBy:
                 | { __typename: "GropiusUser"; id: string; username: string; displayName: string; avatar: any }
                 | {
@@ -43100,7 +43414,21 @@ export const ArtefactTimelineInfoFragmentDoc = {
                 selections: [
                     { kind: "Field", name: { kind: "Name", value: "__typename" } },
                     { kind: "Field", name: { kind: "Name", value: "file" } },
-                    { kind: "Field", name: { kind: "Name", value: "id" } }
+                    { kind: "Field", name: { kind: "Name", value: "from" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "to" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "trackable" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
                 ]
             }
         }
@@ -43278,7 +43606,21 @@ export const AddedArtefactEventTimelineInfoFragmentDoc = {
                 selections: [
                     { kind: "Field", name: { kind: "Name", value: "__typename" } },
                     { kind: "Field", name: { kind: "Name", value: "file" } },
-                    { kind: "Field", name: { kind: "Name", value: "id" } }
+                    { kind: "Field", name: { kind: "Name", value: "from" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "to" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "trackable" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
                 ]
             }
         }
@@ -48251,7 +48593,21 @@ export const RemovedArtefactEventTimelineInfoFragmentDoc = {
                 selections: [
                     { kind: "Field", name: { kind: "Name", value: "__typename" } },
                     { kind: "Field", name: { kind: "Name", value: "file" } },
-                    { kind: "Field", name: { kind: "Name", value: "id" } }
+                    { kind: "Field", name: { kind: "Name", value: "from" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "to" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "trackable" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
                 ]
             }
         }
@@ -51681,7 +52037,21 @@ export const DefaultTimelineItemInfoFragmentDoc = {
                 selections: [
                     { kind: "Field", name: { kind: "Name", value: "__typename" } },
                     { kind: "Field", name: { kind: "Name", value: "file" } },
-                    { kind: "Field", name: { kind: "Name", value: "id" } }
+                    { kind: "Field", name: { kind: "Name", value: "from" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "to" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "trackable" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
                 ]
             }
         },
@@ -60519,6 +60889,317 @@ export const FirstTrackablesForAutocompleteDocument = {
         }
     ]
 } as unknown as DocumentNode<FirstTrackablesForAutocompleteQuery, FirstTrackablesForAutocompleteQueryVariables>;
+export const SearchArtefactsForIssueDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "query",
+            name: { kind: "Name", value: "searchArtefactsForIssue" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "issue" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                },
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "pattern" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "String" } } }
+                },
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "count" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "Int" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "node" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "id" },
+                                value: { kind: "Variable", name: { kind: "Name", value: "issue" } }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                {
+                                    kind: "InlineFragment",
+                                    typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Issue" } },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            {
+                                                kind: "Field",
+                                                name: { kind: "Name", value: "trackables" },
+                                                selectionSet: {
+                                                    kind: "SelectionSet",
+                                                    selections: [
+                                                        { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                                        {
+                                                            kind: "Field",
+                                                            name: { kind: "Name", value: "nodes" },
+                                                            selectionSet: {
+                                                                kind: "SelectionSet",
+                                                                selections: [
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: { kind: "Name", value: "__typename" }
+                                                                    },
+                                                                    {
+                                                                        kind: "Field",
+                                                                        name: { kind: "Name", value: "artefacts" },
+                                                                        arguments: [
+                                                                            {
+                                                                                kind: "Argument",
+                                                                                name: { kind: "Name", value: "first" },
+                                                                                value: {
+                                                                                    kind: "Variable",
+                                                                                    name: {
+                                                                                        kind: "Name",
+                                                                                        value: "count"
+                                                                                    }
+                                                                                }
+                                                                            },
+                                                                            {
+                                                                                kind: "Argument",
+                                                                                name: { kind: "Name", value: "filter" },
+                                                                                value: {
+                                                                                    kind: "ObjectValue",
+                                                                                    fields: [
+                                                                                        {
+                                                                                            kind: "ObjectField",
+                                                                                            name: {
+                                                                                                kind: "Name",
+                                                                                                value: "file"
+                                                                                            },
+                                                                                            value: {
+                                                                                                kind: "ObjectValue",
+                                                                                                fields: [
+                                                                                                    {
+                                                                                                        kind: "ObjectField",
+                                                                                                        name: {
+                                                                                                            kind: "Name",
+                                                                                                            value: "matches"
+                                                                                                        },
+                                                                                                        value: {
+                                                                                                            kind: "Variable",
+                                                                                                            name: {
+                                                                                                                kind: "Name",
+                                                                                                                value: "pattern"
+                                                                                                            }
+                                                                                                        }
+                                                                                                    }
+                                                                                                ]
+                                                                                            }
+                                                                                        },
+                                                                                        {
+                                                                                            kind: "ObjectField",
+                                                                                            name: {
+                                                                                                kind: "Name",
+                                                                                                value: "issues"
+                                                                                            },
+                                                                                            value: {
+                                                                                                kind: "ObjectValue",
+                                                                                                fields: [
+                                                                                                    {
+                                                                                                        kind: "ObjectField",
+                                                                                                        name: {
+                                                                                                            kind: "Name",
+                                                                                                            value: "none"
+                                                                                                        },
+                                                                                                        value: {
+                                                                                                            kind: "ObjectValue",
+                                                                                                            fields: [
+                                                                                                                {
+                                                                                                                    kind: "ObjectField",
+                                                                                                                    name: {
+                                                                                                                        kind: "Name",
+                                                                                                                        value: "id"
+                                                                                                                    },
+                                                                                                                    value: {
+                                                                                                                        kind: "ObjectValue",
+                                                                                                                        fields: [
+                                                                                                                            {
+                                                                                                                                kind: "ObjectField",
+                                                                                                                                name: {
+                                                                                                                                    kind: "Name",
+                                                                                                                                    value: "eq"
+                                                                                                                                },
+                                                                                                                                value: {
+                                                                                                                                    kind: "Variable",
+                                                                                                                                    name: {
+                                                                                                                                        kind: "Name",
+                                                                                                                                        value: "issue"
+                                                                                                                                    }
+                                                                                                                                }
+                                                                                                                            }
+                                                                                                                        ]
+                                                                                                                    }
+                                                                                                                }
+                                                                                                            ]
+                                                                                                        }
+                                                                                                    }
+                                                                                                ]
+                                                                                            }
+                                                                                        }
+                                                                                    ]
+                                                                                }
+                                                                            },
+                                                                            {
+                                                                                kind: "Argument",
+                                                                                name: {
+                                                                                    kind: "Name",
+                                                                                    value: "orderBy"
+                                                                                },
+                                                                                value: {
+                                                                                    kind: "ListValue",
+                                                                                    values: [
+                                                                                        {
+                                                                                            kind: "ObjectValue",
+                                                                                            fields: [
+                                                                                                {
+                                                                                                    kind: "ObjectField",
+                                                                                                    name: {
+                                                                                                        kind: "Name",
+                                                                                                        value: "field"
+                                                                                                    },
+                                                                                                    value: {
+                                                                                                        kind: "EnumValue",
+                                                                                                        value: "FILE"
+                                                                                                    }
+                                                                                                }
+                                                                                            ]
+                                                                                        },
+                                                                                        {
+                                                                                            kind: "ObjectValue",
+                                                                                            fields: [
+                                                                                                {
+                                                                                                    kind: "ObjectField",
+                                                                                                    name: {
+                                                                                                        kind: "Name",
+                                                                                                        value: "field"
+                                                                                                    },
+                                                                                                    value: {
+                                                                                                        kind: "EnumValue",
+                                                                                                        value: "FROM"
+                                                                                                    }
+                                                                                                }
+                                                                                            ]
+                                                                                        },
+                                                                                        {
+                                                                                            kind: "ObjectValue",
+                                                                                            fields: [
+                                                                                                {
+                                                                                                    kind: "ObjectField",
+                                                                                                    name: {
+                                                                                                        kind: "Name",
+                                                                                                        value: "field"
+                                                                                                    },
+                                                                                                    value: {
+                                                                                                        kind: "EnumValue",
+                                                                                                        value: "ID"
+                                                                                                    }
+                                                                                                }
+                                                                                            ]
+                                                                                        }
+                                                                                    ]
+                                                                                }
+                                                                            }
+                                                                        ],
+                                                                        selectionSet: {
+                                                                            kind: "SelectionSet",
+                                                                            selections: [
+                                                                                {
+                                                                                    kind: "Field",
+                                                                                    name: {
+                                                                                        kind: "Name",
+                                                                                        value: "__typename"
+                                                                                    }
+                                                                                },
+                                                                                {
+                                                                                    kind: "Field",
+                                                                                    name: {
+                                                                                        kind: "Name",
+                                                                                        value: "nodes"
+                                                                                    },
+                                                                                    selectionSet: {
+                                                                                        kind: "SelectionSet",
+                                                                                        selections: [
+                                                                                            {
+                                                                                                kind: "Field",
+                                                                                                name: {
+                                                                                                    kind: "Name",
+                                                                                                    value: "__typename"
+                                                                                                }
+                                                                                            },
+                                                                                            {
+                                                                                                kind: "FragmentSpread",
+                                                                                                name: {
+                                                                                                    kind: "Name",
+                                                                                                    value: "ArtefactTimelineInfo"
+                                                                                                }
+                                                                                            }
+                                                                                        ]
+                                                                                    }
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    }
+                                                                ]
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "ArtefactTimelineInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Artefact" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "file" } },
+                    { kind: "Field", name: { kind: "Name", value: "from" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "to" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "trackable" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<SearchArtefactsForIssueQuery, SearchArtefactsForIssueQueryVariables>;
 export const SearchAssignmentTypesDocument = {
     kind: "Document",
     definitions: [
@@ -90986,7 +91667,21 @@ export const GetIssueDocument = {
                 selections: [
                     { kind: "Field", name: { kind: "Name", value: "__typename" } },
                     { kind: "Field", name: { kind: "Name", value: "file" } },
-                    { kind: "Field", name: { kind: "Name", value: "id" } }
+                    { kind: "Field", name: { kind: "Name", value: "from" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "to" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "trackable" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
                 ]
             }
         },
@@ -93985,6 +94680,526 @@ export const RemoveLabelFromIssueDocument = {
         }
     ]
 } as unknown as DocumentNode<RemoveLabelFromIssueMutation, RemoveLabelFromIssueMutationVariables>;
+export const AddArtefactToIssueDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "mutation",
+            name: { kind: "Name", value: "addArtefactToIssue" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "issue" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                },
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "artefact" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "addArtefactToIssue" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "input" },
+                                value: {
+                                    kind: "ObjectValue",
+                                    fields: [
+                                        {
+                                            kind: "ObjectField",
+                                            name: { kind: "Name", value: "issue" },
+                                            value: { kind: "Variable", name: { kind: "Name", value: "issue" } }
+                                        },
+                                        {
+                                            kind: "ObjectField",
+                                            name: { kind: "Name", value: "artefact" },
+                                            value: { kind: "Variable", name: { kind: "Name", value: "artefact" } }
+                                        }
+                                    ]
+                                }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "addedArtefactEvent" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            {
+                                                kind: "FragmentSpread",
+                                                name: { kind: "Name", value: "AddedArtefactEventTimelineInfo" }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "DefaultUserInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "User" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "username" } },
+                    { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                    { kind: "Field", name: { kind: "Name", value: "avatar" } },
+                    {
+                        kind: "InlineFragment",
+                        typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSUser" } },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "gropiusUser" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "id" } },
+                                            { kind: "Field", name: { kind: "Name", value: "username" } },
+                                            { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                                            { kind: "Field", name: { kind: "Name", value: "avatar" } }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "UserTimelineInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "User" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "FragmentSpread", name: { kind: "Name", value: "DefaultUserInfo" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "TimelineItemInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "createdBy" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "ArtefactTimelineInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Artefact" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "file" } },
+                    { kind: "Field", name: { kind: "Name", value: "from" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "to" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "trackable" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "AddedArtefactEventTimelineInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "AddedArtefactEvent" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "FragmentSpread", name: { kind: "Name", value: "TimelineItemInfo" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "addedArtefact" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "ArtefactTimelineInfo" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<AddArtefactToIssueMutation, AddArtefactToIssueMutationVariables>;
+export const RemoveArtefactFromIssueDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "mutation",
+            name: { kind: "Name", value: "removeArtefactFromIssue" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "issue" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                },
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "artefact" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "removeArtefactFromIssue" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "input" },
+                                value: {
+                                    kind: "ObjectValue",
+                                    fields: [
+                                        {
+                                            kind: "ObjectField",
+                                            name: { kind: "Name", value: "issue" },
+                                            value: { kind: "Variable", name: { kind: "Name", value: "issue" } }
+                                        },
+                                        {
+                                            kind: "ObjectField",
+                                            name: { kind: "Name", value: "artefact" },
+                                            value: { kind: "Variable", name: { kind: "Name", value: "artefact" } }
+                                        }
+                                    ]
+                                }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "removedArtefactEvent" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            {
+                                                kind: "FragmentSpread",
+                                                name: { kind: "Name", value: "RemovedArtefactEventTimelineInfo" }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "DefaultUserInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "User" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "username" } },
+                    { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                    { kind: "Field", name: { kind: "Name", value: "avatar" } },
+                    {
+                        kind: "InlineFragment",
+                        typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSUser" } },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "gropiusUser" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "id" } },
+                                            { kind: "Field", name: { kind: "Name", value: "username" } },
+                                            { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                                            { kind: "Field", name: { kind: "Name", value: "avatar" } }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "UserTimelineInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "User" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "FragmentSpread", name: { kind: "Name", value: "DefaultUserInfo" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncProvenanceInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "SyncProvenance" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "kind" } },
+                    { kind: "Field", name: { kind: "Name", value: "projectId" } },
+                    { kind: "Field", name: { kind: "Name", value: "nativeId" } },
+                    { kind: "Field", name: { kind: "Name", value: "hops" } }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "SyncIMSProjectInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "IMSProject" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "name" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ims" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "TimelineItemInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "TimelineItem" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "createdBy" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "UserTimelineInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "provenance" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncProvenanceInfo" } }
+                            ]
+                        }
+                    },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "importedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "SyncIMSProjectInfo" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "ArtefactTimelineInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Artefact" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "Field", name: { kind: "Name", value: "file" } },
+                    { kind: "Field", name: { kind: "Name", value: "from" } },
+                    { kind: "Field", name: { kind: "Name", value: "id" } },
+                    { kind: "Field", name: { kind: "Name", value: "to" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "trackable" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "RemovedArtefactEventTimelineInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "RemovedArtefactEvent" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    { kind: "FragmentSpread", name: { kind: "Name", value: "TimelineItemInfo" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "removedArtefact" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "ArtefactTimelineInfo" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<RemoveArtefactFromIssueMutation, RemoveArtefactFromIssueMutationVariables>;
 export const RemoveAssignmentDocument = {
     kind: "Document",
     definitions: [
