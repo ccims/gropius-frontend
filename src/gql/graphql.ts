@@ -3442,6 +3442,33 @@ export type NodePermissionFilterInput = {
     users?: GropiusUserListFilterInput | null | undefined;
 };
 
+/** What a user wants to be notified about */
+export type NotificationLevel =
+    /** Everything */
+    | "ALL"
+    /** As PARTICIPATING, and everything about the chosen topics */
+    | "CUSTOM"
+    /** Nothing */
+    | "IGNORE"
+    /** Only what concerns the user: mentions, assignments, Issues they participate in, sync problems they are responsible for */
+    | "PARTICIPATING";
+
+/** Kind of a NotificationPlace */
+export type NotificationPlaceKind = "COMPONENT" | "IMS" | "IMS_PROJECT" | "ISSUE" | "PROJECT";
+
+/** Topics a user can choose with the level CUSTOM */
+export type NotificationTopic =
+    /** Comments, for Components and Projects */
+    | "COMMENTS"
+    /** New Issues, for Components and Projects */
+    | "NEW_ISSUES"
+    /** Changes of the state, for Components and Projects */
+    | "STATE_CHANGES"
+    /** The sync does not work or was not set up correctly, for IMSs and IMSProjects */
+    | "SYNC_FAILURES"
+    /** Single Issues cannot be synced completely, for IMSs and IMSProjects */
+    | "SYNC_ISSUES";
+
 /** Filter which can be used to filter for Nodes with a specific Int field */
 export type NullableIntFilterInput = {
     /** Matches values which are equal to the provided value */
@@ -5482,6 +5509,16 @@ export type UpdateLegalInformationInput = {
     priority?: number | null | undefined;
     /** The new text of the LegalInformation */
     text?: string | null | undefined;
+};
+
+/** Input for the updateNotificationSetting mutation */
+export type UpdateNotificationSettingInput = {
+    /** The new level, null removes the own setting. For Issues only IGNORE and ALL are possible. */
+    level?: NotificationLevel | null | undefined;
+    /** The id of a Component, Project, IMS, IMSProject or Issue */
+    target: string;
+    /** The topics, required for CUSTOM and only allowed there */
+    topics?: Array<NotificationTopic> | null | undefined;
 };
 
 /** Input for the updateProject mutation */
@@ -20019,6 +20056,121 @@ export type RemoveIssueStateFromBoardColumnMutationVariables = Exact<{
 export type RemoveIssueStateFromBoardColumnMutation = {
     __typename: "Mutation";
     removeIssueStateFromBoardColumn: { __typename: "IssueBoardColumn"; id: string };
+};
+
+export type NotificationSettingInfoFragment = {
+    __typename: "NotificationSetting";
+    ownLevel: NotificationLevel | null;
+    level: NotificationLevel;
+    topics: Array<NotificationTopic>;
+    target: {
+        __typename: "NotificationPlace";
+        id: string;
+        kind: NotificationPlaceKind;
+        name: string;
+        parent: { __typename: "NotificationPlace"; id: string; kind: NotificationPlaceKind; name: string } | null;
+    };
+    inheritedFrom: Array<{ __typename: "NotificationPlace"; id: string; kind: NotificationPlaceKind; name: string }>;
+};
+
+export type GetNotificationSettingQueryVariables = Exact<{
+    target: string;
+}>;
+
+export type GetNotificationSettingQuery = {
+    __typename: "Query";
+    notificationSetting: {
+        __typename: "NotificationSetting";
+        ownLevel: NotificationLevel | null;
+        level: NotificationLevel;
+        topics: Array<NotificationTopic>;
+        target: {
+            __typename: "NotificationPlace";
+            id: string;
+            kind: NotificationPlaceKind;
+            name: string;
+            parent: { __typename: "NotificationPlace"; id: string; kind: NotificationPlaceKind; name: string } | null;
+        };
+        inheritedFrom: Array<{
+            __typename: "NotificationPlace";
+            id: string;
+            kind: NotificationPlaceKind;
+            name: string;
+        }>;
+    };
+};
+
+export type GetNotificationSettingsQueryVariables = Exact<{
+    search?: string | null | undefined;
+    first: number;
+    skip: number;
+}>;
+
+export type GetNotificationSettingsQuery = {
+    __typename: "Query";
+    notificationSettings: {
+        __typename: "NotificationSettingPage";
+        totalCount: number;
+        nodes: Array<{
+            __typename: "NotificationSetting";
+            ownLevel: NotificationLevel | null;
+            level: NotificationLevel;
+            topics: Array<NotificationTopic>;
+            target: {
+                __typename: "NotificationPlace";
+                id: string;
+                kind: NotificationPlaceKind;
+                name: string;
+                parent: {
+                    __typename: "NotificationPlace";
+                    id: string;
+                    kind: NotificationPlaceKind;
+                    name: string;
+                } | null;
+            };
+            inheritedFrom: Array<{
+                __typename: "NotificationPlace";
+                id: string;
+                kind: NotificationPlaceKind;
+                name: string;
+            }>;
+        }>;
+    };
+};
+
+export type UpdateNotificationSettingMutationVariables = Exact<{
+    input: UpdateNotificationSettingInput;
+}>;
+
+export type UpdateNotificationSettingMutation = {
+    __typename: "Mutation";
+    updateNotificationSetting: {
+        __typename: "UpdateNotificationSettingPayload";
+        notificationSetting: {
+            __typename: "NotificationSetting";
+            ownLevel: NotificationLevel | null;
+            level: NotificationLevel;
+            topics: Array<NotificationTopic>;
+            target: {
+                __typename: "NotificationPlace";
+                id: string;
+                kind: NotificationPlaceKind;
+                name: string;
+                parent: {
+                    __typename: "NotificationPlace";
+                    id: string;
+                    kind: NotificationPlaceKind;
+                    name: string;
+                } | null;
+            };
+            inheritedFrom: Array<{
+                __typename: "NotificationPlace";
+                id: string;
+                kind: NotificationPlaceKind;
+                name: string;
+            }>;
+        };
+    };
 };
 
 export type GetPropagationProjectQueryVariables = Exact<{
@@ -52570,6 +52722,64 @@ export const ViewGraphInfoFragmentDoc = {
         }
     ]
 } as unknown as DocumentNode<ViewGraphInfoFragment, unknown>;
+export const NotificationSettingInfoFragmentDoc = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "NotificationSettingInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "NotificationSetting" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "target" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "kind" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "parent" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "id" } },
+                                            { kind: "Field", name: { kind: "Name", value: "kind" } },
+                                            { kind: "Field", name: { kind: "Name", value: "name" } }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    { kind: "Field", name: { kind: "Name", value: "ownLevel" } },
+                    { kind: "Field", name: { kind: "Name", value: "level" } },
+                    { kind: "Field", name: { kind: "Name", value: "topics" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "inheritedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "kind" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<NotificationSettingInfoFragment, unknown>;
 export const SearchGropiusUsersForPermissionListDocument = {
     kind: "Document",
     definitions: [
@@ -71338,6 +71548,338 @@ export const RemoveIssueStateFromBoardColumnDocument = {
         }
     ]
 } as unknown as DocumentNode<RemoveIssueStateFromBoardColumnMutation, RemoveIssueStateFromBoardColumnMutationVariables>;
+export const GetNotificationSettingDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "query",
+            name: { kind: "Name", value: "getNotificationSetting" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "target" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "notificationSetting" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "target" },
+                                value: { kind: "Variable", name: { kind: "Name", value: "target" } }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "FragmentSpread", name: { kind: "Name", value: "NotificationSettingInfo" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "NotificationSettingInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "NotificationSetting" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "target" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "kind" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "parent" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "id" } },
+                                            { kind: "Field", name: { kind: "Name", value: "kind" } },
+                                            { kind: "Field", name: { kind: "Name", value: "name" } }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    { kind: "Field", name: { kind: "Name", value: "ownLevel" } },
+                    { kind: "Field", name: { kind: "Name", value: "level" } },
+                    { kind: "Field", name: { kind: "Name", value: "topics" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "inheritedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "kind" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<GetNotificationSettingQuery, GetNotificationSettingQueryVariables>;
+export const GetNotificationSettingsDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "query",
+            name: { kind: "Name", value: "getNotificationSettings" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "search" } },
+                    type: { kind: "NamedType", name: { kind: "Name", value: "String" } }
+                },
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "first" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "Int" } } }
+                },
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "skip" } },
+                    type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "Int" } } }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "notificationSettings" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "search" },
+                                value: { kind: "Variable", name: { kind: "Name", value: "search" } }
+                            },
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "first" },
+                                value: { kind: "Variable", name: { kind: "Name", value: "first" } }
+                            },
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "skip" },
+                                value: { kind: "Variable", name: { kind: "Name", value: "skip" } }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "nodes" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            {
+                                                kind: "FragmentSpread",
+                                                name: { kind: "Name", value: "NotificationSettingInfo" }
+                                            }
+                                        ]
+                                    }
+                                },
+                                { kind: "Field", name: { kind: "Name", value: "totalCount" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "NotificationSettingInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "NotificationSetting" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "target" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "kind" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "parent" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "id" } },
+                                            { kind: "Field", name: { kind: "Name", value: "kind" } },
+                                            { kind: "Field", name: { kind: "Name", value: "name" } }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    { kind: "Field", name: { kind: "Name", value: "ownLevel" } },
+                    { kind: "Field", name: { kind: "Name", value: "level" } },
+                    { kind: "Field", name: { kind: "Name", value: "topics" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "inheritedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "kind" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<GetNotificationSettingsQuery, GetNotificationSettingsQueryVariables>;
+export const UpdateNotificationSettingDocument = {
+    kind: "Document",
+    definitions: [
+        {
+            kind: "OperationDefinition",
+            operation: "mutation",
+            name: { kind: "Name", value: "updateNotificationSetting" },
+            variableDefinitions: [
+                {
+                    kind: "VariableDefinition",
+                    variable: { kind: "Variable", name: { kind: "Name", value: "input" } },
+                    type: {
+                        kind: "NonNullType",
+                        type: { kind: "NamedType", name: { kind: "Name", value: "UpdateNotificationSettingInput" } }
+                    }
+                }
+            ],
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "updateNotificationSetting" },
+                        arguments: [
+                            {
+                                kind: "Argument",
+                                name: { kind: "Name", value: "input" },
+                                value: { kind: "Variable", name: { kind: "Name", value: "input" } }
+                            }
+                        ],
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "notificationSetting" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            {
+                                                kind: "FragmentSpread",
+                                                name: { kind: "Name", value: "NotificationSettingInfo" }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            kind: "FragmentDefinition",
+            name: { kind: "Name", value: "NotificationSettingInfo" },
+            typeCondition: { kind: "NamedType", name: { kind: "Name", value: "NotificationSetting" } },
+            selectionSet: {
+                kind: "SelectionSet",
+                selections: [
+                    { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "target" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "kind" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } },
+                                {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "parent" },
+                                    selectionSet: {
+                                        kind: "SelectionSet",
+                                        selections: [
+                                            { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                            { kind: "Field", name: { kind: "Name", value: "id" } },
+                                            { kind: "Field", name: { kind: "Name", value: "kind" } },
+                                            { kind: "Field", name: { kind: "Name", value: "name" } }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    { kind: "Field", name: { kind: "Name", value: "ownLevel" } },
+                    { kind: "Field", name: { kind: "Name", value: "level" } },
+                    { kind: "Field", name: { kind: "Name", value: "topics" } },
+                    {
+                        kind: "Field",
+                        name: { kind: "Name", value: "inheritedFrom" },
+                        selectionSet: {
+                            kind: "SelectionSet",
+                            selections: [
+                                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                                { kind: "Field", name: { kind: "Name", value: "id" } },
+                                { kind: "Field", name: { kind: "Name", value: "kind" } },
+                                { kind: "Field", name: { kind: "Name", value: "name" } }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+} as unknown as DocumentNode<UpdateNotificationSettingMutation, UpdateNotificationSettingMutationVariables>;
 export const GetPropagationProjectDocument = {
     kind: "Document",
     definitions: [
