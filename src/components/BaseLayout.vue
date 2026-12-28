@@ -42,6 +42,7 @@
                     <slot name="right-bar" />
                 </template>
             </MobileActions>
+            <NotificationBell v-if="!navigation" />
             <MobileAccountMenu v-if="!navigation" v-model:light-mode="lightMode" />
         </div>
         <div v-else class="header d-flex align-center my-2">
@@ -72,6 +73,7 @@
                     <v-icon :icon="lightMode ? 'mdi-weather-sunny' : 'mdi-weather-night'" size="large" />
                     <v-tooltip activator="parent" location="bottom"> Toggle light/dark mode </v-tooltip>
                 </v-btn>
+                <NotificationBell size="small" class="ml-3" />
                 <v-btn v-if="store.user != undefined" icon size="small" variant="text" class="ml-3 avatar-button">
                     <UserAvatar :user="store.user" class="avatar" />
                     <v-menu activator="parent" :close-on-content-click="false">
@@ -154,6 +156,7 @@ import MobileActions from "./layout/MobileActions.vue";
 import MobileNavigation from "./layout/MobileNavigation.vue";
 import MobileTitlePath from "./layout/MobileTitlePath.vue";
 import SectionList from "./layout/SectionList.vue";
+import NotificationBell from "./notification/NotificationBell.vue";
 import { useHiddenOnScroll, usePageScroll } from "@/util/usePageScroll";
 import { useMobileNavigation } from "@/util/useMobileNavigation";
 
