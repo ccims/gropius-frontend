@@ -32,12 +32,10 @@ import {
 import { ComponentPermissionEntry } from "@/gql/enums";
 import { ItemManager } from "@/util/itemManager";
 import type { IdObject } from "@/util/types";
-import { computed, useTemplateRef } from "vue";
-import { useRoute } from "vue-router";
+import { useTemplateRef } from "vue";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
-const route = useRoute();
-
-const componentId = computed(() => route.params.trackable as string);
+const componentId = useRouteParam("trackable");
 const permissionList = useTemplateRef("permissionList");
 
 const permissionEntries = Object.values(ComponentPermissionEntry);

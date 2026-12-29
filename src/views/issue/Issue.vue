@@ -7,14 +7,22 @@
         :initial-name="initialLabelName"
         @created-label="addLabel"
     />
-    <div v-if="issue" class="pl-3 pt-3 h-100 d-flex flex-column">
+    <div v-if="issue" class="pl-3 pt-3 h-100 d-flex flex-column" :class="{ 'issue-page--single-column': singleColumn }">
         <div class="mb-5">
-            <div class="d-flex">
+            <div class="d-flex issue-header">
                 <IssueIcon :issue="issue" height="50px" class="mr-3"></IssueIcon>
                 <div class="flex-1-1-0">
-                    <div class="d-flex align-center">
-                        <v-text-field v-if="editTitle" v-model="editTitleText" hide-details autofocus class="mr-3" />
-                        <div v-else class="text-h4 mr-3">{{ issue.title }}</div>
+                    <div class="d-flex align-center" :class="{ 'flex-wrap ga-2': mobile && editTitle }">
+                        <v-text-field
+                            v-if="editTitle"
+                            v-model="editTitleText"
+                            hide-details
+                            autofocus
+                            class="mr-3 title-field"
+                        />
+                        <div v-else class="mr-3" :class="singleColumn ? 'text-h6' : mobile ? 'text-h5' : 'text-h4'">
+                            {{ issue.title }}
+                        </div>
                         <IconButton v-if="!!issue.manageIssues && !editTitle" @click="startEditTitle">
                             <v-icon icon="mdi-pencil" />
                             <v-tooltip activator="parent"> Edit title </v-tooltip>
@@ -34,6 +42,7 @@
                     </div>
                 </div>
                 <v-btn-toggle
+                    v-if="!singleColumn"
                     class="segmented-button mr-3 ml-10"
                     multiple
                     mandatory
@@ -48,8 +57,41 @@
                 </v-btn-toggle>
             </div>
         </div>
-        <div class="overflow-auto position-relative d-flex flex-fill">
-            <div class="timeline">
+        <div v-if="singleColumn" class="view-switch d-flex align-center ga-1">
+            <v-btn-toggle v-model="showDetails" class="segmented-button flex-1-1-0" mandatory>
+                <v-btn :value="false" prepend-icon="mdi-timeline-text-outline">Timeline</v-btn>
+                <v-btn :value="true" prepend-icon="mdi-card-text-outline">Details</v-btn>
+            </v-btn-toggle>
+            <v-btn icon variant="text" class="mr-n2" aria-label="Filter timeline" :disabled="showDetails">
+                <v-badge :model-value="store.visibleTimelineItems.length < 2" dot color="primary">
+                    <v-icon icon="mdi-filter-variant" />
+                </v-badge>
+                <v-menu activator="parent" location="bottom end" :close-on-content-click="false">
+                    <v-list
+                        v-model:selected="store.visibleTimelineItems"
+                        select-strategy="leaf"
+                        mandatory
+                        rounded="lger"
+                        class="pa-2"
+                        bg-color="surface-elevated-3"
+                    >
+                        <v-list-item
+                            v-for="(name, index) in ['Comments', 'History']"
+                            :key="name"
+                            :title="name"
+                            :value="index"
+                        >
+                            <template #prepend="{ isSelected }">
+                                <v-icon :icon="isSelected ? 'mdi-checkbox-marked' : 'mdi-checkbox-blank-outline'" />
+                            </template>
+                        </v-list-item>
+                    </v-list>
+                </v-menu>
+            </v-btn>
+        </div>
+        <div class="overflow-auto position-relative d-flex flex-fill columns">
+            <div v-show="!singleColumn || !showDetails" class="timeline">
+                <IssueSyncNotifications :issue="issue.id" :reload-dependency="issueReloadDependency" />
                 <TimelineItem
                     v-for="item in filteredTimeline"
                     :key="item.id"
@@ -74,7 +116,13 @@
                 />
                 <div class="pt-3" />
             </div>
-            <v-sheet class="sidebar ml-8 mr-3 mb-3 pa-2" color="surface-container" rounded="xl">
+            <v-sheet
+                v-show="!singleColumn || showDetails"
+                class="sidebar mr-3 mb-3 pa-2"
+                :class="{ 'ml-8': !mobile, 'ml-3': mobile && !singleColumn }"
+                color="surface-container"
+                rounded="xl"
+            >
                 <EditableCompartment
                     name="Type"
                     :editable="!!issue.manageIssues"
@@ -417,6 +465,61 @@
                         />
                     </template>
                 </EditableCompartment>
+                <v-divider class="mx-2" />
+                <template v-if="artefacts.length > 0 || issue.manageIssues">
+                    <EditableCompartment name="Artefacts" :editable="!!issue.manageIssues">
+                        <template #display>
+                            <ArtefactListItem
+                                v-for="artefact in artefacts"
+                                :key="artefact.id"
+                                :artefact="artefact"
+                                :show-trackable="trackables.length > 1"
+                                copyable
+                                class="mb-1"
+                            />
+                        </template>
+                        <template #edit>
+                            <div v-for="artefact in artefacts" :key="artefact.id">
+                                <ArtefactListItem
+                                    :artefact="artefact"
+                                    :show-trackable="trackables.length > 1"
+                                    class="py-2"
+                                >
+                                    <template #append>
+                                        <IconButton aria-label="Remove artefact" @click="removeArtefact(artefact.id)">
+                                            <v-icon icon="mdi-close" />
+                                            <v-tooltip activator="parent"> Remove artefact </v-tooltip>
+                                        </IconButton>
+                                    </template>
+                                </ArtefactListItem>
+                                <v-divider />
+                            </div>
+                            <div class="d-flex align-center ga-2 mt-3 mb-2">
+                                <ArtefactAutocomplete
+                                    :issue="issueId"
+                                    :show-trackable="trackables.length > 1"
+                                    :dependency="[artefacts, trackables]"
+                                    menu-mode="repeating"
+                                    hide-details
+                                    label="Add artefact"
+                                    autofocus
+                                    auto-select-first
+                                    @selected-item="addArtefact"
+                                />
+                                <HelpTip>
+                                    Artefacts are files or lines of files. They are created in VS Code with the Gropius
+                                    extension.
+                                </HelpTip>
+                            </div>
+                        </template>
+                    </EditableCompartment>
+                    <v-divider class="mx-2" />
+                </template>
+                <IssueSyncCompartment
+                    :issue="issue"
+                    :can-publish="!!issue.manageIssues"
+                    :reload-dependency="issueReloadDependency"
+                />
                 <template v-for="field in templatedFields" :key="field.name">
                     <v-divider class="mx-2" />
                     <TemplatedFieldEditableCompartment
@@ -427,16 +530,22 @@
                         @save="updateTemplatedField(field.name, $event)"
                     />
                 </template>
+                <IssueNotificationCompartment :issue="issue.id" />
             </v-sheet>
         </div>
     </div>
+    <NotFound v-else-if="!evaluating" />
 </template>
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, ref, useTemplateRef, watch } from "vue";
 import { useRoute } from "vue-router";
+import { useDisplay } from "vuetify";
+import { markIssueRead } from "@/util/notifications/inbox";
+import { usePhone } from "@/util/usePageScroll";
 import { computedAsync } from "@vueuse/core";
 import TimelineItem from "@/components/timeline/TimelineItem";
 import IssueIcon from "@/components/IssueIcon.vue";
+import NotFound from "@/components/NotFound.vue";
 import User from "@/components/info/User.vue";
 import RelativeTimeWrapper from "@/components/RelativeTimeWrapper.vue";
 import { provide } from "vue";
@@ -446,11 +555,14 @@ import Comment, { type Comment as CommentType } from "@/components/timeline/Comm
 import type { TimelineItemType } from "@/components/timeline/TimelineItemBase.vue";
 import { nextTick } from "vue";
 import EditableCompartment from "@/components/EditableCompartment.vue";
+import ArtefactListItem from "@/components/ArtefactListItem.vue";
+import HelpTip from "@/components/HelpTip.vue";
 import Label from "@/components/info/Label.vue";
 import IssueState from "@/components/info/IssueState.vue";
 import IssueType from "@/components/info/IssueType.vue";
 import IssuePriority from "@/components/info/IssuePriority.vue";
 import type {
+    ArtefactTimelineInfoFragment,
     AssignmentTimelineInfoFragment,
     DefaultAffectedByIssueInfoFragment,
     DefaultIssueInfoFragment,
@@ -472,6 +584,7 @@ import AssignmentTypeAutocomplete from "@/components/input/AssignmentTypeAutocom
 import GropiusUserAutocomplete from "@/components/input/GropiusUserAutocomplete.vue";
 import { inject } from "vue";
 import AffectedByIssueAutocomplete from "@/components/input/AffectedByIssueAutocomplete.vue";
+import ArtefactAutocomplete from "@/components/input/ArtefactAutocomplete.vue";
 import LabelAutocomplete from "@/components/input/LabelAutocomplete.vue";
 import AffectedByIssue from "@/components/info/AffectedByIssue.vue";
 import TemplatedFieldEditableCompartment from "@/components/TemplatedFieldEditableCompartment.vue";
@@ -483,6 +596,10 @@ import CreateLabelDialog from "@/components/dialog/CreateLabelDialog.vue";
 import { graphql } from "@/gql";
 import { request, queryNodeThrow, requestThrow } from "@/gql/client";
 import { useBlockingWithErrorMessage, withErrorMessage } from "@/util/withErrorMessage";
+import IssueNotificationCompartment from "@/components/notification/IssueNotificationCompartment.vue";
+import IssueSyncCompartment from "@/components/sync/IssueSyncCompartment.vue";
+import IssueSyncNotifications from "@/components/sync/IssueSyncNotifications.vue";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const getIssueQuery = graphql(`
     query getIssue($id: ID!) {
@@ -556,6 +673,7 @@ const getIssueQuery = graphql(`
                 template {
                     ...DefaultIssueTemplateInfo
                 }
+                ...IssueSyncInfo
                 manageIssues: hasPermission(permission: MANAGE_ISSUES)
                 comment: hasPermission(permission: COMMENT)
                 moderator: hasPermission(permission: MODERATOR)
@@ -610,6 +728,26 @@ const removeLabelFromIssueMutation = graphql(`
         removeLabelFromIssue(input: { issue: $issue, label: $label }) {
             removedLabelEvent {
                 ...RemovedLabelEventTimelineInfo
+            }
+        }
+    }
+`);
+
+const addArtefactToIssueMutation = graphql(`
+    mutation addArtefactToIssue($issue: ID!, $artefact: ID!) {
+        addArtefactToIssue(input: { issue: $issue, artefact: $artefact }) {
+            addedArtefactEvent {
+                ...AddedArtefactEventTimelineInfo
+            }
+        }
+    }
+`);
+
+const removeArtefactFromIssueMutation = graphql(`
+    mutation removeArtefactFromIssue($issue: ID!, $artefact: ID!) {
+        removeArtefactFromIssue(input: { issue: $issue, artefact: $artefact }) {
+            removedArtefactEvent {
+                ...RemovedArtefactEventTimelineInfo
             }
         }
     }
@@ -737,8 +875,24 @@ const removeIssueFromTrackableMutation = graphql(`
 
 const route = useRoute();
 const store = useAppStore();
-const issueId = computed(() => route.params.issue as string);
+const issueId = useRouteParam("issue");
 const selectedItem = computed(() => route.query.item as string | undefined);
+
+/**
+ * On phones (portrait or landscape) there is no room for the details next to the timeline, so one of the two is shown.
+ * The switch stays visible while scrolling, each of them keeps its scroll position.
+ */
+const { mobile } = useDisplay();
+const singleColumn = usePhone();
+const showDetails = ref(false);
+let otherScrollPosition = 0;
+
+watch(showDetails, async () => {
+    const position = window.scrollY;
+    await nextTick();
+    window.scrollTo(0, otherScrollPosition);
+    otherScrollPosition = position;
+});
 const trackable = inject(trackableKey);
 const eventBus = inject(eventBusKey);
 
@@ -784,6 +938,7 @@ provide(issueKey, issue);
 
 const timeline = computed(() => issue.value!.timelineItems.nodes);
 const labels = computed(() => issue.value!.labels.nodes);
+const artefacts = computed(() => issue.value!.artefacts.nodes);
 const trackables = computed(() => issue.value!.trackables.nodes);
 const outgoingRelations = computed(() => issue.value!.outgoingRelations.nodes);
 const assignments = computed(() => issue.value!.assignments.nodes);
@@ -791,11 +946,20 @@ const affectedEntities = computed(() => issue.value!.affects.nodes);
 
 const initialLabelName = ref("");
 
+watch(
+    () => issue.value?.id,
+    (id) => {
+        if (id != undefined) {
+            void markIssueRead(id);
+        }
+    }
+);
+
 const filteredTimeline = computed(() => {
     const includeComments = store.visibleTimelineItems.includes(0);
     const includeHistory = store.visibleTimelineItems.includes(1);
     return timeline.value.filter((item) => {
-        if (item.__typename === "Body") {
+        if (item.__typename === "Body" || item.id == selectedItem.value) {
             return true;
         } else if (item.__typename === "IssueComment") {
             return includeComments;
@@ -813,7 +977,20 @@ function addComment(comment: TimelineItemType<"IssueComment">) {
 async function replyToComment(id: string) {
     answers.value = id;
     await nextTick();
-    newComment.value?.$el?.scrollIntoView({ behavior: "smooth", block: "end" });
+    const editor: HTMLElement | undefined = newComment.value?.$el;
+    if (editor == undefined) {
+        return;
+    }
+    editor.scrollIntoView({ behavior: "smooth", block: "end" });
+    // the quoted comment only unfolds now and moves the end of the editor down
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const unfolding = editor
+        .getAnimations({ subtree: true })
+        .filter((animation) => animation instanceof CSSTransition && animation.transitionProperty == "height");
+    if (unfolding.length > 0) {
+        await Promise.allSettled(unfolding.map((animation) => animation.finished));
+        editor.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
 }
 
 function resetAnswers() {
@@ -823,6 +1000,8 @@ function resetAnswers() {
 function registerItemElement(id: string, element: any) {
     itemElementLookup.set(id, element);
 }
+
+watch(selectedItem, () => (showDetails.value = false));
 
 watch([isReady, selectedItem], async ([newIsReady], [oldIsReady]) => {
     await nextTick();
@@ -926,6 +1105,34 @@ async function removeLabel(labelId: string) {
 function createLabel(name: string) {
     initialLabelName.value = name;
     eventBus?.emit("create-label");
+}
+
+async function addArtefact(artefact: ArtefactTimelineInfoFragment) {
+    const event = await withErrorMessage(async () => {
+        const res = await requestThrow(addArtefactToIssueMutation, { issue: issueId.value, artefact: artefact.id });
+        return res.addArtefactToIssue.addedArtefactEvent;
+    }, "Error adding artefact to issue");
+    addTimelineItem(event);
+    if (event != undefined) {
+        artefacts.value.push(event.addedArtefact!);
+    } else {
+        reloadIssue();
+    }
+}
+
+async function removeArtefact(artefactId: string) {
+    const event = await withErrorMessage(async () => {
+        const res = await requestThrow(removeArtefactFromIssueMutation, {
+            issue: issueId.value,
+            artefact: artefactId
+        });
+        return res.removeArtefactFromIssue.removedArtefactEvent;
+    }, "Error removing artefact from issue");
+    addTimelineItem(event);
+    const index = artefacts.value.findIndex((artefact) => artefact.id == artefactId);
+    if (index != -1) {
+        artefacts.value.splice(index, 1);
+    }
 }
 
 const editedAssignmentTypes = ref<Record<string, boolean>>({});
@@ -1190,10 +1397,13 @@ async function removeFromTrackable(trackableId: string) {
     if (index != -1) {
         trackables.value.splice(index, 1);
     }
+    // the backend removes them together with the component or project
+    issue.value!.artefacts.nodes = artefacts.value.filter((artefact) => artefact.trackable.id != trackableId);
 }
 </script>
 <style scoped lang="scss">
 @use "@/styles/settings.scss";
+@use "@/styles/breakpoints";
 @use "sass:map";
 
 .type-icon {
@@ -1214,5 +1424,50 @@ async function removeFromTrackable(trackableId: string) {
     max-height: calc(100% - 12px);
     height: fit-content;
     overflow-y: auto;
+}
+
+@media #{breakpoints.$mobile} {
+    // the buttons move below the field
+    .title-field {
+        flex: 1 0 100%;
+        margin-inline-end: 0 !important;
+    }
+}
+
+.issue-page--single-column {
+    padding-inline: 12px !important;
+
+    .issue-header {
+        flex-wrap: wrap;
+        gap: 8px 0;
+        overflow-wrap: anywhere;
+    }
+
+    .view-switch {
+        position: sticky;
+        top: var(--page-top);
+        z-index: 2;
+        flex: 0 0 auto;
+        margin-inline: -12px;
+        padding: 8px 12px;
+        background: rgb(var(--v-theme-surface));
+        transition: top 0.2s ease-out;
+    }
+
+    .columns {
+        flex: 0 0 auto !important;
+        overflow: visible !important;
+    }
+
+    .timeline > :deep(*) {
+        scroll-margin-block: 64px 12px;
+    }
+
+    .sidebar {
+        position: static;
+        width: 100%;
+        max-height: none;
+        margin-inline-end: 0 !important;
+    }
 }
 </style>

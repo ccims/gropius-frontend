@@ -4,15 +4,15 @@
 </template>
 <script lang="ts" setup>
 import type { IdObject } from "@/util/types";
-import { computed } from "vue";
 import { useRouter, useRoute, type RouteLocationRaw } from "vue-router";
 import CreateIssueDialog from "./dialog/CreateIssueDialog.vue";
 import ImportIssueDialog from "./dialog/ImportIssueDialog.vue";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const router = useRouter();
 const route = useRoute();
 
-const trackableId = computed(() => route.params.trackable as string);
+const trackableId = useRouteParam("trackable");
 
 function selectIssue(issue: IdObject) {
     router.push(issueRoute(issue));

@@ -21,7 +21,14 @@ export interface Selectable extends Node {
     contextMenu: any;
 }
 
-export interface IssueAffected extends Selectable {
+/** Marks an element: as the start of something, as reached from there, or as not used */
+export type Highlight = "source" | "reached" | "inactive";
+
+export interface Highlightable {
+    highlight?: Highlight;
+}
+
+export interface IssueAffected extends Selectable, Highlightable {
     name: string;
     version?: string;
     style: ShapeStyle;
@@ -32,7 +39,7 @@ export interface ComponentVersion extends IssueAffected {
     interfaces: Interface[];
 }
 
-export interface Relation extends Selectable {
+export interface Relation extends Selectable, Highlightable {
     name: string;
     start: string;
     end: string;
@@ -78,13 +85,7 @@ export interface RelationStyle extends StrokeStyle {
 export type Shape = "RECT" | "CIRCLE" | "ELLIPSE" | "RHOMBUS" | "HEXAGON";
 
 export type Marker =
-    | "ARROW"
-    | "DIAMOND"
-    | "FILLED_DIAMOND"
-    | "TRIANGLE"
-    | "FILLED_TRIANGLE"
-    | "CIRCLE"
-    | "FILLED_CIRCLE";
+    "ARROW" | "DIAMOND" | "FILLED_DIAMOND" | "TRIANGLE" | "FILLED_TRIANGLE" | "CIRCLE" | "FILLED_CIRCLE";
 
 export interface ElementLayout {
     pos: Point;

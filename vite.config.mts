@@ -64,6 +64,12 @@ export default defineConfig({
                 ws: true,
                 ignorePath: true
             },
+            "/api/attachments": {
+                target: "http://localhost:8080",
+                changeOrigin: true,
+                secure: false,
+                rewrite: (path) => path.replace(/^\/api/, "")
+            },
             "/auth": {
                 target: "http://localhost:3000",
                 changeOrigin: true,
@@ -81,6 +87,12 @@ export default defineConfig({
                 secure: false,
                 ws: true,
                 ignorePath: true
+            },
+            "/api/attachments": {
+                target: "http://localhost:8080",
+                changeOrigin: true,
+                secure: false,
+                rewrite: (path) => path.replace(/^\/api/, "")
             },
             "/auth": {
                 target: "http://localhost:3000",

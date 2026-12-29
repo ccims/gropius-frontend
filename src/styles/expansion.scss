@@ -1,0 +1,38 @@
+// Expandable parts as a segmented list: solid containers with a small gap, large corners only at both ends, no shadow
+.v-expansion-panels {
+    gap: 2px;
+
+    .v-expansion-panel {
+        margin: 0;
+        // a layer over what is below, as they are used on cards, in dialogs and in each other
+        background: rgba(var(--v-theme-on-surface), 0.06);
+        border-radius: 4px !important;
+        overflow: hidden;
+
+        &:first-child {
+            border-start-start-radius: 16px !important;
+            border-start-end-radius: 16px !important;
+        }
+
+        &:last-child {
+            border-end-start-radius: 16px !important;
+            border-end-end-radius: 16px !important;
+        }
+
+        &::after,
+        > .v-expansion-panel__shadow {
+            display: none;
+        }
+    }
+
+    .v-expansion-panel-title {
+        min-height: 56px;
+        padding-inline: 16px;
+        font-size: 1rem;
+        font-weight: 500;
+    }
+
+    .v-expansion-panel-text__wrapper {
+        padding: 8px 16px 16px;
+    }
+}

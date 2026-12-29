@@ -30,6 +30,10 @@ export default createVuetify({
         variations: false
     },
     blueprint: md3,
+    display: {
+        // phones, also in landscape (up to 956 px), and tablets, the same limit as $mobile in styles/_breakpoints.scss
+        mobileBreakpoint: 960
+    },
     aliases: {
         FAB: VBtn,
         SmallFAB: VBtn,
@@ -71,6 +75,10 @@ export default createVuetify({
         VTooltip: {
             openDelay: 250
         },
+        VExpansionPanels: {
+            variant: "accordion",
+            elevation: 0
+        },
         DefaultButton: {
             height: "40px",
             color: "primary",
@@ -105,7 +113,7 @@ export default createVuetify({
         },
         VSwitch: {
             color: "primary",
-            inset: true,
+            inset: "material",
             density: "comfortable",
             hideDetails: true
         }

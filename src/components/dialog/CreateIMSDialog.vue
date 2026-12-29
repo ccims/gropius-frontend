@@ -31,6 +31,7 @@
                     v-if="templateValue != undefined"
                     :schema="templateValue.templateFieldSpecifications"
                     :model-value="templatedFields"
+                    ims-user-fields
                 />
             </template>
         </TemplatedNodeDialogContent>

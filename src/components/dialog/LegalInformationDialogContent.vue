@@ -18,12 +18,12 @@
                     />
                 </div>
                 <SimpleField v-model="text" v-bind="textProps" label="Text" class="markdown-field">
-                    <Markdown v-model="text" edit-mode editable class="w-100 ma-2 markdown" />
+                    <Markdown v-model="text" edit-mode editable :allow-upload="false" class="w-100 ma-2 markdown" />
                 </SimpleField>
             </div>
             <v-card-actions>
                 <v-spacer />
-                <DefaultButton variant="text" color="" @click="!meta.dirty && $emit('cancel')">
+                <DefaultButton variant="text" color="" data-cancel @click="!meta.dirty && $emit('cancel')">
                     Cancel
                     <ConfirmationDialog
                         v-if="meta.dirty"
@@ -134,9 +134,5 @@ const submitChanges = handleSubmit(async (state) => {
 
 .markdown {
     min-width: 0;
-}
-
-:deep(.markdown-field .v-field-label) {
-    top: 65px;
 }
 </style>

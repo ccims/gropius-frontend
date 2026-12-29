@@ -1,11 +1,13 @@
 <template>
     <BaseLayout>
         <template #content>
+            <NotFound v-if="legalInformation == undefined && !evaluating" />
             <Markdown
+                v-else
                 :model-value="legalInformation?.text ?? 'Loading...'"
                 :edit-mode="false"
                 :editable="false"
-                class="pa-8 h-100 overflow-y-auto"
+                class="pa-4 pa-md-8 h-100 overflow-y-auto"
             />
         </template>
     </BaseLayout>
@@ -13,16 +15,15 @@
 <script setup lang="ts">
 import BaseLayout from "@/components/BaseLayout.vue";
 import Markdown from "@/components/Markdown.vue";
+import NotFound from "@/components/NotFound.vue";
 import { queryNodeThrow } from "@/gql/client";
 import { graphql } from "@/gql";
 import { computedAsync } from "@vueuse/core";
-import { computed } from "vue";
-import { useRoute } from "vue-router";
+import { ref } from "vue";
 import { withErrorMessage } from "@/util/withErrorMessage";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
-const route = useRoute();
-
-const legalInformationId = computed(() => route.params.legalInformation as string);
+const legalInformationId = useRouteParam("legalInformation");
 
 const getLegalInformationQuery = graphql(`
     query getLegalInformation($id: ID!) {
@@ -35,9 +36,14 @@ const getLegalInformationQuery = graphql(`
     }
 `);
 
-const legalInformation = computedAsync(async () => {
-    return await withErrorMessage(async () => {
-        return await queryNodeThrow(getLegalInformationQuery, "LegalInformation", { id: legalInformationId.value });
-    }, "Error loading legal information");
-});
+const evaluating = ref(false);
+const legalInformation = computedAsync(
+    async () => {
+        return await withErrorMessage(async () => {
+            return await queryNodeThrow(getLegalInformationQuery, "LegalInformation", { id: legalInformationId.value });
+        }, "Error loading legal information");
+    },
+    undefined,
+    { evaluating }
+);
 </script>

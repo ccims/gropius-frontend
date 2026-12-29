@@ -25,8 +25,8 @@ import {
 } from "@/gql/graphql";
 import { PermissionEntry } from "@/gql/enums";
 import type { IdObject } from "@/util/types";
-import { computed, useTemplateRef } from "vue";
-import { useRoute } from "vue-router";
+import { useTemplateRef } from "vue";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const getGlobalPermissionListQuery = graphql(`
     query getGlobalPermissionList(
@@ -78,9 +78,7 @@ const createGlobalPermissionMutation = graphql(`
     }
 `);
 
-const route = useRoute();
-
-const globalId = computed(() => route.params.trackable as string);
+const globalId = useRouteParam("trackable");
 const permissionList = useTemplateRef("permissionList");
 
 const permissionEntries = Object.values(PermissionEntry);

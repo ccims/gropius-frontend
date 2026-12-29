@@ -1,10 +1,10 @@
 <template>
     <div>
         <v-row>
-            <v-col v-if="shape" cols="6">
+            <v-col v-if="shape" cols="12" sm="6">
                 <v-select v-model="model.shapeType" :items="shapeTypeItems" label="Shape" />
             </v-col>
-            <v-col v-if="shape" cols="6">
+            <v-col v-if="shape" cols="12" sm="6">
                 <v-number-input
                     v-model="model.shapeRadius"
                     :precision="null"
@@ -14,18 +14,18 @@
                     persistent-hint
                 />
             </v-col>
-            <v-col v-if="marker" cols="6">
+            <v-col v-if="marker" cols="12" sm="6">
                 <v-select v-model="model.markerType" :items="markerTypeItems" label="Marker" />
             </v-col>
         </v-row>
         <v-row>
-            <v-col v-if="shape" cols="6">
+            <v-col v-if="shape" cols="12" sm="6">
                 <ColorInput v-model="model.fillColor" label="Fill color" />
             </v-col>
-            <v-col cols="6">
+            <v-col cols="12" sm="6">
                 <ColorInput v-model="model.strokeColor" label="Stroke color" />
             </v-col>
-            <v-col cols="6">
+            <v-col cols="12" sm="6">
                 <v-text-field
                     v-model="model.strokeDash"
                     label="Stroke dash"

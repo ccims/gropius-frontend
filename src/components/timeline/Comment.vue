@@ -6,19 +6,25 @@
                 'mb-5': !newComment
             }"
         >
-            <User v-if="item.createdBy" :user="item.createdBy" :show-name="false" size="x-large"></User>
+            <User
+                v-if="item.createdBy"
+                :user="item.createdBy"
+                :show-name="false"
+                size="x-large"
+                class="comment-avatar"
+            ></User>
             <v-icon
                 v-else
                 icon="mdi-account"
                 color="background"
                 size="x-large"
-                class="backup-icon rounded-circle"
+                class="backup-icon rounded-circle comment-avatar"
             ></v-icon>
             <v-hover>
                 <template #default="{ isHovering, props }">
                     <v-sheet
                         :border="selected ? 'primary-container md medium-emphasis' : true"
-                        class="flex-1-1 ml-2 overflow-hidden pa-3"
+                        class="flex-1-1 overflow-hidden pa-3 comment-content"
                         rounded="lger"
                         v-bind="props"
                     >
@@ -35,13 +41,30 @@
                                     'text-decoration-line-through': isDeleted
                                 }"
                             >
-                                <User v-if="item.createdBy != undefined" :user="item.createdBy" :show-avatar="false" />
+                                <User v-if="item.createdBy != undefined" :user="item.createdBy" :show-avatar="xs" />
                                 commented
                                 <RelativeTimeWrapper :time="item.createdAt" />
+                                <template v-if="!newComment">
+                                    <SyncViaMarker
+                                        :provenance="item.provenance"
+                                        :imported-from="item.importedFrom"
+                                        class="ml-2"
+                                    />
+                                    <SyncViaMarker
+                                        v-if="showBodyEditMarker"
+                                        :provenance="item.bodyProvenance"
+                                        :imported-from="bodyEditImportedFrom"
+                                        edit
+                                        class="ml-2"
+                                    />
+                                </template>
                             </div>
                             <v-spacer />
                             <v-fade-transition>
-                                <div v-show="issue?.comment && (isHovering || menuOpen)" class="flex-shrink-0">
+                                <div
+                                    v-show="issue?.comment && (isHovering || menuOpen || !canHover)"
+                                    class="flex-shrink-0"
+                                >
                                     <IconButton :disabled="isDeleted || !issue?.comment" @click="reply">
                                         <v-icon icon="mdi-reply" />
                                         <v-tooltip activator="parent" location="top"> Reply </v-tooltip>
@@ -137,6 +160,7 @@
                         <Markdown
                             v-if="!isDeleted && (!!itemBody || editMode)"
                             v-model="itemBody"
+                            v-model:uploading="uploading"
                             :edit-mode="editMode"
                             :editable="canCurrentlyModify"
                             class="mt-2"
@@ -166,7 +190,7 @@
                                     <DefaultButton
                                         color="primary"
                                         class="mx-3"
-                                        :disabled="submitDisabled"
+                                        :disabled="submitDisabled || uploading"
                                         @click="saveComment(itemBody)"
                                         >Save</DefaultButton
                                     >
@@ -175,7 +199,7 @@
                                     v-else
                                     color="primary"
                                     class="mx-3"
-                                    :disabled="submitDisabled"
+                                    :disabled="submitDisabled || uploading"
                                     @click="createComment"
                                 >
                                     Comment
@@ -198,10 +222,16 @@ import RelativeTimeWrapper from "../RelativeTimeWrapper.vue";
 import Markdown from "@/components/Markdown.vue";
 import { useBlockingWithErrorMessage } from "@/util/withErrorMessage";
 import ConfirmationDialog from "@/components/dialog/ConfirmationDialog.vue";
+import { reportUnavailableAttachments } from "@/util/attachments/attachmentUnavailable";
 import { markdownToText } from "@/util/markdownToText";
 import { useRouter } from "vue-router";
+import { useDisplay } from "vuetify";
 import { issueKey } from "@/util/keys";
-import type { CommentTimelineInfoFragment } from "@/gql/graphql";
+import type { CommentTimelineInfoFragment, SyncImsProjectInfoFragment } from "@/gql/graphql";
+import SyncViaMarker from "@/components/sync/SyncViaMarker.vue";
+import { resolveSyncProject } from "@/util/sync/syncApi";
+import { computedAsync } from "@vueuse/core";
+import { useCanHover } from "@/util/useCanHover";
 
 const updateBodyMutation = graphql(`
     mutation updateBodyForTimeline($id: ID!, $body: String!) {
@@ -209,9 +239,13 @@ const updateBodyMutation = graphql(`
             body {
                 id
                 body
+                unavailableAttachments
                 bodyLastEditedAt
                 bodyLastEditedBy {
                     ...DefaultUserInfo
+                }
+                bodyProvenance {
+                    ...SyncProvenanceInfo
                 }
             }
         }
@@ -224,9 +258,13 @@ const updateIssueCommentMutation = graphql(`
             issueComment {
                 id
                 body
+                unavailableAttachments
                 bodyLastEditedAt
                 bodyLastEditedBy {
                     ...DefaultUserInfo
+                }
+                bodyProvenance {
+                    ...SyncProvenanceInfo
                 }
             }
         }
@@ -238,6 +276,7 @@ const createIssueCommentMutation = graphql(`
         createIssueComment(input: { issue: $issue, body: $body, answers: $answers }) {
             issueComment {
                 ...IssueCommentTimelineInfo
+                unavailableAttachments
             }
         }
     }
@@ -288,7 +327,10 @@ const menuOpen = ref(false);
 const editMode = ref(props.newComment);
 const itemBody = ref(props.item.body);
 const hasChanged = ref(false);
+const uploading = ref(false);
 const router = useRouter();
+const { xs } = useDisplay();
+const canHover = useCanHover();
 const [blockWithErrorMessage, submitDisabled] = useBlockingWithErrorMessage();
 
 const deletedText = "This comment has been deleted";
@@ -326,6 +368,34 @@ const canCurrentlyModify = computed(() => {
     return props.isModerator && !isDeleted.value;
 });
 
+// the body was last changed by an imported edit which is not part of the imported item itself
+const showBodyEditMarker = computed(() => {
+    const bodyProvenance = props.item.bodyProvenance;
+    const provenance = props.item.provenance;
+    if (bodyProvenance?.kind !== "IMPORTED" || props.item.bodyLastEditedAt == props.item.createdAt) {
+        return false;
+    }
+    return (
+        provenance?.kind !== "IMPORTED" ||
+        provenance.projectId !== bodyProvenance.projectId ||
+        provenance.nativeId !== bodyProvenance.nativeId
+    );
+});
+
+// importedFrom is the project of the item; the project of a later edit from another project is resolved by id
+const bodyEditImportedFrom = computedAsync(async (): Promise<SyncImsProjectInfoFragment | null> => {
+    const importedFrom = props.item.importedFrom;
+    const projectId = props.item.bodyProvenance?.projectId;
+    if (importedFrom != undefined && importedFrom.id === projectId) {
+        return importedFrom;
+    }
+    if (!showBodyEditMarker.value || projectId == undefined) {
+        return null;
+    }
+    const project = await resolveSyncProject(projectId);
+    return project != null ? { __typename: "IMSProject", id: projectId, name: project.name, ims: null } : null;
+}, null);
+
 function isItemDeleted(item: Comment) {
     return item.__typename === "IssueComment" && item.isDeleted;
 }
@@ -342,7 +412,7 @@ async function updatedItemBody(value: string) {
 }
 
 async function saveComment(newContent: string) {
-    let newItem: CommentTimelineInfoFragment;
+    let newItem: CommentTimelineInfoFragment & { unavailableAttachments: string[] };
     if (props.item.__typename === "Body") {
         const newBody = await blockWithErrorMessage(async () => {
             return await requestThrow(updateBodyMutation, { id: props.item.id, body: newContent });
@@ -357,6 +427,11 @@ async function saveComment(newContent: string) {
     props.item.bodyLastEditedAt = newItem.bodyLastEditedAt;
     props.item.bodyLastEditedBy = newItem.bodyLastEditedBy;
     props.item.body = newItem.body;
+    props.item.bodyProvenance = newItem.bodyProvenance;
+    if (editMode.value) {
+        // not after ticking a task, which has nothing to do with the images
+        reportUnavailableAttachments(newItem.body, newItem.unavailableAttachments);
+    }
     editMode.value = false;
     hasChanged.value = false;
 }
@@ -373,7 +448,9 @@ async function createComment() {
             answers: answersId.value
         });
     }, "Error creating comment");
-    emit("addItem", newComment.createIssueComment.issueComment!);
+    const { unavailableAttachments, ...item } = newComment.createIssueComment.issueComment!;
+    reportUnavailableAttachments(item.body, unavailableAttachments);
+    emit("addItem", item);
     itemBody.value = "";
 }
 
@@ -405,7 +482,11 @@ async function deleteComment() {
     emit("updateItem", newItem.deleteIssueComment.issueComment);
 }
 </script>
-<style scoped>
+<style scoped lang="scss">
+@use "sass:map";
+@use "@/styles/settings.scss";
+@use "vuetify/settings" as vuetify;
+
 .comment-top-bar {
     min-height: 45px;
 }
@@ -416,6 +497,23 @@ async function deleteComment() {
 
 .answer-wrapper {
     min-width: 0;
+}
+
+.comment-content {
+    margin-inline-start: 8px;
+    // wide content scrolls on its own
+    min-width: 0;
+}
+
+// the author moves into the bar above the text
+@media #{map.get(vuetify.$display-breakpoints, "xs")} {
+    .comment-avatar {
+        display: none;
+    }
+
+    .comment-content {
+        margin-inline-start: 0;
+    }
 }
 
 .backup-icon {

@@ -25,6 +25,8 @@
                             :drag-state="dragState"
                             :dragging="dragState?.kind == 'column' && dragState.columnId == column.id"
                             :dragged-item-id="dragState?.kind == 'card' ? dragState.item.id : undefined"
+                            :column-id="column.id"
+                            :move-targets="moveTargets"
                             @edit="editColumn(column)"
                             @delete="deleteColumn(column.id!)"
                             @remove-item="removeItem($event)"
@@ -36,6 +38,9 @@
                             @drop-card="dropCard(column, $event)"
                             @column-drag-over="columnDropIndex = $event ? index : index + 1"
                             @drop-column="dropColumn"
+                            @move-card="(item, offset) => moveCard(item, column, offset)"
+                            @move-card-to="moveCardTo"
+                            @move-column="moveColumn(column.id!, $event)"
                         />
                     </template>
                     <div v-if="columnDropIndex == displayedColumns.length" class="column-drop-indicator" />
@@ -86,6 +91,9 @@ import type { BoardDragState } from "@/components/board/boardDrag";
 import type { IssueBoardColumnInitialValue } from "@/components/dialog/IssueBoardColumnDialogContent.vue";
 import type { IdObject } from "@/util/types";
 import { onEvent } from "@/util/eventBus";
+import { useCanHover } from "@/util/useCanHover";
+import { useDisplay } from "vuetify";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const getIssueBoardQuery = graphql(`
     query getIssueBoard($id: ID!) {
@@ -172,8 +180,8 @@ const route = useRoute();
 const router = useRouter();
 const trackable = inject(trackableKey);
 
-const trackableId = computed(() => route.params.trackable as string);
-const boardId = computed(() => route.params.board as string);
+const trackableId = useRouteParam("trackable");
+const boardId = useRouteParam("board");
 const canManageBoard = computed(() => trackable?.value?.manageIssueBoards ?? false);
 const canManageIssues = computed(() => trackable?.value?.manageIssues ?? false);
 
@@ -379,13 +387,39 @@ interface PendingDrop {
 const pendingDrop = ref<PendingDrop | null>(null);
 const stateSelection = ref<IssueStateSelection | null>(null);
 
+const { mobile } = useDisplay();
+const canHover = useCanHover();
+/** Without a mouse there is no dragging, so the menus of cards and columns offer to move them */
+const moveTargets = computed(() =>
+    mobile.value || !canHover.value ? columns.value.map(({ id, name }) => ({ id, name })) : undefined
+);
+
+async function moveCard(item: IssueBoardItemInfoFragment, column: DisplayedColumn, offset: number) {
+    const index = column.items.findIndex((other) => other.id == item.id);
+    // the index refers to the places between the cards, so the place after the next card is two further
+    await placeCard(item, column, offset > 0 ? index + offset + 1 : index + offset);
+}
+
+async function moveCardTo(item: IssueBoardItemInfoFragment, columnId: string) {
+    const column = displayedColumns.value.find((other) => other.id == columnId);
+    if (column != undefined) {
+        await placeCard(item, column, 0);
+    }
+}
+
 async function dropCard(column: DisplayedColumn, index: number) {
     const state = dragState.value;
     endDrag();
     if (state?.kind != "card" || column.temporary) {
         return;
     }
-    const item = state.item;
+    await placeCard(state.item, column, index);
+}
+
+/**
+ * Moves a card to the place before the card that currently has the provided index in the column.
+ */
+async function placeCard(item: IssueBoardItemInfoFragment, column: DisplayedColumn, index: number) {
     const remaining = column.items.filter((other) => other.id != item.id);
     const originalIndex = column.items.findIndex((other) => other.id == item.id);
     const targetIndex = originalIndex >= 0 && originalIndex < index ? index - 1 : index;
@@ -433,16 +467,28 @@ async function dropColumn() {
     if (state?.kind != "column" || dropIndex == undefined) {
         return;
     }
-    const remaining = columns.value.filter((column) => column.id != state.columnId);
-    const originalIndex = columns.value.findIndex((column) => column.id == state.columnId);
-    const targetIndex = originalIndex < dropIndex ? dropIndex - 1 : dropIndex;
+    await placeColumn(state.columnId, dropIndex);
+}
+
+async function moveColumn(columnId: string, offset: number) {
+    const index = columns.value.findIndex((column) => column.id == columnId);
+    await placeColumn(columnId, offset > 0 ? index + offset + 1 : index + offset);
+}
+
+/**
+ * Moves a column to the place before the column that currently has the provided index.
+ */
+async function placeColumn(columnId: string, index: number) {
+    const remaining = columns.value.filter((column) => column.id != columnId);
+    const originalIndex = columns.value.findIndex((column) => column.id == columnId);
+    const targetIndex = originalIndex < index ? index - 1 : index;
     const position = positionAtIndex(remaining, targetIndex);
-    const column = columns.value.find((it) => it.id == state.columnId);
+    const column = columns.value.find((it) => it.id == columnId);
     if (column == undefined || column.position == position) {
         return;
     }
     await withErrorMessage(async () => {
-        await requestThrow(updateIssueBoardColumnPositionMutation, { id: state.columnId, position });
+        await requestThrow(updateIssueBoardColumnPositionMutation, { id: columnId, position });
     }, "Error moving column");
     reload();
 }
@@ -576,9 +622,29 @@ watch(board, () => {
 });
 </script>
 <style scoped lang="scss">
+@use "@/styles/breakpoints";
+
 .board-container {
     // min-height 0 lets the scroll container shrink inside the flex column instead of overflowing it
     min-height: 0;
+}
+
+@media #{breakpoints.$mobile} {
+    .board-container {
+        padding-inline: 0 !important;
+    }
+
+    .board-scroll-container {
+        padding-inline: 12px;
+        scroll-padding-inline: 12px;
+        scrollbar-width: none;
+    }
+}
+
+@media #{breakpoints.$mobile} and (pointer: coarse) {
+    .board-scroll-container {
+        scroll-snap-type: x mandatory;
+    }
 }
 
 .board-scroll-container {

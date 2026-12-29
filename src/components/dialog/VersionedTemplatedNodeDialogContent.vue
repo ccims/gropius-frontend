@@ -34,7 +34,7 @@
         <v-card-actions>
             <DefaultButton variant="text" color="" :disabled="step == 1" @click="previous">Previous</DefaultButton>
             <v-spacer />
-            <DefaultButton variant="text" color="" @click="!isDirty && $emit('cancel')">
+            <DefaultButton variant="text" color="" data-cancel @click="!isDirty && $emit('cancel')">
                 Cancel
                 <ConfirmationDialog
                     v-if="isDirty"
@@ -53,6 +53,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import ConfirmationDialog from "./ConfirmationDialog.vue";
+import { validateAndShowFirstError } from "@/util/scrollToFirstError";
 import { computed } from "vue";
 
 const props = defineProps({
@@ -126,7 +127,7 @@ function next() {
         if (form2Valid.value) {
             step.value = step.value + 1;
         } else {
-            form2.value.validate();
+            validateAndShowFirstError(form2.value);
         }
     } else if (step.value == 3) {
         if (!versionEnabled.value) {
@@ -140,7 +141,7 @@ function next() {
         if (form4Valid.value) {
             emit("confirm", true);
         } else {
-            form4.value.validate();
+            validateAndShowFirstError(form4.value);
         }
     }
 }

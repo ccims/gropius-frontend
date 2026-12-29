@@ -16,10 +16,10 @@
 <script lang="ts" setup>
 import DetailCompartment from "@/components/DetailCompartment.vue";
 import ConfirmationDialog from "@/components/dialog/ConfirmationDialog.vue";
-import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { graphql } from "@/gql";
 import { request } from "@/gql/client";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const deleteInterfaceSpecificationMutation = graphql(`
     mutation deleteInterfaceSpecification($id: ID!) {
@@ -31,7 +31,7 @@ const deleteInterfaceSpecificationMutation = graphql(`
 
 const route = useRoute();
 const router = useRouter();
-const interfaceSpecificationId = computed(() => route.params.interfaceSpecification as string);
+const interfaceSpecificationId = useRouteParam("interfaceSpecification");
 
 async function deleteInterfaceSpecification() {
     const res = await request(deleteInterfaceSpecificationMutation, { id: interfaceSpecificationId.value });

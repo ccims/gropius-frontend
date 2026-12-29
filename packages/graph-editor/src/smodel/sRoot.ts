@@ -122,6 +122,27 @@ export class SRoot extends ViewportRootElementImpl {
                 cursor: pointer;
             }
 
+            .sprotty .highlight-path {
+                fill: none;
+                stroke-width: 12px;
+                stroke-linejoin: round;
+                stroke-linecap: round;
+                pointer-events: none;
+            }
+
+            .sprotty .highlight-path.highlight-source {
+                stroke: var(--highlight-source-color);
+            }
+
+            .sprotty .highlight-path.highlight-reached {
+                stroke: var(--highlight-reached-color);
+            }
+
+            .sprotty .highlight-path.highlight-inactive {
+                stroke: var(--highlight-inactive-color);
+                stroke-dasharray: 2 20;
+            }
+
             .sprotty .selectable {
                 cursor: pointer;
             }

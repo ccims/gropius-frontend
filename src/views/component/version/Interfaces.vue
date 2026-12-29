@@ -121,7 +121,6 @@ import {
     type InterfaceSpecificationFilterInput,
     type InterfaceSpecificationVersionFilterInput
 } from "@/gql/graphql";
-import { useRoute } from "vue-router";
 import ListItem from "@/components/ListItem.vue";
 import { computed, inject, ref } from "vue";
 import AddInterfaceSpecificationVersionToComponentVersionDialog from "@/components/dialog/AddInterfaceSpecificationVersionToComponentVersionDialog.vue";
@@ -133,6 +132,7 @@ import EditInterfaceDefinitionDialog from "@/components/dialog/EditInterfaceDefi
 import { ItemManager } from "@/util/itemManager";
 import { useFilterOption } from "@/util/useFilterOption";
 import FilterDropdown from "@/components/input/FilterDropdown.vue";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 type InterfaceDefinition = DefaultInterfaceDefinitionInfoFragment & {
     name: string;
@@ -264,9 +264,8 @@ const addInterfaceSpecificationVersionToComponentVersionMutation = graphql(`
     }
 `);
 
-const route = useRoute();
-const componentVersionId = computed(() => route.params.version as string);
-const componentId = computed(() => route.params.trackable as string);
+const componentVersionId = useRouteParam("version");
+const componentId = useRouteParam("trackable");
 const trackable = inject(trackableKey);
 const modifiedIds = ref<string[]>([]);
 const interfaceDefinitionToUpdate = ref<InterfaceDefinition | undefined>();

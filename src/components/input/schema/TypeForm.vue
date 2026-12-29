@@ -7,6 +7,14 @@
         :readonly="readonly"
         :clearable="schema.nullable"
     />
+    <v-select
+        v-else-if="isBoolean && schema.nullable"
+        :model-value="cachedValue ?? null"
+        :items="nullableBooleanItems"
+        :label="name"
+        :readonly="readonly"
+        @update:model-value="cachedValue = $event"
+    />
     <v-checkbox v-else-if="isBoolean" v-model="cachedValue" :rules="rules" :label="name" :readonly="readonly" />
 </template>
 <script setup lang="ts">
@@ -83,6 +91,13 @@ watch(cachedValue, (value) => {
         model.value = parsedValue;
     }
 });
+
+/** Not set is not the same as no: whoever reads the value then uses its own default, which may be yes */
+const nullableBooleanItems = [
+    { title: "Not set (default)", value: null },
+    { title: "Yes", value: true },
+    { title: "No", value: false }
+];
 
 const isNumber = computed(() => {
     const type = props.schema.type;

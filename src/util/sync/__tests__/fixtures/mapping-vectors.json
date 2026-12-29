@@ -1,0 +1,2892 @@
+{
+  "format": 1,
+  "conventions": [
+    "Shared by sync-core (MappingVectorsTest) and the frontend mapping editor (label preview + validation, design WP5); keep the copies byte-identical.",
+    "slug: Keys.slug(name, fallback): NFKD, combining marks removed, lower case, runs of other characters -> '-', trimmed, at most 40 characters; empty -> fallback.",
+    "cases: profile (inline, or 'example' = file in mapping-examples/) validated against catalogs[catalog ?: 'default'] and capabilities[...] with the key table 'keys' (mapping.keys before the run).",
+    "expect.keys: the key table after filling it for the catalog ('<kind>:<node id>' -> key; existing keys never change; aliases of routing/type/priority are preferred; collisions get '-<6 hex>').",
+    "expect.labels: names of the managed labels in creation order (routing, then per policy: state buckets, types, priorities, enum labels), first spelling of each case-insensitive name.",
+    "expect.errors / expect.warnings: [JSON pointer into the profile, code] in reporting order; codes are MappingCodes (sync-core MappingValidator.kt)."
+  ],
+  "catalogs": {
+    "default": {
+      "projectId": "imsp-1",
+      "revision": "r1",
+      "templates": [
+        {
+          "id": "tpl-task",
+          "name": "Task",
+          "inUse": true,
+          "fieldSpecs": {
+            "Effort estimate": {
+              "enum": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL"
+              ],
+              "nullable": true
+            },
+            "Notes": {
+              "type": "string"
+            }
+          },
+          "states": [
+            {
+              "id": "st-todo",
+              "name": "To do",
+              "open": true
+            },
+            {
+              "id": "st-progress",
+              "name": "In progress",
+              "open": true
+            },
+            {
+              "id": "st-review",
+              "name": "In review",
+              "open": true
+            },
+            {
+              "id": "st-done",
+              "name": "Done",
+              "open": false
+            }
+          ],
+          "types": [
+            {
+              "id": "ty-task",
+              "name": "Task"
+            }
+          ],
+          "priorities": [
+            {
+              "id": "pr-high",
+              "name": "High",
+              "value": 2.0
+            },
+            {
+              "id": "pr-low",
+              "name": "Low",
+              "value": 1.0
+            }
+          ],
+          "assignmentTypes": [
+            {
+              "id": "role-implementer",
+              "name": "Implementer"
+            },
+            {
+              "id": "role-reviewer",
+              "name": "Reviewer"
+            }
+          ],
+          "relationTypes": [
+            {
+              "id": "rel-depends",
+              "name": "Depends on",
+              "inverseName": "Dependency of"
+            },
+            {
+              "id": "rel-depends-on",
+              "name": "Depends on (blocking)",
+              "inverseName": "Blocks"
+            },
+            {
+              "id": "rel-dup",
+              "name": "Duplicates",
+              "inverseName": "Duplicated by"
+            }
+          ]
+        },
+        {
+          "id": "tpl-bug",
+          "name": "Bug",
+          "inUse": true,
+          "states": [
+            {
+              "id": "st-b-open",
+              "name": "Open",
+              "open": true
+            },
+            {
+              "id": "st-b-fixed",
+              "name": "Fixed",
+              "open": false
+            },
+            {
+              "id": "st-b-wontfix",
+              "name": "Won't fix",
+              "open": false
+            }
+          ],
+          "types": [
+            {
+              "id": "ty-bug",
+              "name": "Bug"
+            }
+          ],
+          "priorities": [
+            {
+              "id": "pr-high",
+              "name": "High",
+              "value": 2.0
+            }
+          ],
+          "assignmentTypes": [
+            {
+              "id": "role-implementer",
+              "name": "Implementer"
+            }
+          ],
+          "relationTypes": [
+            {
+              "id": "rel-depends",
+              "name": "Depends on",
+              "inverseName": "Dependency of"
+            }
+          ]
+        }
+      ],
+      "trackables": [
+        {
+          "id": "prj",
+          "name": "Cohort 2027",
+          "kind": "PROJECT",
+          "primary": true
+        },
+        {
+          "id": "cmp-app",
+          "name": "App",
+          "kind": "COMPONENT"
+        },
+        {
+          "id": "cmp-server",
+          "name": "Server",
+          "kind": "COMPONENT"
+        },
+        {
+          "id": "cmp-docs",
+          "name": "Docs",
+          "kind": "COMPONENT"
+        }
+      ]
+    },
+    "clash": {
+      "projectId": "imsp-1",
+      "revision": "r1",
+      "templates": [
+        {
+          "id": "tpl-task",
+          "name": "Task",
+          "inUse": true,
+          "fieldSpecs": {
+            "Effort estimate": {
+              "enum": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL"
+              ],
+              "nullable": true
+            },
+            "Notes": {
+              "type": "string"
+            }
+          },
+          "states": [
+            {
+              "id": "st-todo",
+              "name": "To do",
+              "open": true
+            },
+            {
+              "id": "st-progress",
+              "name": "In progress",
+              "open": true
+            },
+            {
+              "id": "st-review",
+              "name": "In review",
+              "open": true
+            },
+            {
+              "id": "st-done",
+              "name": "Done",
+              "open": false
+            }
+          ],
+          "types": [
+            {
+              "id": "ty-task",
+              "name": "Task"
+            }
+          ],
+          "priorities": [
+            {
+              "id": "pr-high",
+              "name": "High",
+              "value": 2.0
+            },
+            {
+              "id": "pr-low",
+              "name": "Low",
+              "value": 1.0
+            }
+          ],
+          "assignmentTypes": [
+            {
+              "id": "role-implementer",
+              "name": "Implementer"
+            },
+            {
+              "id": "role-reviewer",
+              "name": "Reviewer"
+            }
+          ],
+          "relationTypes": [
+            {
+              "id": "rel-depends",
+              "name": "Depends on",
+              "inverseName": "Dependency of"
+            },
+            {
+              "id": "rel-depends-on",
+              "name": "Depends on (blocking)",
+              "inverseName": "Blocks"
+            },
+            {
+              "id": "rel-dup",
+              "name": "Duplicates",
+              "inverseName": "Duplicated by"
+            }
+          ]
+        },
+        {
+          "id": "tpl-bug",
+          "name": "Bug",
+          "inUse": true,
+          "states": [
+            {
+              "id": "st-b-open",
+              "name": "Open",
+              "open": true
+            },
+            {
+              "id": "st-b-fixed",
+              "name": "Fixed",
+              "open": false
+            },
+            {
+              "id": "st-b-wontfix",
+              "name": "Won't fix",
+              "open": false
+            }
+          ],
+          "types": [
+            {
+              "id": "ty-bug",
+              "name": "Bug"
+            }
+          ],
+          "priorities": [
+            {
+              "id": "pr-high",
+              "name": "High",
+              "value": 2.0
+            }
+          ],
+          "assignmentTypes": [
+            {
+              "id": "role-implementer",
+              "name": "Implementer"
+            }
+          ],
+          "relationTypes": [
+            {
+              "id": "rel-depends",
+              "name": "Depends on",
+              "inverseName": "Dependency of"
+            }
+          ]
+        }
+      ],
+      "trackables": [
+        {
+          "id": "prj",
+          "name": "Cohort 2027",
+          "kind": "PROJECT",
+          "primary": true
+        },
+        {
+          "id": "cmp-app",
+          "name": "App",
+          "kind": "COMPONENT"
+        },
+        {
+          "id": "cmp-server",
+          "name": "Server",
+          "kind": "COMPONENT"
+        },
+        {
+          "id": "cmp-docs",
+          "name": "Docs",
+          "kind": "COMPONENT"
+        },
+        {
+          "id": "cmp-app-2",
+          "name": "APP",
+          "kind": "COMPONENT"
+        },
+        {
+          "id": "cmp-long",
+          "name": "A very long component name that exceeds forty characters easily",
+          "kind": "COMPONENT"
+        },
+        {
+          "id": "cmp-cjk",
+          "name": "文档",
+          "kind": "COMPONENT"
+        }
+      ]
+    }
+  },
+  "capabilities": {
+    "gitlab-free": {
+      "labelNameMaxLength": 255,
+      "labelForbiddenChars": ",",
+      "maxAssignees": 1,
+      "labelCatalog": true,
+      "linkKinds": [
+        "RELATES"
+      ],
+      "crossProjectLinks": true,
+      "nativeFields": [
+        {
+          "name": "issue_type",
+          "type": "enum",
+          "values": [
+            "issue",
+            "incident",
+            "task"
+          ]
+        }
+      ]
+    },
+    "gitlab-premium": {
+      "labelNameMaxLength": 255,
+      "labelForbiddenChars": ",",
+      "labelCatalog": true,
+      "exclusiveLabelScopes": "DOUBLE_COLON",
+      "linkKinds": [
+        "RELATES",
+        "BLOCKS"
+      ],
+      "crossProjectLinks": true,
+      "nativeFields": [
+        {
+          "name": "issue_type",
+          "type": "enum",
+          "values": [
+            "issue",
+            "incident",
+            "task"
+          ]
+        },
+        {
+          "name": "weight",
+          "type": "int"
+        }
+      ]
+    },
+    "gitea": {
+      "labelNameMaxLength": 50,
+      "labelCatalog": true,
+      "exclusiveLabelScopes": "EXCLUSIVE_FLAG",
+      "linkKinds": [
+        "BLOCKS"
+      ]
+    },
+    "unknown": {},
+    "text-fields": {
+      "structuredCarrier": "NONE",
+      "nativeFields": [
+        {
+          "name": "Environment",
+          "type": "string"
+        },
+        {
+          "name": "Locked",
+          "type": "string",
+          "writable": false
+        },
+        {
+          "name": "weight",
+          "type": "int"
+        }
+      ]
+    },
+    "statuses": {
+      "labelNameMaxLength": 255,
+      "labelForbiddenChars": " ",
+      "labelCatalog": false,
+      "linkKinds": [
+        "RELATES",
+        "BLOCKS"
+      ],
+      "nativeFields": [
+        {
+          "name": "status",
+          "type": "enum",
+          "values": [
+            "Backlog",
+            "Selected",
+            "Working",
+            "Closed",
+            "Rejected"
+          ],
+          "closedValues": [
+            "Closed",
+            "Rejected"
+          ]
+        }
+      ]
+    },
+    "statuses-unknown-category": {
+      "labelNameMaxLength": 255,
+      "labelForbiddenChars": " ",
+      "labelCatalog": false,
+      "linkKinds": [
+        "RELATES",
+        "BLOCKS"
+      ],
+      "nativeFields": [
+        {
+          "name": "status",
+          "type": "enum",
+          "values": [
+            "Backlog",
+            "Selected",
+            "Working",
+            "Closed",
+            "Rejected"
+          ]
+        }
+      ]
+    }
+  },
+  "slug": [
+    {
+      "name": "In progress",
+      "fallback": "state",
+      "expected": "in-progress"
+    },
+    {
+      "name": "Won't fix",
+      "fallback": "state",
+      "expected": "won-t-fix"
+    },
+    {
+      "name": "Größe ändern",
+      "fallback": "state",
+      "expected": "gro-e-andern"
+    },
+    {
+      "name": "Crème brûlée",
+      "fallback": "type",
+      "expected": "creme-brulee"
+    },
+    {
+      "name": "  --Hello__World--  ",
+      "fallback": "type",
+      "expected": "hello-world"
+    },
+    {
+      "name": "文档",
+      "fallback": "trackable",
+      "expected": "trackable"
+    },
+    {
+      "name": "",
+      "fallback": "template",
+      "expected": "template"
+    },
+    {
+      "name": "🚀 Launch",
+      "fallback": "template",
+      "expected": "launch"
+    },
+    {
+      "name": "A very long component name that exceeds forty characters easily",
+      "fallback": "trackable",
+      "expected": "a-very-long-component-name-that-exceeds"
+    },
+    {
+      "name": "ÆØÅ æøå",
+      "fallback": "trackable",
+      "expected": "a-a"
+    },
+    {
+      "name": "v1.2.3 (beta)",
+      "fallback": "type",
+      "expected": "v1-2-3-beta"
+    },
+    {
+      "name": "ＦＵＬＬ ＷＩＤＴＨ",
+      "fallback": "type",
+      "expected": "full-width"
+    }
+  ],
+  "cases": [
+    {
+      "name": "example 2 on GitLab Free",
+      "capabilities": "gitlab-free",
+      "example": "2-gitlab-monorepo.json",
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [
+          "component/app",
+          "component/server",
+          "component/docs",
+          "workflow/todo",
+          "workflow/doing",
+          "workflow/done",
+          "type/task",
+          "priority/high",
+          "priority/low",
+          "effort/XS",
+          "effort/S",
+          "effort/M",
+          "effort/L",
+          "effort/XL",
+          "workflow/open",
+          "workflow/fixed",
+          "workflow/won-t-fix",
+          "type/bug"
+        ],
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "example 2b on GitLab Premium",
+      "capabilities": "gitlab-premium",
+      "example": "2b-gitlab-monorepo-premium.json",
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [
+          "component/app",
+          "component/server",
+          "component/docs",
+          "workflow::todo",
+          "workflow::doing",
+          "workflow::done",
+          "type/task",
+          "priority/high",
+          "priority/low",
+          "effort/XS",
+          "effort/S",
+          "effort/M",
+          "effort/L",
+          "effort/XL",
+          "workflow::open",
+          "workflow::fixed",
+          "workflow::won-t-fix",
+          "type/bug"
+        ],
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "example 2b needs Premium carriers",
+      "capabilities": "gitlab-free",
+      "example": "2b-gitlab-monorepo-premium.json",
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [
+          "component/app",
+          "component/server",
+          "component/docs",
+          "workflow/todo",
+          "workflow/doing",
+          "workflow/done",
+          "type/task",
+          "priority/high",
+          "priority/low",
+          "effort/XS",
+          "effort/S",
+          "effort/M",
+          "effort/L",
+          "effort/XL",
+          "workflow/open",
+          "workflow/fixed",
+          "workflow/won-t-fix",
+          "type/bug"
+        ],
+        "errors": [
+          [
+            "/templates/policies/tpl-task/enumFields/Effort estimate/native",
+            "CARRIER_UNSUPPORTED"
+          ],
+          [
+            "/vocabulary/state/labelStyle",
+            "CARRIER_UNSUPPORTED"
+          ]
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "example 3 on Gitea",
+      "capabilities": "gitea",
+      "example": "3-gitea-multi-repo.json",
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [
+          "status/todo",
+          "status/doing",
+          "status/done",
+          "kind/task",
+          "prio/high",
+          "prio/low",
+          "effort/XS",
+          "effort/S",
+          "effort/M",
+          "effort/L",
+          "effort/XL"
+        ],
+        "errors": [],
+        "warnings": [
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "example 5 plain",
+      "capabilities": "gitlab-free",
+      "example": "5-plain.json",
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [],
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "generated keys, collisions and fallbacks",
+      "catalog": "clash",
+      "capabilities": "unknown",
+      "profile": {
+        "version": 1,
+        "routing": {
+          "keepOnPrimary": true,
+          "components": {
+            "carrier": "label",
+            "prefix": "component/",
+            "aliases": {}
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-app-2": "app-752646",
+          "trackable:cmp-cjk": "trackable",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-long": "a-very-long-component-name-that-exceeds",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [
+          "component/app",
+          "component/server",
+          "component/docs",
+          "component/app-752646",
+          "component/a-very-long-component-name-that-exceeds",
+          "component/trackable"
+        ],
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "existing keys survive renames",
+      "capabilities": "gitlab-free",
+      "keys": {
+        "trackable:cmp-app": "frontend",
+        "state:st-progress": "wip"
+      },
+      "profile": {
+        "version": 1,
+        "routing": {
+          "keepOnPrimary": true,
+          "components": {
+            "carrier": "label",
+            "prefix": "component/",
+            "aliases": {}
+          }
+        },
+        "templates": {
+          "policies": {
+            "tpl-task": {
+              "defaultType": "ty-task",
+              "initialState": "st-todo",
+              "closedState": "st-done",
+              "reopenState": "st-todo"
+            }
+          }
+        },
+        "vocabulary": {
+          "state": {
+            "carrier": "label",
+            "prefix": "workflow/"
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "wip",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "frontend",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [
+          "component/frontend",
+          "component/server",
+          "component/docs",
+          "workflow/to-do",
+          "workflow/wip",
+          "workflow/in-review",
+          "workflow/done"
+        ],
+        "errors": [],
+        "warnings": [
+          [
+            "/templates/policies/tpl-task/nativeAssignee/mode",
+            "ASSIGNEE_DEGRADED"
+          ],
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "unknown label length means 50",
+      "capabilities": "unknown",
+      "profile": {
+        "version": 1,
+        "routing": {
+          "keepOnPrimary": true,
+          "components": {
+            "carrier": "label",
+            "prefix": "component-of-the-cohort/",
+            "aliases": {
+              "cmp-app": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [
+          "component-of-the-cohort/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "component-of-the-cohort/server",
+          "component-of-the-cohort/docs"
+        ],
+        "errors": [
+          [
+            "/routing/components/aliases/cmp-app",
+            "LABEL_TOO_LONG"
+          ]
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "alias collisions",
+      "capabilities": "gitlab-free",
+      "profile": {
+        "version": 1,
+        "routing": {
+          "keepOnPrimary": true,
+          "components": {
+            "carrier": "label",
+            "prefix": "component/",
+            "aliases": {
+              "cmp-app": "shared",
+              "cmp-server": "Shared",
+              "cmp-docs": "app"
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app-585032",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [
+          "component/shared",
+          "component/app"
+        ],
+        "errors": [
+          [
+            "/routing/components/aliases",
+            "ALIAS_COLLISION"
+          ],
+          [
+            "/routing/components/aliases/cmp-server",
+            "LABEL_COLLISION"
+          ]
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "invalid aliases and prefixes",
+      "capabilities": "gitlab-free",
+      "profile": {
+        "version": 1,
+        "routing": {
+          "keepOnPrimary": true,
+          "components": {
+            "carrier": "label",
+            "prefix": "comp,",
+            "aliases": {
+              "cmp-app": "-app",
+              "cmp-server": "a b"
+            }
+          }
+        },
+        "labels": {
+          "ignorePrefixes": [
+            "comp"
+          ]
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [
+          "comp,-app",
+          "comp,a b",
+          "comp,docs"
+        ],
+        "errors": [
+          [
+            "/routing/components/prefix",
+            "PREFIX_INVALID"
+          ],
+          [
+            "/routing/components/aliases/cmp-app",
+            "ALIAS_INVALID"
+          ],
+          [
+            "/routing/components/aliases/cmp-server",
+            "ALIAS_INVALID"
+          ],
+          [
+            "/routing/components/aliases/cmp-app",
+            "LABEL_INVALID"
+          ],
+          [
+            "/routing/components/aliases/cmp-server",
+            "LABEL_INVALID"
+          ],
+          [
+            "/routing/components/aliases/cmp-docs",
+            "LABEL_INVALID"
+          ],
+          [
+            "/labels/ignorePrefixes/0",
+            "PREFIX_OVERLAP"
+          ]
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "overlapping carrier prefixes",
+      "capabilities": "gitlab-free",
+      "profile": {
+        "version": 1,
+        "routing": {
+          "keepOnPrimary": true,
+          "components": {
+            "carrier": "label",
+            "prefix": "x/",
+            "aliases": {}
+          }
+        },
+        "vocabulary": {
+          "type": {
+            "carrier": "label",
+            "prefix": "x/type/"
+          }
+        },
+        "templates": {
+          "policies": {
+            "tpl-task": {
+              "defaultType": "ty-task",
+              "initialState": "st-todo",
+              "closedState": "st-done",
+              "reopenState": "st-todo"
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [
+          "x/app",
+          "x/server",
+          "x/docs",
+          "x/type/task"
+        ],
+        "errors": [
+          [
+            "/vocabulary/type/prefix",
+            "PREFIX_OVERLAP"
+          ]
+        ],
+        "warnings": [
+          [
+            "/templates/policies/tpl-task/nativeAssignee/mode",
+            "ASSIGNEE_DEGRADED"
+          ],
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "state buckets mixing open and closed states",
+      "capabilities": "gitlab-free",
+      "profile": {
+        "version": 1,
+        "vocabulary": {
+          "state": {
+            "carrier": "label",
+            "prefix": "workflow/"
+          }
+        },
+        "templates": {
+          "policies": {
+            "tpl-task": {
+              "defaultType": "ty-task",
+              "initialState": "st-todo",
+              "closedState": "st-done",
+              "reopenState": "st-todo",
+              "autoStates": false,
+              "stateBuckets": {
+                "st-todo": "todo",
+                "st-progress": "todo",
+                "st-review": "done",
+                "st-done": "done"
+              },
+              "bucketDefaults": {
+                "todo": "st-todo",
+                "done": "st-done"
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [
+          "workflow/todo",
+          "workflow/done"
+        ],
+        "errors": [
+          [
+            "/templates/policies/tpl-task/stateBuckets",
+            "BUCKET_INVALID"
+          ]
+        ],
+        "warnings": [
+          [
+            "/templates/policies/tpl-task/nativeAssignee/mode",
+            "ASSIGNEE_DEGRADED"
+          ],
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "scoped state labels without platform scopes",
+      "capabilities": "gitlab-free",
+      "profile": {
+        "version": 1,
+        "vocabulary": {
+          "state": {
+            "carrier": "label",
+            "prefix": "workflow/",
+            "labelStyle": "SCOPED"
+          }
+        },
+        "templates": {
+          "policies": {
+            "tpl-task": {
+              "defaultType": "ty-task",
+              "initialState": "st-todo",
+              "closedState": "st-done",
+              "reopenState": "st-todo"
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [
+          "workflow/to-do",
+          "workflow/in-progress",
+          "workflow/in-review",
+          "workflow/done"
+        ],
+        "errors": [
+          [
+            "/vocabulary/state/labelStyle",
+            "CARRIER_UNSUPPORTED"
+          ]
+        ],
+        "warnings": [
+          [
+            "/templates/policies/tpl-task/nativeAssignee/mode",
+            "ASSIGNEE_DEGRADED"
+          ],
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "enum labels: coverage, forbidden characters, unknown field",
+      "capabilities": "gitlab-free",
+      "profile": {
+        "version": 1,
+        "templates": {
+          "policies": {
+            "tpl-task": {
+              "defaultType": "ty-task",
+              "initialState": "st-todo",
+              "closedState": "st-done",
+              "reopenState": "st-todo",
+              "enumFields": {
+                "Effort estimate": {
+                  "labelPrefix": "effort/",
+                  "labels": {
+                    "XS": "effort/XS",
+                    "S": "effort/S",
+                    "M": "effort/m,",
+                    "L": "effort/L"
+                  }
+                },
+                "Notes": {
+                  "labelPrefix": "notes/",
+                  "labels": {
+                    "x": "notes/x"
+                  }
+                },
+                "Missing": {
+                  "labelPrefix": "missing/",
+                  "labels": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [
+          "effort/XS",
+          "effort/S",
+          "effort/m,",
+          "effort/L",
+          "notes/x"
+        ],
+        "errors": [
+          [
+            "/templates/policies/tpl-task/enumFields/Effort estimate/labels",
+            "ENUM_MAPPING_INCOMPLETE"
+          ],
+          [
+            "/templates/policies/tpl-task/enumFields/Effort estimate/labels/M",
+            "LABEL_INVALID"
+          ],
+          [
+            "/templates/policies/tpl-task/enumFields/Notes",
+            "ENUM_FIELD_INVALID"
+          ],
+          [
+            "/templates/policies/tpl-task/enumFields/Missing",
+            "FIELD_UNKNOWN"
+          ]
+        ],
+        "warnings": [
+          [
+            "/templates/policies/tpl-task/nativeAssignee/mode",
+            "ASSIGNEE_DEGRADED"
+          ],
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "relation rules",
+      "capabilities": "gitlab-free",
+      "profile": {
+        "version": 1,
+        "relations": {
+          "mode": "BY_TYPE",
+          "byType": [
+            {
+              "type": "rel-depends",
+              "native": "BLOCKS"
+            },
+            {
+              "type": "rel-unknown",
+              "native": "RELATES"
+            },
+            {
+              "type": "rel-dup",
+              "native": "OTHER"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [],
+        "errors": [
+          [
+            "/relations/byType/1/type",
+            "UNKNOWN_ID"
+          ],
+          [
+            "/relations/byType/2/native",
+            "RELATION_RULE_INVALID"
+          ]
+        ],
+        "warnings": [
+          [
+            "/relations/byType/0/native",
+            "RELATIONS_DEGRADED"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "text field on a native string field",
+      "capabilities": "text-fields",
+      "profile": {
+        "version": 1,
+        "templates": {
+          "policies": {
+            "tpl-task": {
+              "defaultType": "ty-task",
+              "initialState": "st-todo",
+              "closedState": "st-done",
+              "reopenState": "st-todo",
+              "textFields": {
+                "Notes": {
+                  "native": "Environment"
+                }
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [],
+        "errors": [],
+        "warnings": [
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "text fields: enum schema, unknown field",
+      "capabilities": "text-fields",
+      "profile": {
+        "version": 1,
+        "templates": {
+          "policies": {
+            "tpl-task": {
+              "defaultType": "ty-task",
+              "initialState": "st-todo",
+              "closedState": "st-done",
+              "reopenState": "st-todo",
+              "textFields": {
+                "Effort estimate": {
+                  "native": "Environment"
+                },
+                "Missing": {
+                  "native": "Environment"
+                }
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [],
+        "errors": [
+          [
+            "/templates/policies/tpl-task/textFields/Effort estimate",
+            "TEXT_FIELD_INVALID"
+          ],
+          [
+            "/templates/policies/tpl-task/textFields/Missing",
+            "FIELD_UNKNOWN"
+          ]
+        ],
+        "warnings": [
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "text field: missing native field",
+      "capabilities": "text-fields",
+      "profile": {
+        "version": 1,
+        "templates": {
+          "policies": {
+            "tpl-task": {
+              "defaultType": "ty-task",
+              "initialState": "st-todo",
+              "closedState": "st-done",
+              "reopenState": "st-todo",
+              "textFields": {
+                "Notes": {
+                  "native": "Nope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [],
+        "errors": [
+          [
+            "/templates/policies/tpl-task/textFields/Notes/native",
+            "CARRIER_UNSUPPORTED"
+          ]
+        ],
+        "warnings": [
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "text field: read-only native field",
+      "capabilities": "text-fields",
+      "profile": {
+        "version": 1,
+        "templates": {
+          "policies": {
+            "tpl-task": {
+              "defaultType": "ty-task",
+              "initialState": "st-todo",
+              "closedState": "st-done",
+              "reopenState": "st-todo",
+              "textFields": {
+                "Notes": {
+                  "native": "Locked"
+                }
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [],
+        "errors": [
+          [
+            "/templates/policies/tpl-task/textFields/Notes/native",
+            "CARRIER_UNSUPPORTED"
+          ]
+        ],
+        "warnings": [
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "text field: native field of another type",
+      "capabilities": "text-fields",
+      "profile": {
+        "version": 1,
+        "templates": {
+          "policies": {
+            "tpl-task": {
+              "defaultType": "ty-task",
+              "initialState": "st-todo",
+              "closedState": "st-done",
+              "reopenState": "st-todo",
+              "textFields": {
+                "Notes": {
+                  "native": "weight"
+                }
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [],
+        "errors": [
+          [
+            "/templates/policies/tpl-task/textFields/Notes/native",
+            "NATIVE_FIELD_INVALID"
+          ]
+        ],
+        "warnings": [
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "text and enum field on one native field",
+      "capabilities": "text-fields",
+      "profile": {
+        "version": 1,
+        "templates": {
+          "policies": {
+            "tpl-task": {
+              "defaultType": "ty-task",
+              "initialState": "st-todo",
+              "closedState": "st-done",
+              "reopenState": "st-todo",
+              "enumFields": {
+                "Effort estimate": {
+                  "native": {
+                    "field": "Environment",
+                    "values": {
+                      "XS": "XS",
+                      "S": "S",
+                      "M": "M",
+                      "L": "L",
+                      "XL": "XL"
+                    }
+                  }
+                }
+              },
+              "textFields": {
+                "Notes": {
+                  "native": "Environment"
+                }
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [],
+        "errors": [
+          [
+            "/templates/policies/tpl-task/textFields/Notes/native",
+            "NATIVE_FIELD_SHARED"
+          ]
+        ],
+        "warnings": [
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "native status shared by two states",
+      "capabilities": "statuses",
+      "profile": {
+        "version": 1,
+        "vocabulary": {
+          "state": {
+            "carrier": "native-status",
+            "field": "status",
+            "values": {
+              "st-todo": "Backlog",
+              "st-progress": "Working",
+              "st-review": "Working",
+              "st-done": "Closed"
+            }
+          }
+        },
+        "templates": {
+          "policies": {
+            "tpl-task": {
+              "defaultType": "ty-task",
+              "initialState": "st-todo",
+              "closedState": "st-done",
+              "reopenState": "st-todo",
+              "bucketDefaults": {
+                "Working": "st-progress"
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [],
+        "errors": [],
+        "warnings": [
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "shared status without a default state",
+      "capabilities": "statuses",
+      "profile": {
+        "version": 1,
+        "vocabulary": {
+          "state": {
+            "carrier": "native-status",
+            "field": "status",
+            "values": {
+              "st-todo": "Backlog",
+              "st-progress": "Working",
+              "st-review": "Working",
+              "st-done": "Closed"
+            }
+          }
+        },
+        "templates": {
+          "policies": {
+            "tpl-task": {
+              "defaultType": "ty-task",
+              "initialState": "st-todo",
+              "closedState": "st-done",
+              "reopenState": "st-todo"
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [],
+        "errors": [
+          [
+            "/templates/policies/tpl-task/bucketDefaults",
+            "BUCKET_INVALID"
+          ]
+        ],
+        "warnings": [
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "shared status: default state of another status",
+      "capabilities": "statuses",
+      "profile": {
+        "version": 1,
+        "vocabulary": {
+          "state": {
+            "carrier": "native-status",
+            "field": "status",
+            "values": {
+              "st-todo": "Backlog",
+              "st-progress": "Working",
+              "st-review": "Working",
+              "st-done": "Closed"
+            }
+          }
+        },
+        "templates": {
+          "policies": {
+            "tpl-task": {
+              "defaultType": "ty-task",
+              "initialState": "st-todo",
+              "closedState": "st-done",
+              "reopenState": "st-todo",
+              "bucketDefaults": {
+                "Working": "st-todo"
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [],
+        "errors": [
+          [
+            "/templates/policies/tpl-task/bucketDefaults/Working",
+            "BUCKET_INVALID"
+          ]
+        ],
+        "warnings": [
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "status counts as closed for an open state and as open for a closed one",
+      "capabilities": "statuses",
+      "profile": {
+        "version": 1,
+        "vocabulary": {
+          "state": {
+            "carrier": "native-status",
+            "field": "status",
+            "values": {
+              "st-todo": "Backlog",
+              "st-progress": "Working",
+              "st-review": "Rejected",
+              "st-done": "Selected"
+            }
+          }
+        },
+        "templates": {
+          "policies": {
+            "tpl-task": {
+              "defaultType": "ty-task",
+              "initialState": "st-todo",
+              "closedState": "st-done",
+              "reopenState": "st-todo"
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [],
+        "errors": [
+          [
+            "/vocabulary/state/values/st-review",
+            "STATUS_OPEN_MISMATCH"
+          ],
+          [
+            "/vocabulary/state/values/st-done",
+            "STATUS_OPEN_MISMATCH"
+          ]
+        ],
+        "warnings": [
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "status shared by open and closed states",
+      "capabilities": "statuses",
+      "profile": {
+        "version": 1,
+        "vocabulary": {
+          "state": {
+            "carrier": "native-status",
+            "field": "status",
+            "values": {
+              "st-todo": "Backlog",
+              "st-progress": "Working",
+              "st-review": "Working",
+              "st-done": "Working"
+            }
+          }
+        },
+        "templates": {
+          "policies": {
+            "tpl-task": {
+              "defaultType": "ty-task",
+              "initialState": "st-todo",
+              "closedState": "st-done",
+              "reopenState": "st-todo",
+              "bucketDefaults": {
+                "Working": "st-progress"
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [],
+        "errors": [
+          [
+            "/vocabulary/state/values/st-done",
+            "STATUS_OPEN_MISMATCH"
+          ]
+        ],
+        "warnings": [
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "status shared by open and closed states, category unknown",
+      "capabilities": "statuses-unknown-category",
+      "profile": {
+        "version": 1,
+        "vocabulary": {
+          "state": {
+            "carrier": "native-status",
+            "field": "status",
+            "values": {
+              "st-todo": "Backlog",
+              "st-progress": "Working",
+              "st-review": "Working",
+              "st-done": "Working"
+            }
+          }
+        },
+        "templates": {
+          "policies": {
+            "tpl-task": {
+              "defaultType": "ty-task",
+              "initialState": "st-todo",
+              "closedState": "st-done",
+              "reopenState": "st-todo",
+              "bucketDefaults": {
+                "Working": "st-progress"
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [],
+        "errors": [
+          [
+            "/vocabulary/state/values",
+            "STATUS_OPEN_MISMATCH"
+          ]
+        ],
+        "warnings": [
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "state without a status",
+      "capabilities": "statuses",
+      "profile": {
+        "version": 1,
+        "vocabulary": {
+          "state": {
+            "carrier": "native-status",
+            "field": "status",
+            "values": {
+              "st-todo": "Backlog",
+              "st-progress": "Working",
+              "st-done": "Closed"
+            }
+          }
+        },
+        "templates": {
+          "policies": {
+            "tpl-task": {
+              "defaultType": "ty-task",
+              "initialState": "st-todo",
+              "closedState": "st-done",
+              "reopenState": "st-todo"
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [],
+        "errors": [],
+        "warnings": [
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
+          ],
+          [
+            "/vocabulary/state/values",
+            "NATIVE_VALUE_MISSING"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "transition rules",
+      "capabilities": "statuses",
+      "profile": {
+        "version": 1,
+        "vocabulary": {
+          "state": {
+            "carrier": "native-status",
+            "field": "status",
+            "values": {
+              "st-todo": "Backlog",
+              "st-progress": "Working",
+              "st-review": "Working",
+              "st-done": "Closed"
+            },
+            "transitions": {
+              "Closed": {
+                "via": [
+                  "Selected",
+                  "Working"
+                ],
+                "fields": {
+                  "resolution": "Done",
+                  "Story points": 3
+                }
+              },
+              "Working": {
+                "via": [
+                  "Selected"
+                ]
+              },
+              "Backlog": {}
+            }
+          }
+        },
+        "templates": {
+          "policies": {
+            "tpl-task": {
+              "defaultType": "ty-task",
+              "initialState": "st-todo",
+              "closedState": "st-done",
+              "reopenState": "st-todo",
+              "bucketDefaults": {
+                "Working": "st-progress"
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [],
+        "errors": [],
+        "warnings": [
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "transition rules: unknown target, unknown step, blank step",
+      "capabilities": "statuses",
+      "profile": {
+        "version": 1,
+        "vocabulary": {
+          "state": {
+            "carrier": "native-status",
+            "field": "status",
+            "values": {
+              "st-todo": "Backlog",
+              "st-progress": "Working",
+              "st-review": "Working",
+              "st-done": "Closed"
+            },
+            "transitions": {
+              "Nowhere": {
+                "via": [
+                  "Working"
+                ]
+              },
+              "Closed": {
+                "via": [
+                  "Working",
+                  "Nowhere",
+                  ""
+                ]
+              }
+            }
+          }
+        },
+        "templates": {
+          "policies": {
+            "tpl-task": {
+              "defaultType": "ty-task",
+              "initialState": "st-todo",
+              "closedState": "st-done",
+              "reopenState": "st-todo",
+              "bucketDefaults": {
+                "Working": "st-progress"
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [],
+        "errors": [
+          [
+            "/vocabulary/state/transitions/Nowhere",
+            "TRANSITION_INVALID"
+          ],
+          [
+            "/vocabulary/state/transitions/Closed/via/1",
+            "TRANSITION_INVALID"
+          ],
+          [
+            "/vocabulary/state/transitions/Closed/via/2",
+            "TRANSITION_INVALID"
+          ]
+        ],
+        "warnings": [
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "transition rules: way through the target, step twice",
+      "capabilities": "statuses",
+      "profile": {
+        "version": 1,
+        "vocabulary": {
+          "state": {
+            "carrier": "native-status",
+            "field": "status",
+            "values": {
+              "st-todo": "Backlog",
+              "st-progress": "Working",
+              "st-review": "Working",
+              "st-done": "Closed"
+            },
+            "transitions": {
+              "Closed": {
+                "via": [
+                  "Working",
+                  "Closed",
+                  "Working"
+                ]
+              }
+            }
+          }
+        },
+        "templates": {
+          "policies": {
+            "tpl-task": {
+              "defaultType": "ty-task",
+              "initialState": "st-todo",
+              "closedState": "st-done",
+              "reopenState": "st-todo",
+              "bucketDefaults": {
+                "Working": "st-progress"
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [],
+        "errors": [
+          [
+            "/vocabulary/state/transitions/Closed/via/1",
+            "TRANSITION_INVALID"
+          ],
+          [
+            "/vocabulary/state/transitions/Closed/via/2",
+            "TRANSITION_INVALID"
+          ]
+        ],
+        "warnings": [
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "transition rules: field without a name or value",
+      "capabilities": "statuses",
+      "profile": {
+        "version": 1,
+        "vocabulary": {
+          "state": {
+            "carrier": "native-status",
+            "field": "status",
+            "values": {
+              "st-todo": "Backlog",
+              "st-progress": "Working",
+              "st-review": "Working",
+              "st-done": "Closed"
+            },
+            "transitions": {
+              "Closed": {
+                "fields": {
+                  "": "Done",
+                  "resolution": null
+                }
+              }
+            }
+          }
+        },
+        "templates": {
+          "policies": {
+            "tpl-task": {
+              "defaultType": "ty-task",
+              "initialState": "st-todo",
+              "closedState": "st-done",
+              "reopenState": "st-todo",
+              "bucketDefaults": {
+                "Working": "st-progress"
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [],
+        "errors": [
+          [
+            "/vocabulary/state/transitions/Closed/fields/",
+            "TRANSITION_INVALID"
+          ],
+          [
+            "/vocabulary/state/transitions/Closed/fields/resolution",
+            "TRANSITION_INVALID"
+          ]
+        ],
+        "warnings": [
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "transition rule for a status without a state",
+      "capabilities": "statuses",
+      "profile": {
+        "version": 1,
+        "vocabulary": {
+          "state": {
+            "carrier": "native-status",
+            "field": "status",
+            "values": {
+              "st-todo": "Backlog",
+              "st-progress": "Working",
+              "st-review": "Working",
+              "st-done": "Closed"
+            },
+            "transitions": {
+              "Rejected": {
+                "via": [
+                  "Working"
+                ]
+              }
+            }
+          }
+        },
+        "templates": {
+          "policies": {
+            "tpl-task": {
+              "defaultType": "ty-task",
+              "initialState": "st-todo",
+              "closedState": "st-done",
+              "reopenState": "st-todo",
+              "bucketDefaults": {
+                "Working": "st-progress"
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [],
+        "errors": [],
+        "warnings": [
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
+          ],
+          [
+            "/vocabulary/state/transitions/Rejected",
+            "TRANSITION_INVALID"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "transition rules without native status",
+      "capabilities": "statuses",
+      "profile": {
+        "version": 1,
+        "vocabulary": {
+          "state": {
+            "carrier": "label",
+            "prefix": "workflow/",
+            "transitions": {
+              "Closed": {
+                "via": [
+                  "Working"
+                ]
+              }
+            }
+          }
+        },
+        "templates": {
+          "policies": {
+            "tpl-task": {
+              "defaultType": "ty-task",
+              "initialState": "st-todo",
+              "closedState": "st-done",
+              "reopenState": "st-todo"
+            }
+          }
+        }
+      },
+      "expect": {
+        "keys": {
+          "assignmentType:role-implementer": "implementer",
+          "assignmentType:role-reviewer": "reviewer",
+          "priority:pr-high": "high",
+          "priority:pr-low": "low",
+          "relationType:rel-depends": "depends-on",
+          "relationType:rel-depends-on": "depends-on-blocking",
+          "relationType:rel-dup": "duplicates",
+          "state:st-b-fixed": "fixed",
+          "state:st-b-open": "open",
+          "state:st-b-wontfix": "won-t-fix",
+          "state:st-done": "done",
+          "state:st-progress": "in-progress",
+          "state:st-review": "in-review",
+          "state:st-todo": "to-do",
+          "template:tpl-bug": "bug",
+          "template:tpl-task": "task",
+          "trackable:cmp-app": "app",
+          "trackable:cmp-docs": "docs",
+          "trackable:cmp-server": "server",
+          "trackable:prj": "cohort-2027",
+          "type:ty-bug": "bug",
+          "type:ty-task": "task"
+        },
+        "labels": [
+          "workflow/to-do",
+          "workflow/in-progress",
+          "workflow/in-review",
+          "workflow/done"
+        ],
+        "errors": [
+          [
+            "/vocabulary/state/transitions",
+            "TRANSITION_INVALID"
+          ]
+        ],
+        "warnings": [
+          [
+            "/templates/policies",
+            "TEMPLATE_UNMAPPED"
+          ]
+        ]
+      }
+    }
+  ]
+}

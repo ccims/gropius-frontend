@@ -4,14 +4,14 @@
         :is-null="modelValue == undefined"
         @add-value="model = generateDefaultData(schema, rootSchema, true)"
     >
-        <div class="w-100">
+        <div class="w-100 d-flex flex-column ga-4">
             <div
                 v-if="
                     (isDiscriminatorForm(schema) || availableOptionalProperties.length > 0 || schema.nullable) &&
                     !readonly
                 "
             >
-                <div class="d-flex align-center mb-3">
+                <div class="d-flex align-center">
                     <v-autocomplete
                         v-if="isDiscriminatorForm(schema)"
                         class="mr-3"
@@ -42,11 +42,11 @@
                         <v-tooltip activator="parent" location="bottom"> Set to null </v-tooltip>
                     </IconButton>
                 </div>
-                <v-divider v-if="Object.keys(model ?? {}).length > 0" class="mb-3" />
+                <v-divider v-if="Object.keys(model ?? {}).length > 0" class="mt-4" />
             </div>
             <template v-if="currentSchema != undefined">
                 <MetaForm
-                    v-for="property in Object.entries(currentSchema.properties!)"
+                    v-for="property in Object.entries(currentSchema.properties ?? {})"
                     :key="property[0]"
                     :schema="property[1]"
                     :root-schema="rootSchema"

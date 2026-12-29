@@ -18,7 +18,13 @@
                 <v-textarea v-model="modelValue.value" label="Description" :readonly="!ims.admin" />
             </InputWrapper>
         </DetailCompartment>
-        <TemplatedFieldsDetailCompartment :templated-node="ims" :readonly="!ims.admin" :save="save" class="mt-4" />
+        <TemplatedFieldsDetailCompartment
+            :templated-node="ims"
+            :readonly="!ims.admin"
+            :save="save"
+            :ims-id="imsId"
+            class="mt-4"
+        />
     </div>
 </template>
 <script lang="ts" setup>
@@ -30,9 +36,9 @@ import { graphql } from "@/gql";
 import type { UpdateComponentInput } from "@/gql/graphql";
 import { eventBusKey } from "@/util/keys";
 import { computedAsync } from "@vueuse/core";
-import { computed, inject } from "vue";
-import { useRoute } from "vue-router";
+import { inject } from "vue";
 import { withErrorMessage } from "@/util/withErrorMessage";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const getIMSGeneralDetailsQuery = graphql(`
     query getIMSGeneralDetails($id: ID!) {
@@ -68,9 +74,8 @@ const updateIMSMutation = graphql(`
     }
 `);
 
-const route = useRoute();
 const eventBus = inject(eventBusKey);
-const imsId = computed(() => route.params.ims as string);
+const imsId = useRouteParam("ims");
 
 const ims = computedAsync(
     async () => {

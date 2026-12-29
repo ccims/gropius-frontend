@@ -1,0 +1,167 @@
+/**
+ * src/components/dialog/dialog.scss
+ *
+ * Layout of all dialogs on small screens, imported once by main.ts. Every dialog is a v-dialog with a v-card that holds
+ * a title, the content and optionally actions, either directly or inside of one v-form, so the layout is applied to that
+ * structure here instead of in every dialog.
+ *
+ * On phones (portrait or landscape) a dialog fills the visible part of the screen: the card scrolls, the title and the
+ * actions stay. The height comes from the visual viewport (see util/visualViewport.ts), as the on-screen keyboard does
+ * not shrink the layout viewport on every platform.
+ */
+
+@use "@/styles/breakpoints";
+
+@media #{breakpoints.$mobile}, #{breakpoints.$phone} {
+    .v-dialog .v-card-title {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    // next to the title there may be a button to close the dialog
+    .v-dialog .v-card > div > .v-card-title {
+        flex: 0 1 auto;
+        min-width: 0;
+    }
+
+    .v-dialog .v-stepper-header .v-divider {
+        flex: 1 1 4px;
+        margin-inline: 4px;
+    }
+
+    .v-dialog .v-stepper-item {
+        flex: 0 0 auto;
+        padding: 12px 8px;
+
+        &.v-stepper-item--selected {
+            flex: 0 1 auto;
+            min-width: 0;
+        }
+
+        .v-stepper-item__title {
+            line-height: 1.2;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+        // there is only room for the name of the current step
+        &:not(.v-stepper-item--selected) {
+            .v-stepper-item__title {
+                display: none;
+            }
+
+            .v-stepper-item__avatar.v-avatar {
+                margin-inline-end: 0;
+            }
+        }
+    }
+
+    // there is no pointer to read cut off text with
+    .v-dialog .text-truncate {
+        overflow: visible;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}
+
+@media #{breakpoints.$phone} {
+    .v-dialog:has(> .v-overlay__content > .v-card) > .v-overlay__content {
+        position: absolute;
+        top: var(--visual-viewport-top, 0px) !important;
+        left: 0 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        height: var(--visual-viewport-height, 100dvh) !important;
+        max-height: none !important;
+        margin: 0;
+        container-type: size;
+    }
+
+    .v-dialog > .v-overlay__content > .v-card {
+        --dialog-inset-left: max(4px, env(safe-area-inset-left));
+        --dialog-inset-right: max(4px, env(safe-area-inset-right));
+
+        flex: 1 1 100%;
+        width: 100%;
+        max-width: none !important;
+        height: 100%;
+        max-height: none;
+        padding: 0 var(--dialog-inset-right) 0 var(--dialog-inset-left);
+        border-radius: 0;
+        overflow: hidden auto;
+        overscroll-behavior: contain;
+        // focused fields must not end up below the title or the actions, which may take two lines
+        scroll-padding: 72px 0 128px;
+
+        // the title and the actions cover the content that scrolls below them
+        > .v-form {
+            display: flex;
+            flex: 1 0 auto;
+            flex-direction: column;
+            background: inherit;
+        }
+
+        > .v-card-title,
+        > .v-card-item,
+        > .v-form > .v-card-title,
+        > div:has(> .v-card-title) {
+            position: sticky;
+            top: 0;
+            z-index: 3;
+            padding-top: max(12px, env(safe-area-inset-top));
+            background: inherit;
+        }
+
+        > .v-card-actions,
+        > .v-form > .v-card-actions {
+            position: sticky;
+            bottom: 0;
+            z-index: 3;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            margin-top: auto;
+            padding-bottom: max(8px, env(safe-area-inset-bottom));
+            background: inherit;
+            border-top: thin solid rgb(var(--v-theme-outline-variant));
+
+            .v-btn {
+                padding-inline: 14px;
+            }
+        }
+
+        > .v-card-text {
+            flex: 0 0 auto;
+            // with `scrollable` it would scroll instead of the card
+            overflow: visible;
+            padding-inline: 16px;
+        }
+
+        // the card scrolls as a whole, a second scroll container in it would leave no room next to the keyboard
+        > .v-stepper {
+            flex: 1 0 auto;
+
+            > .v-stepper-window {
+                margin: 0;
+                padding: 12px 12px 16px;
+                overflow: hidden;
+            }
+        }
+    }
+
+    // in landscape, the on-screen keyboard leaves no room for a title and actions that stay
+    @container (max-height: 260px) {
+        .v-dialog > .v-overlay__content > .v-card {
+            scroll-padding: 12px 0;
+
+            > .v-card-title,
+            > .v-card-item,
+            > .v-form > .v-card-title,
+            > div:has(> .v-card-title),
+            > .v-card-actions,
+            > .v-form > .v-card-actions {
+                position: static;
+            }
+        }
+    }
+}

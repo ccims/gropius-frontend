@@ -50,6 +50,7 @@ import { connectModule } from "./features/connect/di.config.js";
 import { connectFeature } from "./features/connect/connectFeature.js";
 import { issueHighlightableFeature } from "./features/issueRelationHighlight/issueHighlightableFeature.js";
 import { navigationModule } from "./features/navigation/di.config.js";
+import { touchModule } from "./features/touch/di.config.js";
 
 const diagramModule = new ContainerModule((bind, unbind, isBound, rebind) => {
     const context = { bind, unbind, isBound, rebind };
@@ -100,7 +101,8 @@ export function createContainer(widgetId: string): Container {
         moveModule,
         hoverHighlightModule,
         connectModule,
-        navigationModule
+        navigationModule,
+        touchModule
     );
 
     container.load(diagramModule);

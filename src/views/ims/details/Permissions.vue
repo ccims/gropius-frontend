@@ -29,8 +29,8 @@ import {
 import { ImsPermissionEntry } from "@/gql/enums";
 import { ItemManager } from "@/util/itemManager";
 import type { IdObject } from "@/util/types";
-import { computed, useTemplateRef } from "vue";
-import { useRoute } from "vue-router";
+import { useTemplateRef } from "vue";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const getIMSPermissionListQuery = graphql(`
     query getIMSPermissionList(
@@ -88,9 +88,7 @@ const createIMSPermissionMutation = graphql(`
     }
 `);
 
-const route = useRoute();
-
-const imsId = computed(() => route.params.ims as string);
+const imsId = useRouteParam("ims");
 const permissionList = useTemplateRef("permissionList");
 
 const permissionEntries = Object.values(ImsPermissionEntry);

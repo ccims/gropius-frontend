@@ -1,0 +1,95 @@
+fragment SyncProvenanceInfo on SyncProvenance {
+    kind
+    projectId
+    nativeId
+    hops
+}
+
+fragment SyncIMSProjectInfo on IMSProject {
+    id
+    name
+    ims {
+        id
+        name
+    }
+}
+
+fragment IssueSyncInfo on Issue {
+    origin
+    originAliases
+    provenance {
+        ...SyncProvenanceInfo
+    }
+    importedFrom {
+        ...SyncIMSProjectInfo
+    }
+    publishedTo {
+        nodes {
+            ...SyncIMSProjectInfo
+        }
+    }
+}
+
+fragment IssueSyncLinkInfo on IssueSyncLink {
+    id
+    kind
+    nodeId
+    imsProject {
+        ...SyncIMSProjectInfo
+    }
+    nativeId
+    nativeNumber
+    nativeUrl
+    origin
+    state
+    trust
+    owned
+    decision
+    hops
+    lastSyncedAt
+}
+
+fragment SyncNotificationInfo on SyncNotification {
+    id
+    severity
+    code
+    message
+    createdAt
+    imsProjectId
+    issueId
+    acknowledgedAt
+    acknowledgedById
+}
+
+fragment IMSProjectSyncStatusInfo on IMSProjectSyncStatus {
+    ...IMSProjectSyncStatusBaseInfo
+    lastSuccessAt
+    consecutiveFailures
+    failing
+}
+
+fragment IMSProjectSyncStatusBaseInfo on IMSProjectSyncStatus {
+    lastCycleAt
+    lastError
+    lastErrorAt
+    issueLinks {
+        state
+        count
+    }
+    commentLinks
+    openNotifications
+    lastNotificationAt
+}
+
+fragment SyncImsUserInfo on IMSUser {
+    id
+    username
+    displayName
+    avatar
+    gropiusUser {
+        id
+        username
+        displayName
+        avatar
+    }
+}

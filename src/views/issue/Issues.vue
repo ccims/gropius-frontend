@@ -11,8 +11,8 @@
         <template #item="{ item }">
             <IssueListItem :item="item" />
         </template>
-        <template #search-append>
-            <IssueStateSegmentedButton v-model="issueStateIndices" class="ml-2" />
+        <template #search-append="{ compact }">
+            <IssueStateSegmentedButton v-model="issueStateIndices" :compact="compact" class="ml-2" />
         </template>
         <template #additional-filter>
             <IssueFilterDropdowns
@@ -44,6 +44,7 @@ import {
 } from "@/gql/graphql";
 import { request, queryNode } from "@/gql/client";
 import { graphql } from "@/gql";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 type Issue = IssueListItemInfoFragment;
 
@@ -69,7 +70,7 @@ const issueStateIndices = computed({
     }
 });
 
-const trackableId = computed(() => route.params.trackable as string);
+const trackableId = useRouteParam("trackable");
 
 const getIssueList = graphql(`
     query getIssueList(

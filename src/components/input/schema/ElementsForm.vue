@@ -1,7 +1,7 @@
 <template>
     <BaseObjectForm :name="name" :is-null="model == undefined" @add-value="model = []">
-        <div class="w-100">
-            <div v-if="!readonly" class="d-flex align-center mb-3">
+        <div class="w-100 d-flex flex-column ga-4">
+            <div v-if="!readonly" class="d-flex align-center">
                 <v-btn variant="tonal" @click="addElement"> Add element </v-btn>
                 <v-spacer />
                 <IconButton v-if="schema.nullable" @click="model = null">
@@ -9,7 +9,7 @@
                     <v-tooltip activator="parent" location="bottom"> Set to null </v-tooltip>
                 </IconButton>
             </div>
-            <v-divider v-if="model?.length && !readonly" class="mb-3" />
+            <v-divider v-if="model?.length && !readonly" />
             <div v-for="(element, index) in model ?? []" class="d-flex">
                 <MetaForm
                     :key="index"

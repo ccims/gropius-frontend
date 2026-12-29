@@ -1,0 +1,16 @@
+# Sourced by the entrypoint of the nginx image before it fills in nginx.conf (20-envsubst-on-templates.sh).
+# The attachments are at the same api-public as GraphQL unless API_PUBLIC_ATTACHMENTS_ENDPOINT says otherwise. nginx does
+# not start with a variable that is not set or a host that does not exist, so the default follows API_PUBLIC_ENDPOINT.
+if [ -z "${API_PUBLIC_ATTACHMENTS_ENDPOINT:-}" ]; then
+    API_PUBLIC_ATTACHMENTS_ENDPOINT="${API_PUBLIC_ENDPOINT%/}"
+    API_PUBLIC_ATTACHMENTS_ENDPOINT="${API_PUBLIC_ATTACHMENTS_ENDPOINT%/graphql}/attachments"
+fi
+export API_PUBLIC_ATTACHMENTS_ENDPOINT
+
+# Limits for uploads per address of the client. People behind the same proxy count together: raise them if there are many.
+# A page uploads three images at a time, and tries again by itself after a refusal. The backend has its own limits per user.
+# Uploads at the same time
+export ATTACHMENTS_UPLOAD_CONNECTIONS="${ATTACHMENTS_UPLOAD_CONNECTIONS:-50}"
+# Uploads that may start in the long run (nginx syntax, also e.g. 30r/m), and how many may come at once on top of that
+export ATTACHMENTS_UPLOAD_RATE="${ATTACHMENTS_UPLOAD_RATE:-10r/s}"
+export ATTACHMENTS_UPLOAD_BURST="${ATTACHMENTS_UPLOAD_BURST:-300}"

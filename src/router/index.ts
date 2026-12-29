@@ -1,6 +1,9 @@
 // Composables
 import { onAnyEnter, onLoginEnter } from "@/router/navigationGuards";
+import { closeOverlaysOnBack } from "@/util/routing/closeOnBack";
+import { scrollBehavior } from "@/util/routing/scrollBehavior";
 import { templateRouteParam, type TemplateKind } from "@/util/templates";
+import Login from "@/views/Login.vue";
 import { type RouteComponent, type RouteRecordRaw, createRouter, createWebHistory } from "vue-router";
 
 /**
@@ -142,6 +145,7 @@ const routes: RouteRecordRaw[] = [
                     {
                         path: "graphiql",
                         name: "admin-graphiql",
+                        meta: { fixedLayout: true },
                         component: () => import("../views/admin/GraphiQL.vue")
                     }
                 ]
@@ -328,6 +332,7 @@ const routes: RouteRecordRaw[] = [
                     {
                         path: ":issue",
                         name: "component-issue",
+                        meta: { actionInHeader: true },
                         component: () => import("../views/issue/Issue.vue")
                     }
                 ]
@@ -344,6 +349,7 @@ const routes: RouteRecordRaw[] = [
                     {
                         path: ":board",
                         name: "component-issue-board",
+                        meta: { fixedLayout: true },
                         component: () => import("../views/trackable/IssueBoard.vue")
                     }
                 ]
@@ -357,6 +363,7 @@ const routes: RouteRecordRaw[] = [
             {
                 path: "",
                 name: "project",
+                meta: { fixedLayout: true },
                 component: () => import("../views/project/Home.vue")
             }
         ]
@@ -390,6 +397,11 @@ const routes: RouteRecordRaw[] = [
                         component: () => import("../views/trackable/IMSProjects.vue")
                     },
                     {
+                        path: "propagation",
+                        name: "project-details-propagation",
+                        component: () => import("../views/project/details/Propagation.vue")
+                    },
+                    {
                         path: "permissions",
                         name: "project-details-permissions",
                         component: () => import("../views/project/details/Permissions.vue")
@@ -418,6 +430,7 @@ const routes: RouteRecordRaw[] = [
                     {
                         path: ":issue",
                         name: "project-issue",
+                        meta: { actionInHeader: true },
                         component: () => import("../views/issue/Issue.vue")
                     }
                 ]
@@ -439,6 +452,7 @@ const routes: RouteRecordRaw[] = [
                     {
                         path: ":board",
                         name: "project-issue-board",
+                        meta: { fixedLayout: true },
                         component: () => import("../views/trackable/IssueBoard.vue")
                     }
                 ]
@@ -466,6 +480,26 @@ const routes: RouteRecordRaw[] = [
                                 path: "",
                                 name: "ims-project-general",
                                 component: () => import("../views/ims/project/General.vue")
+                            },
+                            {
+                                path: "sync",
+                                name: "ims-project-sync",
+                                component: () => import("../views/ims/project/Sync.vue")
+                            },
+                            {
+                                path: "sync/mapping",
+                                name: "ims-project-sync-mapping",
+                                component: () => import("../views/ims/project/Sync.vue")
+                            },
+                            {
+                                path: "sync/preview",
+                                name: "ims-project-sync-preview",
+                                component: () => import("../views/ims/project/Sync.vue")
+                            },
+                            {
+                                path: "sync/actions",
+                                name: "ims-project-sync-actions",
+                                component: () => import("../views/ims/project/Sync.vue")
                             },
                             {
                                 path: "danger",
@@ -506,7 +540,32 @@ const routes: RouteRecordRaw[] = [
         ]
     },
     {
+        path: "/notifications",
+        component: () => import("../views/notification/Root.vue"),
+        children: [
+            {
+                // of its own, so that the tab of the inbox is not active on the settings, too
+                path: "",
+                component: () => import("../views/RouterOnly.vue"),
+                children: [
+                    {
+                        path: "",
+                        name: "notifications",
+                        meta: { actionInHeader: true },
+                        component: () => import("../views/notification/Inbox.vue")
+                    }
+                ]
+            },
+            {
+                path: "settings",
+                name: "notification-settings",
+                component: () => import("../views/notification/Settings.vue")
+            }
+        ]
+    },
+    {
         path: "/graphiql",
+        meta: { fixedLayout: true },
         component: () => import("../views/graphiql/Root.vue"),
         children: [
             {
@@ -518,21 +577,35 @@ const routes: RouteRecordRaw[] = [
     {
         path: "/login",
         name: "login",
-        component: () => import("../views/RouterOnly.vue"),
+        meta: { fixedLayout: true },
+        // not loaded on demand, as it is also shown if there is no connection
+        component: Login,
         beforeEnter: onLoginEnter
+    },
+    {
+        path: "/attachments/:attachment",
+        name: "attachment",
+        component: () => import("../views/Attachment.vue")
     },
     {
         path: "/legal-information/:legalInformation",
         name: "legal-information",
         component: () => import("../views/LegalInformation.vue")
+    },
+    {
+        path: "/:path(.*)*",
+        name: "not-found",
+        component: () => import("../views/NotFound.vue")
     }
 ];
 
 const router = createRouter({
     history: createWebHistory(process.env.BASE_URL),
-    routes
+    routes,
+    scrollBehavior
 });
 
+closeOverlaysOnBack(router);
 router.beforeEach(onAnyEnter);
 
 export default router;

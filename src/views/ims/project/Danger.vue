@@ -1,8 +1,6 @@
 <template>
     <div class="pa-4 h-100 overflow-y-auto">
         <DetailCompartment name="Danger Zone" color="error-container">
-            <SyncOthersAllowedSwitch :target="imsProjectId" />
-            <v-divider class="mb-3 mt-1" />
             <DefaultButton color="error">
                 Delete IMS project
                 <ConfirmationDialog
@@ -18,11 +16,10 @@
 <script lang="ts" setup>
 import DetailCompartment from "@/components/DetailCompartment.vue";
 import ConfirmationDialog from "@/components/dialog/ConfirmationDialog.vue";
-import SyncOthersAllowedSwitch from "@/components/input/SyncOthersAllowedSwitch.vue";
 import { request } from "@/gql/client";
 import { graphql } from "@/gql";
-import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const deleteIMSProjectMutation = graphql(`
     mutation deleteIMSProject($id: ID!) {
@@ -34,7 +31,7 @@ const deleteIMSProjectMutation = graphql(`
 
 const route = useRoute();
 const router = useRouter();
-const imsProjectId = computed(() => route.params.project as string);
+const imsProjectId = useRouteParam("project");
 
 async function deleteIMSProject() {
     const res = await request(deleteIMSProjectMutation, { id: imsProjectId.value });

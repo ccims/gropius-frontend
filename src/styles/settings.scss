@@ -116,8 +116,11 @@
 
     $field-outline-opacity: 1,
 
-    $switch-track-opacity: 1,
-    $switch-track-background: rgb(var(--v-theme-surface-container-highest)),
+    // Vuetify mixes these from the surface colors of its own theme, these are the roles of Material 3
+    $switch-inset-unselected-track-color: rgb(var(--v-theme-surface-container-highest)),
+    $switch-inset-unselected-thumb-color: rgb(var(--v-theme-outline)),
+    $switch-inset-selected-track-color: rgb(var(--v-theme-primary)),
+    $switch-inset-selected-thumb-color: rgb(var(--v-theme-on-primary)),
 
     $stepper-header-elevation: 0,
 

@@ -18,7 +18,12 @@ function base64URLEncode(str: string): string {
     return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
 }
 
-export async function buildOAuthUrl(scope: TokenScope[], redirectTo: string): Promise<string> {
+/** @param state the login service sends it back with the code */
+export async function buildOAuthUrl(
+    scope: TokenScope[],
+    redirectTo: string,
+    state: string = JSON.stringify({})
+): Promise<string> {
     const codeVerifierArray = new Uint8Array(32);
     crypto.getRandomValues(codeVerifierArray);
     const codeVerifier = base64URLEncode(String.fromCharCode.apply(null, Array.from(codeVerifierArray)));
@@ -33,9 +38,14 @@ export async function buildOAuthUrl(scope: TokenScope[], redirectTo: string): Pr
             response_type: "code",
             scope: scope.join(" "),
             redirect_uri: window.location.origin + "/login",
-            state: JSON.stringify({}),
+            state,
             code_challenge_method: "S256",
             code_challenge: codeChallenge
         }).toString()
     );
+}
+
+/** Leaves the page to log in; afterwards the user gets to `redirectTo` */
+export async function startLogin(redirectTo: string, state?: string): Promise<void> {
+    window.location.href = await buildOAuthUrl([TokenScope.LOGIN_SERVICE, TokenScope.BACKEND], redirectTo, state);
 }

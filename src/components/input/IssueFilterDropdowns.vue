@@ -1,5 +1,5 @@
 <template>
-    <div class="d-flex ga-2 align-center h-100">
+    <div class="filters d-flex ga-2 align-center h-100">
         <FilterDropdown
             v-model="templateIds"
             label="Template"
@@ -223,7 +223,9 @@ const getAssignedUsersQuery = graphql(`
     query getAssignedUsers($trackable: ID!, $filter: String!) {
         node(id: $trackable) {
             ... on Trackable {
-                assignedUsers(filter: { username: { contains: $filter } }) {
+                assignedUsers(
+                    filter: { or: [{ username: { contains: $filter } }, { displayName: { contains: $filter } }] }
+                ) {
                     nodes {
                         ...DefaultUserInfo
                     }
@@ -621,7 +623,16 @@ defineExpose({
 
 <style scoped lang="scss">
 @use "@/styles/settings.scss";
+@use "@/styles/breakpoints";
 @use "sass:map";
+
+// where the filters are not in a strip that scrolls sideways, they do not fit into one line
+@media #{breakpoints.$mobile} {
+    .filters {
+        flex-wrap: wrap;
+        row-gap: 12px;
+    }
+}
 
 .type-icon {
     width: map.get(settings.$avatar-sizes, "large");

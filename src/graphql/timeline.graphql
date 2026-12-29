@@ -92,6 +92,12 @@ fragment TimelineItemInfo on TimelineItem {
     createdBy {
         ...UserTimelineInfo
     }
+    provenance {
+        ...SyncProvenanceInfo
+    }
+    importedFrom {
+        ...SyncIMSProjectInfo
+    }
 }
 
 fragment AddedAffectedEntityEventTimelineInfo on AddedAffectedEntityEvent {
@@ -324,7 +330,13 @@ fragment AffectedByIssueTimelineInfo on AffectedByIssue {
 
 fragment ArtefactTimelineInfo on Artefact {
     file
+    from
     id
+    to
+    trackable {
+        id
+        name
+    }
 }
 
 fragment UserTimelineInfo on User {
@@ -348,6 +360,9 @@ fragment CommentTimelineInfo on Comment {
     bodyLastEditedAt
     bodyLastEditedBy {
         ...UserTimelineInfo
+    }
+    bodyProvenance {
+        ...SyncProvenanceInfo
     }
 }
 

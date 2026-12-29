@@ -24,7 +24,7 @@
             />
             <IconButton
                 v-if="canRemove"
-                class="card-menu flex-0-0"
+                class="card-menu show-on-hover flex-0-0"
                 density="compact"
                 @click.stop
                 @dragstart.stop.prevent
@@ -32,7 +32,29 @@
                 <v-icon icon="mdi-dots-horizontal" size="small" />
                 <v-menu activator="parent" location="bottom end">
                     <v-list rounded="lger" class="pa-2" bg-color="surface-elevated-3">
-                        <v-list-item title="Remove from board" prepend-icon="mdi-close" @click.stop="$emit('remove')" />
+                        <template v-if="moves != undefined">
+                            <v-list-item
+                                v-if="moves.up"
+                                title="Move up"
+                                prepend-icon="mdi-arrow-up"
+                                @click="$emit('move', -1)"
+                            />
+                            <v-list-item
+                                v-if="moves.down"
+                                title="Move down"
+                                prepend-icon="mdi-arrow-down"
+                                @click="$emit('move', 1)"
+                            />
+                            <v-list-item
+                                v-for="column in moves.columns"
+                                :key="column.id"
+                                :title="`Move to ${column.name}`"
+                                prepend-icon="mdi-arrow-right"
+                                @click="$emit('move-to', column.id)"
+                            />
+                            <v-divider class="my-1" />
+                        </template>
+                        <v-list-item title="Remove from board" prepend-icon="mdi-close" @click="$emit('remove')" />
                     </v-list>
                 </v-menu>
             </IconButton>
@@ -50,6 +72,7 @@ import IssueIcon from "../IssueIcon.vue";
 import UserStack from "../UserStack.vue";
 import Label from "../info/Label.vue";
 import SvgWrapper from "../SvgWrapper.vue";
+import type { BoardCardMoves } from "./boardDrag";
 
 const props = defineProps({
     issue: {
@@ -67,6 +90,11 @@ const props = defineProps({
     canRemove: {
         type: Boolean,
         default: false
+    },
+    /** The moves the menu offers, undefined if cards are moved by dragging */
+    moves: {
+        type: Object as PropType<BoardCardMoves>,
+        required: false
     }
 });
 
@@ -74,6 +102,9 @@ const emit = defineEmits<{
     (event: "drag-start", dataTransfer: DataTransfer | null): void;
     (event: "drag-end"): void;
     (event: "remove"): void;
+    /** Moves the card by the given number of places in its column */
+    (event: "move", offset: number): void;
+    (event: "move-to", columnId: string): void;
     (event: "open"): void;
 }>();
 

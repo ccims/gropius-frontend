@@ -41,11 +41,11 @@ import TemplatedFieldsDetailCompartment from "@/components/TemplatedFieldsDetail
 import type { UpdateComponentVersionInput } from "@/gql/graphql";
 import { eventBusKey, trackableKey } from "@/util/keys";
 import { computedAsync } from "@vueuse/core";
-import { computed, inject } from "vue";
-import { useRoute } from "vue-router";
+import { inject } from "vue";
 import { graphql } from "@/gql";
 import { queryNodeThrow, requestThrow } from "@/gql/client";
 import { withErrorMessage } from "@/util/withErrorMessage";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const getComponentVersionGeneralDetailsQuery = graphql(`
     query getComponentVersionGeneralDetails($id: ID!) {
@@ -79,9 +79,8 @@ const updateComponentVersionMutation = graphql(`
     }
 `);
 
-const route = useRoute();
 const eventBus = inject(eventBusKey);
-const componentVersionId = computed(() => route.params.version as string);
+const componentVersionId = useRouteParam("version");
 
 const component = inject(trackableKey);
 

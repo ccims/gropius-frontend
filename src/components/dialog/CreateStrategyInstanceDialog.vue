@@ -18,6 +18,7 @@ import { ref } from "vue";
 import { useBlockingWithErrorMessage } from "@/util/withErrorMessage";
 import StrategyInstanceDialogContent, { type StrategyInstance } from "./StrategyInstanceDialogContent.vue";
 import type { IdObject } from "@/util/types";
+import { withLoginServiceReason } from "@/util/loginServiceError";
 import axios from "axios";
 import { useAppStore } from "@/store/app";
 
@@ -51,7 +52,7 @@ async function createStrategyInstance(state: StrategyInstance) {
             }
         });
         return res.data as IdObject;
-    }, "Error creating strategy instance");
+    }, withLoginServiceReason("Error creating strategy instance"));
     createStrategyInstanceDialog.value = false;
     emit("created-strategy-instance", strategyInstance);
 }

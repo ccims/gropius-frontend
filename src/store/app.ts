@@ -1,11 +1,13 @@
 import { defineStore } from "pinia";
-import axios from "axios";
 import { useLocalStorage } from "@vueuse/core";
 import { jwtDecode } from "jwt-decode";
 import { pushErrorMessage, withErrorMessage } from "@/util/withErrorMessage";
 import { Mutex } from "async-mutex";
 import { shallowRef } from "vue";
+import { runLogoutActions } from "@/util/onLogout";
 import { TokenScope } from "@/util/oauth";
+import { isRefusal, refreshTokens } from "@/util/auth/refreshTokens";
+import { requestErrorMessage } from "@/util/requestError";
 import type { BaseLegalInformationInfoFragment, CurrentUserInfoFragment } from "@/gql/graphql";
 import { request, requestThrow } from "@/gql/client";
 import { graphql } from "@/gql";
@@ -45,6 +47,9 @@ const legalInformationQuery = graphql(`
     }
 `);
 
+/** After all attempts to renew the tokens failed. Until then the old ones are used. */
+const TOKEN_REFRESH_PAUSE_MS = 10 * 1000;
+
 export const useAppStore = defineStore("app", {
     state: () => ({
         tokenRefreshLock: shallowRef(new Mutex()),
@@ -54,11 +59,15 @@ export const useAppStore = defineStore("app", {
         accessToken: "",
         refreshToken: "",
         accessTokenValidUntil: 0,
+        // After a failure that says nothing about the tokens
+        nextTokenRefresh: 0,
         codeVerifier: useLocalStorage<string>("gropiusFrontend__codeVerifier", ""),
         errors: [] as string[],
         visibleTimelineItems: useLocalStorage<number[]>("gropiusFrontend__visibleTimelineItems", [0, 1] as number[]),
         // The path the user should be redirected to after a successful login
         redirectTo: useLocalStorage<string>("gropiusFrontend__redirectTo", ""),
+        // Why the last login failed, for the page that is shown then
+        loginError: undefined as undefined | string,
         legalInformation: undefined as undefined | BaseLegalInformationInfoFragment[]
     }),
     getters: {
@@ -82,6 +91,7 @@ export const useAppStore = defineStore("app", {
         async setNewTokenPair(accessToken: string, refreshToken: string): Promise<void> {
             this.accessToken = accessToken;
             this.refreshToken = refreshToken;
+            this.accessTokenValidUntil = this.tokenValidityDuration + Date.now() - 30 * 1000;
             await this.validateUser();
         },
         logout(): void {
@@ -90,12 +100,14 @@ export const useAppStore = defineStore("app", {
             this.accessToken = "";
             this.refreshToken = "";
             this.redirectTo = "";
+            runLogoutActions();
         },
         async validateUser(): Promise<void> {
             if (!(await this.isLoggedIn())) {
                 this.user = undefined;
                 this.hasAccessibleIMSs = false;
-            } else {
+            } else if (this.user == undefined || Date.now() < this.accessTokenValidUntil) {
+                // with an old token that could not be renewed yet, the server would not know the user
                 const res = await request(getCurrentUserQuery, {});
                 if (res?.currentUser) {
                     this.hasAccessibleIMSs = res.accessibleIMSs.nodes.length > 0;
@@ -114,23 +126,35 @@ export const useAppStore = defineStore("app", {
         },
         async forceTokenRefresh(): Promise<void> {
             await this.tokenRefreshLock.runExclusive(async () => {
+                const used = this.refreshToken;
+                // the ones that waited for a failed attempt do not each try again
+                if (!used || Date.now() < this.nextTokenRefresh) {
+                    return;
+                }
+                const isNeeded = () => this.refreshToken == used;
                 try {
-                    if (this.refreshToken) {
-                        const tokenResponse = (
-                            await axios.post("/auth/oauth/token", {
-                                grant_type: "refresh_token",
-                                refresh_token: this.refreshToken,
-                                client_id: "gropius-auth-client"
-                            })
-                        ).data;
-                        this.accessToken = tokenResponse.access_token;
-                        this.refreshToken = tokenResponse.refresh_token;
+                    const tokens = await refreshTokens(used, isNeeded);
+                    if (isNeeded()) {
+                        this.accessToken = tokens.accessToken;
+                        this.refreshToken = tokens.refreshToken;
                         this.accessTokenValidUntil = this.tokenValidityDuration + Date.now() - 30 * 1000;
                     }
-                } catch {
-                    this.accessToken = "";
-                    this.refreshToken = "";
-                    pushErrorMessage("Could not refresh access token.");
+                } catch (error) {
+                    console.error(error);
+                    if (!isNeeded()) {
+                        return;
+                    }
+                    if (isRefusal(error)) {
+                        this.accessToken = "";
+                        this.refreshToken = "";
+                        pushErrorMessage(
+                            "You are logged out because the login could not be renewed. Please log in again."
+                        );
+                    } else {
+                        // without the tokens the user would have to log in, and would lose what is not saved
+                        this.nextTokenRefresh = Date.now() + TOKEN_REFRESH_PAUSE_MS;
+                        pushErrorMessage(`The login could not be renewed yet: ${requestErrorMessage(error)}`);
+                    }
                 }
             });
         },

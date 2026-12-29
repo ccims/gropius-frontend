@@ -7,7 +7,7 @@
             </v-card-text>
             <v-card-actions>
                 <v-spacer />
-                <DefaultButton variant="text" color="" @click="cancel">{{ cancelText }}</DefaultButton>
+                <DefaultButton variant="text" color="" data-cancel @click="cancel">{{ cancelText }}</DefaultButton>
                 <DefaultButton variant="text" color="error" @click="confirm">{{ confirmText }}</DefaultButton>
             </v-card-actions>
         </v-card>

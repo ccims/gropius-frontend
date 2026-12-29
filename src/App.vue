@@ -5,11 +5,18 @@
 <script lang="ts" setup>
 import mitt from "mitt";
 import type { Events } from "./util/eventBus";
-import { provide } from "vue";
+import { provide, watchEffect } from "vue";
 import { eventBusKey } from "./util/keys";
+import { useUnreadCountUpdates } from "./util/notifications/inbox";
+import { usePageScroll } from "./util/usePageScroll";
 
 const eventBus = mitt<Events>();
 provide(eventBusKey, eventBus);
+
+useUnreadCountUpdates();
+
+const pageScroll = usePageScroll();
+watchEffect(() => document.documentElement.classList.toggle("page-scroll", pageScroll.value));
 </script>
 <style>
 body,
@@ -20,6 +27,33 @@ html,
     margin: 0;
     padding: 0;
     overflow: hidden !important;
+}
+
+/* the part of the screen that the address bar of a mobile browser and the on-screen keyboard leave, see visualViewport.ts */
+#app {
+    position: relative;
+    top: var(--visual-viewport-top, 0px);
+    height: var(--visual-viewport-height, 100dvh);
+}
+
+/* On phones the document scrolls, see usePageScroll.ts */
+html.page-scroll {
+    height: auto;
+    overflow: hidden auto !important;
+    /* what is scrolled to must not end up below the header or the navigation at the bottom */
+    scroll-padding: calc(var(--page-header-height, 0px) + 8px) 0 80px;
+}
+
+.page-scroll body {
+    height: auto;
+    overflow: visible !important;
+}
+
+.page-scroll #app {
+    top: 0;
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible !important;
 }
 
 ::-webkit-scrollbar {
@@ -44,6 +78,16 @@ html,
 
 ::-webkit-scrollbar-corner {
     visibility: hidden !important;
+}
+
+/* The graph editor measures its elements here, below the page. Without this, the page could be scrolled out of the screen */
+.sprotty-hidden {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    overflow: hidden;
 }
 
 .v-tooltip.rich-tooltip > .v-overlay__content {
@@ -80,18 +124,6 @@ html,
     grid-auto-columns: minmax(0, 1fr);
     grid-auto-flow: column;
     flex-shrink: 0;
-}
-
-.v-switch .v-selection-control:not(.v-selection-control--dirty) .v-switch__track {
-    border: solid 2px rgb(var(--v-theme-outline));
-}
-
-.v-switch .v-selection-control:not(.v-selection-control--dirty) .v-switch__thumb {
-    background-color: rgb(var(--v-theme-outline));
-}
-
-.v-switch .v-selection-control.v-selection-control--dirty .v-switch__thumb {
-    background-color: rgb(var(--v-theme-on-primary));
 }
 
 .v-stepper .v-window {

@@ -41,6 +41,7 @@ import { computed, ref, watch, type PropType } from "vue";
 import CustomList from "../CustomList.vue";
 import ListItem from "../ListItem.vue";
 import ConfirmationDialog from "./ConfirmationDialog.vue";
+import { withLoginServiceReason } from "@/util/loginServiceError";
 import axios from "axios";
 import { useAppStore } from "@/store/app";
 import { withErrorMessage } from "@/util/withErrorMessage";
@@ -94,7 +95,7 @@ async function deleteClientSecret(fingerprint: string) {
             }
         );
         cachedModel.value = cachedModel.value.filter((s) => s.fingerprint != fingerprint);
-    }, "Error deleting client secret");
+    }, withLoginServiceReason("Error deleting client secret"));
 }
 
 async function createClientSecret() {
@@ -108,7 +109,7 @@ async function createClientSecret() {
             }
         });
         cachedModel.value.push(response.data);
-    }, "Error generating client secret");
+    }, withLoginServiceReason("Error generating client secret"));
 }
 </script>
 <style scoped lang="scss">

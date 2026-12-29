@@ -25,7 +25,7 @@
                     </v-form>
                 </template>
                 <template v-slot:item.2>
-                    <div class="d-flex align-center ma-3">
+                    <div class="d-flex flex-column flex-sm-row align-stretch align-sm-center ma-3">
                         <GropiusUserAutocomplete
                             label="Add user"
                             hide-details
@@ -35,7 +35,7 @@
                         <v-checkbox
                             v-model="allUsers"
                             label="Grant permission to all users"
-                            class="ml-10"
+                            class="ml-sm-10"
                             hide-details
                         />
                     </div>
@@ -55,7 +55,12 @@
             <v-card-actions>
                 <DefaultButton variant="text" color="" :disabled="step == 1" @click="previous">Previous</DefaultButton>
                 <v-spacer />
-                <DefaultButton variant="text" color="" @click="!isDirty && (createPermissionDialog = false)">
+                <DefaultButton
+                    variant="text"
+                    color=""
+                    data-cancel
+                    @click="!isDirty && (createPermissionDialog = false)"
+                >
                     Cancel
                     <ConfirmationDialog
                         v-if="isDirty"

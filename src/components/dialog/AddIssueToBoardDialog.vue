@@ -22,7 +22,9 @@
             </div>
             <v-card-actions>
                 <v-spacer />
-                <DefaultButton variant="text" color="" @click="addIssueDialog = false">Cancel</DefaultButton>
+                <DefaultButton variant="text" color="" data-cancel @click="addIssueDialog = false"
+                    >Cancel</DefaultButton
+                >
                 <DefaultButton variant="text" color="primary" :disabled="submitDisabled || !issue" @click="addIssue">
                     Add issue
                 </DefaultButton>

@@ -1,0 +1,91 @@
+fragment IssueSyncLinkCohortInfo on IssueSyncLink {
+    ...IssueSyncLinkInfo
+    retiredFrom
+}
+
+fragment SyncScopeTrackableInfo on Trackable {
+    __typename
+    id
+    name
+}
+
+fragment SyncScopeInfo on IMSProject {
+    id
+    trackable {
+        ...SyncScopeTrackableInfo
+        manageIMS: hasPermission(permission: MANAGE_IMS)
+    }
+    syncScope(first: 500) {
+        nodes {
+            ...SyncScopeTrackableInfo
+            manageIMS: hasPermission(permission: MANAGE_IMS)
+        }
+        totalCount
+    }
+    syncScopeCandidates {
+        ...SyncScopeTrackableInfo
+        manageIMS: hasPermission(permission: MANAGE_IMS)
+        exportIssues: hasPermission(permission: EXPORT_ISSUES)
+    }
+}
+
+fragment SyncCatalogInfo on SyncCatalog {
+    projectId
+    revision
+    templates {
+        id
+        name
+        deprecated
+        abstract
+        inUse
+        fieldSpecs
+        states {
+            id
+            name
+            open
+        }
+        types {
+            id
+            name
+        }
+        priorities {
+            id
+            name
+            value
+        }
+        assignmentTypes {
+            id
+            name
+        }
+        relationTypes {
+            id
+            name
+            inverseName
+        }
+    }
+    trackables {
+        id
+        name
+        kind
+        primary
+    }
+    scopeCandidates {
+        id
+        name
+        kind
+        primary
+    }
+}
+
+fragment SyncActionInfo on SyncAction {
+    id
+    projectId
+    kind
+    issueId
+    args
+    requestedById
+    requestedAt
+    state
+    result
+    completedAt
+}

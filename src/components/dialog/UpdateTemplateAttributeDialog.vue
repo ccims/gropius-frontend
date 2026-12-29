@@ -48,7 +48,7 @@
                 </div>
                 <v-card-actions>
                     <v-spacer />
-                    <DefaultButton variant="text" color="" @click="!hasChanges && cancel()">
+                    <DefaultButton variant="text" color="" data-cancel @click="!hasChanges && cancel()">
                         Cancel
                         <ConfirmationDialog
                             v-if="hasChanges"

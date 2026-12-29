@@ -1,6 +1,7 @@
 import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import type { RouteLocationRaw } from "vue-router";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 /**
  * The template kinds that have their own list and details pages.
@@ -125,8 +126,7 @@ export function templateKindFromTypename(typename: string): TemplateKind | undef
  * The id of the template the current details route is about.
  */
 export function useTemplateId() {
-    const route = useRoute();
-    return computed(() => route.params[templateRouteParam] as string);
+    return useRouteParam(templateRouteParam);
 }
 
 /**

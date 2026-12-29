@@ -158,6 +158,49 @@ export const AssignmentTypeOrderField = {
 } as const;
 
 export type AssignmentTypeOrderField = (typeof AssignmentTypeOrderField)[keyof typeof AssignmentTypeOrderField];
+/** Fields a list of Attachment can be sorted by */
+export const AttachmentOrderField = {
+    /** Order by createdAt */
+    CreatedAt: "CREATED_AT",
+    /** Order by id */
+    Id: "ID",
+    /** Order by name */
+    Name: "NAME"
+} as const;
+
+export type AttachmentOrderField = (typeof AttachmentOrderField)[keyof typeof AttachmentOrderField];
+/** Why the content of an Attachment is missing, or was not taken by an IMS */
+export const AttachmentReason = {
+    /** The file does not exist (any more) */
+    NotFound: "NOT_FOUND",
+    /** The sync account may not read or upload the file */
+    NoAccess: "NO_ACCESS",
+    /** A limit on the number or total size of files was reached */
+    Quota: "QUOTA",
+    /** Larger than allowed */
+    TooLarge: "TOO_LARGE",
+    /** The type of the content is not allowed */
+    TypeNotAllowed: "TYPE_NOT_ALLOWED",
+    /** Temporary failure, tried again later */
+    Unavailable: "UNAVAILABLE",
+    /** The IMS has no way to do it */
+    Unsupported: "UNSUPPORTED"
+} as const;
+
+export type AttachmentReason = (typeof AttachmentReason)[keyof typeof AttachmentReason];
+/** State of the content of an Attachment */
+export const AttachmentState = {
+    /** The content could not be fetched from the IMS, see the reason */
+    Missing: "MISSING",
+    /** The content was not stored yet */
+    Pending: "PENDING",
+    /** The content was removed: by a person, or because no text referred to it any more */
+    Removed: "REMOVED",
+    /** The content can be downloaded */
+    Stored: "STORED"
+} as const;
+
+export type AttachmentState = (typeof AttachmentState)[keyof typeof AttachmentState];
 /** Fields a list of AuditedNode can be sorted by */
 export const AuditedNodeOrderField = {
     /** Order by createdAt */
@@ -712,6 +755,91 @@ export const MarkerType = {
 } as const;
 
 export type MarkerType = (typeof MarkerType)[keyof typeof MarkerType];
+/** The last thing that happened in a UserNotification */
+export const NotificationKind = {
+    /** The user was assigned */
+    Assignment: "ASSIGNMENT",
+    /** Somebody commented */
+    Comment: "COMMENT",
+    /** The user was mentioned in an edited text */
+    Mention: "MENTION",
+    /** An Issue was created, or added to another Trackable */
+    NewIssue: "NEW_ISSUE",
+    /** The state of the Issue changed */
+    StateChange: "STATE_CHANGE",
+    /** The sync has a problem, see syncCode */
+    SyncProblem: "SYNC_PROBLEM"
+} as const;
+
+export type NotificationKind = (typeof NotificationKind)[keyof typeof NotificationKind];
+/** What a user wants to be notified about */
+export const NotificationLevel = {
+    /** Everything */
+    All: "ALL",
+    /** As PARTICIPATING, and everything about the chosen topics */
+    Custom: "CUSTOM",
+    /** Nothing */
+    Ignore: "IGNORE",
+    /** Only what concerns the user: mentions, assignments, Issues they participate in, sync problems they are responsible for */
+    Participating: "PARTICIPATING"
+} as const;
+
+export type NotificationLevel = (typeof NotificationLevel)[keyof typeof NotificationLevel];
+/** Kind of a NotificationPlace */
+export const NotificationPlaceKind = {
+    Component: "COMPONENT",
+    Ims: "IMS",
+    ImsProject: "IMS_PROJECT",
+    Issue: "ISSUE",
+    Project: "PROJECT"
+} as const;
+
+export type NotificationPlaceKind = (typeof NotificationPlaceKind)[keyof typeof NotificationPlaceKind];
+/** Why the user got a UserNotification */
+export const NotificationReason = {
+    /** The user is assigned to the Issue */
+    Assigned: "ASSIGNED",
+    /** The user created the Issue */
+    Author: "AUTHOR",
+    /** The user was mentioned with @username */
+    Mentioned: "MENTIONED",
+    /** The user participated in the Issue */
+    Participating: "PARTICIPATING",
+    /** The user requested the sync action */
+    Requested: "REQUESTED",
+    /** The user manages the IMSProject, or the sync uses an account of the user */
+    Responsible: "RESPONSIBLE",
+    /** The user watches the Issue, the Trackable, the IMS or the IMSProject */
+    Watching: "WATCHING"
+} as const;
+
+export type NotificationReason = (typeof NotificationReason)[keyof typeof NotificationReason];
+/** State of a UserNotification */
+export const NotificationState = {
+    /** No longer in the inbox. A new event brings it back. */
+    Done: "DONE",
+    /** Read, still in the inbox */
+    Read: "READ",
+    /** New */
+    Unread: "UNREAD"
+} as const;
+
+export type NotificationState = (typeof NotificationState)[keyof typeof NotificationState];
+/** Topics a user can choose with the level CUSTOM */
+export const NotificationTopic = {
+    /** Comments, for Components and Projects */
+    Comments: "COMMENTS",
+    /** New Issues, for Components and Projects */
+    NewIssues: "NEW_ISSUES",
+    /** Changes of the state, for Components and Projects */
+    StateChanges: "STATE_CHANGES",
+    /** The sync does not work or was not set up correctly, for IMSs and IMSProjects */
+    SyncFailures: "SYNC_FAILURES",
+    /** Single Issues cannot be synced completely, for IMSs and IMSProjects */
+    SyncIssues: "SYNC_ISSUES"
+} as const;
+
+export type NotificationTopic = (typeof NotificationTopic)[keyof typeof NotificationTopic];
 /** Possible direction in which a list of nodes can be ordered */
 export const OrderDirection = {
     /** Ascending */
@@ -828,6 +956,15 @@ export const ProjectPermissionOrderField = {
 
 export type ProjectPermissionOrderField =
     (typeof ProjectPermissionOrderField)[keyof typeof ProjectPermissionOrderField];
+/** Where an Issue, TimelineItem or Comment body originates from. */
+export const ProvenanceKind = {
+    /** Written by a sync service, imported from an IMSProject. */
+    Imported: "IMPORTED",
+    /** Made by a user (or API client other than a sync) in this Gropius instance. */
+    Local: "LOCAL"
+} as const;
+
+export type ProvenanceKind = (typeof ProvenanceKind)[keyof typeof ProvenanceKind];
 /** Fields a list of RelationCondition can be sorted by */
 export const RelationConditionOrderField = {
     /** Order by id */
@@ -900,6 +1037,72 @@ export const ShapeType = {
 } as const;
 
 export type ShapeType = (typeof ShapeType)[keyof typeof ShapeType];
+/** State of a SyncAction */
+export const SyncActionState = {
+    /** Cancelled by a user before the sync engine executed it */
+    Cancelled: "CANCELLED",
+    /** Executed by the sync engine */
+    Done: "DONE",
+    /** The sync engine could not execute it (see result) */
+    Failed: "FAILED",
+    /** Requested, not executed yet */
+    Pending: "PENDING"
+} as const;
+
+export type SyncActionState = (typeof SyncActionState)[keyof typeof SyncActionState];
+/** How the identity of an incoming item was determined */
+export const SyncIdentityDecision = {
+    CreatedByExport: "CREATED_BY_EXPORT",
+    EchoMatch: "ECHO_MATCH",
+    KnownLink: "KNOWN_LINK",
+    MarkerOwnPath: "MARKER_OWN_PATH",
+    MarkerTrusted: "MARKER_TRUSTED",
+    MarkerUntrusted: "MARKER_UNTRUSTED",
+    NewOriginal: "NEW_ORIGINAL",
+    NewSuspectedCopy: "NEW_SUSPECTED_COPY",
+    OwnWriteEcho: "OWN_WRITE_ECHO"
+} as const;
+
+export type SyncIdentityDecision = (typeof SyncIdentityDecision)[keyof typeof SyncIdentityDecision];
+/** Kind of a SyncLink */
+export const SyncLinkKind = {
+    Comment: "COMMENT",
+    Issue: "ISSUE"
+} as const;
+
+export type SyncLinkKind = (typeof SyncLinkKind)[keyof typeof SyncLinkKind];
+/** State of a SyncLink */
+export const SyncLinkState = {
+    /** Synced */
+    Active: "ACTIVE",
+    /** Non-canonical copy of a family in this IMSProject (race resolution), not synced */
+    Duplicate: "DUPLICATE",
+    /** Circuit breaker / hold-down: recognised but not exported until released */
+    Held: "HELD",
+    /** Outbound create intent: the native item is being created */
+    Pending: "PENDING",
+    /** The native item or the Gropius node was deleted; kept so it is never re-imported / re-created */
+    Tombstone: "TOMBSTONE"
+} as const;
+
+export type SyncLinkState = (typeof SyncLinkState)[keyof typeof SyncLinkState];
+/** Trust of a SyncLink */
+export const SyncLinkTrust = {
+    /** Normal */
+    Trusted: "TRUSTED",
+    /** Joined a family via a marker on a human-authored item: imported, but never pushed outward */
+    Untrusted: "UNTRUSTED"
+} as const;
+
+export type SyncLinkTrust = (typeof SyncLinkTrust)[keyof typeof SyncLinkTrust];
+/** Severity of a sync notification */
+export const SyncNotificationSeverity = {
+    Error: "ERROR",
+    Info: "INFO",
+    Warning: "WARNING"
+} as const;
+
+export type SyncNotificationSeverity = (typeof SyncNotificationSeverity)[keyof typeof SyncNotificationSeverity];
 /** Fields a list of SyncPermissionTarget can be sorted by */
 export const SyncPermissionTargetOrderField = {
     /** Order by id */
@@ -910,6 +1113,13 @@ export const SyncPermissionTargetOrderField = {
 
 export type SyncPermissionTargetOrderField =
     (typeof SyncPermissionTargetOrderField)[keyof typeof SyncPermissionTargetOrderField];
+/** Kind of a trackable in the sync catalog */
+export const SyncTrackableKind = {
+    Component: "COMPONENT",
+    Project: "PROJECT"
+} as const;
+
+export type SyncTrackableKind = (typeof SyncTrackableKind)[keyof typeof SyncTrackableKind];
 /** Fields a list of TimelineItem can be sorted by */
 export const TimelineItemOrderField = {
     /** Order by createdAt */

@@ -18,7 +18,14 @@ import { Interface } from "../model/interface.js";
 import { Label } from "../model/label.js";
 import { Relation } from "../model/relation.js";
 import { UpdateLayoutAction } from "../features/move/updateLayoutAction.js";
-import { type Action, Bounds, type SModelElement, SelectAction, SelectAllAction } from "sprotty-protocol";
+import {
+    type Action,
+    Bounds,
+    type SModelElement,
+    SelectAction,
+    SelectAllAction,
+    SetViewportAction
+} from "sprotty-protocol";
 import type { Element } from "../model/element.js";
 import { Chip } from "../model/chip.js";
 import { IssueType } from "../model/issueType.js";
@@ -34,6 +41,7 @@ import { NavigationAction } from "../features/navigation/navigationAction.js";
 export abstract class GraphModelSource extends LocalModelSource {
     private layout?: GraphLayout;
     private graph?: Graph;
+    private selectedElements: SelectedElement<any>[] = [];
 
     protected abstract layoutUpdated(partialUpdate: GraphLayout, resultingLayout: GraphLayout): void;
 
@@ -42,6 +50,9 @@ export abstract class GraphModelSource extends LocalModelSource {
     protected abstract handleCreateRelation(context: CreateRelationContext): void;
 
     protected abstract navigateToElement(element: string): void;
+
+    /** Called when the user starts to connect an element to another one, and when this is over */
+    protected connectingChanged(_connecting: boolean): void {}
 
     override initialize(registry: ActionHandlerRegistry): void {
         super.initialize(registry);
@@ -76,6 +87,7 @@ export abstract class GraphModelSource extends LocalModelSource {
             }
             case CreateRelationAction.KIND: {
                 const createRelationAction = action as CreateRelationAction;
+                this.connectingChanged(false);
                 this.handleCreateRelation({
                     start: createRelationAction.start,
                     end: createRelationAction.end,
@@ -105,6 +117,7 @@ export abstract class GraphModelSource extends LocalModelSource {
     }
 
     private handleCancelConnect(cancelConnectAction: CancelConnectAction) {
+        this.connectingChanged(false);
         const model = this.model as Root;
         model.children = model.children.filter((child) => child.id !== cancelConnectAction.relation);
         this.updateModel(model);
@@ -126,7 +139,9 @@ export abstract class GraphModelSource extends LocalModelSource {
         this.rebuildRoot(fitToBounds);
     }
 
+    /** The relation follows the mouse until the button is released, or ends where the user taps next */
     async startRelation(start: string) {
+        this.connectingChanged(true);
         const relation: Relation = {
             type: "relation",
             id: `temp-relation-${start}`,
@@ -156,9 +171,68 @@ export abstract class GraphModelSource extends LocalModelSource {
         await this.actionDispatcher.dispatch(deselectAction);
     }
 
+    /**
+     * Moves the diagram so that the elements are visible, and zooms out if necessary
+     *
+     * @param ids the components and interfaces, does nothing if there are none of them
+     * @param area the part of the canvas where they should be, relative to the canvas
+     * @param keepZoom only moves the diagram, and only if the center of the elements is not in the area
+     */
+    async reveal(ids: Iterable<string>, area: Bounds, keepZoom = false): Promise<void> {
+        const idSet = new Set(ids);
+        const components = (this.model as Root).children.filter(Component.is);
+        const bounds = this.computeCenterBounds(components, (element) => idSet.has(element.id));
+        if (bounds == undefined || area.width <= 0 || area.height <= 0) {
+            return;
+        }
+        // space for the elements themselves, as the bounds are the ones of their centers
+        const offset = 110;
+        const viewport = await this.getViewport();
+        const target = Bounds.center(bounds);
+        if (keepZoom) {
+            const { scroll, zoom } = viewport;
+            const current = { x: (target.x - scroll.x) * zoom, y: (target.y - scroll.y) * zoom };
+            if (Bounds.includes(area, current)) {
+                return;
+            }
+        }
+        const fittingZoom = Math.min(
+            1,
+            area.width / (bounds.width + 2 * offset),
+            area.height / (bounds.height + 2 * offset)
+        );
+        const zoom = keepZoom ? viewport.zoom : fittingZoom;
+        const center = Bounds.center(area);
+        const scroll = { x: target.x - center.x / zoom, y: target.y - center.y / zoom };
+        await this.actionDispatcher.dispatch(
+            SetViewportAction.create(this.model.id, { scroll, zoom }, { animate: true })
+        );
+    }
+
     private async handleSelectionChangedAction() {
-        const selection = await this.getSelection();
-        const elements: SelectedElement<any>[] = [
+        this.selectedElements = this.toSelectedElements(Array.from(await this.getSelection()));
+        this.handleSelectionChanged(this.selectedElements);
+    }
+
+    /** Elements that are selected can be gone in the new model, or have other context menu data */
+    private refreshSelection(root: Root) {
+        const elements = new Map<string, Element>();
+        const collect = (element: Element) => {
+            elements.set(element.id, element);
+            element.children.forEach(collect);
+        };
+        root.children.forEach(collect);
+        const selectedElements = this.toSelectedElements(
+            this.selectedElements.map(({ id }) => elements.get(id)).filter((element) => element != undefined)
+        );
+        if (JSON.stringify(selectedElements) != JSON.stringify(this.selectedElements)) {
+            this.selectedElements = selectedElements;
+            this.handleSelectionChanged(selectedElements);
+        }
+    }
+
+    private toSelectedElements(selection: SModelElement[]): SelectedElement<any>[] {
+        return [
             ...selection
                 .filter((element) => "contextMenuData" in element && element.contextMenuData != undefined)
                 .map((element) => ({
@@ -174,7 +248,6 @@ export abstract class GraphModelSource extends LocalModelSource {
                     id: element.id
                 }))
         ];
-        this.handleSelectionChanged(elements);
     }
 
     private rebuildRoot(fitToBounds: boolean) {
@@ -183,6 +256,7 @@ export abstract class GraphModelSource extends LocalModelSource {
         }
         const root = this.createRoot(this.graph, this.layout, fitToBounds);
         this.updateModel(root);
+        this.refreshSelection(root);
     }
 
     private createRoot(graph: Graph, layout: GraphLayout, fitToBounds: boolean): Root {
@@ -201,7 +275,7 @@ export abstract class GraphModelSource extends LocalModelSource {
         ];
         let targetBounds: Bounds | undefined;
         if (fitToBounds) {
-            const centerBounds = this.computeCenterBounds(components);
+            const centerBounds = this.computeCenterBounds(components) ?? { x: 0, y: 0, width: 0, height: 0 };
             // for now this is a good enough estimate
             const offset = 200;
             targetBounds = {
@@ -219,36 +293,26 @@ export abstract class GraphModelSource extends LocalModelSource {
         };
     }
 
-    private computeCenterBounds(components: Component[]): Bounds {
-        if (components.length === 0) {
-            return { x: 0, y: 0, width: 0, height: 0 };
+    /** The bounds of the centers of the components and interfaces, undefined if there are none */
+    private computeCenterBounds(
+        components: Component[],
+        isIncluded: (element: Element) => boolean = () => true
+    ): Bounds | undefined {
+        const points = components.flatMap((component) => [
+            ...(isIncluded(component) ? [{ x: component.x, y: component.y }] : []),
+            ...component.children
+                .filter(Interface.is)
+                .filter(isIncluded)
+                .map((child) => ({ x: component.x + child.x, y: component.y + child.y }))
+        ]);
+        if (points.length === 0) {
+            return undefined;
         }
-        let minX = Number.POSITIVE_INFINITY;
-        let minY = Number.POSITIVE_INFINITY;
-        let maxX = Number.NEGATIVE_INFINITY;
-        let maxY = Number.NEGATIVE_INFINITY;
-        for (const component of components) {
-            minX = Math.min(minX, component.x);
-            minY = Math.min(minY, component.y);
-            maxX = Math.max(maxX, component.x);
-            maxY = Math.max(maxY, component.y);
-            for (const child of component.children) {
-                if (Interface.is(child)) {
-                    const x = component.x + child.x;
-                    const y = component.y + child.y;
-                    minX = Math.min(minX, x);
-                    minY = Math.min(minY, y);
-                    maxX = Math.max(maxX, x);
-                    maxY = Math.max(maxY, y);
-                }
-            }
-        }
-        return {
-            x: minX,
-            y: minY,
-            width: maxX - minX,
-            height: maxY - minY
-        };
+        const xs = points.map(({ x }) => x);
+        const ys = points.map(({ y }) => y);
+        const x = Math.min(...xs);
+        const y = Math.min(...ys);
+        return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
     }
 
     private createComponent(component: ComponentVersion, layout: GraphLayout): Component {
@@ -263,6 +327,7 @@ export abstract class GraphModelSource extends LocalModelSource {
             type: "component",
             id: component.id,
             style: component.style,
+            highlight: component.highlight,
             x: pos.x,
             y: pos.y,
             contextMenuData: component.contextMenu,
@@ -282,6 +347,7 @@ export abstract class GraphModelSource extends LocalModelSource {
             type: "interface",
             id: gropiusInterface.id,
             style: gropiusInterface.style,
+            highlight: gropiusInterface.highlight,
             x: pos.x,
             y: pos.y,
             contextMenuData: gropiusInterface.contextMenu,
@@ -297,6 +363,7 @@ export abstract class GraphModelSource extends LocalModelSource {
             type: "relation",
             id: relation.id,
             style: relation.style,
+            highlight: relation.highlight,
             start: relation.start,
             end: relation.end,
             points: relationLayout.points,

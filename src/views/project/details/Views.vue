@@ -70,7 +70,6 @@ import PaginatedList from "@/components/PaginatedList.vue";
 import { requestThrow, queryNodeThrow } from "@/gql/client";
 import { graphql } from "@/gql";
 import { type ViewOrder, type ViewOrderField, type DefaultViewInfoFragment } from "@/gql/graphql";
-import { useRoute } from "vue-router";
 import ListItem from "@/components/ListItem.vue";
 import { computed, inject, ref } from "vue";
 import CreateViewDialog from "@/components/dialog/CreateViewDialog.vue";
@@ -82,6 +81,7 @@ import UpdateViewDialog from "@/components/dialog/UpdateViewDialog.vue";
 import { ItemManager } from "@/util/itemManager";
 import { useFilterOption } from "@/util/useFilterOption";
 import FilterDropdown from "@/components/input/FilterDropdown.vue";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 type View = DefaultViewInfoFragment & {
     filterByTemplate: {
@@ -163,9 +163,8 @@ const deleteViewMutation = graphql(`
     }
 `);
 
-const route = useRoute();
 const trackable = inject(trackableKey);
-const trackableId = computed(() => route.params.trackable as string);
+const trackableId = useRouteParam("trackable");
 const modifiedViews = ref<string[]>([]);
 const viewToUpdate = ref<
     | {

@@ -15,7 +15,7 @@
                 </div>
                 <v-card-actions>
                     <v-spacer />
-                    <DefaultButton variant="text" color="" @click="!isDirty && cancelCreateProject()">
+                    <DefaultButton variant="text" color="" data-cancel @click="!isDirty && cancelCreateProject()">
                         Cancel
                         <ConfirmationDialog
                             v-if="isDirty"

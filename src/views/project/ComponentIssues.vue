@@ -11,8 +11,8 @@
         <template #item="{ item }">
             <IssueListItem :item="item" />
         </template>
-        <template #search-append>
-            <IssueStateSegmentedButton v-model="issueStateIndices" class="ml-2" />
+        <template #search-append="{ compact }">
+            <IssueStateSegmentedButton v-model="issueStateIndices" :compact="compact" class="ml-2" />
         </template>
         <template #additional-filter>
             <IssueFilterDropdowns
@@ -43,6 +43,7 @@ import { issueSortFields } from "@/util/issueSortFields";
 import { ItemManager } from "@/util/itemManager";
 import IssueFilterDropdowns from "@/components/input/IssueFilterDropdowns.vue";
 import { useTemplateRef } from "vue";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const getComponentIssueListQuery = graphql(`
     query getComponentIssueList(
@@ -104,7 +105,7 @@ const issueStateIndices = computed({
         router.replace({ query: { ...route.query, state } });
     }
 });
-const trackableId = computed(() => route.params.trackable as string);
+const trackableId = useRouteParam("trackable");
 
 class IssueItemManager extends ItemManager<Issue, IssueOrderField> {
     protected async fetchItems(

@@ -1,6 +1,6 @@
 <template>
-    <div class="h-100 d-flex flex-column pt-3">
-        <div class="d-flex align-center mb-3 mx-3">
+    <div class="h-100 d-flex flex-column" :class="{ 'pt-3': !phone }">
+        <div v-if="!phone" class="d-flex align-center flex-wrap ga-2 mb-3 mx-3">
             <div class="text-h6">Recent issues</div>
             <v-spacer />
             <v-btn-toggle class="segmented-button ml-2" mandatory v-model="issueFilterIndex">
@@ -9,7 +9,7 @@
                 <v-btn :prepend-icon="issueFilterIndex == 2 ? 'mdi-check' : 'mdi-account'"> Assigned </v-btn>
             </v-btn-toggle>
         </div>
-        <div class="flex-1-1 overflow-y-hidden">
+        <div class="flex-1-1" :class="{ 'overflow-y-hidden': !phone }">
             <PaginatedList
                 name="issues"
                 :item-manager="itemManager"
@@ -22,8 +22,15 @@
                 <template #item="{ item }">
                     <IssueListItem :item="item" />
                 </template>
-                <template #search-append>
-                    <IssueStateSegmentedButton v-model="issueStateIndices" class="ml-2" />
+                <template #search-append="{ compact }">
+                    <ChoiceChip
+                        v-if="phone"
+                        v-model="issueFilterIndex"
+                        label="Recent issues"
+                        :choices="issueCategories"
+                        class="ml-2"
+                    />
+                    <IssueStateSegmentedButton v-model="issueStateIndices" :compact="compact" class="ml-2" />
                 </template>
                 <template #additional-filter>
                     <IssueFilterDropdowns
@@ -56,6 +63,8 @@ import { issueSortFields } from "@/util/issueSortFields";
 import { ItemManager } from "@/util/itemManager";
 import IssueFilterDropdowns from "@/components/input/IssueFilterDropdowns.vue";
 import { useTemplateRef } from "vue";
+import { usePhone } from "@/util/usePageScroll";
+import ChoiceChip from "@/components/input/ChoiceChip.vue";
 
 type Issue = ParticipatingIssueListItemInfoFragment;
 
@@ -83,6 +92,12 @@ const getParticipatingFilteredIssueListQuery = graphql(`
 const router = useRouter();
 const route = useRoute();
 const store = useAppStore();
+const phone = usePhone();
+const issueCategories = [
+    { title: "Participated", icon: "mdi-pencil" },
+    { title: "Created", icon: "mdi-plus" },
+    { title: "Assigned", icon: "mdi-account" }
+];
 
 const filterFromDropdown = useTemplateRef("filterDropdowns");
 

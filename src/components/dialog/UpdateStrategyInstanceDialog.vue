@@ -18,6 +18,7 @@ import { computed, type PropType, ref } from "vue";
 import { useBlockingWithErrorMessage } from "@/util/withErrorMessage";
 import StrategyInstanceDialogContent, { type StrategyInstance } from "./StrategyInstanceDialogContent.vue";
 import type { IdObject } from "@/util/types";
+import { withLoginServiceReason } from "@/util/loginServiceError";
 import axios from "axios";
 import { useAppStore } from "@/store/app";
 import { useCachedRef } from "@/util/useCachedRef";
@@ -59,7 +60,7 @@ async function updateStrategyInstance(state: StrategyInstance, updatedInstanceCo
             }
         );
         return res.data as IdObject;
-    }, "Error updating strategy instance");
+    }, withLoginServiceReason("Error updating strategy instance"));
     updateStrategyInstanceDialog.value = false;
     emit("updated-strategy-instance", strategyInstance);
 }

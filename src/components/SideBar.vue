@@ -7,12 +7,17 @@
             <div
                 v-for="(item, index) in itemGroup"
                 :key="index"
-                class="sidebar-item mb-2 d-flex align-center justify-center"
+                class="sidebar-item mb-2 d-flex flex-column align-center justify-center"
             >
+                <div v-if="'name' in item && item.heading" class="text-caption text-medium-emphasis mb-2">
+                    {{ item.heading }}
+                </div>
                 <SideBarButton
                     v-if="'name' in item"
                     :icon="item.icon"
                     :text="item.name"
+                    :badge="item.badge"
+                    :active="item.active"
                     :color="item.color"
                     :to="item.to"
                     :disabled="item.disabled"
@@ -33,9 +38,7 @@
         </div>
     </div>
 </template>
-<script setup lang="ts">
-import type { PropType } from "vue";
-import SideBarButton from "./SideBarButton.vue";
+<script lang="ts">
 import type { RouteLocationRaw } from "vue-router";
 
 export interface BaseSideBarItem {
@@ -53,9 +56,28 @@ export interface IconSideBarItem extends BaseSideBarItem {
     name: string;
     to: RouteLocationRaw;
     exact?: boolean;
+    /** Shown above this item, for the items from here to the end of the group */
+    heading?: string;
+    /** A number to notice, e.g. of items that wait for the user, as text if it is not exact */
+    badge?: number | string;
+    /** Whether it is the current one, by default if the path is the same. Required if only the query differs. */
+    active?: boolean;
 }
 
 export type SideBarItem = FABSideBarItem | IconSideBarItem;
+
+/** The first action that is allowed, it is always visible on small screens */
+export function directActionOf(items: SideBarItem[][]): FABSideBarItem | undefined {
+    return items.flat().find((item): item is FABSideBarItem => !item.disabled && "onClick" in item);
+}
+
+export function itemName(item: SideBarItem): string {
+    return ("name" in item ? item.name : item.description) ?? "Action";
+}
+</script>
+<script setup lang="ts">
+import type { PropType } from "vue";
+import SideBarButton from "./SideBarButton.vue";
 
 const props = defineProps({
     items: {

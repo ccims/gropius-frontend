@@ -1,0 +1,23 @@
+// A solid container with its own text color, Vuetify only has a transparent tint of the text color
+.v-alert--variant-tonal {
+    border-radius: 16px;
+    background: rgb(var(--v-theme-surface-container-highest));
+    color: rgb(var(--v-theme-on-surface));
+
+    > .v-alert__underlay {
+        display: none;
+    }
+
+    @each $color in (error, warning, info, success) {
+        &.text-#{$color} {
+            background: rgb(var(--v-theme-#{$color}-container));
+            color: rgb(var(--v-theme-on-#{$color}-container)) !important;
+        }
+    }
+
+    .text-medium-emphasis,
+    a:not(.v-btn),
+    .v-btn--icon {
+        color: inherit;
+    }
+}

@@ -22,6 +22,11 @@ export class ConnectMouseListener extends MouseListener implements IActionHandle
     private lastMouseMoveTarget?: SModelElementImpl;
     private hoveredConnectable?: string;
 
+    /** Whether the user is about to choose the end of a new relation */
+    get isConnecting(): boolean {
+        return this.connectAction != undefined;
+    }
+
     handle(action: Action): void | Action | ICommand {
         if (ConnectAction.is(action)) {
             this.connectAction = action;

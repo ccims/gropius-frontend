@@ -1,9 +1,9 @@
 <template>
     <span class="user-wrapper">
-        <img
+        <UserAvatar
             v-if="showAvatar"
-            :src="displayUser.avatar"
-            class="rounded-circle avatar inline-avatar"
+            :user="displayUser"
+            class="avatar inline-avatar"
             :class="{
                 [`avatar--size-${size}`]: true
             }"
@@ -12,7 +12,7 @@
             displayUser.displayName
         }}</span>
         <v-tooltip v-if="showTooltip" activator="parent" location="top" class="rich-tooltip">
-            <img :src="displayUser.avatar" class="rounded-circle overlay-avatar" />
+            <UserAvatar :user="displayUser" class="overlay-avatar" />
             <div class="d-flex text-body-1 text-on-surface">
                 <span class="text-on-surface">{{ displayUser.displayName }}</span>
                 <span v-if="displayUser.username" class="text-medium-emphasis">
@@ -29,6 +29,7 @@
 <script setup lang="ts">
 import type { DefaultUserInfoFragment } from "@/gql/graphql";
 import { computed, type PropType } from "vue";
+import UserAvatar from "./UserAvatar.vue";
 
 const props = defineProps({
     user: {

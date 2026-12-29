@@ -1,11 +1,11 @@
 import { type RenderingContext, svg } from "sprotty";
 import type { VNode } from "snabbdom";
-import { type ShapeStyle, StrokeStyle } from "../gropiusModel.js";
+import { type Highlight, type ShapeStyle, StrokeStyle } from "../gropiusModel.js";
 import type { IssueAffected } from "../model/issueAffected.js";
 import { SSelectable } from "./sSelectable.js";
 import { type Locateable, Point, type Selectable } from "sprotty-protocol";
 import type { Shape } from "../shape/shape.js";
-import { wrapForeignElement } from "../views/util.js";
+import { highlightPath, wrapForeignElement } from "../views/util.js";
 import { LineEngine } from "../line/engine/lineEngine.js";
 import { SChip } from "./sChip.js";
 import { Math2D } from "../line/math.js";
@@ -14,6 +14,7 @@ import { SIssueType } from "./sIssueType.js";
 
 export abstract class SIssueAffected extends SSelectable implements IssueAffected, Selectable, Locateable {
     style!: ShapeStyle;
+    highlight?: Highlight;
     x!: number;
     y!: number;
     selected = false;
@@ -66,6 +67,9 @@ export abstract class SIssueAffected extends SSelectable implements IssueAffecte
     generateShape(): VNode[] {
         const result: VNode[] = [];
         const pathString = LineEngine.DEFAULT.toPathString(this.shape.outline);
+        if (this.highlight != undefined) {
+            result.push(highlightPath(pathString, this.highlight));
+        }
         result.push(
             svg("path", {
                 attrs: {

@@ -1,0 +1,930 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://gropius.dev/schemas/sync-report/v1.json",
+ "title": "Gropius sync report (state key `report`, schema 1)",
+ "description": "Written by the engine (WP2b, engine/Report.kt) with GropiusSyncApi.setState(projectId, \"report\", …) at the end of every LIVE / DRY_RUN cycle and after a REFRESH action; served by api-public as IMSProject.syncReport (full value with MANAGE_IMS on the IMSProject's trackable, else only `summary`). Capped by api-sync at 262144 UTF-8 bytes (SyncStateKeys.REPORT_MAX_BYTES): every list is bounded (maxItems) and the engine drops items (setting the section's `truncated` flag; counts stay exact) until it fits. Contains ids, native numbers, keys and label names only — never issue titles, bodies or comment text. Unknown keys must be ignored by readers (later engines may add fields; `schema` changes only on incompatible changes).",
+ "type": "object",
+ "additionalProperties": true,
+ "required": [
+  "schema",
+  "generatedAt",
+  "summary"
+ ],
+ "properties": {
+  "schema": {
+   "const": 1
+  },
+  "generatedAt": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "cycle": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "engine cycle number of the project"
+  },
+  "summary": {
+   "type": "object",
+   "properties": {
+    "mode": {
+     "enum": [
+      "LIVE",
+      "DRY_RUN",
+      "PAUSED"
+     ]
+    },
+    "mappingPresent": {
+     "type": "boolean"
+    },
+    "mappingValid": {
+     "type": "boolean",
+     "description": "false = MAPPING_INVALID, the project is blocked (only in the report / status, the cycle did not sync)"
+    },
+    "cohortSupported": {
+     "type": "boolean",
+     "description": "api-sync advertises feature cohort-v1"
+    },
+    "catalogRevision": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "budget": {
+     "type": "object",
+     "properties": {
+      "maxWritesPerCycle": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "used": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "deferred": {
+       "type": "integer",
+       "minimum": 0,
+       "description": "native writes postponed to the next cycle because the budget was exhausted"
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "maxWritesPerCycle",
+      "used",
+      "deferred"
+     ]
+    },
+    "counts": {
+     "type": "object",
+     "properties": {
+      "linkedIssues": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "heldFields": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "heldIssues": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "copies": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "unresolvedIntents": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "changedLabels": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "mappingErrors": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "mappingWarnings": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "pendingActions": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "outOfScope": {
+       "type": "integer",
+       "minimum": 0
+      }
+     },
+     "additionalProperties": true,
+     "description": "exact counts, also when the lists below are truncated"
+    },
+    "resync": {
+     "type": "object",
+     "description": "RESYNC of the whole project that is under way; missing otherwise",
+     "properties": {
+      "done": {
+       "type": "integer",
+       "minimum": 0,
+       "description": "issues compared so far"
+      },
+      "total": {
+       "type": [
+        "integer",
+        "null"
+       ],
+       "minimum": 0,
+       "description": "null until the issues are counted; changes when issues are linked or gone meanwhile"
+      },
+      "since": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "waiting": {
+       "enum": [
+        "RATE_LIMIT",
+        "WRITE_BUDGET"
+       ],
+       "description": "why it did not go on in the last cycle"
+      }
+     },
+     "required": [
+      "done",
+      "total",
+      "since"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "additionalProperties": true,
+   "required": [
+    "mode",
+    "mappingPresent",
+    "mappingValid",
+    "budget",
+    "counts"
+   ],
+   "description": "Visible with READ on the IMSProject; no ids of issues or trackables."
+  },
+  "mapping": {
+   "type": "object",
+   "properties": {
+    "errors": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/MappingIssue"
+     },
+     "maxItems": 200
+    },
+    "warnings": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/MappingIssue"
+     },
+     "maxItems": 200
+    },
+    "vocabulary": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "kind": {
+        "enum": [
+         "trackable",
+         "template",
+         "state",
+         "type",
+         "priority",
+         "assignmentType",
+         "relationType",
+         "bucket",
+         "enumValue"
+        ]
+       },
+       "nodeId": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Gropius node id (null for bucket / enumValue)"
+       },
+       "templateId": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "field": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "templated field name for enumValue"
+       },
+       "value": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "bucket name / enum value"
+       },
+       "key": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "key from the key table mapping.keys"
+       },
+       "alias": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "label": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "native label name the value is projected to, if a label carrier"
+       },
+       "nativeLabelId": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "nativeValue": {
+        "description": "native field value (native-type / weight / ...), if a native carrier"
+       },
+       "renamedSince": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Gropius name differs from the name the key was made from: set an alias to rename the native label"
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "kind"
+      ]
+     },
+     "description": "resolved vocabulary: node id <-> key <-> native representation",
+     "maxItems": 2000
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "additionalProperties": false,
+   "description": "Mapping validation and resolved vocabulary (absent without sync-mapping)."
+  },
+  "capabilities": {
+   "type": "object",
+   "description": "Probed adapter capabilities: the JSON form of sync-core AdapterCapabilities (ImsAdapter.probeCapabilities()), e.g. {maxAssignees, labelNameMaxLength, labelForbiddenChars, exclusiveLabelScopes, labelCatalog, linkKinds, crossProjectLinks, linkChangesListed, nativeFields:[{name,type,values,writable}], structuredCarrier, ...}. Readers ignore unknown keys.",
+   "additionalProperties": true
+  },
+  "discovery": {
+   "type": "object",
+   "properties": {
+    "trackables": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "kind": {
+        "enum": [
+         "PROJECT",
+         "COMPONENT"
+        ]
+       },
+       "primary": {
+        "type": "boolean"
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "id"
+      ]
+     },
+     "maxItems": 500
+    },
+    "scopeCandidates": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "components of a Project primary not in scope (SCOPE_CANDIDATE)",
+     "maxItems": 500
+    },
+    "templatesWithoutPolicy": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "templates in use by in-scope issues without a policy in the mapping (their issues are held, TEMPLATE_UNMAPPED)",
+     "maxItems": 200
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "additionalProperties": false
+  },
+  "held": {
+   "type": "object",
+   "properties": {
+    "fields": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "issueId": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Gropius issue id (resolve titles via api-public; the report never contains titles)"
+       },
+       "nativeId": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "nativeNumber": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "field": {
+        "type": "string",
+        "description": "Projection field key (sync-core ProjectionFields): template | type | state | priority | trackables | assignments | relations | field:<templated field name>"
+       },
+       "reason": {
+        "enum": [
+         "CONFLICT",
+         "INVALID",
+         "SECTION_INVALID",
+         "LABEL_CHANGED",
+         "CONFIG_CHANGED",
+         "UNTRUSTED",
+         "TRANSITION_REFUSED"
+        ]
+       },
+       "since": {
+        "type": "string",
+        "format": "date-time"
+       },
+       "candidates": {
+        "type": "integer",
+        "description": "number of distinct carrier values (CONFLICT)"
+       },
+       "cause": {
+        "enum": [
+         "REFUSED",
+         "MISSING_FIELDS",
+         "UNMAPPED",
+         "LOOP",
+         "MOVED_ON"
+        ],
+        "description": "TRANSITION_REFUSED: why the state is not written"
+       },
+       "current": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "TRANSITION_REFUSED: native status of the issue, or open / closed"
+       },
+       "wanted": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "TRANSITION_REFUSED: wanted native status, or open / closed; null for UNMAPPED unless only open / closed is known"
+       },
+       "state": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "TRANSITION_REFUSED: id of the wanted Gropius state; null if the project syncs open / closed only"
+       },
+       "reachable": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "TRANSITION_REFUSED: native states the tracker offers from the current one"
+       },
+       "missingFields": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "TRANSITION_REFUSED: fields the transition asks for without a value in the mapping"
+       },
+       "retry": {
+        "type": "boolean",
+        "description": "TRANSITION_REFUSED: true = also tried again without a change, with back-off"
+       },
+       "waiting": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "TRANSITION_REFUSED: other changes of the issue that wait with the state (title, body, section, labels, assignees, fields, comment); absent if everything else is written"
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "issueId",
+       "field",
+       "reason"
+      ]
+     },
+     "description": "field holds (PROJECTION_CONFLICT / PROJECTION_INVALID / SECTION_INVALID); RESOLVE action releases one",
+     "maxItems": 1000
+    },
+    "issues": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "issueId": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Gropius issue id (resolve titles via api-public; the report never contains titles)"
+       },
+       "nativeId": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "nativeNumber": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "reason": {
+        "enum": [
+         "TEMPLATE_UNMAPPED",
+         "DETACHED",
+         "OUT_OF_SCOPE",
+         "UNPUBLISHED",
+         "QUARANTINED",
+         "BREAKER",
+         "WRITE_REJECTED"
+        ]
+       },
+       "since": {
+        "type": "string",
+        "format": "date-time"
+       },
+       "fields": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "WRITE_REJECTED: what the refused request wrote (title, body, section, state, labels, assignees, fields, create, comment)"
+       },
+       "status": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "WRITE_REJECTED: HTTP status of the refusal"
+       },
+       "retry": {
+        "type": "boolean",
+        "description": "WRITE_REJECTED: true = transient (409, 412, 423, 429, 5xx), retried with back-off; false = held until the issue changes"
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "reason"
+      ]
+     },
+     "description": "issues not synced as a whole, and issues whose last write the IMS refused (WRITE_REJECTED)",
+     "maxItems": 1000
+    },
+    "copies": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "issueId": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Gropius issue id (resolve titles via api-public; the report never contains titles)"
+       },
+       "nativeId": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "nativeNumber": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "reason": {
+        "enum": [
+         "DUPLICATE",
+         "CLAIMED_ORIGIN",
+         "UNTRUSTED"
+        ]
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "nativeId",
+       "reason"
+      ]
+     },
+     "description": "native copies the engine does not sync; ADOPT_AS_NEW turns one into its own family",
+     "maxItems": 500
+    },
+    "intents": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "issueId": {
+        "type": "string"
+       },
+       "since": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "issueId"
+      ]
+     },
+     "description": "PENDING create intents the engine could not resolve (RETRY_CREATE)",
+     "maxItems": 500
+    },
+    "labels": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "nativeId": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "problem": {
+        "enum": [
+         "RENAMED",
+         "DELETED"
+        ]
+       },
+       "currentName": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "name",
+       "problem"
+      ]
+     },
+     "description": "managed projection labels changed on the platform (PROJECTION_LABEL_CHANGED; REPAIR_LABEL)",
+     "maxItems": 500
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "additionalProperties": false
+  },
+  "plan": {
+   "type": "object",
+   "properties": {
+    "counts": {
+     "type": "object",
+     "properties": {
+      "import": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "export": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "update": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "comment": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "createLabel": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "createLink": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "deleteLink": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "gropiusWrite": {
+       "type": "integer",
+       "minimum": 0
+      }
+     },
+     "additionalProperties": true,
+     "description": "exact numbers of what LIVE would do now"
+    },
+    "items": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "op": {
+        "enum": [
+         "IMPORT",
+         "EXPORT",
+         "UPDATE_NATIVE",
+         "UPDATE_GROPIUS",
+         "COMMENT",
+         "CREATE_LABEL",
+         "CREATE_LINK",
+         "DELETE_LINK"
+        ]
+       },
+       "issueId": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Gropius issue id (resolve titles via api-public; the report never contains titles)"
+       },
+       "nativeId": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "nativeNumber": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "fields": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "description": "Projection field key (sync-core ProjectionFields): template | type | state | priority | trackables | assignments | relations | field:<templated field name>"
+        },
+        "description": "field keys and/or title, body, open, labels, assignees, comments"
+       },
+       "label": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "label name for CREATE_LABEL"
+       },
+       "targetIssueId": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "other endpoint for CREATE_LINK / DELETE_LINK"
+       },
+       "kind": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "native link kind for CREATE_LINK / DELETE_LINK"
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "op"
+      ]
+     },
+     "maxItems": 1000
+    },
+    "truncated": {
+     "type": "boolean"
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "counts"
+   ],
+   "description": "Only in DRY_RUN: what the cycle would have written (LIVE reports omit it)."
+  }
+ },
+ "$defs": {
+  "MappingIssue": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "description": "JSON pointer into sync-mapping"
+    },
+    "code": {
+     "type": "string"
+    },
+    "message": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "path",
+    "code",
+    "message"
+   ],
+   "description": "sync-core gropius.sync.core.mapping.MappingIssue"
+  }
+ },
+ "examples": [
+  {
+   "schema": 1,
+   "generatedAt": "2026-12-11T10:00:00Z",
+   "cycle": 42,
+   "summary": {
+    "mode": "DRY_RUN",
+    "mappingPresent": true,
+    "mappingValid": true,
+    "cohortSupported": true,
+    "catalogRevision": "c0ffee",
+    "budget": {
+     "maxWritesPerCycle": 100,
+     "used": 0,
+     "deferred": 0
+    },
+    "counts": {
+     "linkedIssues": 120,
+     "heldFields": 1,
+     "heldIssues": 0,
+     "copies": 0,
+     "unresolvedIntents": 0,
+     "changedLabels": 0,
+     "mappingErrors": 0,
+     "mappingWarnings": 1,
+     "pendingActions": 0,
+     "outOfScope": 0
+    }
+   },
+   "mapping": {
+    "errors": [],
+    "warnings": [
+     {
+      "path": "/vocabulary/state/labelStyle",
+      "code": "CAPABILITY_MISSING",
+      "message": "SCOPED labels need GitLab Premium; using PLAIN"
+     }
+    ],
+    "vocabulary": [
+     {
+      "kind": "trackable",
+      "nodeId": "cmp-app",
+      "key": "app",
+      "alias": "app",
+      "label": "component/app",
+      "nativeLabelId": "17"
+     },
+     {
+      "kind": "bucket",
+      "templateId": "tpl-task",
+      "value": "doing",
+      "label": "workflow/doing"
+     },
+     {
+      "kind": "state",
+      "nodeId": "st-progress",
+      "templateId": "tpl-task",
+      "key": "in-progress",
+      "label": "workflow/doing"
+     }
+    ]
+   },
+   "capabilities": {
+    "maxAssignees": 1,
+    "labelNameMaxLength": 255,
+    "labelForbiddenChars": ",",
+    "exclusiveLabelScopes": "NONE",
+    "labelCatalog": true,
+    "linkKinds": [
+     "RELATES"
+    ],
+    "crossProjectLinks": true,
+    "linkChangesListed": false,
+    "nativeFields": [
+     {
+      "name": "issue_type",
+      "type": "enum",
+      "values": [
+       "issue",
+       "incident",
+       "task"
+      ],
+      "writable": true
+     }
+    ],
+    "structuredCarrier": "BODY_SECTION"
+   },
+   "discovery": {
+    "trackables": [
+     {
+      "id": "cohort-2027",
+      "kind": "PROJECT",
+      "primary": true
+     },
+     {
+      "id": "cmp-app",
+      "kind": "COMPONENT",
+      "primary": false
+     }
+    ],
+    "scopeCandidates": [
+     "cmp-new"
+    ],
+    "templatesWithoutPolicy": []
+   },
+   "held": {
+    "fields": [
+     {
+      "issueId": "iss-9",
+      "nativeNumber": "12",
+      "field": "state",
+      "reason": "CONFLICT",
+      "since": "2026-12-11T09:58:00Z",
+      "candidates": 2
+     }
+    ],
+    "issues": [],
+    "copies": [],
+    "intents": [],
+    "labels": []
+   },
+   "plan": {
+    "counts": {
+     "import": 0,
+     "export": 0,
+     "update": 3,
+     "comment": 0,
+     "createLabel": 0,
+     "createLink": 1,
+     "deleteLink": 0,
+     "gropiusWrite": 2
+    },
+    "items": [
+     {
+      "op": "UPDATE_NATIVE",
+      "issueId": "iss-3",
+      "nativeNumber": "7",
+      "fields": [
+       "labels",
+       "field:Effort estimate"
+      ]
+     },
+     {
+      "op": "CREATE_LINK",
+      "issueId": "iss-3",
+      "nativeNumber": "7",
+      "targetIssueId": "iss-4",
+      "kind": "RELATES"
+     }
+    ]
+   }
+  }
+ ]
+}

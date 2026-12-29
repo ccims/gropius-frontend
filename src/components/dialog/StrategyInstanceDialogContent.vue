@@ -22,7 +22,7 @@
                 </div>
             </div>
             <template v-if="strategy">
-                <div class="px-4">
+                <div class="px-4 d-flex flex-column ga-5 pb-5">
                     <MetaForm
                         v-for="key in Object.keys(strategy.instanceConfigSchema)"
                         :key="key"
@@ -30,7 +30,6 @@
                         :root-schema="strategy.instanceConfigSchema[key]"
                         :name="key"
                         v-model="model.instanceConfig[key]"
-                        @update:model-value="updatedInstanceConfig = true"
                     />
                 </div>
                 <div class="d-grid checkbox-grid px-4">
@@ -62,7 +61,7 @@
             </template>
             <v-card-actions>
                 <v-spacer />
-                <DefaultButton variant="text" color="" @click="!isDirty && $emit('cancel')">
+                <DefaultButton variant="text" color="" data-cancel @click="!isDirty && $emit('cancel')">
                     Cancel
                     <ConfirmationDialog
                         v-if="isDirty"
@@ -84,6 +83,7 @@ import { computedAsync } from "@vueuse/core";
 import ConfirmationDialog from "./ConfirmationDialog.vue";
 import { type PropType, computed, ref, watch } from "vue";
 import type { Schema } from "jtd";
+import { withLoginServiceReason } from "@/util/loginServiceError";
 import axios from "axios";
 import { withErrorMessage } from "@/util/withErrorMessage";
 import MetaForm from "../input/schema/MetaForm.vue";
@@ -141,9 +141,16 @@ const props = defineProps({
     }
 });
 
-const model = ref<StrategyInstance>({ ...props.initialValue });
+// a copy: the form edits nested config values (e.g. imsTemplatedFieldsFilter) in place
+const model = ref<StrategyInstance>({
+    ...props.initialValue,
+    instanceConfig: JSON.parse(JSON.stringify(props.initialValue.instanceConfig))
+});
 const isValid = ref(false);
-const updatedInstanceConfig = ref(false);
+const initialInstanceConfig = ref(JSON.stringify(props.initialValue.instanceConfig));
+const updatedInstanceConfig = computed(
+    () => JSON.stringify(model.value.instanceConfig) !== initialInstanceConfig.value
+);
 
 const canChangeType = computed(() => !props.initialValue.type);
 const isDirty = computed(() => {
@@ -163,7 +170,7 @@ const strategies = computedAsync(async () => {
     return withErrorMessage(async () => {
         const res = await axios.get("/auth/api/login/strategy");
         return res.data as Strategy[];
-    }, "Error loading strategies");
+    }, withLoginServiceReason("Error loading strategies"));
 }, []);
 
 const strategy = computed(() => {
@@ -181,6 +188,7 @@ watch(strategy, (value) => {
                 );
             }
         }
+        initialInstanceConfig.value = JSON.stringify(model.value.instanceConfig);
     }
 });
 

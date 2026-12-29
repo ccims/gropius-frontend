@@ -8,11 +8,11 @@
     >
         <div
             class="column-header d-flex align-center pl-4 pr-2 py-2 flex-0-0"
-            :draggable="canManage && !temporary"
+            :draggable="canManage && !temporary && canHover"
             @dragstart="$emit('column-drag-start', $event.dataTransfer)"
             @dragend="$emit('column-drag-end')"
         >
-            <div class="text-subtitle-1 text-truncate">
+            <div class="text-subtitle-1 text-truncate column-name">
                 {{ name }}
                 <v-tooltip v-if="description" activator="parent" location="bottom">{{ description }}</v-tooltip>
             </div>
@@ -22,6 +22,20 @@
                 <v-icon icon="mdi-dots-vertical" />
                 <v-menu activator="parent" location="bottom end">
                     <v-list rounded="lger" class="pa-2" bg-color="surface-elevated-3">
+                        <template v-if="moveTargets != undefined">
+                            <v-list-item
+                                v-if="columnIndex > 0"
+                                title="Move left"
+                                prepend-icon="mdi-arrow-left"
+                                @click="$emit('move-column', -1)"
+                            />
+                            <v-list-item
+                                v-if="columnIndex < moveTargets.length - 1"
+                                title="Move right"
+                                prepend-icon="mdi-arrow-right"
+                                @click="$emit('move-column', 1)"
+                            />
+                        </template>
                         <v-list-item title="Edit column" prepend-icon="mdi-pencil" @click="$emit('edit')" />
                         <v-list-item title="Delete column" prepend-icon="mdi-delete" @click="deleteDialog = true" />
                     </v-list>
@@ -40,12 +54,15 @@
                 <div class="card-container">
                     <IssueBoardCard
                         :issue="item.issue"
-                        :draggable="canMoveItems"
+                        :draggable="canMoveItems && canHover"
                         :dragging="draggedItemId == item.id"
                         :can-remove="canMoveItems"
+                        :moves="cardMoves(index)"
                         @drag-start="$emit('card-drag-start', item, $event)"
                         @drag-end="$emit('card-drag-end')"
                         @remove="$emit('remove-item', item)"
+                        @move="$emit('move-card', item, $event)"
+                        @move-to="$emit('move-card-to', item, $event)"
                         @open="$emit('open-issue', item)"
                     />
                 </div>
@@ -69,10 +86,11 @@
 </template>
 <script setup lang="ts">
 import type { IssueBoardItemInfoFragment } from "@/gql/graphql";
-import { ref, useTemplateRef, type PropType } from "vue";
+import { computed, ref, useTemplateRef, type PropType } from "vue";
 import IssueBoardCard from "./IssueBoardCard.vue";
 import ConfirmationDialog from "../dialog/ConfirmationDialog.vue";
-import type { BoardDragState } from "./boardDrag";
+import type { BoardCardMoves, BoardDragState } from "./boardDrag";
+import { useCanHover } from "@/util/useCanHover";
 
 const props = defineProps({
     name: {
@@ -114,6 +132,15 @@ const props = defineProps({
     draggedItemId: {
         type: String,
         required: false
+    },
+    columnId: {
+        type: String,
+        required: false
+    },
+    /** All columns cards can be moved to, if the menus have to offer that because there is no mouse to drag with */
+    moveTargets: {
+        type: Array as PropType<{ id: string; name: string }[]>,
+        required: false
     }
 });
 
@@ -129,7 +156,27 @@ const emit = defineEmits<{
     (event: "drop-card", index: number): void;
     (event: "column-drag-over", before: boolean): void;
     (event: "drop-column"): void;
+    (event: "move-card", item: IssueBoardItemInfoFragment, offset: number): void;
+    (event: "move-card-to", item: IssueBoardItemInfoFragment, columnId: string): void;
+    (event: "move-column", offset: number): void;
 }>();
+
+/** Touch screens have the menus instead, there a long press would start to drag */
+const canHover = useCanHover();
+
+const columnIndex = computed(() => props.moveTargets?.findIndex((column) => column.id == props.columnId) ?? -1);
+
+function cardMoves(index: number): BoardCardMoves | undefined {
+    if (props.moveTargets == undefined) {
+        return undefined;
+    }
+    return {
+        // the order of the issues without a column cannot be changed
+        up: !props.temporary && index > 0,
+        down: !props.temporary && index < props.items.length - 1,
+        columns: props.moveTargets.filter((column) => column.id != props.columnId)
+    };
+}
 
 const deleteDialog = ref(false);
 const cardDropIndex = ref<number | undefined>(undefined);
@@ -193,6 +240,8 @@ function onDrop(event: DragEvent) {
 }
 </script>
 <style scoped lang="scss">
+@use "@/styles/breakpoints";
+
 .board-column {
     // fixed width, so that the board scrolls horizontally instead of squeezing the columns
     flex: 0 0 320px;
@@ -206,6 +255,21 @@ function onDrop(event: DragEvent) {
 
     &--dragging {
         opacity: 0.4;
+    }
+}
+
+@media #{breakpoints.$mobile} {
+    .board-column {
+        // the edge of the next column stays visible
+        flex-basis: min(320px, calc(100vw - 56px));
+        min-width: 0;
+        scroll-snap-align: center;
+    }
+
+    .column-name {
+        min-width: 0;
+        white-space: normal !important;
+        overflow-wrap: anywhere;
     }
 }
 

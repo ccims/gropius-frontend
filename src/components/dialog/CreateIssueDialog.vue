@@ -6,7 +6,8 @@
             :form-meta="meta"
             :form-validate="validate"
             color="surface-elevated-3"
-            :submit-disabled="submitDisabled"
+            :submit-disabled="submitDisabled || uploading"
+            :next-disabled="uploading"
             @cancel="cancelCreateIssue"
             @confirm="createIssue"
         >
@@ -48,7 +49,14 @@
                     />
                 </div>
                 <SimpleField v-model="body" v-bind="bodyProps" label="Body" class="markdown-field">
-                    <Markdown v-model="body" v-bind="bodyProps" edit-mode editable class="w-100 ma-2 markdown" />
+                    <Markdown
+                        v-model="body"
+                        v-bind="bodyProps"
+                        v-model:uploading="uploading"
+                        edit-mode
+                        editable
+                        class="w-100 ma-2 markdown"
+                    />
                 </SimpleField>
             </template>
             <template #templatedFields>
@@ -72,6 +80,7 @@ import IssueStateAutocomplete from "../input/IssueStateAutocomplete.vue";
 import * as yup from "yup";
 import { useForm } from "vee-validate";
 import { fieldConfig } from "@/util/vuetifyFormConfig";
+import { reportUnavailableAttachments } from "@/util/attachments/attachmentUnavailable";
 import { useBlockingWithErrorMessage, withErrorMessage } from "@/util/withErrorMessage";
 import { queryNodeThrow, requestThrow } from "@/gql/client";
 import { graphql } from "@/gql";
@@ -85,6 +94,7 @@ import { generateDefaultData } from "../input/schema/generateDefaultData";
 import type { IdObject } from "@/util/types";
 
 const createIssueDialog = ref(false);
+const uploading = ref(false);
 const typePath = ref<string | undefined>(undefined);
 const isOpen = ref<boolean | undefined>(undefined);
 const [blockWithErrorMessage, submitDisabled] = useBlockingWithErrorMessage();
@@ -108,6 +118,10 @@ const createIssueFromDialogMutation = graphql(`
         createIssue(input: $input) {
             issue {
                 id
+                body {
+                    body
+                    unavailableAttachments
+                }
             }
         }
     }
@@ -218,6 +232,7 @@ const createIssue = handleSubmit(async (state) => {
         return res.createIssue.issue;
     }, "Error creating issue");
     createIssueDialog.value = false;
+    reportUnavailableAttachments(issue.body.body, issue.body.unavailableAttachments);
     emit("created-issue", issue);
 });
 
@@ -249,9 +264,5 @@ function onSelectedState(state: { isOpen: boolean }) {
 
 .markdown {
     min-width: 0;
-}
-
-:deep(.markdown-field .v-field-label) {
-    top: 65px;
 }
 </style>

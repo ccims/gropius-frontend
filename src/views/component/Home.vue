@@ -1,6 +1,6 @@
 <template>
-    <div class="pa-4 h-100 d-flex flex-column" v-if="component != undefined">
-        <div class="text-h4">{{ component.name }}</div>
+    <div class="component-home pa-4 h-100 d-flex flex-column" v-if="component != undefined">
+        <div class="text-h4 name">{{ component.name }}</div>
         <div class="text-body-1 mt-2">{{ component.description }}</div>
         <v-sheet
             class="pa-4 mt-5 pinned-issues-sheet d-flex flex-column"
@@ -55,10 +55,11 @@ import IssueListItem from "@/components/IssueListItem.vue";
 import type { IdObject } from "@/util/types";
 import { computedAsync } from "@vueuse/core";
 import { computed } from "vue";
-import { type RouteLocationRaw, useRoute } from "vue-router";
+import { type RouteLocationRaw } from "vue-router";
 import { graphql } from "@/gql";
 import { queryNodeThrow } from "@/gql/client";
 import { withErrorMessage } from "@/util/withErrorMessage";
+import { useRouteParam } from "@/util/routing/useRouteParam";
 
 const getComponentDetailsQuery = graphql(`
     query getComponentDetails($id: ID!) {
@@ -82,8 +83,7 @@ const getComponentDetailsQuery = graphql(`
     }
 `);
 
-const route = useRoute();
-const componentId = computed(() => route.params.trackable as string);
+const componentId = useRouteParam("trackable");
 
 const component = computedAsync(
     async () => {
@@ -110,9 +110,30 @@ const issuesRoute = computed(() => ({
     params: { trackable: componentId.value }
 }));
 </script>
-<style scoped>
+<style scoped lang="scss">
+@use "@/styles/breakpoints";
+
+.name {
+    overflow-wrap: anywhere;
+}
+
 .pinned-issues-sheet {
     overflow: hidden;
     max-height: 25vh;
+}
+
+/* the page scrolls as a whole, there is no room for lists that scroll on their own */
+@media #{breakpoints.$phone} {
+    .component-home {
+        overflow-y: auto;
+
+        > * {
+            flex-shrink: 0;
+        }
+    }
+
+    .pinned-issues-sheet {
+        max-height: none;
+    }
 }
 </style>
